@@ -44,7 +44,7 @@ Für die erste Version ist dieser vollständige Ablauf wichtiger als zusätzlich
 | Bereich | Vorhandener Umfang | Grenze / noch offen |
 |---|---|---|
 | Konten | Registrierung, Anmeldung, E-Mail-Bestätigung, Session-Erneuerung, Abmeldung, Passwortänderung und Reset | Anmeldung und Passwort-Reset am 14. November 2026 mit echten Konten und Mails bestätigt; Registrierung mit Bestätigung, Session-Erneuerung, Abmeldung und Passwortänderung nicht vollständig nachgewiesen |
-| Profil | Namen, Anzeigename, Mannschaft als Freitext und Qualifikation | Keine eigenständige Mannschaftsverwaltung |
+| Profil | Namen, Anzeigename, Telefon mit Sichtbarkeit je Feld (Trainer/Administratoren oder Verein), Mannschaft als Freitext und Qualifikation; Sicht „So sehen dich andere“; Vereinsübertragung durch den Inhaber; weiche Kontolöschung mit Inhaber-Sperre | Keine eigenständige Mannschaftsverwaltung, kein Profilbild, keine harte Kontolöschung |
 | Vereine | Anlegen, Umbenennen, Vereinswechsel und Rollenprüfung | Keine vollständige Oberfläche für Rollenwechsel oder Mitgliedsentfernung |
 | Einladungen | Link erstellen, Vorschau, Empfängerbindung, Annahme, Ablauf und Widerruf | Links werden manuell weitergegeben; kein automatischer Einladungsversand |
 | KI-Planung | Altersgruppe, 6–24 Teilnehmende, 30–120 Minuten, Schwerpunkt, Material, Fläche und Wünsche | Grenzen des aktuellen Produkts, nicht zwingend endgültige Zielgrenzen |

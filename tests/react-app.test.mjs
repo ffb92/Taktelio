@@ -121,6 +121,34 @@ test('club switching scopes requests and logout clears all club UI',async()=>{
   assert.equal(screen.queryByRole('button',{name:'Konto-Menü'}),null);assert.equal(screen.queryByRole('button',{name:'KI-Training erstellen'}),null);
  }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
 });
+test('a club owner cannot delete the account before transferring the club',async()=>{
+ try{
+  const calls=[];let authenticated=false;
+  globalThis.fetch=async(path,options={})=>{
+   calls.push({path,options});
+   if(path==='/api/auth/refresh')return Response.json({error:'Bitte anmelden'},{status:401});
+   if(path==='/api/auth/me')return Response.json(authenticated?{user:{id:'test-user',email:'owner@example.com',profile:{firstName:'Olaf',lastName:'Owner'},visibility:{phone:'coaches'}}}:{user:null},{status:authenticated?200:401});
+   if(path==='/api/auth/login'){authenticated=true;return Response.json({ok:true})};
+   if(path==='/api/workspaces')return Response.json({workspaces:[{...clubA,role:'owner'}]});
+   if(path==='/api/status')return Response.json({ready:false,message:'KI-Zugang noch nicht eingerichtet.'});
+   if(path==='/api/exercises')return Response.json({exercises:[]});
+   if(path==='/api/teams')return Response.json({role:'owner',canManage:true,teams:[teamA]});
+   if(path==='/api/events')return Response.json({role:'owner',canManage:true,events:[]});
+   if(path==='/api/account/status')return Response.json({status:{ownedClubs:[{id:clubA.id,name:'Verein A'}]}});
+   throw Error('Unexpected request: '+path);
+  };
+  render(React.createElement(App));
+  await login();
+  await screen.findByRole('button',{name:'KI-Training erstellen'});
+  fireEvent.pointerDown(screen.getByRole('button',{name:'Konto-Menü'}),{button:0,ctrlKey:false,pointerType:'mouse'});
+  fireEvent.click(await screen.findByRole('menuitem',{name:'Profil'}));
+  await screen.findByRole('heading',{name:'Persönliche Angaben'});
+  fireEvent.click(screen.getByRole('button',{name:'Konto löschen'}));
+  await screen.findByText(/Übergib diese Vereine zuerst/);
+  assert.equal(screen.queryByRole('button',{name:'Endgültig löschen'}),null);
+  assert.ok(calls.some(c=>c.path==='/api/account/status'));
+ }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
+});
 test('players see their team events and respond without the trainer planner',async()=>{
  const playerClub={...clubA,role:'player'};
  const event={id:'44444444-4444-4444-8444-444444444444',teamId:teamA.id,teamName:'U13',kind:'training',title:'Abschlusstraining',startsAt:'2099-12-01T18:00:00.000Z',endsAt:'2099-12-01T19:30:00.000Z',meetAt:null,location:'Sportplatz',notes:'',responseDeadline:null,cancelledAt:null,canManage:false,myTeamRole:'player',myUserId:'test-user',myResponse:null,summary:{accepted:0,declined:0,maybe:0,open:2,total:2},roster:[{userId:'test-user',name:'Alex',teamRole:'player'},{userId:'other-user',name:'Bea',teamRole:'player'}],responses:[]};

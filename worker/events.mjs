@@ -98,7 +98,7 @@ async function load(ctx,options){
    myTeamRole:rosterRole?rosterRole.team_role:null,
    myResponse:mine?{status:mine.status,note:mine.note,updatedAt:mine.updated_at}:null,
    summary,
-   roster:group.map(person=>({userId:person.user_id,name:person.name,teamRole:person.team_role})),
+   roster:group.map(person=>({userId:person.user_id,name:person.name,teamRole:person.team_role,phone:person.phone||null,deleted:!!person.deleted})),
    responses:answered
     .map(r=>({userId:r.user_id,name:names.get(row.team_id+':'+r.user_id)||'Mitglied',status:r.status,note:r.note,updatedAt:r.updated_at}))
     .sort((a,b)=>a.name.localeCompare(b.name,'de')),

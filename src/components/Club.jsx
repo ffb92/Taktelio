@@ -1,6 +1,6 @@
 import React,{useEffect,useState} from 'react';
 import {apiFetch} from '../lib/api.js';
-import {Building2,Users,ShieldCheck,Mail,Link2,Copy,LoaderCircle} from 'lucide-react';
+import {Building2,Users,ShieldCheck,Mail,Link2,Copy,LoaderCircle,UserCheck} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {Card} from '@/components/ui/card';
 import {Input} from '@/components/ui/input';
@@ -17,6 +17,8 @@ function Field({label,htmlFor,children,hint}){
 
 export default function Club({workspaceId,onRename}){
  const [club,setClub]=useState(null),[name,setName]=useState(''),[email,setEmail]=useState(''),[message,setMessage]=useState(''),[link,setLink]=useState(''),[busy,setBusy]=useState(false),[teams,setTeams]=useState([]),[inviteRole,setInviteRole]=useState('trainer'),[inviteTeam,setInviteTeam]=useState('');
+ const [transferTo,setTransferTo]=useState('');
+ const owner=club?.role==='owner';
  const admin=club&&['owner','admin'].includes(club.role);
  const request=(path,body)=>apiFetch(path,{workspaceId,body});
  const applyClub=d=>{setClub({...d.club,role:d.role,members:d.members||[],invitations:d.invitations||[]});setName(d.club.name)};
@@ -50,6 +52,18 @@ export default function Club({workspaceId,onRename}){
      <h3 className="flex items-center gap-2 text-sm font-semibold"><Users className="size-4 text-primary"/>Mitglieder</h3>
      <div className="mt-3 divide-y rounded-xl border">
       {club.members.map(m=><div className="flex items-center justify-between gap-3 px-3 py-2.5" key={m.user_id}><span className="truncate text-sm">{m.email}</span><Badge variant="secondary" className="shrink-0">{roles[m.role]||m.role}</Badge></div>)}
+     </div>
+    </div>
+   </>}
+
+   {owner&&club.members.some(m=>m.role!=='owner')&&<>
+    <Separator/>
+    <div className="px-5 py-5">
+     <h3 className="flex items-center gap-2 text-sm font-semibold"><UserCheck className="size-4 text-primary"/>Inhaberschaft übergeben</h3>
+     <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Nur ein Inhaber kann den Verein übergeben. Wähle dafür ein Vereinsmitglied; du bleibst als Trainer im Verein, verlierst aber die Inhaberrechte. Das brauchst du, bevor du dein Konto löschen kannst.</p>
+     <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end">
+      <div className="flex-1"><Label htmlFor="club-transfer" className="mb-1.5">Neue Person als Inhaber</Label><NativeSelect id="club-transfer" value={transferTo} onChange={e=>setTransferTo(e.target.value)}><option value="">Person wählen</option>{club.members.filter(m=>m.role!=='owner').map(m=><option key={m.user_id} value={m.user_id}>{m.email}</option>)}</NativeSelect></div>
+      <Button variant="outline" className="min-h-10" disabled={busy||!transferTo} onClick={()=>{if(confirm('Inhaberschaft wirklich übergeben? Du behältst nur noch Trainer-Rechte.'))run(async()=>{await apiFetch('/api/account/transfer',{body:{workspaceId,userId:transferTo}});setTransferTo('');await reload();setMessage('Inhaberschaft übergeben. Du bist jetzt Trainer.')})}}><UserCheck/>Übergeben</Button>
      </div>
     </div>
    </>}

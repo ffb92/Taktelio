@@ -29,6 +29,8 @@ P5-Stand vom 22. November 2026: [QA-Übergabe](p5-qa-uebergabe.md) · Löschen o
 P6-Stand vom 22. November 2026: [QA-Übergabe](p6-qa-uebergabe.md) · freigegeben und umgesetzt · persönlicher Bezug, für Mitspieler privat · 113/113 Tests · abgenommen.
 P7-Stand vom 22. November 2026: [Vorbereitung](p7-vorbereitung.md) · Prüfskript, Urteilsbögen und Betriebsnachweise stehen · Testkonten, Migrationen und Praxistest offen.
 Nachtrag vom 5. Dezember 2026 (vor P7): Bestätigungsmail erneut senden (`/api/auth/resend`, Merker im `sessionStorage`) und Abmelden trotz Serverfehler (lokale Sitzung wird immer gelöscht) · 118/118 Tests, Build erfolgreich · Abnahme steht aus.
+Nachtrag vom 5. Dezember 2026 (Profilausbau, Block 1): Telefonnummer mit Sichtbarkeit je Feld (`coaches`/`clubs`, `user_metadata.taktelio_visibility`, Roster-Migration `20261205190000`) · 121/121 Tests, Build erfolgreich · Migration noch nicht auf Produktion angewendet.
+Nachtrag vom 5. Dezember 2026 (Profilausbau, Block 2): Sicht „So sehen dich andere“, Vereinsübertragung nur durch den Inhaber, weiche Kontolöschung mit Inhaber-Sperre und neutraler Anzeige „Gelöschtes Mitglied“ (`20261205200000_account_lifecycle.sql`) · 126/126 Tests, Build erfolgreich · harte Löschung offen, Migrationen noch nicht auf Produktion.
 
 **Abschluss je Paket:** Paket-ID · Git-Stand und betroffene Dateien · ausgeführte Schritte · Soll/Ist · offene Punkte · QA-Ergebnis. Produktionsänderungen, Commits und Deployments erfordern einen eigenen Auftrag.
 

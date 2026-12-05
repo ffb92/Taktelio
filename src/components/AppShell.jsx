@@ -1,5 +1,6 @@
-import React from 'react';
+import React,{useEffect,useState} from 'react';
 import {CalendarDays,ClipboardList,ChevronsUpDown,Megaphone,Search,Users,UserRound,Building2,LogOut} from 'lucide-react';
+import {cachedImages,loadImages} from '@/lib/avatar.js';
 import {cn} from '@/lib/utils';
 import {DropdownMenu,DropdownMenuContent,DropdownMenuItem,DropdownMenuLabel,DropdownMenuSeparator,DropdownMenuTrigger} from '@/components/ui/dropdown-menu';
 
@@ -33,6 +34,15 @@ export default function AppShell({page,onNavigate,onLogout,role='trainer',user,w
   const club=workspaces.find(w=>w.id===workspaceId);
   const profile=user?.profile||{};
   const fullName=profile.displayName||[profile.firstName,profile.lastName].filter(Boolean).join(' ')||user?.email||'Trainer';
+  // Profilbild aus dem Speicher, nicht lokal auf dem Gerät.
+  const [avatar,setAvatar]=useState(()=>cachedImages().user||null);
+  useEffect(()=>{
+    if(user?.id)loadImages({user:user.id,workspace:workspaceId});
+    const sync=()=>setAvatar(cachedImages().user||null);
+    sync();
+    window.addEventListener('taktelio:images',sync);
+    return()=>window.removeEventListener('taktelio:images',sync);
+  },[user?.id,workspaceId]);
   const items=NAV_ITEMS.filter(item=>!item.coachOnly||role!=='player');
   const columns=items.length>=4?'grid-cols-4':items.length===3?'grid-cols-3':items.length===2?'grid-cols-2':'grid-cols-1';
   const accountActive=ACCOUNT_PAGES.includes(page);
@@ -70,7 +80,7 @@ export default function AppShell({page,onNavigate,onLogout,role='trainer',user,w
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <button type="button" aria-label="Konto-Menü" aria-current={accountActive?'page':undefined} className={cn('fixed right-2 top-1 z-40 grid size-12 place-items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 lg:static lg:mt-auto lg:flex lg:size-auto lg:w-full lg:items-center lg:justify-start lg:gap-3 lg:rounded-none lg:border-t lg:border-sidebar-border lg:px-4 lg:py-4',accountActive?'lg:bg-sidebar-accent':'lg:hover:bg-sidebar-accent/60')}>
-            <span className={cn('grid size-9 shrink-0 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground shadow-sm transition-shadow',accountActive&&'ring-2 ring-brand-lime/70 ring-offset-2 ring-offset-background lg:ring-0 lg:ring-offset-0')}>{initials(fullName)}</span>
+            <span className={cn('grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-primary text-xs font-bold text-primary-foreground shadow-sm transition-shadow',accountActive&&'ring-2 ring-brand-lime/70 ring-offset-2 ring-offset-background lg:ring-0 lg:ring-offset-0')}>{avatar?<img src={avatar} alt="" width="36" height="36" className="size-9 object-cover"/>:initials(fullName)}</span>
             <span className="hidden min-w-0 flex-1 text-left lg:block">
               <span className="block truncate text-sm font-semibold leading-tight">{fullName}</span>
               <span className="block truncate text-xs font-normal text-muted-foreground">{user?.email}</span>

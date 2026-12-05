@@ -5,8 +5,11 @@ import {readProfile,readVisibility,validateProfile,validateVisibility,profileNam
 import {invitationPreviewApi} from '../worker/storage.mjs';
 const request=(path,body,cookie='')=>new Request('https://taktelio.app'+path,{method:'POST',headers:{origin:'https://taktelio.app',cookie},body:JSON.stringify(body)});
 test('profile validation normalizes names and never accepts authorization fields',()=>{
- const p=validateProfile({firstName:' Benni ',lastName:' Westphal ',displayName:'Benni',team:'U13',qualification:'C-Lizenz',role:'owner'});
+ const p=validateProfile({firstName:' Benni ',lastName:' Westphal ',displayName:'Benni',qualification:'C-Lizenz',role:'owner'});
  assert.equal(p.firstName,'Benni');assert.equal(p.role,undefined);assert.equal(profileName({user_metadata:{taktelio_profile:p}}),'Benni');
+ // Freitext-Mannschaft wird nicht mehr geschrieben, alte Werte bleiben lesbar.
+ assert.equal(p.team,undefined);
+ assert.equal(readProfile({taktelio_profile:{team:'U13'}}).team,'U13');
  assert.throws(()=>validateProfile({firstName:'',lastName:'Westphal'}));
  assert.throws(()=>validateProfile({firstName:'a'.repeat(81),lastName:'Westphal'}));
  assert.equal(readProfile({taktelio_profile:{firstName:{bad:true}}}).firstName,'');

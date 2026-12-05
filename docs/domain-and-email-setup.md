@@ -64,6 +64,14 @@ Vorname und Nachname werden beim Speichern des Profils benötigt. Anzeigename, T
 
 Telefon-Sichtbarkeit: Standard ist `coaches` – sichtbar für die Person selbst, Trainer der Mannschaft und Vereinsadministratoren. Mit `clubs` sieht die Nummer zusätzlich die eigene Mannschaft. Die Ausgabe erfolgt ausschließlich über `workspace_roster` (Migration `20261205190000_profile_visibility.sql`); gibt es keine Nummer, bleibt das Feld leer.
 
+## Bilder
+
+Personen-, Vereins- und Mannschaftsbild liegen in Supabase Storage im Bucket `avatars` (öffentlich lesbar, max. 400 KB, nur WebP). Pfade: `user/<userId>.webp`, `workspace/<workspaceId>.webp`, `team/<teamId>.webp`. Das Hochladen verkleinert das Bild im Browser auf 384 × 384 und wandelt es nach WebP; der Worker prüft Berechtigung, Format und Größe, bevor die Datei im Speicher landet.
+
+Berechtigt sind: die Person selbst, für den Verein Inhaber/Administratoren, für eine Mannschaft deren Trainer oder ein Vereinsadministrator. Die gleiche Regel steht als Storage-Policy in der Datenbank (Migration `20261206120000_images.sql`), damit ein direkter Storage-Aufruf nicht daran vorbeikommt.
+
+Angezeigt wird immer eine URL mit Version (`?v=…`) aus `public.image_versions`; der Trigger auf `storage.objects` schreibt sie nach jedem Wechsel fort. Dadurch sehen andere Personen ein geändertes Bild nach dem nächsten Laden. Die erste Fassung speicherte Bilder nur lokal im Browser — sie wird nicht mehr verwendet.
+
 ## Kontolebenszyklus
 
 Beschlossen am 5. Dezember 2026:

@@ -1,5 +1,6 @@
 import React,{useState} from 'react';
 import {apiFetch} from '../lib/api.js';
+import ImageUpload from './ImageUpload.jsx';
 import {Button} from '@/components/ui/button';
 import {Card} from '@/components/ui/card';
 import {Input} from '@/components/ui/input';
@@ -45,7 +46,9 @@ export default function Teams({workspaceId,teams,club,role,onReload}){
   <div className="space-y-2">
    {teams.map(team=>{const canEdit=admin||team.myRole==='coach';return <div key={team.id} className="rounded-xl border">
     <div className="flex flex-wrap items-center gap-2 px-3 py-2.5">
-     <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><Users className="size-4"/></span>
+     {canEdit
+      ? <ImageUpload scope="team" id={team.id} label={'Bild für '+team.name} className="size-8" disabled={!!busy} fallback={<Users className="size-4"/>}/>
+      : <span className="grid size-8 shrink-0 place-items-center overflow-hidden rounded-lg bg-primary/10 text-primary"><Users className="size-4"/></span>}
      <div className="min-w-0 flex-1">
       {renaming?.id===team.id?<form className="flex gap-2" onSubmit={e=>{e.preventDefault();run('rename-'+team.id,async()=>{await apiFetch('/api/teams',{workspaceId,body:{action:'rename',id:team.id,name:renaming.name}});setRenaming(null)},'Mannschaft umbenannt.')}}>
        <Input aria-label="Mannschaftsname" className="h-8 max-w-64" value={renaming.name} onChange={e=>setRenaming({...renaming,name:e.target.value})} minLength={2} maxLength={80} required autoFocus/>

@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from 'react';
 import {apiFetch} from '../lib/api.js';
+import ImageUpload from './ImageUpload.jsx';
 import {Building2,Users,ShieldCheck,Mail,Link2,Copy,LoaderCircle,UserCheck} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {Card} from '@/components/ui/card';
@@ -31,7 +32,9 @@ export default function Club({workspaceId,onRename}){
  return <section className="space-y-5">
   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
    <div className="flex items-center gap-4">
-    <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary"><Building2 className="size-6"/></span>
+    {admin
+     ? <ImageUpload scope="workspace" id={club.id} label="Vereinsbild" className="size-14" disabled={busy} fallback={<Building2 className="size-6"/>}/>
+     : <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-primary/10 text-primary"><Building2 className="size-6"/></span>}
     <div className="min-w-0">
      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Verein</p>
      <h2 className="truncate text-2xl font-semibold tracking-tight">{club.name}</h2>

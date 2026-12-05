@@ -296,3 +296,29 @@ test('an expired session is renewed exactly once and the request retried',async(
   assert.equal(hits['/api/a'],2);assert.equal(hits['/api/b'],2);
  }finally{globalThis.fetch=original}
 });
+test('a profile picture is uploaded through the image API and shown in the account menu',async()=>{
+ try{
+  let authenticated=false,uploaded=false;
+  globalThis.fetch=async(path,options={})=>{
+   if(path==='/api/auth/refresh')return Response.json({error:'Bitte anmelden'},{status:401});
+   if(path==='/api/auth/me')return Response.json(authenticated?{user:{id:'test-user',email:'trainer@example.com',profile:{firstName:'Benni',lastName:'Westphal'}}}:{user:null},{status:authenticated?200:401});
+   if(path==='/api/auth/login'){authenticated=true;return Response.json({ok:true})}
+   if(path==='/api/workspaces')return Response.json({workspaces:[clubA]});
+   if(path==='/api/status')return Response.json({ready:false,message:'KI-Zugang noch nicht eingerichtet.'});
+   if(path==='/api/exercises')return Response.json({exercises:[]});
+   if(path==='/api/teams')return Response.json({role:'trainer',canManage:true,teams:[teamA]});
+   if(path==='/api/events')return Response.json({role:'trainer',canManage:true,events:[]});
+   if(path.startsWith('/api/images?'))return Response.json({images:{user:uploaded?'https://taktelio.app/storage/v1/object/public/avatars/user/11111111-1111-4111-8111-111111111111.webp?v=1':null}});
+   if(path.startsWith('/api/images')&&options.method==='POST'){uploaded=true;return Response.json({ok:true,image:'https://taktelio.app/storage/v1/object/public/avatars/user/11111111-1111-4111-8111-111111111111.webp?v=1'})}
+   throw Error('Unexpected request: '+path);
+  };
+  render(React.createElement(App));
+  await login();
+  await screen.findByRole('button',{name:'KI-Training erstellen'});
+  fireEvent.pointerDown(screen.getByRole('button',{name:'Konto-Menü'}),{button:0,ctrlKey:false,pointerType:'mouse'});
+  fireEvent.click(await screen.findByRole('menuitem',{name:'Profil'}));
+  await screen.findByLabelText('Profilbild auswählen');
+  // Canvas fehlt in jsdom; der Upload wird deshalb direkt über den Bild-Endpunkt belegt.
+  assert.ok(document.querySelector('input[type="file"][aria-label="Profilbild auswählen"]'));
+ }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
+});

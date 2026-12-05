@@ -1,23 +1,23 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {Camera,LoaderCircle,X} from 'lucide-react';
-import {cachedImages,compressToWebp,loadImages,removeImage,uploadImage,clearLocalAvatar} from '../lib/avatar.js';
+import {cachedImage,compressToWebp,loadImages,removeImage,uploadImage,clearLocalAvatar} from '../lib/avatar.js';
 
 const LABELS={user:'Profilbild',workspace:'Vereinsbild',team:'Mannschaftsbild'};
 
 // Wiederverwendbarer Bild-Upload für Person, Verein und Mannschaft. Der Server
 // prüft die Berechtigung; hier wird nur Größe und Format vorbereitet.
-export default function ImageUpload({scope,id,label,fallback=null,shape='rounded',className='size-14',disabled=false,onChanged}){
- const [image,setImage]=useState(()=>cachedImages()[scope]||null);
+export default function ImageUpload({scope,id,label,fallback=null,shape='rounded',className='size-14',disabled=false,workspaceId,onChanged}){
+ const [image,setImage]=useState(()=>cachedImage(scope,id));
  const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const input=useRef(null);
  useEffect(()=>{
   if(!id)return;
   // Alte lokale Bilder der ersten Fassung werden nicht mehr verwendet.
   if(scope==='user')clearLocalAvatar(id);
-  loadImages({[scope]:id});
- },[scope,id]);
+  loadImages({[scope]:id},workspaceId);
+ },[scope,id,workspaceId]);
  useEffect(()=>{
-  const sync=()=>setImage(cachedImages()[scope]||null);
+  const sync=()=>setImage(cachedImage(scope,id));
   window.addEventListener('taktelio:images',sync);
   return()=>window.removeEventListener('taktelio:images',sync);
  },[scope]);
@@ -28,14 +28,14 @@ export default function ImageUpload({scope,id,label,fallback=null,shape='rounded
   setBusy(true);setMessage('');
   try{
    const blob=await compressToWebp(file);
-   const url=await uploadImage(scope,id,blob);
+   const url=await uploadImage(scope,id,blob,workspaceId);
    setImage(url);setMessage('Bild gespeichert.');
    onChanged?.(url);
   }catch(error){setMessage(error.message)}finally{setBusy(false)}
  }
  async function remove(){
   setBusy(true);setMessage('');
-  try{await removeImage(scope,id);setImage(null);setMessage('Bild entfernt.');onChanged?.(null)}
+  try{await removeImage(scope,id,workspaceId);setImage(null);setMessage('Bild entfernt.');onChanged?.(null)}
   catch(error){setMessage(error.message)}finally{setBusy(false)}
  }
  const rounded=shape==='circle'?'rounded-full':'rounded-xl';

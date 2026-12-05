@@ -3,8 +3,9 @@
 // sie weder in der Oberfläche noch in der Datenbank auf.
 //
 // 'team' wird nicht mehr gespeichert: Die Mannschaft kommt aus der echten
-// Zuordnung in team_members. Alte Profile behalten den Wert beim Lesen, damit
-// nichts verloren geht, geschrieben wird er aber nicht mehr.
+// Zuordnung in team_members. Beim Lesen wird der alte Wert noch geliefert, beim
+// Speichern fällt er weg, damit er nicht dauerhaft einer echten Zuordnung
+// widerspricht.
 export const profileFields={firstName:80,lastName:80,displayName:80,qualification:100,phone:40};
 export const legacyProfileFields={team:100};
 

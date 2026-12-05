@@ -91,3 +91,13 @@ test('the migration file still contains the storage-format fixes',async()=>{
  assert.doesNotMatch(sql,/when \(\(coalesce\(new\.bucket_id,old\.bucket_id\)\)/,'DELETE triggers may not read NEW in WHEN');
  assert.match(sql,/if coalesce\(new\.bucket_id,old\.bucket_id\)<>'avatars' then return null; end if;/);
 });
+
+test('the club owner can read their own bucket, which upsert needs',async()=>{
+ // Die Leseregel steht in einer eigenen Folgemigration, weil die Basis auf
+ // Produktion schon angewendet war.
+ const files=['20261206120000_images.sql','20261206130000_images_select_policy.sql'];
+ const sql=(await Promise.all(files.map(f=>readFile(new URL('../supabase/migrations/'+f,import.meta.url),'utf8')))).join('\n');
+ assert.match(sql,/create policy avatars_select on storage\.objects for select to authenticated\s+using\(bucket_id='avatars'\)/,'upsert needs a select policy');
+ const policies=(await (await databaseWithStorage()).query("select policyname,cmd from pg_policies where schemaname='storage' and tablename='objects'")).rows;
+ assert.ok(policies.some(p=>p.policyname==='avatars_select'&&p.cmd==='SELECT'));
+});

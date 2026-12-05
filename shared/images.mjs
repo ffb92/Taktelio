@@ -8,9 +8,12 @@ const scopeKeys={user:'user',workspace:'workspace',team:'team'};
 export const IMAGE_SCOPES=Object.keys(scopeKeys);
 export const MAX_IMAGE_BYTES=400000;
 
-export function imageUrl(origin,scope,id,version){
- if(!IMAGE_SCOPES.includes(scope)||!id)return null;
- const base=origin.replace(/\/$/,'');
+// storageBase ist die Supabase-Adresse (…supabase.co), nicht unsere
+// App-Adresse: Storage wird von Vercel nicht umgeleitet, /storage/v1/… würde
+// dort die App ausliefern.
+export function imageUrl(storageBase,scope,id,version){
+ if(!IMAGE_SCOPES.includes(scope)||!id||typeof storageBase!=='string'||!storageBase)return null;
+ const base=storageBase.replace(/\/$/,'');
  return `${base}/storage/v1/object/public/avatars/${scope}/${id}.webp${version?'?v='+encodeURIComponent(version):''}`;
 }
 

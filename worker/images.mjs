@@ -40,9 +40,14 @@ async function putObject(ctx,scope,id,bytes){
   signal:AbortSignal.timeout(20000),
  });
  if(!response.ok){
-  let reason='';
-  try{const body=await response.json();reason=typeof body?.message==='string'?body.message:''}catch{}
-  const error=Error(response.status===413?'Das Bild ist zu groß.':'Das Bild konnte nicht gespeichert werden.');
+  // Der Grund ist für die Fehlersuche entscheidend und enthält keine
+  // Geheimnisse. Er wird kurz an die Meldung angehängt, damit ein 400 nicht
+  // wieder als "Das Bild konnte nicht gespeichert werden" endet.
+  let reason='',code='';
+  try{const body=await response.json();reason=typeof body?.message==='string'?body.message:'';code=typeof body?.error==='string'?body.error:''}catch{}
+  const detail=[response.status,code,reason].filter(Boolean).join(' ');
+  console.error('avatar_upload_failed',JSON.stringify({status:response.status,code,reason:reason.slice(0,200)}));
+  const error=Error(response.status===413?'Das Bild ist zu groß.':'Das Bild konnte nicht gespeichert werden ('+detail+').');
   error.upstream={status:response.status,detail:reason.slice(0,120)};
   throw error;
  }
@@ -54,11 +59,18 @@ export async function imagesApi(request){
   const url=new URL(request.url),path=url.pathname;
   if(request.method==='GET'&&path==='/api/images'){
    const ids={user:url.searchParams.get('user'),workspace:url.searchParams.get('workspace'),team:url.searchParams.get('team')};
-   const origin=url.origin;
+   // Storage liegt auf Supabase, nicht hinter dem Vercel-Umweg der App.
+   const origin=supabaseConfig().url;
    const result={};
    for(const [scope,id] of Object.entries(ids)){
     if(!isUuid(id))continue;
-    const ctx=scope==='user'?await cloudContext(request,false):await cloudContext(request);
+    // Verein und Mannschaft gehören zu einem Verein; fehlt die Sitzung, werden
+    // sie still ausgelassen, statt die ganze Abfrage abzulehnen. So bleibt das
+    // Profilbild auch dann sichtbar, wenn noch kein Verein eingerichtet ist.
+    const ctx=scope==='user'
+     ? await cloudContext(request,false)
+     : await cloudContext(request).catch(()=>null);
+    if(!ctx)continue;
     const version=await imageVersions(ctx,scope,id).catch(()=>null);
     result[scope]=version?imageUrl(origin,scope,id,version):null;
    }
@@ -66,7 +78,12 @@ export async function imagesApi(request){
   }
   if(request.method!=='POST')return json({error:'Methode nicht erlaubt.'},405);
   if(request.headers.get('origin')!==url.origin)return json({error:'Anfrage nicht erlaubt.'},403);
-  const ctx=await cloudContext(request);
+  // Das Profilbild hängt nicht am Verein und braucht keine Vereinssitzung.
+  // Verein und Mannschaft verlangen sie wie bisher.
+  const requestedScope=scopeOf(url.searchParams.get('scope'));
+  // Löschungen tragen die Bildart im Körper; dort wird unten nachgeholt.
+  const needWorkspace=url.searchParams.get('action')==='delete'||(requestedScope!==null&&requestedScope!=='user');
+  const ctx=needWorkspace?await cloudContext(request):await cloudContext(request,false);
   // cloudContext kennt die Anfrage nicht; sie wird für den Storage-Token gebraucht.
   ctx.request=request;
   if(path==='/api/images'){
@@ -77,7 +94,11 @@ export async function imagesApi(request){
     const body=JSON.parse(raw||'{}');
     const scope=scopeOf(body.scope),id=body.id;
     if(!scope||!isUuid(id))return json({error:'Bitte Bildart und Ziel angeben.'},400);
-    if(!await mayManage(ctx,scope,id))return json({error:'Keine Berechtigung für dieses Bild.'},403);
+    // Beim Löschen steht die Bildart im Formularkörper, nicht in der Adresse.
+    // Für das Profilbild wird die Vereinssitzung deshalb hier nachgeholt.
+    const manageCtx=scope==='user'?await cloudContext(request,false):ctx;
+    manageCtx.request=request;
+    if(!await mayManage(manageCtx,scope,id))return json({error:'Keine Berechtigung für dieses Bild.'},403);
     const {url:base,key}=supabaseConfig();
     await fetch(base+'/storage/v1/object/avatars/'+scope+'/'+id+'.webp',{method:'DELETE',headers:{apikey:key,Authorization:'Bearer '+authToken(request)},signal:AbortSignal.timeout(15000)});
     return json({ok:true,image:null});
@@ -96,11 +117,22 @@ export async function imagesApi(request){
    if(!isWebp(bytes))return json({error:'Bitte ein WebP-Bild senden.'},415);
    await putObject(ctx,scope,id,bytes);
    const version=await imageVersions(ctx,scope,id);
-   return json({ok:true,image:imageUrl(url.origin,scope,id,version)});
+   return json({ok:true,image:imageUrl(supabaseConfig().url,scope,id,version)});
   }
   return json({error:'Nicht gefunden.'},404);
  }catch(error){
   if(error?.upstream)console.error('images_api_failed',JSON.stringify(error.upstream));
   return json({error:(error.message||'Bildaktion nicht möglich.')+upstreamDetail(error)},error.status||403);
  }
+}
+
+// Bilder für mehrere Personen in einem Aufruf. Der Roster liefert damit für
+// jede Person die passende Adresse, ohne dass der Client je Name eine eigene
+// Abfrage startet. Unbekannte oder sehr große Listen werden begrenzt.
+export async function userImageUrls(ctx,ids){
+ const unique=[...new Set((ids||[]).filter(isUuid))].slice(0,200);
+ if(!unique.length)return {};
+ const rows=await cloudQuery(ctx,'image_versions?scope=eq.user&ref_id=in.('+unique.join(',')+')&select=ref_id,updated_at').catch(()=>[]);
+ const base=supabaseConfig().url;
+ return Object.fromEntries(rows.map(row=>[row.ref_id,imageUrl(base,'user',row.ref_id,Date.parse(row.updated_at))]));
 }

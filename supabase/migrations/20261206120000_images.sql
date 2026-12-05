@@ -75,6 +75,7 @@ begin
       and (private.is_team_coach(split_part(replace(split_part(name,'/',2),'.webp',''),'/',1)::uuid)
            or private.is_workspace_admin(private.team_workspace(split_part(replace(split_part(name,'/',2),'.webp',''),'/',1)::uuid))))
  ));
+
 end $$;
 
 -- 3. Version fortschreiben. Die Funktion steht außerhalb des Storage-Blocks,

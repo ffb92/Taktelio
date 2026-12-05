@@ -102,3 +102,53 @@ test('foreign origins are rejected before any work',async()=>{
   assert.equal(r.status,403);
  }finally{env.restore()}
 });
+
+test('a profile picture works without any club session',async()=>{
+ const env=environment({role:'player'});
+ try{
+  // Ohne x-workspace-id: Profilbild muss gehen, Verein und Mannschaft nicht.
+  const form=new FormData();form.append('image',new Blob([WEBP],{type:'image/webp'}),'bild.webp');
+  const upload=new Request('https://taktelio.app/api/images?scope=user&id='+OWNER,{method:'POST',headers:{origin:'https://taktelio.app',cookie:'__Host-trainer-access=access'},body:form});
+  assert.equal((await imagesApi(upload)).status,200);
+ }finally{env.restore()}
+});
+
+test('listing pictures without a club session returns the profile but no club data',async()=>{
+ const env=environment({role:'admin'});
+ try{
+  const request=new Request('https://taktelio.app/api/images?user='+OWNER+'&workspace='+OWNER+'&team='+TEAM,{headers:{cookie:'__Host-trainer-access=access'}});
+  const r=await imagesApi(request);
+  assert.equal(r.status,200);
+  const {images}=await r.json();
+  assert.match(images.user,/\/avatars\/user\//);
+  assert.equal(images.workspace,undefined,'club picture needs an active club');
+  assert.equal(images.team,undefined,'team picture needs an active club');
+ }finally{env.restore()}
+});
+
+test('the message "Bitte zuerst deinen Verein einrichten" is not triggered by profile pictures',async()=>{
+ const env=environment({role:'player'});
+ try{
+  const form=new FormData();form.append('image',new Blob([WEBP],{type:'image/webp'}),'bild.webp');
+  const upload=new Request('https://taktelio.app/api/images?scope=user&id='+OWNER,{method:'POST',headers:{origin:'https://taktelio.app',cookie:'__Host-trainer-access=access'},body:form});
+  const r=await imagesApi(upload);
+  assert.equal(r.status,200);
+  // Verein und Mannschaft ohne Vereinssitzung bleiben eine klare Fehlermeldung.
+  const teamForm=new FormData();teamForm.append('image',new Blob([WEBP],{type:'image/webp'}),'bild.webp');
+  const teamUpload=new Request('https://taktelio.app/api/images?scope=team&id='+TEAM,{method:'POST',headers:{origin:'https://taktelio.app',cookie:'__Host-trainer-access=access'},body:teamForm});
+  const denied=await imagesApi(teamUpload);
+  assert.equal(denied.status,403);
+  assert.match((await denied.json()).error,/Verein einrichten/);
+ }finally{env.restore()}
+});
+
+test('picture URLs point at Supabase storage, not at the app origin',async()=>{
+ const env=environment({role:'admin'});
+ try{
+  const r=await imagesApi(request('/api/images?user='+OWNER));
+  const {images}=await r.json();
+  assert.match(images.user,/^https:\/\/iyhyibjmfzjuypgybnno\.supabase\.co\/storage\/v1\/object\/public\/avatars\/user\//);
+  assert.equal(new URL(images.user).host,'iyhyibjmfzjuypgybnno.supabase.co');
+  assert.notEqual(new URL(images.user).host,'taktelio.app');
+ }finally{env.restore()}
+});

@@ -47,7 +47,7 @@ export default function Teams({workspaceId,teams,club,role,onReload}){
    {teams.map(team=>{const canEdit=admin||team.myRole==='coach';return <div key={team.id} className="rounded-xl border">
     <div className="flex flex-wrap items-center gap-2 px-3 py-2.5">
      {canEdit
-      ? <ImageUpload scope="team" id={team.id} label={'Bild für '+team.name} className="size-8" disabled={!!busy} fallback={<Users className="size-4"/>}/>
+      ? <ImageUpload scope="team" id={team.id} workspaceId={workspaceId} label={'Bild für '+team.name} className="size-8" disabled={!!busy} fallback={<Users className="size-4"/>}/>
       : <span className="grid size-8 shrink-0 place-items-center overflow-hidden rounded-lg bg-primary/10 text-primary"><Users className="size-4"/></span>}
      <div className="min-w-0 flex-1">
       {renaming?.id===team.id?<form className="flex gap-2" onSubmit={e=>{e.preventDefault();run('rename-'+team.id,async()=>{await apiFetch('/api/teams',{workspaceId,body:{action:'rename',id:team.id,name:renaming.name}});setRenaming(null)},'Mannschaft umbenannt.')}}>

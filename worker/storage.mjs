@@ -64,6 +64,21 @@ export async function clubApi(request){
    if(!/^[a-f0-9-]{36}$/.test(b.id||''))return dbJson({error:'Ungültige Einladung.'},400);
    await cloudQuery(ctx,'rpc/revoke_club_invitation','POST',{invite_id:b.id});return dbJson({ok:true});
   }
+  // Rollenwechsel und Entfernen prüfen die Datenbank selbst; hier wird nur die
+  // Form der Anfrage geprüft, damit die Meldung verständlich bleibt.
+  if(path==='/api/club/member'&&request.method==='POST'){
+   if(!/^[a-f0-9-]{36}$/.test(b.userId||''))return dbJson({error:'Bitte eine Person wählen.'},400);
+   if(b.action==='role'){
+    if(!['admin','trainer','player'].includes(b.role))return dbJson({error:'Bitte eine gültige Rolle wählen.'},400);
+    await cloudQuery(ctx,'rpc/set_member_role','POST',{wid:ctx.workspaceId,member:b.userId,new_role:b.role});
+    return dbJson({ok:true});
+   }
+   if(b.action==='remove'){
+    await cloudQuery(ctx,'rpc/remove_member','POST',{wid:ctx.workspaceId,member:b.userId});
+    return dbJson({ok:true});
+   }
+   return dbJson({error:'Unbekannte Aktion.'},400);
+  }
   if(!admin)return dbJson({error:'Nur Vereinsadministratoren können den Verein bearbeiten und Mitglieder einladen.'},403);
   if(path==='/api/club'&&request.method==='POST'){
    if(typeof b.name!=='string'||b.name.trim().length<2||b.name.length>100)return dbJson({error:'Vereinsname: 2 bis 100 Zeichen.'},400);

@@ -1,8 +1,23 @@
 import React,{useEffect,useState} from 'react';
 import {apiFetch} from '../lib/api.js';
+import {cachedImage,loadImages} from '../lib/avatar.js';
 import {Users,LoaderCircle} from 'lucide-react';
 import {Card} from '@/components/ui/card';
 import Teams from './Teams.jsx';
+
+// Vereinsbild im Seitenkopf. Wird geladen, sobald die Vereinssitzung steht.
+function ClubImage({workspaceId,fallback}){
+ const [image,setImage]=useState(()=>cachedImage('workspace',workspaceId));
+ useEffect(()=>{
+  loadImages({workspace:workspaceId},workspaceId).then(d=>setImage(d?.workspace||null)).catch(()=>{});
+  const sync=()=>setImage(cachedImage('workspace',workspaceId));
+  window.addEventListener('taktelio:images',sync);
+  return()=>window.removeEventListener('taktelio:images',sync);
+ },[workspaceId]);
+ return <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-primary/10 text-primary">
+  {image?<img src={image} alt="" width="56" height="56" className="size-14 object-cover"/>:fallback}
+ </span>;
+}
 
 export default function TeamsPage({workspaceId}){
  const [club,setClub]=useState(null),[teams,setTeams]=useState([]),[message,setMessage]=useState(''),[ready,setReady]=useState(false);
@@ -21,7 +36,7 @@ export default function TeamsPage({workspaceId}){
  return <section className="space-y-5">
   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
    <div className="flex items-center gap-4">
-    <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary"><Users className="size-6"/></span>
+    <ClubImage workspaceId={workspaceId} fallback={<Users className="size-6"/>}/>
     <div className="min-w-0">
      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Verein</p>
      <h2 className="text-2xl font-semibold tracking-tight">Mannschaften</h2>

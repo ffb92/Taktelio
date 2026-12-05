@@ -1,5 +1,6 @@
 import {cloudContext,cloudQuery,upstreamDetail} from './storage.mjs';
 import {isUuid,isoInstant,validEventInput,validResponse} from '../shared/events.mjs';
+import {userImageUrls} from './images.mjs';
 
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
 const sameOrigin=request=>request.headers.get('origin')===new URL(request.url).origin;
@@ -63,6 +64,8 @@ async function load(ctx,options){
   responseRows(ctx,rows.map(r=>r.id)),
   ownPlanTitles(ctx,rows.map(r=>r.training_plan_id)),
  ]);
+ // Bilder in einer Abfrage für alle Personen, nicht je Roster-Zeile.
+ const images=await userImageUrls(ctx,(roster||[]).map(person=>person.user_id)).catch(()=>({}));
  const teamName=new Map(teams.map(t=>[t.id,t.name]));
  const byTeam=new Map(),names=new Map();
  for(const person of roster||[]){
@@ -98,7 +101,7 @@ async function load(ctx,options){
    myTeamRole:rosterRole?rosterRole.team_role:null,
    myResponse:mine?{status:mine.status,note:mine.note,updatedAt:mine.updated_at}:null,
    summary,
-   roster:group.map(person=>({userId:person.user_id,name:person.name,teamRole:person.team_role,phone:person.phone||null,deleted:!!person.deleted})),
+   roster:group.map(person=>({userId:person.user_id,name:person.name,teamRole:person.team_role,phone:person.phone||null,image:images[person.user_id]||null,deleted:!!person.deleted})),
    responses:answered
     .map(r=>({userId:r.user_id,name:names.get(row.team_id+':'+r.user_id)||'Mitglied',status:r.status,note:r.note,updatedAt:r.updated_at}))
     .sort((a,b)=>a.name.localeCompare(b.name,'de')),

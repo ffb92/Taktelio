@@ -22,6 +22,10 @@ export function startSession(){
     const query=new URLSearchParams(location.search),hash=new URLSearchParams(location.hash.slice(1));
     const invite=query.get('invite');
     if(invite&&/^[a-f0-9-]{72}$/.test(invite))storage.set('trainer-club-invite',invite,true);
+    // Die Einladung muss auch einen Seitenaufruf ohne ?invite= überleben:
+    // Nach der E-Mail-Bestätigung führt der Link zurück, ohne den Parameter.
+    const storedInvite=storage.get('trainer-club-invite',true);
+    const activeInvite=invite&&/^[a-f0-9-]{72}$/.test(invite)?invite:(storedInvite&&/^[a-f0-9-]{72}$/.test(storedInvite)?storedInvite:null);
     query.delete('invite');
     const recovery=hash.get('type')==='recovery'||query.get('flow')==='reset';
     // Strip tokens before any network operation; never persist them in browser storage.
@@ -32,7 +36,7 @@ export function startSession(){
       if(hash.has('access_token')){const callback=await apiFetch('/api/auth/callback',{body:{access_token:hash.get('access_token'),refresh_token:hash.get('refresh_token'),type:hash.get('type')}});if(callback.recovery){history.replaceState(null,'','/?flow=reset');return {user:null,recovery:true}}}
       if(recovery){await apiFetch('/api/auth/recovery-status');return {user:null,recovery:true}}
       else if(!hash.has('access_token'))try{await apiFetch('/api/auth/refresh',{body:{}})}catch(error){if(error.status!==401)throw error}
-      const {user}=await apiFetch('/api/auth/me');return {user,recovery};
+      const {user}=await apiFetch('/api/auth/me');return {user,recovery,invite:user?activeInvite:null};
     }catch(error){return {user:null,recovery:false,error:error.status===401?'':error.message}}
   })();
   return startup;

@@ -1,5 +1,6 @@
-import React from 'react';
+import React,{useEffect,useState} from 'react';
 import {CalendarDays,ClipboardList,ChevronsUpDown,Megaphone,Search,Users,UserRound,Building2,LogOut} from 'lucide-react';
+import {cachedImage,loadImages} from '@/lib/avatar.js';
 import {cn} from '@/lib/utils';
 import {DropdownMenu,DropdownMenuContent,DropdownMenuItem,DropdownMenuLabel,DropdownMenuSeparator,DropdownMenuTrigger} from '@/components/ui/dropdown-menu';
 
@@ -33,6 +34,16 @@ export default function AppShell({page,onNavigate,onLogout,role='trainer',user,w
   const club=workspaces.find(w=>w.id===workspaceId);
   const profile=user?.profile||{};
   const fullName=profile.displayName||[profile.firstName,profile.lastName].filter(Boolean).join(' ')||user?.email||'Trainer';
+  // Bild für Person und Verein aus dem Speicher, nicht lokal auf dem Gerät.
+  const [avatar,setAvatar]=useState(()=>cachedImage('user',user?.id));
+  const [clubImage,setClubImage]=useState(()=>cachedImage('workspace',workspaceId));
+  useEffect(()=>{
+    if(user?.id)loadImages({user:user.id,workspace:workspaceId},workspaceId);
+    const sync=()=>{setAvatar(cachedImage('user',user?.id));setClubImage(cachedImage('workspace',workspaceId))};
+    sync();
+    window.addEventListener('taktelio:images',sync);
+    return()=>window.removeEventListener('taktelio:images',sync);
+  },[user?.id,workspaceId]);
   const items=NAV_ITEMS.filter(item=>!item.coachOnly||role!=='player');
   const columns=items.length>=4?'grid-cols-4':items.length===3?'grid-cols-3':items.length===2?'grid-cols-2':'grid-cols-1';
   const accountActive=ACCOUNT_PAGES.includes(page);
@@ -45,7 +56,9 @@ export default function AppShell({page,onNavigate,onLogout,role='trainer',user,w
 
       <div className="hidden px-3 lg:block">
         <div className="flex items-center gap-3 rounded-xl border border-sidebar-border bg-sidebar-accent/50 px-3 py-3">
-          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><Users className="size-4"/></span>
+          <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-lg bg-primary/10 text-primary">
+            {clubImage?<img src={clubImage} alt="" width="36" height="36" className="size-9 object-cover"/>:<Users className="size-4"/>}
+          </span>
           <div className="min-w-0">
             <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Verein</p>
             <p className="truncate text-sm font-semibold leading-tight">{club?.name||'Noch kein Verein'}</p>
@@ -70,7 +83,7 @@ export default function AppShell({page,onNavigate,onLogout,role='trainer',user,w
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <button type="button" aria-label="Konto-Menü" aria-current={accountActive?'page':undefined} className={cn('fixed right-2 top-1 z-40 grid size-12 place-items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 lg:static lg:mt-auto lg:flex lg:size-auto lg:w-full lg:items-center lg:justify-start lg:gap-3 lg:rounded-none lg:border-t lg:border-sidebar-border lg:px-4 lg:py-4',accountActive?'lg:bg-sidebar-accent':'lg:hover:bg-sidebar-accent/60')}>
-            <span className={cn('grid size-9 shrink-0 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground shadow-sm transition-shadow',accountActive&&'ring-2 ring-brand-lime/70 ring-offset-2 ring-offset-background lg:ring-0 lg:ring-offset-0')}>{initials(fullName)}</span>
+            <span className={cn('grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-primary text-xs font-bold text-primary-foreground shadow-sm transition-shadow',accountActive&&'ring-2 ring-brand-lime/70 ring-offset-2 ring-offset-background lg:ring-0 lg:ring-offset-0')}>{avatar?<img src={avatar} alt="" width="36" height="36" className="size-9 object-cover"/>:initials(fullName)}</span>
             <span className="hidden min-w-0 flex-1 text-left lg:block">
               <span className="block truncate text-sm font-semibold leading-tight">{fullName}</span>
               <span className="block truncate text-xs font-normal text-muted-foreground">{user?.email}</span>
@@ -98,10 +111,16 @@ export default function AppShell({page,onNavigate,onLogout,role='trainer',user,w
     <div className="flex min-w-0 flex-1 flex-col">
       <header className={cn('print-hidden sticky top-0 z-30 flex items-center gap-3 border-b border-border/80 bg-background/85 backdrop-blur-md',navigation?'h-14 px-4 lg:h-16 lg:px-8':'h-16 px-4 sm:px-6')}>
         {navigation?<>
-          <div className="lg:hidden"><Brand/></div>
-          <div className="hidden min-w-0 lg:block">
-            <p className="truncate text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">{club?.name||'Taktelio'}</p>
-            <h1 className="truncate text-lg font-semibold tracking-tight">{PAGE_TITLES[page]||'Taktelio'}</h1>
+          <div className="flex min-w-0 items-center gap-2.5 lg:hidden">
+            {clubImage&&<img src={clubImage} alt="" width="32" height="32" className="size-8 shrink-0 rounded-lg object-cover"/>}
+            <Brand/>
+          </div>
+          <div className="hidden min-w-0 items-center gap-3 lg:flex">
+            {clubImage&&<img src={clubImage} alt="" width="40" height="40" className="size-10 shrink-0 rounded-xl object-cover"/>}
+            <div className="min-w-0">
+              <p className="truncate text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">{club?.name||'Taktelio'}</p>
+              <h1 className="truncate text-lg font-semibold tracking-tight">{PAGE_TITLES[page]||'Taktelio'}</h1>
+            </div>
           </div>
         </>:<Brand/>}
       </header>

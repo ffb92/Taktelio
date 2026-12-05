@@ -37,6 +37,8 @@ Anonyme Kennungen eintragen, keine echten Namen ins Protokoll.
 
 Zusätzlich: ein Administratorkonto des Testvereins, um Trainer A und B den Mannschaften zuzuordnen. **Ohne Zuordnung kann ein Trainer nach P3 keine Termine anlegen.**
 
+**Nur volljährige Testpersonen.** Nach [E1](produktfragen.md) gibt es im Pilot keinen Elternzugang. Jugendmannschaften mit Einwilligungsbedarf sind nicht Testgegenstand; für die Testkonten werden ausschließlich volljährige Personen verwendet.
+
 ### Geräte
 
 | Gerät | Zweck |
@@ -81,6 +83,22 @@ Jede Zeile ergibt eine Protokollzeile. Soll/Ist mit Beleg notieren.
 | M16 | S-1 öffnet dasselbe Spiel | Kein Hinweis auf einen Plan | | |
 | M17 | Trainer A löscht die Einheit, öffnet den Termin erneut | Termin besteht, kein Planbezug mehr | | |
 | M18 | Angemeldeter Trainer beobachtet einen fremden persönlichen Trainingsplan | Nicht sichtbar | | |
+
+### Profil und Konto (Stand 5. Dezember 2026)
+
+| Nr. | Schritt | Erwartung | Status | Beleg |
+| --- | --- | --- | --- | --- |
+| P1 | S-1 hinterlegt Telefonnummer, Sichtbarkeit „Nur Trainer“ | Telefon erscheint in der Anwesenheitsliste für Trainer A, aber nicht bei S-2 | | |
+| P2 | S-1 stellt Sichtbarkeit auf „Alle Vereinsmitglieder“ | S-2 sieht die Nummer nach erneutem Laden | | |
+| P3 | S-2 ohne Telefonnummer öffnet die Anwesenheit | Kein leerer Telefonlink, nur der Name | | |
+| P4 | Trainer A setzt ein Profilbild | Bild erscheint im Konto-Menü und im Profil; nach Reload noch da | | |
+| P5 | S-2 setzt ebenfalls ein Bild, S-1 lädt neu | Jeder sieht das Bild der anderen Person, nicht nur sein eigenes | | |
+| P6 | Inhaber setzt Vereinsbild, Trainer A setzt Mannschaftsbild | Bild in der Vereins- und Mannschaftsansicht sichtbar | | |
+| P7 | S-1 versucht ein Vereinsbild zu ändern | Keine Möglichkeit bzw. Server lehnt ab | | |
+| P8 | Inhaber versucht „Konto löschen“ | Hinweis auf Vereinsübergabe, kein Löschknopf | | |
+| P9 | Inhaber übergibt unter „Verein“ an Administrator | Danach Inhaber->Trainer, Übergabekarte fehlt künftig | | |
+| P10 | Ehemaliger Inhaber löscht sein Konto | Abmeldung, Name/Telefon weg, Anwesenheit zeigt „Gelöschtes Mitglied“ | | |
+| P11 | Anderes Konto öffnet ein Spiel des gelöschten Kontos | Termin und alte Antwort bestehen, kein Name und keine Kontaktdaten | | |
 
 ## 4. Praxistest am Platz (D7)
 
@@ -164,6 +182,9 @@ Jeder Punkt braucht einen Beleg oder einen ausdrücklich offenen Befund.
 | Nutzerinformationen | Wo erklärt die App Datenschutz, Kontolöschung, Datenaufbewahrung | |
 | Fehlermeldungen ohne Geheimnisse | Testfehler erzeugen, Meldung auf Passwörter und Tokens prüfen | |
 | Kontolöschung | Zuständige Stelle, Ablauf und auffindbare Information | |
+| Kontolöschung im Profil | Aktion vorhanden, Inhaber-Sperre erklärt, Sitzung endet | |
+| Vereinsübertragung | Inhaber übergibt an Vereinsmitglied, danach Trainerrolle | |
+| Volljährige Testpersonen | Keine Konten für Minderjährige (siehe Produktfragen E1) | |
 
 ## 7. Protokollvorlage je Prüfung
 
@@ -208,6 +229,7 @@ Bleibt einer dieser Punkte offen, ist die Pilotentscheidung negativ oder aufschi
 | Trainer den Mannschaften zuordnen | Administrator im Testverein |
 | Testverein und Konten anlegen | Betreiber |
 | Kontrastbefund K1 entscheiden (Rahmenfarbe Formularfelder) | Design |
+| Profilmigrationen auf Produktion | erledigt am 5. Dezember 2026 |
 
 ## Gesamtstatus
 

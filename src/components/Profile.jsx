@@ -1,5 +1,6 @@
-import React,{useState} from 'react';
+import React,{useEffect,useState} from 'react';
 import {apiFetch} from '../lib/api.js';
+import ImageUpload from './ImageUpload.jsx';
 import {UserRound,LockKeyhole,ShieldCheck,Building2,LoaderCircle,Eye,Trash2} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {Card} from '@/components/ui/card';
@@ -19,11 +20,15 @@ export default function Profile({user,workspaceId,workspaces,onSwitch,onUserUpda
  const [profile,setProfile]=useState(()=>({firstName:'',lastName:'',displayName:'',team:'',qualification:'',phone:'',...user.profile}));
  const [visibility,setVisibility]=useState(()=>({phone:'coaches',...user.visibility}));
  const [ownedClubs,setOwnedClubs]=useState(null);
+ const [teams,setTeams]=useState([]);
  const profileInput=(key,value)=>setProfile(old=>({...old,[key]:value}));
  const role=workspaces.find(w=>w.id===workspaceId)?.role;
  const displayName=profile.displayName||[profile.firstName,profile.lastName].filter(Boolean).join(' ')||user.email;
  const initials=(()=>{const parts=displayName.trim().split(/\s+/).filter(Boolean);return ((parts[0]?.[0]||'')+(parts.length>1?parts[parts.length-1][0]:'')).toUpperCase()||'T'})();
  async function run(action){setBusy(true);setMessage('');try{await action()}catch(error){setMessage(error.message)}finally{setBusy(false)}}
+ // Mannschaften der Person kommen aus der echten Zuordnung, nicht aus dem
+ // Profiltext. Wer selbst eine Mannschaft angelegt hat, ist dort Trainer.
+ useEffect(()=>{const controller=new AbortController();apiFetch('/api/teams',{workspaceId,signal:controller.signal}).then(d=>setTeams((d.teams||[]).filter(t=>t.myRole))).catch(()=>{});return()=>controller.abort()},[workspaceId]);
  async function loadDeletion(){
   setMessage('');setOwnedClubs(null);
   try{const d=await apiFetch('/api/account/status',{body:{}});setOwnedClubs(d.status.ownedClubs||[])}
@@ -38,7 +43,7 @@ export default function Profile({user,workspaceId,workspaces,onSwitch,onUserUpda
  return <section className="space-y-5">
   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
    <div className="flex items-center gap-4">
-    <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-primary text-lg font-bold text-primary-foreground">{initials}</span>
+    <ImageUpload scope="user" id={user.id} shape="circle" className="size-14" fallback={<span className="text-lg font-bold">{initials}</span>} disabled={busy}/>
     <div className="min-w-0">
      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Konto</p>
      <h2 className="text-2xl font-semibold tracking-tight">{displayName}</h2>
@@ -61,8 +66,7 @@ export default function Profile({user,workspaceId,workspaces,onSwitch,onUserUpda
       <Field label="Telefon (optional)" htmlFor="profile-phone" hint="Hilft deinem Trainer, dich am Spieltag zu erreichen."><Input id="profile-phone" type="tel" autoComplete="tel" maxLength={40} placeholder="Zum Beispiel +49 170 1234567" value={profile.phone} onChange={e=>profileInput('phone',e.target.value)}/></Field>
       <Field label="Trainerqualifikation (optional)" htmlFor="profile-qualification"><Input id="profile-qualification" maxLength={100} placeholder="Zum Beispiel Kindertrainer-Zertifikat oder C-Lizenz" value={profile.qualification} onChange={e=>profileInput('qualification',e.target.value)}/></Field>
       <div className="sm:col-span-2"><Field label="Wer sieht deine Telefonnummer?" htmlFor="profile-phone-visibility" hint="Trainer und Administratoren sehen sie immer. „Vereinsmitglieder“ zeigt sie zusätzlich deinen Mitspielerinnen und Mitspielern."><NativeSelect id="profile-phone-visibility" value={visibility.phone} onChange={e=>setVisibility(old=>({...old,phone:e.target.value}))}><option value="coaches">Nur Trainer und Administratoren</option><option value="clubs">Alle Vereinsmitglieder</option></NativeSelect></Field></div>
-      <Field label="Betreute Mannschaft(en) (optional)" htmlFor="profile-team"><Input id="profile-team" maxLength={100} placeholder="Zum Beispiel U13 und 2. Herren" value={profile.team} onChange={e=>profileInput('team',e.target.value)}/></Field>
-      <p className="text-xs leading-relaxed text-muted-foreground sm:col-span-2">Mannschaft und Qualifikation sind persönliche Profilangaben. Sie ändern keine Vereinsrechte und werden nicht auf Einladungsseiten angezeigt.</p>
+      <p className="text-xs leading-relaxed text-muted-foreground sm:col-span-2">Qualifikation ist eine persönliche Angabe; sie ändert keine Vereinsrechte und wird nicht auf Einladungsseiten angezeigt.</p>
      </div>
      <div className="border-t px-5 py-4"><Button className="min-h-10" disabled={busy}>{busy&&<LoaderCircle className="animate-spin"/>}Profil speichern</Button></div>
     </form>
@@ -74,7 +78,10 @@ export default function Profile({user,workspaceId,workspaces,onSwitch,onUserUpda
      <div className="space-y-3 px-5 py-5 text-sm">
       <div className="rounded-xl border px-3 py-2.5"><p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">In der Mannschaft</p><p className="mt-1 font-medium">{displayName}</p><p className="text-xs text-muted-foreground">{profile.phone&&visibility.phone==='clubs'?`Telefon ${profile.phone} sichtbar`:'Telefon nicht sichtbar'}</p></div>
       <div className="rounded-xl border px-3 py-2.5"><p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Trainer und Administratoren</p><p className="mt-1 font-medium">{displayName}</p><p className="text-xs text-muted-foreground">{profile.phone?`Telefon ${profile.phone} sichtbar`:'Keine Telefonnummer hinterlegt'}</p></div>
-      <p className="text-xs leading-relaxed text-muted-foreground">Mitspieler sehen nur deinen Namen. Deine E-Mail-Adresse zeigt die App nur Trainern und Administratoren.</p>
+      <div className="flex items-start justify-between gap-3 rounded-xl border px-3 py-2.5">
+       <span className="min-w-0"><span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Meine Mannschaften</span><span className="mt-1 block font-medium">{teams.length?teams.map(t=>t.name).join(' · '):'Noch keiner Mannschaft zugeordnet'}</span></span>
+      </div>
+      <p className="text-xs leading-relaxed text-muted-foreground">Mitspieler sehen nur deinen Namen. Deine E-Mail-Adresse zeigt die App nur Trainern und Administratoren. Die Mannschaftszuordnung pflegt dein Trainer unter „Mannschaft“; das Profilbild bleibt auf diesem Gerät.</p>
      </div>
     </Card>
 

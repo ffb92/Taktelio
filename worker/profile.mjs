@@ -1,7 +1,13 @@
 // Persönliches Profil. Die Feldliste ist die einzige Quelle für Speichern,
 // Lesen und Sichtbarkeit. Neue Felder gehören hier eingetragen, sonst tauchen
 // sie weder in der Oberfläche noch in der Datenbank auf.
-export const profileFields={firstName:80,lastName:80,displayName:80,team:100,qualification:100,phone:40};
+//
+// 'team' wird nicht mehr gespeichert: Die Mannschaft kommt aus der echten
+// Zuordnung in team_members. Beim Lesen wird der alte Wert noch geliefert, beim
+// Speichern fällt er weg, damit er nicht dauerhaft einer echten Zuordnung
+// widerspricht.
+export const profileFields={firstName:80,lastName:80,displayName:80,qualification:100,phone:40};
+export const legacyProfileFields={team:100};
 
 // Sichtbarkeit je Feld für die eigene Mannschaft. 'clubs' bedeutet alle
 // Vereinsmitglieder, 'coaches' nur Trainer und Administratoren. Name und
@@ -23,7 +29,8 @@ export function readVisibility(metadata){
 
 export function readProfile(metadata){
  const source=metadata?.taktelio_profile;
- return Object.fromEntries(Object.entries(profileFields).map(([key,max])=>[key,typeof source?.[key]==='string'?source[key].trim().slice(0,max):'']));
+ // Alte Werte, die nicht mehr angezeigt oder geschrieben werden, bleiben lesbar.
+ return Object.fromEntries(Object.entries({...legacyProfileFields,...profileFields}).map(([key,max])=>[key,typeof source?.[key]==='string'?source[key].trim().slice(0,max):'']));
 }
 
 export function validateProfile(input){

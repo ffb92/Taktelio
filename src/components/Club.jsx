@@ -1,6 +1,7 @@
 import React,{useEffect,useState} from 'react';
 import {apiFetch} from '../lib/api.js';
-import {Building2,Users,ShieldCheck,Mail,Link2,Copy,LoaderCircle,UserCheck} from 'lucide-react';
+import ImageUpload from './ImageUpload.jsx';
+import {Building2,Users,ShieldCheck,Mail,Link2,Copy,LoaderCircle,UserCheck,UserMinus} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {Card} from '@/components/ui/card';
 import {Input} from '@/components/ui/input';
@@ -15,9 +16,10 @@ function Field({label,htmlFor,children,hint}){
  return <div className="space-y-1.5"><Label htmlFor={htmlFor}>{label}</Label>{children}{hint&&<p className="text-xs leading-relaxed text-muted-foreground">{hint}</p>}</div>;
 }
 
-export default function Club({workspaceId,onRename}){
+export default function Club({workspaceId,onRename,user}){
  const [club,setClub]=useState(null),[name,setName]=useState(''),[email,setEmail]=useState(''),[message,setMessage]=useState(''),[link,setLink]=useState(''),[busy,setBusy]=useState(false),[teams,setTeams]=useState([]),[inviteRole,setInviteRole]=useState('trainer'),[inviteTeam,setInviteTeam]=useState('');
  const [transferTo,setTransferTo]=useState('');
+ const [memberBusy,setMemberBusy]=useState('');
  const owner=club?.role==='owner';
  const admin=club&&['owner','admin'].includes(club.role);
  const request=(path,body)=>apiFetch(path,{workspaceId,body});
@@ -25,13 +27,25 @@ export default function Club({workspaceId,onRename}){
  async function reload(){const d=await request('/api/club');applyClub(d)}
  useEffect(()=>{const controller=new AbortController();apiFetch('/api/club',{workspaceId,signal:controller.signal}).then(applyClub).catch(e=>{if(e.name!=='AbortError')setMessage(e.message)});apiFetch('/api/teams',{workspaceId,signal:controller.signal}).then(d=>setTeams(d.teams||[])).catch(e=>{if(e.name!=='AbortError')setMessage(e.message)});return()=>controller.abort()},[workspaceId]);
  async function run(action){setBusy(true);setMessage('');try{await action()}catch(error){setMessage(error.message)}finally{setBusy(false)}}
+ async function changeRole(member,role){
+  setMemberBusy(member.user_id);setMessage('');
+  try{await request('/api/club/member',{action:'role',userId:member.user_id,role});await reload();setMessage('Rolle geändert.')}
+  catch(error){setMessage(error.message)}finally{setMemberBusy('')}
+ }
+ async function removeMember(member){
+  setMemberBusy(member.user_id);setMessage('');
+  try{await request('/api/club/member',{action:'remove',userId:member.user_id});await reload();setMessage('Person aus dem Verein entfernt.')}
+  catch(error){setMessage(error.message)}finally{setMemberBusy('')}
+ }
 
  if(!club)return <Card className="items-center py-16"><p className="flex items-center gap-3 text-sm text-muted-foreground" role="status"><LoaderCircle className="size-4 animate-spin"/>Vereinsdaten werden geladen …</p></Card>;
 
  return <section className="space-y-5">
   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
    <div className="flex items-center gap-4">
-    <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary"><Building2 className="size-6"/></span>
+    {admin
+     ? <ImageUpload scope="workspace" id={club.id} workspaceId={workspaceId} label="Vereinsbild" className="size-14" disabled={busy} fallback={<Building2 className="size-6"/>}/>
+     : <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-primary/10 text-primary"><Building2 className="size-6"/></span>}
     <div className="min-w-0">
      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Verein</p>
      <h2 className="truncate text-2xl font-semibold tracking-tight">{club.name}</h2>
@@ -50,11 +64,47 @@ export default function Club({workspaceId,onRename}){
     <Separator/>
     <div className="px-5 py-5">
      <h3 className="flex items-center gap-2 text-sm font-semibold"><Users className="size-4 text-primary"/>Mitglieder</h3>
+     <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Rollen lassen sich hier ändern. Entfernen löst nur die Vereins- und Mannschaftszugehörigkeit, keine Termine oder Pläne.</p>
      <div className="mt-3 divide-y rounded-xl border">
-      {club.members.map(m=><div className="flex items-center justify-between gap-3 px-3 py-2.5" key={m.user_id}><span className="truncate text-sm">{m.email}</span><Badge variant="secondary" className="shrink-0">{roles[m.role]||m.role}</Badge></div>)}
+      {club.members.map(m=>{
+       const self=m.user_id===user?.id,ownerRow=m.role==='owner';
+       const busyRow=memberBusy===m.user_id;
+       return <div className="px-3 py-2.5" key={m.user_id}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+         <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm">{m.email}{self?' (du)':''}</span>
+          {m.teams?.length>0&&<span className="block truncate text-xs text-muted-foreground">{m.teams.join(' · ')}</span>}
+         </span>
+         <div className="flex shrink-0 items-center gap-1.5">
+          {ownerRow?<Badge variant="secondary">{roles.owner}</Badge>:m.role==='owner'?null:<NativeSelect aria-label={`Rolle von ${m.email}`} className="h-8 w-auto" value={m.role} disabled={busyRow||self} onChange={e=>changeRole(m,e.target.value)}>
+           <option value="admin">Administrator</option>
+           <option value="trainer">Trainer</option>
+           <option value="player">Spieler</option>
+          </NativeSelect>}
+          {!ownerRow&&!self&&<Button type="button" variant="ghost" size="xs" className="text-destructive hover:text-destructive" disabled={busyRow} onClick={()=>{if(confirm(`${m.email} aus dem Verein entfernen? Mannschaftszugehörigkeit wird gelöst; Termine und Pläne bleiben.`))removeMember(m)}} aria-label={`${m.email} entfernen`}>{busyRow?<LoaderCircle className="animate-spin"/>:<UserMinus/>}</Button>}
+         </div>
+        </div>
+       </div>;
+      })}
      </div>
     </div>
    </>}
+
+   {admin&&(()=>{
+    // Trainer ohne Mannschaft sehen keine Termine und keine Teilnehmernamen.
+    // Der Hinweis nennt sie, bevor jemand vergeblich sucht.
+    const unassigned=club.members.filter(m=>m.role==='trainer'&&!(m.teams?.length));
+    if(!unassigned.length)return null;
+    return <>
+     <Separator/>
+     <div className="px-5 py-4">
+      <div role="status" className="rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-sm leading-relaxed">
+       <p className="font-medium">Trainer ohne Mannschaftszuordnung</p>
+       <p className="mt-0.5 text-xs text-muted-foreground">{unassigned.map(m=>m.email).join(', ')} {unassigned.length===1?'sieht':'sehen'} keine Termine, bis eine Mannschaft zugeordnet ist. Zuordnen unter „Mannschaft“ beim jeweiligen Team mit der Rolle „Trainer“.</p>
+      </div>
+     </div>
+    </>;
+   })()}
 
    {owner&&club.members.some(m=>m.role!=='owner')&&<>
     <Separator/>

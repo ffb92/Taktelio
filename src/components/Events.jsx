@@ -1,5 +1,6 @@
 import React,{useCallback,useEffect,useMemo,useState} from 'react';
 import {apiFetch} from '../lib/api.js';
+import {loadImages} from '../lib/avatar.js';
 import {Button} from '@/components/ui/button';
 import {Card} from '@/components/ui/card';
 import {Badge} from '@/components/ui/badge';
@@ -121,6 +122,10 @@ function EventForm({workspaceId,teams,event,plans,onSaved,onClose}){
 
 function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onClose}){
  const [note,setNote]=useState(event.myResponse?.note||''),[busy,setBusy]=useState(''),[message,setMessage]=useState('');
+ const [teamImage,setTeamImage]=useState(null);
+ useEffect(()=>{
+  loadImages({team:event.teamId},workspaceId).then(d=>setTeamImage(d?.team||null)).catch(()=>{});
+ },[event.teamId,workspaceId]);
  async function respond(status){
   setBusy(status);setMessage('');
   try{await apiFetch('/api/events/respond',{workspaceId,body:{eventId:event.id,status,note}});onChanged()}
@@ -144,6 +149,7 @@ function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onClose}){
    <DialogHeader>
     <div className="flex flex-wrap items-center gap-2 pr-8">
      <Badge variant="secondary">{EVENT_KIND_LABELS[event.kind]}</Badge>
+     {teamImage&&<img src={teamImage} alt="" width="20" height="20" className="size-5 shrink-0 rounded object-cover"/>}
      <Badge variant="outline"><Users className="size-3"/>{event.teamName}</Badge>
      {event.cancelledAt&&<Badge variant="destructive">Abgesagt</Badge>}
     </div>
@@ -179,7 +185,10 @@ function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onClose}){
     </div>
     <div className="mt-2 divide-y rounded-xl border">
      {people.map(person=><div key={person.userId} className="flex items-center justify-between gap-3 px-3 py-2.5">
-      <span className="min-w-0 truncate text-sm">{person.name}{person.userId===event.myUserId?' (du)':''}{person.phone&&<a href={'tel:'+person.phone.replace(/[^+0-9]/g,'')} className="ml-2 text-xs font-normal text-muted-foreground underline-offset-2 hover:underline">{person.phone}</a>}</span>
+      <span className="flex min-w-0 items-center gap-2">
+       {person.image&&<img src={person.image} alt="" width="24" height="24" className="size-6 shrink-0 rounded-full object-cover"/>}
+       <span className="min-w-0 truncate text-sm">{person.name}{person.userId===event.myUserId?' (du)':''}{person.phone&&<a href={'tel:'+person.phone.replace(/[^+0-9]/g,'')} className="ml-2 text-xs font-normal text-muted-foreground underline-offset-2 hover:underline">{person.phone}</a>}</span>
+      </span>
       <Badge variant={person.status==='accepted'?'default':person.status==='declined'?'destructive':'secondary'}>{person.deleted?'Gelöscht':person.status?RESPONSE_LABELS[person.status]:'Offen'}</Badge>
      </div>)}
      {!people.length&&<p className="px-3 py-3 text-sm text-muted-foreground">Noch keine Personen in dieser Mannschaft.</p>}

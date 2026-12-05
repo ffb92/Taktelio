@@ -1,0 +1,275 @@
+<title>Profil, Verein und Mannschaft</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: einspaltiger Lesefluss mit technischer Figur, Tabellen und Befundliste */
+:root{
+  --bg:#f6f8f9; --surface:#ffffff; --surface-2:#eef2f4;
+  --fg:#151a20; --muted:#5c6672; --line:#d5dce2; --line-strong:#b9c3cc;
+  --accent:#0d6b66; --accent-soft:#e2f0ee;
+  --warn:#8a5200; --warn-bg:#fcf2e0; --warn-line:#e9cf9e;
+  --risk:#a03a31; --risk-bg:#fbeceb; --risk-line:#e8c3bf;
+  --ok:#2f6b3a; --ok-bg:#eaf4ec; --ok-line:#bcd9c3;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1216; --surface:#161c22; --surface-2:#1c242c;
+    --fg:#e7ecf1; --muted:#9ba6b3; --line:#2b343e; --line-strong:#3b4652;
+    --accent:#5cc4bd; --accent-soft:#123230;
+    --warn:#eab25f; --warn-bg:#2a2011; --warn-line:#4a3a1e;
+    --risk:#f08c82; --risk-bg:#2c1715; --risk-line:#4a2825;
+    --ok:#7fc48e; --ok-bg:#14251a; --ok-line:#2a4132;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1216; --surface:#161c22; --surface-2:#1c242c;
+  --fg:#e7ecf1; --muted:#9ba6b3; --line:#2b343e; --line-strong:#3b4652;
+  --accent:#5cc4bd; --accent-soft:#123230;
+  --warn:#eab25f; --warn-bg:#2a2011; --warn-line:#4a3a1e;
+  --risk:#f08c82; --risk-bg:#2c1715; --risk-line:#4a2825;
+  --ok:#7fc48e; --ok-bg:#14251a; --ok-line:#2a4132;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font-family:var(--sans); font-size:16px; line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 4rem;
+}
+.page{max-width:860px;margin:0 auto}
+header.top{padding-block:2.5rem 1.5rem;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin:0}
+h1{font-size:clamp(1.9rem,5vw,2.6rem);line-height:1.1;letter-spacing:-.02em;margin:.5rem 0 .75rem;text-wrap:balance;font-weight:600}
+.lede{margin:0;max-width:60ch;color:var(--muted);font-size:1rem}
+.legend{display:flex;flex-wrap:wrap;gap:1.25rem;margin-top:1.25rem;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:.5rem}
+.legend i{display:inline-block;width:26px;height:0;border-top:2px solid var(--accent)}
+.legend i.dash{border-top-style:dashed;border-top-color:var(--line-strong)}
+h2{font-size:1.2rem;letter-spacing:-.01em;margin:2.75rem 0 .5rem;font-weight:600}
+h2 .num{font-family:var(--mono);font-size:.8em;font-weight:500;color:var(--accent);margin-right:.55rem}
+p{margin:0 0 .9rem;max-width:66ch}
+.sub{color:var(--muted);font-size:.94rem}
+code{font-family:var(--mono);font-size:.86em;background:var(--surface-2);padding:.1em .36em;border-radius:4px;color:var(--fg)}
+.figure{margin:1.5rem 0 0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.1rem .75rem .6rem}
+.diagram{overflow-x:auto}
+.diagram svg{display:block;min-width:780px;width:100%;height:auto}
+figcaption{font-size:.83rem;color:var(--muted);padding:.65rem .5rem 0;border-top:1px solid var(--line);margin-top:.6rem}
+/* SVG */
+.n-box{fill:var(--surface);stroke:var(--line-strong);stroke-width:1.2}
+.n-box.accent{stroke:var(--accent);fill:var(--accent-soft)}
+.n-title{font-family:var(--mono);font-size:10px;letter-spacing:.14em;fill:var(--accent);text-transform:uppercase}
+.n-sub{font-family:var(--mono);font-size:12.5px;font-weight:600;fill:var(--fg)}
+.n-line{font-family:var(--sans);font-size:11px;fill:var(--muted)}
+.e-line{stroke:var(--accent);stroke-width:1.6;fill:none}
+.e-line.dash{stroke:var(--line-strong);stroke-dasharray:4 4}
+.e-label{font-family:var(--mono);font-size:10px;fill:var(--muted);letter-spacing:.02em}
+.e-label.on-accent{fill:var(--accent)}
+.diagram text{dominant-baseline:auto}
+table{width:100%;border-collapse:collapse;margin:1.25rem 0 0;font-size:.9rem}
+th,td{text-align:left;padding:.62rem .7rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500;border-bottom-color:var(--line-strong)}
+tbody tr:last-child td{border-bottom:none}
+td .mono{font-family:var(--mono);font-size:.86em}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0 .25rem}
+.grid{display:grid;gap:.85rem;margin-top:1.25rem}
+@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.95rem 1rem}
+.card h3{margin:0 0 .35rem;font-size:.94rem;font-weight:600}
+.card p{margin:0;font-size:.87rem;color:var(--muted)}
+.card.ok{border-left:3px solid var(--ok)}
+.findings{list-style:none;padding:0;margin:1.25rem 0 0;display:grid;gap:.75rem}
+.finding{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1rem 1.1rem}
+.finding .head{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-bottom:.4rem}
+.finding h3{margin:0;font-size:1rem;font-weight:600;flex:1 1 16rem;min-width:0}
+.chip{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:.16rem .5rem;border-radius:999px;border:1px solid;white-space:nowrap}
+.chip.high{color:var(--risk);background:var(--risk-bg);border-color:var(--risk-line)}
+.chip.mid{color:var(--warn);background:var(--warn-bg);border-color:var(--warn-line)}
+.chip.low{color:var(--muted);background:var(--surface-2);border-color:var(--line)}
+.finding p{margin:0 0 .45rem;font-size:.9rem}
+.finding p:last-child{margin-bottom:0}
+.finding .fix{color:var(--fg)}
+.finding .fix b{font-weight:600;color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.path{font-family:var(--mono);font-size:.82rem;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.4rem .6rem;color:var(--muted)}
+.path b{color:var(--fg);font-weight:500}
+footer{margin-top:3rem;padding-top:1.25rem;border-top:1px solid var(--line);font-size:.82rem;color:var(--muted)}
+footer p{margin:.2rem 0}
+</style>
+
+<div class="page">
+  <header class="top">
+    <p class="eyebrow">Datenmodell · Stand 6. Dezember 2026</p>
+    <h1>Profil, Verein und Mannschaft</h1>
+    <p class="lede">Wie Person, Verein und Mannschaft heute zusammenhängen, wo die Daten liegen und an welchen Stellen das Modell noch auseinanderlaufen kann.</p>
+    <div class="legend">
+      <span><i></i> Fest verknüpft (Fremdschlüssel)</span>
+      <span><i class="dash"></i> Wird beim Beitritt erzeugt</span>
+    </div>
+  </header>
+
+  <h2><span class="num">01</span>So hängt es heute zusammen</h2>
+  <figure class="figure">
+    <div class="diagram">
+      <svg viewBox="0 0 960 480" role="img" aria-label="Datenmodell: Konto und Profil gehören zur Person; Mitgliedschaft verbindet Person und Verein mit einer Vereinsrolle; Mannschaftsrolle verbindet Person und Mannschaft; eine Einladung erzeugt beim Beitritt Mitgliedschaft und Mannschaftsrolle.">
+        <!-- Person -->
+        <rect class="n-box" x="24" y="32" width="232" height="110" rx="10"/>
+        <text class="n-title" x="44" y="58">Konto</text>
+        <text class="n-sub" x="44" y="80">auth.users</text>
+        <text class="n-line" x="44" y="102">E-Mail · Passwort</text>
+        <text class="n-line" x="44" y="122">E-Mail-Bestätigung</text>
+
+        <rect class="n-box" x="24" y="182" width="232" height="128" rx="10"/>
+        <text class="n-title" x="44" y="208">Profil</text>
+        <text class="n-sub" x="44" y="230">taktelio_profile</text>
+        <text class="n-line" x="44" y="252">Vorname · Nachname</text>
+        <text class="n-line" x="44" y="272">Anzeigename · Telefon</text>
+        <text class="n-line" x="44" y="292">Qualifikation</text>
+
+        <rect class="n-box" x="24" y="330" width="232" height="62" rx="10"/>
+        <text class="n-title" x="44" y="356">Sichtbarkeit</text>
+        <text class="n-sub" x="44" y="377">taktelio_visibility</text>
+
+        <!-- Verein -->
+        <rect class="n-box" x="336" y="32" width="300" height="110" rx="10"/>
+        <text class="n-title" x="356" y="58">Verein</text>
+        <text class="n-sub" x="356" y="80">workspaces</text>
+        <text class="n-line" x="356" y="102">Name · owner_id</text>
+        <text class="n-line" x="356" y="122">Tarif (starter / pro)</text>
+
+        <rect class="n-box accent" x="336" y="196" width="300" height="142" rx="10"/>
+        <text class="n-title" x="356" y="222">Mitgliedschaft</text>
+        <text class="n-sub" x="356" y="244">memberships</text>
+        <text class="n-line" x="356" y="266">workspace_id + user_id</text>
+        <text class="n-line" x="356" y="286">role: owner · admin</text>
+        <text class="n-line" x="356" y="306">　　　 trainer · player</text>
+        <text class="n-line" x="356" y="326">Schlüssel: Verein + Person</text>
+
+        <!-- Mannschaft -->
+        <rect class="n-box" x="716" y="32" width="220" height="124" rx="10"/>
+        <text class="n-title" x="736" y="58">Mannschaft</text>
+        <text class="n-sub" x="736" y="80">teams</text>
+        <text class="n-line" x="736" y="102">Name</text>
+        <text class="n-line" x="736" y="122">workspace_id</text>
+        <text class="n-line" x="736" y="142">eigenes Bild</text>
+
+        <rect class="n-box" x="716" y="196" width="220" height="124" rx="10"/>
+        <text class="n-title" x="736" y="222">Mannschaftsrolle</text>
+        <text class="n-sub" x="736" y="244">team_members</text>
+        <text class="n-line" x="736" y="266">team_id + user_id</text>
+        <text class="n-line" x="736" y="286">role: coach · player</text>
+        <text class="n-line" x="736" y="306">Schlüssel: Team + Person</text>
+
+        <!-- Einladung -->
+        <rect class="n-box" x="336" y="364" width="300" height="96" rx="10"/>
+        <text class="n-title" x="356" y="390">Einladung</text>
+        <text class="n-sub" x="356" y="412">club_invitations</text>
+        <text class="n-line" x="356" y="434">E-Mail · role · team_id</text>
+        <text class="n-line" x="356" y="452">einmalig, 7 Tage gültig</text>
+
+        <!-- Kanten -->
+        <path class="e-line" d="M140 142 L140 182"/>
+        <text class="e-label" x="148" y="168">1:1</text>
+
+        <path class="e-line" d="M256 246 L336 246"/>
+        <text class="e-label on-accent" x="266" y="238">user_id</text>
+
+        <path class="e-line" d="M486 196 L486 142"/>
+        <text class="e-label on-accent" x="494" y="174">workspace_id</text>
+
+        <path class="e-line" d="M636 80 L716 80"/>
+        <text class="e-label" x="648" y="72">workspace_id</text>
+
+        <path class="e-line" d="M636 270 L716 270"/>
+        <text class="e-label" x="648" y="262">user_id</text>
+
+        <path class="e-line" d="M826 196 L826 156"/>
+        <text class="e-label" x="834" y="180">team_id</text>
+
+        <path class="e-line dash" d="M486 364 L486 338"/>
+        <text class="e-label" x="494" y="357">Annahme</text>
+      </svg>
+    </div>
+    <figcaption>Zwei getrennte Rollenebenen: Die Vereinsrolle steuert Verwaltung, die Mannschaftsrolle steuert Termine und Anwesenheit. Beide werden nur über eine Einladung bzw. eine Administratoren-Aktion gesetzt.</figcaption>
+  </figure>
+
+  <p class="sub">Die Person ist der Mittelpunkt. Ihr Profil hängt direkt am Konto und ist reine Darstellung. Der Verein kennt sie über <code>memberships</code>, die Mannschaft über <code>team_members</code>. Eine Mannschaft gehört immer genau einem Verein.</p>
+
+  <h2><span class="num">02</span>Wo die Daten liegen</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Was</th><th>Speicherort</th><th>Wer ändert</th></tr></thead>
+      <tbody>
+        <tr><td>Name, Anzeigename, Telefon, Qualifikation</td><td class="mono">auth.users → raw_user_meta_data → taktelio_profile</td><td>die Person selbst</td></tr>
+        <tr><td>Telefon-Sichtbarkeit</td><td class="mono">… → taktelio_visibility.phone</td><td>die Person selbst</td></tr>
+        <tr><td>Vereinsrolle</td><td class="mono">memberships.role</td><td>nur beim Beitritt; danach niemand</td></tr>
+        <tr><td>Mannschaftszugehörigkeit</td><td class="mono">team_members</td><td>Vereinsadmin (jede Rolle), Trainer der Mannschaft (Spieler)</td></tr>
+        <tr><td>Verein</td><td class="mono">workspaces</td><td>Inhaber, Administratoren</td></tr>
+        <tr><td>Mannschaft</td><td class="mono">teams</td><td>Trainer der Mannschaft, Administratoren</td></tr>
+        <tr><td>Bilder</td><td class="mono">Storage avatars/ → user|workspace|team/&lt;id&gt;.webp</td><td>Person, Inhaber/Admin, Trainer der Mannschaft</td></tr>
+        <tr><td>Bild-Version</td><td class="mono">image_versions</td><td>Trigger auf storage.objects</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2><span class="num">03</span>Was schon stimmt</h2>
+  <div class="grid">
+    <div class="card ok"><h3>Profil vergibt keine Rechte</h3><p>Kein Feld aus dem Profil wird für Berechtigungen gelesen. Die Rechte kommen ausschließlich aus Mitgliedschaft und Mannschaftsrolle.</p></div>
+    <div class="card ok"><h3>Vereinsgrenze ist hart</h3><p>Mannschaften hängen an einem Verein; Termine prüfen die Kombination aus Verein und Mannschaft über einen zusammengesetzten Fremdschlüssel.</p></div>
+    <div class="card ok"><h3>Rollen sind getrennt</h3><p>Vereinsverwaltung und Mannschaftsarbeit sind zwei Ebenen. Ein Trainer ohne Mannschaft verwaltet deshalb nichts, was er nicht betreut.</p></div>
+    <div class="card ok"><h3>Bilder sind versioniert</h3><p>Jede Bild-URL trägt die Version. Ein neues Bild erscheint bei anderen nach dem nächsten Laden, ohne den Browser-Cache zu leeren.</p></div>
+  </div>
+
+  <h2><span class="num">04</span>Was überarbeitet wurde</h2>
+  <p class="sub">Alle Punkte aus der ersten Fassung sind umgesetzt. Der Stand nennt, was jetzt gilt.</p>
+  <ol class="findings">
+    <li class="finding">
+      <div class="head"><h3>Vereinsmitglieder lassen sich umstufen und entfernen</h3><span class="chip high">behoben</span></div>
+      <p>Inhaber und Administratoren ändern die Vereinsrolle und entfernen Mitglieder direkt in der Mitgliederliste. Geschützt sind: die eigene Rolle, die eigene Entfernung, die Inhaberzeile und der letzte Inhaber. Entfernen löst nur Vereins- und Mannschaftszugehörigkeit, keine Termine oder Pläne.</p>
+      <p class="fix"><b>Stand:</b> umgesetzt mit SQL- und UI-Tests.</p>
+    </li>
+    <li class="finding">
+      <div class="head"><h3>Trainer ohne Mannschaft werden benannt</h3><span class="chip high">behoben</span></div>
+      <p>Die Vereinsseite zeigt „Trainer ohne Mannschaftszuordnung“ mit den betroffenen Adressen und dem Weg zur Zuordnung. Die stille Sackgasse ist damit sichtbar.</p>
+      <p class="fix"><b>Stand:</b> umgesetzt.</p>
+    </li>
+    <li class="finding">
+      <div class="head"><h3>Bilder erscheinen in der Anwesenheitsliste</h3><span class="chip mid">behoben</span></div>
+      <p>Der Server löst die Bilder aller Teilnehmenden in einer Abfrage auf; die Liste zeigt Avatar, Name und Telefon. Fehlt ein Bild, bleibt der Platz leer.</p>
+      <p class="fix"><b>Stand:</b> umgesetzt.</p>
+    </li>
+    <li class="finding">
+      <div class="head"><h3>Die Vereinsseite nennt die Mannschaften</h3><span class="chip mid">behoben</span></div>
+      <p>Die Mitgliederliste zeigt unter jeder Person die Mannschaften, in denen sie eingetragen ist.</p>
+      <p class="fix"><b>Stand:</b> umgesetzt.</p>
+    </li>
+    <li class="finding">
+      <div class="head"><h3>Der Bild-Cache trennt je Objekt</h3><span class="chip low">behoben</span></div>
+      <p>Der Cache verwendet Bildart und ID als Schlüssel. Zwei Mannschaften überschreiben sich nicht mehr.</p>
+      <p class="fix"><b>Stand:</b> umgesetzt.</p>
+    </li>
+    <li class="finding">
+      <div class="head"><h3>Das Freitextfeld „Mannschaft“ entfällt</h3><span class="chip low">behoben</span></div>
+      <p>Beim Speichern des Profils wird der alte Wert nicht mehr geschrieben und verschwindet damit aus den Metadaten. Lesen bleibt abwärtskompatibel.</p>
+      <p class="fix"><b>Stand:</b> umgesetzt.</p>
+    </li>
+  </ol>
+
+  <h2><span class="num">05</span>Bilder im Modell</h2>
+  <p class="sub">Ein Bucket, drei Pfade, eine Versionstabelle. Lesen ist öffentlich, Schreiben prüft die Rolle.</p>
+  <div class="chips">
+    <span class="path"><b>avatars/user/</b>&lt;id&gt;.webp</span>
+    <span class="path"><b>avatars/workspace/</b>&lt;id&gt;.webp</span>
+    <span class="path"><b>avatars/team/</b>&lt;id&gt;.webp</span>
+    <span class="path"><b>?v=</b>Version aus image_versions</span>
+  </div>
+
+  <footer>
+    <p>Stand 6. Dezember 2026, nach Umsetzung · geprüft gegen <code>worker/profile.mjs</code>, <code>worker/teams.mjs</code>, <code>worker/events.mjs</code> und die Migrationen <code>20261115130000</code>, <code>20261122170000</code>, <code>20261205200000</code>, <code>20261206120000</code>.</p>
+    <p>Die Abbildung zeigt das heutige Verhalten, nicht einen Wunschzustand.</p>
+  </footer>
+</div>

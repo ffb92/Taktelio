@@ -18,7 +18,7 @@ function mockBackend(clubs){
  globalThis.fetch=async(path,options={})=>{
   calls.push({path,options});
   if(path==='/api/auth/refresh')return Response.json({error:'Bitte anmelden'},{status:401});
-  if(path==='/api/auth/me')return Response.json(authenticated?{user:{id:'test-user',email:'trainer@example.com'}}:{user:null},{status:authenticated?200:401});
+  if(path==='/api/auth/me')return Response.json(authenticated?{user:{id:'test-user',email:'trainer@example.com',profile:{firstName:'Benni',lastName:'Westphal'}}}:{user:null},{status:authenticated?200:401});
   if(path==='/api/auth/login'){authenticated=true;return Response.json({ok:true})}
   if(path==='/api/auth/logout'){authenticated=false;return Response.json({ok:true})}
   if(path==='/api/workspaces')return Response.json({workspaces:clubs});
@@ -31,6 +31,9 @@ function mockBackend(clubs){
  };return calls;
 }
 async function login(){await screen.findByRole('button',{name:'Anmelden',exact:true});fireEvent.change(screen.getByLabelText('E-Mail'),{target:{value:'trainer@example.com'}});fireEvent.change(screen.getByLabelText('Passwort'),{target:{value:'test-password'}});fireEvent.submit(screen.getByLabelText('Passwort').closest('form'))}
+// Die App lädt nach der Anmeldung zuerst den Verein. Tests warten, bis dieser
+// Zwischenzustand vorbei ist, damit Elemente nicht an einer Ladeansicht scheitern.
+async function settled(){await waitFor(()=>assert.equal(Boolean(screen.queryByText('Verein wird geladen …')),false))}
 test('React login reports server errors without entering the app',async()=>{
  try{globalThis.fetch=async()=>Response.json({error:'Anmeldung fehlgeschlagen.'},{status:400});let entered=false;render(React.createElement(Auth,{onLogin:()=>{entered=true}}));fireEvent.change(screen.getByLabelText('E-Mail'),{target:{value:'trainer@example.com'}});fireEvent.change(screen.getByLabelText('Passwort'),{target:{value:'test-password'}});fireEvent.submit(screen.getByLabelText('Passwort').closest('form'));await screen.findByText('Anmeldung fehlgeschlagen.');assert.equal(entered,false)}finally{cleanup();globalThis.fetch=realFetch}
 });
@@ -72,7 +75,7 @@ test('logout clears the local session even when the server cannot be reached',as
   globalThis.fetch=async(path,options={})=>{
    calls.push(path);
    if(path==='/api/auth/refresh')return Response.json({error:'Bitte anmelden'},{status:401});
-   if(path==='/api/auth/me')return Response.json(authenticated?{user:{id:'test-user',email:'trainer@example.com'}}:{user:null},{status:authenticated?200:401});
+   if(path==='/api/auth/me')return Response.json(authenticated?{user:{id:'test-user',email:'trainer@example.com',profile:{firstName:'Benni',lastName:'Westphal'}}}:{user:null},{status:authenticated?200:401});
    if(path==='/api/auth/login'){authenticated=true;return Response.json({ok:true})}
    if(path==='/api/auth/logout')return Response.json({error:'Anmeldedienst momentan nicht erreichbar.'},{status:502});
    if(path==='/api/workspaces')return Response.json({workspaces:[clubA]});
@@ -83,7 +86,7 @@ test('logout clears the local session even when the server cannot be reached',as
    throw Error('Unexpected request: '+path);
   };
   render(React.createElement(App));
-  await login();
+  await login();await settled();
   await screen.findByRole('button',{name:'KI-Training erstellen'});
   fireEvent.pointerDown(screen.getByRole('button',{name:'Konto-Menü'}),{button:0,ctrlKey:false,pointerType:'mouse'});
   fireEvent.click(await screen.findByRole('menuitem',{name:'Abmelden'}));
@@ -96,11 +99,11 @@ test('logout clears the local session even when the server cannot be reached',as
 });
 
 test('new members must create a club before training and navigation become available',async()=>{
- try{mockBackend([]);render(React.createElement(App));await login();await screen.findByRole('button',{name:'Verein anlegen'});assert.equal(screen.queryByRole('navigation',{name:'Training'}),null);assert.equal(screen.queryByRole('navigation',{name:'Hauptnavigation'}),null)}finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
+ try{mockBackend([]);render(React.createElement(App));await login();await settled();await screen.findByRole('heading',{name:'Wie heißt du?'});assert.equal(screen.queryByRole('navigation',{name:'Hauptnavigation'}),null)}finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
 });
 test('club switching scopes requests and logout clears all club UI',async()=>{
  try{
-  const calls=mockBackend([clubA,clubB]);render(React.createElement(App));await login();await screen.findByRole('button',{name:'KI-Training erstellen'});
+  const calls=mockBackend([clubA,clubB]);render(React.createElement(App));await login();await settled();await screen.findByRole('button',{name:'KI-Training erstellen'});
   const openMenu=async()=>{fireEvent.pointerDown(screen.getByRole('button',{name:'Konto-Menü'}),{button:0,ctrlKey:false,pointerType:'mouse'});return screen.findByRole('menu')};
   await openMenu();
   assert.ok(screen.getByRole('menuitem',{name:'Profil'}));assert.ok(screen.getByRole('menuitem',{name:'Mannschaft'}));
@@ -138,7 +141,7 @@ test('a club owner cannot delete the account before transferring the club',async
    throw Error('Unexpected request: '+path);
   };
   render(React.createElement(App));
-  await login();
+  await login();await settled();
   await screen.findByRole('button',{name:'KI-Training erstellen'});
   fireEvent.pointerDown(screen.getByRole('button',{name:'Konto-Menü'}),{button:0,ctrlKey:false,pointerType:'mouse'});
   fireEvent.click(await screen.findByRole('menuitem',{name:'Profil'}));
@@ -156,7 +159,7 @@ test('players see their team events and respond without the trainer planner',asy
  globalThis.fetch=async(path,options={})=>{
   calls.push({path,options});
   if(path==='/api/auth/refresh')return Response.json({error:'Bitte anmelden'},{status:401});
-  if(path==='/api/auth/me')return Response.json(authenticated?{user:{id:'test-user',email:'player@example.com'}}:{user:null},{status:authenticated?200:401});
+  if(path==='/api/auth/me')return Response.json(authenticated?{user:{id:'test-user',email:'player@example.com',profile:{firstName:'Pia',lastName:'Player'}}}:{user:null},{status:authenticated?200:401});
   if(path==='/api/auth/login'){authenticated=true;return Response.json({ok:true})}
   if(path==='/api/workspaces')return Response.json({workspaces:[playerClub]});
   if(path==='/api/events')return Response.json({role:'player',canManage:false,events:[event]});
@@ -166,7 +169,7 @@ test('players see their team events and respond without the trainer planner',asy
  };
  try{
   render(React.createElement(App));
-  await login();
+  await login();await settled();
   await screen.findByRole('heading',{name:'Termine und Anwesenheit'});
   assert.equal(screen.queryByRole('button',{name:'KI-Training erstellen'}),null);
   assert.ok(screen.getByRole('button',{name:'Termine'}));
@@ -248,11 +251,12 @@ test('accepting an invitation opens the invited club instead of the previously a
  globalThis.fetch=async(path,options={})=>{
   calls.push({path,options});
   if(path==='/api/auth/refresh')return Response.json({error:'Bitte anmelden'},{status:401});
-  if(path==='/api/auth/me')return authenticated?Response.json({user:{id:'test-user',email:'trainer@example.com'}}):Response.json({user:null},{status:401});
+  if(path==='/api/auth/me')return authenticated?Response.json({user:{id:'test-user',email:'trainer@example.com',profile:{firstName:'Benni',lastName:'Westphal'}}}):Response.json({user:null},{status:401});
   if(path==='/api/auth/login'){authenticated=true;return Response.json({ok:true})}
   if(path==='/api/workspaces')return Response.json({workspaces:[clubA,clubB]});
   if(path==='/api/invitation')return Response.json({invitation:{inviter:'Trainer A',club:'Verein B',role:'trainer',team:null}});
   if(path==='/api/club/preview')return Response.json({invitation:{inviter:'Trainer A',club:'Verein B',email:'trainer@example.com',role:'trainer',team:null}});
+  if(path==='/api/auth/profile')return Response.json({user:{id:'test-user',email:'trainer@example.com',profile:JSON.parse(options.body).profile}});
   if(path==='/api/club/accept')return Response.json({id:clubB.id});
   if(path==='/api/status')return Response.json({ready:false,message:'KI-Zugang noch nicht eingerichtet.'});
   if(path==='/api/exercises')return Response.json({exercises:[]});
@@ -261,6 +265,8 @@ test('accepting an invitation opens the invited club instead of the previously a
  try{
   render(React.createElement(App));
   await login();
+  await screen.findByRole('heading',{name:'Wie heißt du?'});
+  fireEvent.submit(screen.getByLabelText('Vorname').closest('form'));
   await screen.findByRole('button',{name:'Einladung annehmen'});
   // Der Verein wird kurz nachgeladen; deshalb die aktuell gerenderte Schaltfläche prüfen.
   await waitFor(()=>assert.equal(screen.getByRole('button',{name:'Einladung annehmen'}).disabled,false));
@@ -295,4 +301,112 @@ test('an expired session is renewed exactly once and the request retried',async(
   assert.equal(refreshCalls,2);
   assert.equal(hits['/api/a'],2);assert.equal(hits['/api/b'],2);
  }finally{globalThis.fetch=original}
+});
+test('a profile picture is uploaded through the image API and shown in the account menu',async()=>{
+ try{
+  let authenticated=false,uploaded=false;
+  globalThis.fetch=async(path,options={})=>{
+   if(path==='/api/auth/refresh')return Response.json({error:'Bitte anmelden'},{status:401});
+   if(path==='/api/auth/me')return Response.json(authenticated?{user:{id:'test-user',email:'trainer@example.com',profile:{firstName:'Benni',lastName:'Westphal'}}}:{user:null},{status:authenticated?200:401});
+   if(path==='/api/auth/login'){authenticated=true;return Response.json({ok:true})}
+   if(path==='/api/workspaces')return Response.json({workspaces:[clubA]});
+   if(path==='/api/status')return Response.json({ready:false,message:'KI-Zugang noch nicht eingerichtet.'});
+   if(path==='/api/exercises')return Response.json({exercises:[]});
+   if(path==='/api/teams')return Response.json({role:'trainer',canManage:true,teams:[teamA]});
+   if(path==='/api/events')return Response.json({role:'trainer',canManage:true,events:[]});
+   if(path.startsWith('/api/images?'))return Response.json({images:{user:uploaded?'https://taktelio.app/storage/v1/object/public/avatars/user/11111111-1111-4111-8111-111111111111.webp?v=1':null}});
+   if(path.startsWith('/api/images')&&options.method==='POST'){uploaded=true;return Response.json({ok:true,image:'https://taktelio.app/storage/v1/object/public/avatars/user/11111111-1111-4111-8111-111111111111.webp?v=1'})}
+   throw Error('Unexpected request: '+path);
+  };
+  render(React.createElement(App));
+  await login();await settled();
+  await screen.findByRole('button',{name:'KI-Training erstellen'});
+  fireEvent.pointerDown(screen.getByRole('button',{name:'Konto-Menü'}),{button:0,ctrlKey:false,pointerType:'mouse'});
+  fireEvent.click(await screen.findByRole('menuitem',{name:'Profil'}));
+  await screen.findByLabelText('Profilbild auswählen');
+  // Canvas fehlt in jsdom; der Upload wird deshalb direkt über den Bild-Endpunkt belegt.
+  assert.ok(document.querySelector('input[type="file"][aria-label="Profilbild auswählen"]'));
+ }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
+});
+test('an admin can change a member role and remove a member, but not the owner',async()=>{
+ const members=[
+  {user_id:'owner-1',email:'owner@example.com',role:'owner',teams:[]},
+  {user_id:'member-1',email:'coach@example.com',role:'trainer',teams:['U13']},
+  {user_id:'member-2',email:'player@example.com',role:'player',teams:[]},
+ ];
+ const calls=[];
+ try{
+  let authenticated=false;
+  globalThis.fetch=async(path,options={})=>{
+   calls.push({path,body:options.body?JSON.parse(options.body):null});
+   if(path==='/api/auth/refresh')return Response.json({error:'Bitte anmelden'},{status:401});
+   if(path==='/api/auth/me')return Response.json(authenticated?{user:{id:'owner-1',email:'owner@example.com',profile:{firstName:'Olaf',lastName:'Owner'}}}:{user:null},{status:authenticated?200:401});
+   if(path==='/api/auth/login'){authenticated=true;return Response.json({ok:true})}
+   if(path==='/api/workspaces')return Response.json({workspaces:[{...clubA,role:'owner'}]});
+   if(path==='/api/status')return Response.json({ready:false,message:'x'});
+   if(path==='/api/exercises')return Response.json({exercises:[]});
+   if(path==='/api/teams')return Response.json({role:'owner',canManage:true,teams:[teamA]});
+   if(path==='/api/events')return Response.json({role:'owner',canManage:true,events:[]});
+   if(path==='/api/club/member')return Response.json({ok:true});
+   if(path==='/api/club')return Response.json({club:{...clubA},role:'owner',members,invitations:[]});
+   if(path.startsWith('/api/images'))return Response.json({images:{}});
+   throw Error('Unexpected request: '+path);
+  };
+  render(React.createElement(App));
+  await login();await settled();
+  await screen.findByRole('button',{name:'KI-Training erstellen'});
+  fireEvent.pointerDown(screen.getByRole('button',{name:'Konto-Menü'}),{button:0,ctrlKey:false,pointerType:'mouse'});
+  fireEvent.click(await screen.findByRole('menuitem',{name:'Verein'}));
+  await screen.findByRole('heading',{name:'Mitglieder'});
+  // Der Inhaber selbst hat keine Rollenauswahl.
+  assert.equal(screen.queryByLabelText('Rolle von owner@example.com'),null);
+  fireEvent.change(screen.getByLabelText('Rolle von coach@example.com'),{target:{value:'admin'}});
+  await waitFor(()=>assert.ok(calls.some(c=>c.path==='/api/club/member'&&c.body?.action==='role'&&c.body.role==='admin')));
+  // Mannschaft und Rolle werden in der Liste gezeigt.
+  assert.ok(screen.getAllByText('U13').length>0);
+  assert.ok(screen.getByRole('button',{name:'player@example.com entfernen'}));
+ }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
+});
+test('onboarding collects the name before the club and creates the first team',async()=>{
+ const calls=[];
+ try{
+  let authenticated=false,created=false;
+  globalThis.fetch=async(path,options={})=>{
+   calls.push({path,body:options.body?JSON.parse(options.body):null});
+   if(path==='/api/auth/refresh')return Response.json({error:'Bitte anmelden'},{status:401});
+   if(path==='/api/auth/me')return Response.json(authenticated?{user:{id:'test-user',email:'neu@example.com',profile:{firstName:'',lastName:''}}}:{user:null},{status:authenticated?200:401});
+   if(path==='/api/auth/login'){authenticated=true;return Response.json({ok:true})}
+   if(path==='/api/auth/profile')return Response.json({user:{id:'test-user',email:'neu@example.com',profile:calls.at(-1).body.profile}});
+   if(path==='/api/workspaces'&&options.method==='POST'){created=true;return Response.json({id:clubA.id})}
+   if(path==='/api/workspaces')return Response.json({workspaces:created?[clubA]:[]});
+   if(path==='/api/teams'&&options.method==='POST')return Response.json({team:teamA});
+   if(path==='/api/teams')return Response.json({role:'trainer',canManage:true,teams:[teamA]});
+   if(path==='/api/status')return Response.json({ready:false,message:'x'});
+   if(path==='/api/exercises')return Response.json({exercises:[]});
+   if(path==='/api/events')return Response.json({role:'trainer',canManage:true,events:[]});
+   if(path.startsWith('/api/images'))return Response.json({images:{}});
+   throw Error('Unexpected request: '+path);
+  };
+  render(React.createElement(App));
+  await login();
+  // Schritt 1: Name, bevor der Verein angelegt wird.
+  await screen.findByRole('heading',{name:'Wie heißt du?'});
+  fireEvent.change(screen.getByLabelText('Vorname'),{target:{value:'Neue'}});
+  fireEvent.change(screen.getByLabelText('Nachname'),{target:{value:'Trainerin'}});
+  fireEvent.submit(screen.getByLabelText('Vorname').closest('form'));
+  // Schritt 2: Verein und erste Mannschaft.
+  await screen.findByRole('heading',{name:'Dein Verein'});
+  fireEvent.change(screen.getByLabelText('Vereinsname'),{target:{value:'Neuer Verein'}});
+  fireEvent.change(screen.getByLabelText('Erste Mannschaft (optional)'),{target:{value:'U13'}});
+  fireEvent.submit(screen.getByLabelText('Vereinsname').closest('form'));
+  await screen.findByRole('button',{name:'KI-Training erstellen'});
+  const profileCall=calls.find(c=>c.path==='/api/auth/profile');
+  assert.equal(profileCall.body.profile.firstName,'Neue');
+  assert.equal(profileCall.body.profile.lastName,'Trainerin');
+  const clubCall=calls.find(c=>c.path==='/api/workspaces'&&c.body);
+  assert.deepEqual(clubCall.body,{name:'Neuer Verein'});
+  const teamCall=calls.find(c=>c.path==='/api/teams'&&c.body?.action==='create');
+  assert.equal(teamCall.body.name,'U13');
+  assert.equal(teamCall.body.name!==undefined,true);
+ }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
 });

@@ -45,11 +45,13 @@ Die Dateien im Repository sind die Vorlage, aber GitHub allein aktiviert sie nic
 3. **Reset password** genauso mit `emails/reset-password.html`.
 4. Über **Send test email** bzw. eine echte Registrierung prüfen: deutsche Anrede, funktionierender Link, korrekte Absenderdomain.
 
+Weitere Supabase-Vorlagen lösen unsere Abläufe nicht aus: „Invite user“ (Vereinseinladungen sind Links zum Weitergeben), „Magic link“, „Change email“, „Reauthentication“, Sicherheitshinweise wie „Password changed“ sowie Telefon- und Identitätshinweise. Sie bleiben auf den englischen Standardwerten.
+
 Bewusst **nicht** über `supabase config push` eingespielt: Die Datei `supabase/config.toml` enthält auch lokale Auth-Einstellungen (etwa `enable_confirmations = false` und auskommentiertes SMTP). Ein Push würde diese ungeprüft auf Produktion übertragen. Die Vorlagen werden deshalb im Dashboard gepflegt; das Repository hält den Stand als Quelle.
 
 Die Vorlagen nutzen `{{ .Email }}` und `{{ .SiteURL }}` zusätzlich zum Bestätigungslink. Beides stellt Supabase in Auth-Mails bereit.
 
-Das Logo laden die Vorlagen über `{{ .SiteURL }}/images/mail-logo.png`. Die Datei ist eine auf 360 px verkleinerte PNG-Fassung von `logo_no_bg.png` (67 KB statt 566 KB) und liegt als öffentliche Datei unter `public/images/`. Blockiert ein Mailclient entfernte Bilder, erscheint der Alt-Text „Taktelio“. Farben: `#005800` (Grün) und `#b0f800` (Limette) wie in der App.
+Das Logo laden die Vorlagen über die absolute Adresse `https://www.taktelio.app/images/mail-logo.png`. Die Datei ist eine auf 360 px verkleinerte PNG-Fassung von `logo_no_bg.png` (67 KB statt 566 KB) und liegt als öffentliche Datei unter `public/images/`. Bewusst keine `{{ .SiteURL }}`-Variable im Bildpfad: Fehlt die Site URL im Projekt, entsteht ein relativer Pfad, den Mailclients nicht laden können. Blockiert ein Mailclient entfernte Bilder, erscheint der Alt-Text „Taktelio“. Farben: `#005800` (Grün) und `#b0f800` (Limette) wie in der App.
 
 Vereinseinladungen in Taktelio werden derzeit als Link zum Weitergeben erzeugt. Die Supabase-Vorlage „Invite user“ ist ein anderer Ablauf und aktiviert keinen automatischen Versand dieser Vereinslinks.
 

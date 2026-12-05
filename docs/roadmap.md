@@ -24,3 +24,13 @@ Die Paketnummern dieser Roadmap geben die Arbeitsreihenfolge an. PROJEKT.md verw
 
 **Scouting.** Mit Trainern zunächst an einem fiktiven Spiel klären, welche Beobachtung sie später wiederfinden müssen. Ein möglicher erster Prototyp ist eine Spielbeobachtung mit Datum, Gegner und Freitext zum Mannschaftsverhalten. Vor personenbezogenen Berichten Zweck, Zugriff und Aufbewahrung klären.
 
+## Zurückgestellt (notiert am 6. Dezember 2026)
+
+Diese Punkte blockieren weder den Pilot noch die nächsten Funktionen. Vor einem öffentlichen Betrieb sind sie aber Pflicht; die Datenschutzpunkte spätestens dann, wenn Module personenbezogene Daten wie Beobachtungen oder Fotos verarbeiten.
+
+- [ ] **Datenexport.** Eigenes Konto als Datei ausgeben (Profil, Mitgliedschaften, eigene Pläne, eigene Rückmeldungen). Gehört ins Profil, neben die Kontolöschung.
+- [ ] **Harte Kontolöschung.** `DELETE /admin/users/{id}` über den Service-Role-Key im Worker. Vorher entscheiden, was mit erstellten Inhalten geschieht; die Fremdschlüssel `workspaces.owner_id`, `exercises.created_by`, `training_plans.created_by` und `club_invitations.created_by` haben kein `on delete cascade`. Die weiche Löschung bleibt bis dahin der Weg.
+- [ ] **Support- und Datenschutzinformation.** Auffindbare Seite mit Ansprechperson, Aufbewahrung, Löschweg und Kontakt. D7 verlangt das vor einem öffentlichen Betrieb.
+- [ ] **Live-Smoke-Test Bilder.** Einmal mit echtem Konto gegen Produktion hochladen, anzeigen, löschen und Rechte prüfen. Die Storage-Policies sind bisher nur gegen einen lokalen Nachbau getestet.
+- [ ] **Linter oder Typecheck.** Die automatische Prüfung umfasst weiterhin nur Tests und Build.
+

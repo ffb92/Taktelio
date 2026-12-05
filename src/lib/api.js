@@ -1,9 +1,44 @@
 let refreshFlight;
+
+// Ohne Zeitlimit bleibt die Oberfläche bei einem hängenden Netz ewig im
+// Ladezustand. 25 Sekunden liegen über dem Serverlimit von 15 Sekunden für
+// Datenbankaufrufe, sodass echte Antworten nicht abgeschnitten werden.
+export const REQUEST_TIMEOUT_MS=25000;
+
+function requestSignal(callerSignal){
+ const timeout=AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+ if(!callerSignal)return timeout;
+ if(AbortSignal.any)return AbortSignal.any([callerSignal,timeout]);
+ // Ältere Browser ohne AbortSignal.any: Das Zeitlimit greift dann nur, wenn
+ // die aufrufende Stelle keins mitschickt.
+ return callerSignal;
+}
+
+function timeoutError(){
+ const error=Error('Die Anfrage dauert zu lange. Bitte Verbindung prüfen und erneut versuchen.');
+ error.name='TimeoutError';
+ return error;
+}
+
+async function request(url,options,callerSignal){
+ try{
+  return await fetch(url,{...options,signal:requestSignal(callerSignal)});
+ }catch(error){
+  // Ein Abbruch durch die aufrufende Stelle (etwa beim Verlassen der Seite)
+  // ist kein Fehler und wird unverändert weitergereicht.
+  if(callerSignal?.aborted)throw error;
+  if(error?.name==='TimeoutError'||error?.name==='AbortError')throw timeoutError();
+  throw error;
+ }
+}
+
 export async function apiFetch(path,{workspaceId,body,method,signal}={}){
-  const send=()=>fetch(path,{method:method||(body===undefined?'GET':'POST'),credentials:'same-origin',signal,headers:{'Content-Type':'application/json',...(workspaceId?{'x-workspace-id':workspaceId}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});
+  const send=()=>request(path,{method:method||(body===undefined?'GET':'POST'),credentials:'same-origin',headers:{'Content-Type':'application/json',...(workspaceId?{'x-workspace-id':workspaceId}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})},signal);
   let response=await send();
   if(response.status===401&&!path.startsWith('/api/auth/')){
-    if(!refreshFlight)refreshFlight=fetch('/api/auth/refresh',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}'}).finally(()=>{refreshFlight=null});
+    // Die Erneuerung gehört keiner einzelnen Ansicht; sie bekommt ein eigenes
+    // Zeitlimit und wird zwischen parallelen Anfragen geteilt.
+    if(!refreshFlight)refreshFlight=request('/api/auth/refresh',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}'}).finally(()=>{refreshFlight=null});
     if((await refreshFlight).ok)response=await send();
     if(response.status===401)window.dispatchEvent(new Event('taktelio:session-expired'));
   }

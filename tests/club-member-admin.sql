@@ -82,4 +82,34 @@ do $$ declare n int; begin
  if n<>0 then raise exception 'TEST: team membership not removed';end if;
 end $$;
 
+
+-- Herabstufung zum Spieler nimmt die Mannschaftsbetreuung in diesem Verein weg.
+select set_config('request.jwt.claims','{"sub":"70000000-0000-4000-8000-000000000001","role":"authenticated"}',false);
+do $$ begin
+ perform public.set_member_role(current_setting('test.club')::uuid,'70000000-0000-4000-8000-000000000003','trainer');
+ insert into public.team_members(team_id,user_id,role)
+  values(current_setting('test.team')::uuid,'70000000-0000-4000-8000-000000000003','coach')
+  on conflict(team_id,user_id) do update set role='coach';
+ perform public.set_member_role(current_setting('test.club')::uuid,'70000000-0000-4000-8000-000000000003','player');
+end $$;
+reset role;
+do $$ declare n int; begin
+ select count(*) into n from public.team_members
+  where team_id=current_setting('test.team')::uuid and user_id='70000000-0000-4000-8000-000000000003' and role='coach';
+ if n<>0 then raise exception 'TEST: demoted trainer kept coach row %',n;end if;
+end $$;
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"70000000-0000-4000-8000-000000000001","role":"authenticated"}',false);
+
+-- Der Aufstieg zum Trainer ordnet keine Mannschaft zu.
+do $$ begin
+ perform public.set_member_role(current_setting('test.club')::uuid,'70000000-0000-4000-8000-000000000003','trainer');
+end $$;
+reset role;
+do $$ declare n int; begin
+ select count(*) into n from public.team_members
+  where team_id=current_setting('test.team')::uuid and user_id='70000000-0000-4000-8000-000000000003' and role='coach';
+ if n<>0 then raise exception 'TEST: promotion auto-assigned a team';end if;
+end $$;
+
 rollback;

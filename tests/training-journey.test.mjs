@@ -9,8 +9,11 @@ globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 const React=(await import('react')).default;
 const {render,screen,fireEvent,waitFor,cleanup}=await import('@testing-library/react');
 const {default:Training}=await import('../src/components/Training.jsx');
+const {default:Toaster}=await import('../src/components/Toaster.jsx');
 const originalFetch=globalThis.fetch;
 const workspaceId='11111111-1111-4111-8111-111111111111';
+// Der Trainingsbildschirm meldet Ergebnisse über Toasts; die müssen im Test mitlaufen.
+const renderTraining=()=>render(React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(Training,{workspaceId,onBusy:()=>{}})));
 const criteria={age:'U11',players:12,minutes:60,goal:'Passen',material:'Bälle',space:'Halber Platz',notes:''};
 // Jeder Block trägt eindeutige Textmarker, damit ein Vergleich alle sichtbaren
 // Felder abdeckt und nicht nur Titel, Minuten und Teilnehmerzahl.
@@ -57,7 +60,7 @@ test('P1 journey: generate, adjust, restore, save, reopen and delete keep every 
  const state=mockBackend();
  globalThis.confirm=()=>true;
  try{
-  render(React.createElement(Training,{workspaceId,onBusy:()=>{}}));
+  renderTraining();
   await waitFor(()=>assert.equal(screen.getByRole('button',{name:'KI-Training erstellen'}).disabled,false));
   fireEvent.change(screen.getByLabelText('Minuten'),{target:{value:'60'}});
 
@@ -122,7 +125,7 @@ test('saving an adjusted, already stored unit updates that unit instead of creat
  const state=mockBackend();
  try{
   state.listing=[{id:savedId,payload:{criteria,mode:'hybrid',plan:planA},created_at:'2026-11-22T10:00:00.000Z',updated_at:'2026-11-22T10:00:00.000Z'}];
-  render(React.createElement(Training,{workspaceId,onBusy:()=>{}}));
+  renderTraining();
   await waitFor(()=>assert.equal(screen.getByRole('button',{name:'KI-Training erstellen'}).disabled,false));
   fireEvent.click(screen.getByRole('button',{name:'Einheiten',exact:true}));
   await screen.findByRole('heading',{name:'Plan A'});
@@ -143,7 +146,7 @@ test('a unit deleted elsewhere stays recoverable when saving again',async()=>{
  const state=mockBackend();
  try{
   state.listing=[{id:savedId,payload:{criteria,mode:'hybrid',plan:planA},created_at:'2026-11-22T10:00:00.000Z',updated_at:'2026-11-22T10:00:00.000Z'}];
-  render(React.createElement(Training,{workspaceId,onBusy:()=>{}}));
+  renderTraining();
   await waitFor(()=>assert.equal(screen.getByRole('button',{name:'KI-Training erstellen'}).disabled,false));
   fireEvent.click(screen.getByRole('button',{name:'Einheiten',exact:true}));
   await screen.findByRole('heading',{name:'Plan A'});
@@ -164,7 +167,7 @@ test('a unit deleted elsewhere stays recoverable when saving again',async()=>{
 test('a failed change request keeps inputs, change text and the last valid plan',async()=>{
  const state=mockBackend();
  try{
-  render(React.createElement(Training,{workspaceId,onBusy:()=>{}}));
+  renderTraining();
   await waitFor(()=>assert.equal(screen.getByRole('button',{name:'KI-Training erstellen'}).disabled,false));
   fireEvent.change(screen.getByLabelText('Minuten'),{target:{value:'60'}});
   fireEvent.click(screen.getByRole('button',{name:'KI-Training erstellen'}));
@@ -191,7 +194,7 @@ test('a failed change request keeps inputs, change text and the last valid plan'
 test('every planning mode is selectable and reaches the shared contract',async()=>{
  const state=mockBackend();
  try{
-  render(React.createElement(Training,{workspaceId,onBusy:()=>{}}));
+  renderTraining();
   await waitFor(()=>assert.equal(screen.getByRole('button',{name:'KI-Training erstellen'}).disabled,false));
   for(const mode of ['library','new','hybrid']){
    fireEvent.change(screen.getByLabelText('Planungsmodus'),{target:{value:mode}});
@@ -209,7 +212,7 @@ test('a library exercise starts the planner with the shared criteria and one of 
  const state=mockBackend();
  state.catalog=[{id:'ex-1',title:'Passdreieck',topic:'Passspiel',ageMin:9,ageMax:13,playersMin:6,playersMax:12,duration:20,organization:'Dreieck bilden',materials:'Bälle',scope:'global',notes:'',origin:'Grundstock',version:1}];
  try{
-  render(React.createElement(Training,{workspaceId,onBusy:()=>{}}));
+  renderTraining();
   await waitFor(()=>assert.equal(screen.getByRole('button',{name:'KI-Training erstellen'}).disabled,false));
   fireEvent.click(screen.getByRole('button',{name:'Übungen',exact:true}));
   await screen.findByRole('heading',{name:'Passdreieck'});

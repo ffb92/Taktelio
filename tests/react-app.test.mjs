@@ -10,7 +10,9 @@ const React=(await import('react')).default;
 const {render,screen,fireEvent,waitFor,cleanup}=await import('@testing-library/react');
 const {default:App}=await import('../src/App.jsx');
 const {default:Auth}=await import('../src/components/Auth.jsx');
+const {default:Toaster}=await import('../src/components/Toaster.jsx');
 const realFetch=globalThis.fetch;
+
 const clubA={id:'11111111-1111-4111-8111-111111111111',name:'Verein A',role:'trainer'},clubB={id:'22222222-2222-4222-8222-222222222222',name:'Verein B',role:'trainer'};
 const teamA={id:'33333333-3333-4333-8333-333333333333',name:'U13',memberCount:2,myRole:null};
 function mockBackend(clubs){
@@ -185,6 +187,7 @@ test('players see their team events and respond without the trainer planner',asy
 
 test('React planner retries uncertain requests with the same ID and saves the result',async()=>{
  const {default:Training}=await import('../src/components/Training.jsx');
+ const renderTraining=()=>render(React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(Training,{workspaceId:clubA.id,onBusy:()=>{}})));
  const ids=[];let saved;
  const plan={title:'Passspiel am Dienstag',summary:'Gemeinsam trainieren',blocks:[{title:'Passdreieck',phase:'Hauptteil',minutes:75,groups:[6,6],sourceExerciseId:'',fieldSize:'20 x 20 m',materials:'Bälle',organization:'Zwei Felder',steps:['Passen'],coaching:['Freilaufen'],easier:'Mehr Platz',harder:'Weniger Kontakte',diagram:{caption:'Eine Gruppe',objects:[],arrows:[]}}]};
  try{
@@ -195,7 +198,7 @@ test('React planner retries uncertain requests with the same ID and saves the re
    if(path==='/api/storage'){saved=JSON.parse(options.body);return Response.json({record:{id:'saved'}})}
    throw Error(path);
   };
-  render(React.createElement(Training,{workspaceId:clubA.id,onBusy:()=>{}}));
+  renderTraining();
   await waitFor(()=>assert.equal(screen.getByRole('button',{name:'KI-Training erstellen'}).disabled,false));
   fireEvent.click(screen.getByRole('button',{name:'KI-Training erstellen'}));await screen.findByText('Vorübergehend nicht erreichbar');
   await waitFor(()=>assert.equal(screen.getByRole('button',{name:'KI-Training erstellen'}).disabled,false));
@@ -224,6 +227,7 @@ test('malformed saved and local plans remain removable without crashing or openi
 
 test('a complete legacy saved plan opens in the planner with its criteria intact',async()=>{
  const {default:Training}=await import('../src/components/Training.jsx');
+ const renderTraining=()=>render(React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(Training,{workspaceId:clubA.id,onBusy:()=>{}})));
  const {trainingRecord}=await import('./fixtures/training-plan.mjs');
  const record=trainingRecord();record.plan.title='Bestehende Einheit';delete record.mode;delete record.plan.blocks[0].sourceExerciseId;
  try{
@@ -233,7 +237,7 @@ test('a complete legacy saved plan opens in the planner with its criteria intact
    if(path==='/api/storage')return Response.json({records:[{id:'legacy',payload:record}],nextOffset:null});
    throw Error(path);
   };
-  render(React.createElement(Training,{workspaceId:clubA.id,onBusy:()=>{}}));
+  renderTraining();
   fireEvent.click(screen.getByRole('button',{name:'Einheiten',exact:true}));
   await screen.findByRole('heading',{name:'Bestehende Einheit'});
   fireEvent.click(screen.getByRole('button',{name:'Öffnen',exact:true}));

@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from 'react';
 import {apiFetch} from '../lib/api.js';
+import {notify} from '../lib/toast.js';
 import ImageUpload from './ImageUpload.jsx';
 import {UserRound,LockKeyhole,ShieldCheck,Building2,LoaderCircle,Eye,Trash2} from 'lucide-react';
 import {Button} from '@/components/ui/button';
@@ -16,7 +17,7 @@ function Field({label,htmlFor,children,hint}){
 }
 
 export default function Profile({user,workspaceId,workspaces,onSwitch,onUserUpdate,onLogout,busy:aiBusy}){
- const [password,setPassword]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
+ const [password,setPassword]=useState(''),[busy,setBusy]=useState(false);
  const [profile,setProfile]=useState(()=>({firstName:'',lastName:'',displayName:'',team:'',qualification:'',phone:'',...user.profile}));
  const [visibility,setVisibility]=useState(()=>({phone:'coaches',...user.visibility}));
  const [ownedClubs,setOwnedClubs]=useState(null);
@@ -25,19 +26,19 @@ export default function Profile({user,workspaceId,workspaces,onSwitch,onUserUpda
  const role=workspaces.find(w=>w.id===workspaceId)?.role;
  const displayName=profile.displayName||[profile.firstName,profile.lastName].filter(Boolean).join(' ')||user.email;
  const initials=(()=>{const parts=displayName.trim().split(/\s+/).filter(Boolean);return ((parts[0]?.[0]||'')+(parts.length>1?parts[parts.length-1][0]:'')).toUpperCase()||'T'})();
- async function run(action){setBusy(true);setMessage('');try{await action()}catch(error){setMessage(error.message)}finally{setBusy(false)}}
+ async function run(action){setBusy(true);try{await action()}catch(error){notify.error(error.message)}finally{setBusy(false)}}
  // Mannschaften der Person kommen aus der echten Zuordnung, nicht aus dem
  // Profiltext. Wer selbst eine Mannschaft angelegt hat, ist dort Trainer.
  useEffect(()=>{const controller=new AbortController();apiFetch('/api/teams',{workspaceId,signal:controller.signal}).then(d=>setTeams((d.teams||[]).filter(t=>t.myRole))).catch(()=>{});return()=>controller.abort()},[workspaceId]);
  async function loadDeletion(){
-  setMessage('');setOwnedClubs(null);
+  setOwnedClubs(null);
   try{const d=await apiFetch('/api/account/status',{body:{}});setOwnedClubs(d.status.ownedClubs||[])}
-  catch(error){setMessage(error.message)}
+  catch(error){notify.error(error.message)}
  }
  async function deleteAccount(){
-  setBusy(true);setMessage('');
+  setBusy(true);
   try{await apiFetch('/api/account/delete',{body:{confirm:true}});await onLogout?.()}
-  catch(error){setMessage(error.message);setBusy(false)}
+  catch(error){notify.error(error.message);setBusy(false)}
  }
 
  return <section className="space-y-5">
@@ -58,7 +59,7 @@ export default function Profile({user,workspaceId,workspaces,onSwitch,onUserUpda
     <div className="border-b bg-muted/40 px-5 py-4">
      <h3 className="flex items-center gap-2 text-sm font-semibold"><UserRound className="size-4 text-primary"/>Persönliche Angaben</h3>
     </div>
-    <form onSubmit={e=>{e.preventDefault();run(async()=>{const d=await apiFetch('/api/auth/profile',{body:{profile,visibility}});setProfile(d.user.profile);setVisibility(d.user.visibility);onUserUpdate(d.user);setMessage('Profil gespeichert.')})}}>
+    <form onSubmit={e=>{e.preventDefault();run(async()=>{const d=await apiFetch('/api/auth/profile',{body:{profile,visibility}});setProfile(d.user.profile);setVisibility(d.user.visibility);onUserUpdate(d.user);notify.success('Profil gespeichert.')})}}>
      <div className="grid gap-4 px-5 py-5 sm:grid-cols-2">
       <Field label="Vorname" htmlFor="profile-first-name"><Input id="profile-first-name" autoComplete="given-name" maxLength={80} required value={profile.firstName} onChange={e=>profileInput('firstName',e.target.value)}/></Field>
       <Field label="Nachname" htmlFor="profile-last-name"><Input id="profile-last-name" autoComplete="family-name" maxLength={80} required value={profile.lastName} onChange={e=>profileInput('lastName',e.target.value)}/></Field>
@@ -87,7 +88,7 @@ export default function Profile({user,workspaceId,workspaces,onSwitch,onUserUpda
 
     <Card className="gap-0 py-0">
      <div className="border-b bg-muted/40 px-5 py-4"><h3 className="flex items-center gap-2 text-sm font-semibold"><LockKeyhole className="size-4 text-primary"/>Passwort ändern</h3></div>
-     <form onSubmit={e=>{e.preventDefault();run(async()=>{await apiFetch('/api/auth/password',{body:{password}});setPassword('');setMessage('Passwort geändert.')})}}>
+     <form onSubmit={e=>{e.preventDefault();run(async()=>{await apiFetch('/api/auth/password',{body:{password}});setPassword('');notify.success('Passwort geändert.')})}}>
       <div className="px-5 py-5"><Field label="Neues Passwort" htmlFor="new-password"><Input id="new-password" type="password" autoComplete="new-password" minLength={8} maxLength={200} required value={password} onChange={e=>setPassword(e.target.value)}/></Field></div>
       <div className="border-t px-5 py-4"><Button variant="outline" disabled={busy}>Passwort ändern</Button></div>
      </form>
@@ -118,6 +119,6 @@ export default function Profile({user,workspaceId,workspaces,onSwitch,onUserUpda
    </div>
   </div>
 
-  <p role="status" className="flex min-h-5 items-center gap-2 text-sm text-muted-foreground">{busy&&<LoaderCircle className="size-4 animate-spin"/>}{message||' '}</p>
+  {busy&&<p role="status" className="flex min-h-5 items-center gap-2 text-sm text-muted-foreground"><LoaderCircle className="size-4 animate-spin"/>Wird gespeichert …</p>}
  </section>;
 }

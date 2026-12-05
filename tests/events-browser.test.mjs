@@ -9,6 +9,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 const React=(await import('react')).default;
 const {render,screen,fireEvent,waitFor,cleanup,within,act}=await import('@testing-library/react');
 const {default:Events}=await import('../src/components/Events.jsx');
+const {default:Toaster}=await import('../src/components/Toaster.jsx');
 const originalFetch=globalThis.fetch;
 const workspaceId='11111111-1111-4111-8111-111111111111';
 const team={id:'22222222-2222-4222-8222-222222222222',name:'U13',memberCount:2,myRole:'coach'};
@@ -50,7 +51,7 @@ function backend({role='trainer',events=[],plans=[]}={}){
  return state;
 }
 async function mount({manage=true}={}){
- render(React.createElement(Events,{workspaceId}));
+ render(React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(Events,{workspaceId})));
  await screen.findByRole('heading',{name:'Termine und Anwesenheit'});
  // Der Anlegen-Knopf erscheint erst, wenn Termine und Mannschaften geladen sind.
  if(manage)await waitFor(()=>{if(!screen.queryByRole('button',{name:'Termin anlegen'}))throw Error('loading')});
@@ -237,7 +238,7 @@ test('P6: the coach links an own plan to an event and opens it from there',async
  const state=backend({plans:[plan]});
  let opened=null;
  try{
-  render(React.createElement(Events,{workspaceId,onOpenPlan:id=>{opened=id}}));
+  render(React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(Events,{workspaceId,onOpenPlan:id=>{opened=id}})));
   await screen.findByRole('heading',{name:'Termine und Anwesenheit'});
   await waitFor(()=>{if(!screen.queryByRole('button',{name:'Termin anlegen'}))throw Error('loading')});
   fireEvent.click(screen.getByRole('button',{name:'Termin anlegen'}));

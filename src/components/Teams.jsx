@@ -1,5 +1,6 @@
 import React,{useState} from 'react';
 import {apiFetch} from '../lib/api.js';
+import {notify} from '../lib/toast.js';
 import ImageUpload from './ImageUpload.jsx';
 import {Button} from '@/components/ui/button';
 import {Card} from '@/components/ui/card';
@@ -13,15 +14,15 @@ import {Users,Plus,LoaderCircle,ChevronDown,Trash2,UserMinus,Pencil} from 'lucid
 const teamRoleLabels={coach:'Trainer',player:'Spieler'};
 
 export default function Teams({workspaceId,teams,club,role,onReload}){
- const [name,setName]=useState(''),[busy,setBusy]=useState(''),[message,setMessage]=useState('');
+ const [name,setName]=useState(''),[busy,setBusy]=useState('');
  const [openId,setOpenId]=useState(''),[rosters,setRosters]=useState({}),[picker,setPicker]=useState({}),[memberRole,setMemberRole]=useState({});
  const [renaming,setRenaming]=useState(null);
  const admin=['owner','admin'].includes(role);
 
  async function run(tag,action,success){
-  setBusy(tag);setMessage('');
-  try{await action();if(success)setMessage(success);onReload()}
-  catch(error){setMessage(error.message)}finally{setBusy('')}
+  setBusy(tag);
+  try{await action();if(success)notify.success(success);onReload()}
+  catch(error){notify.error(error.message)}finally{setBusy('')}
  }
  async function fetchRoster(teamId){
   const data=await apiFetch('/api/teams/roster?teamId='+encodeURIComponent(teamId),{workspaceId});
@@ -33,7 +34,7 @@ export default function Teams({workspaceId,teams,club,role,onReload}){
   if(rosters[teamId])return;
   setBusy('roster');
   try{await fetchRoster(teamId)}
-  catch(error){setMessage(error.message)}finally{setBusy('')}
+  catch(error){notify.error(error.message)}finally{setBusy('')}
  }
 
  return <div className="space-y-4">
@@ -88,6 +89,6 @@ export default function Teams({workspaceId,teams,club,role,onReload}){
    </div>})}
    {!teams.length&&<p className="rounded-xl border border-dashed px-3 py-4 text-sm text-muted-foreground">Noch keine Mannschaft. Lege die erste Mannschaft an, um Termine zu planen.</p>}
   </div>
-  {message&&<p role="status" className="rounded-lg border border-primary/15 bg-primary/5 px-3 py-2 text-sm">{message}</p>}
+
  </div>;
 }

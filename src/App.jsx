@@ -3,6 +3,7 @@ import {LoaderCircle,Info} from 'lucide-react';
 import {apiFetch,startSession,storage} from './lib/api.js';
 import ResetPassword from './components/ResetPassword.jsx';
 import Auth from './components/Auth.jsx';
+import Toaster from './components/Toaster.jsx';
 import Onboarding from './components/Onboarding.jsx';
 import Profile from './components/Profile.jsx';
 import Club from './components/Club.jsx';
@@ -71,10 +72,13 @@ export default function App(){
  }
   function switchClub(id){if(busy)return;setWorkspaceId(id);storage.set('trainer-workspace-'+user.id,id);setPage(current=>workspaces.find(w=>w.id===id)?.role==='player'&&!PLAYER_PAGES.includes(current)?'events':current);setMessage('')}
 
-  if(starting)return <LoadingScreen/>;
-  if(recovery)return <ResetPassword onComplete={()=>{setRecovery(false);reset();history.replaceState(null,'','/');setMessage('Dein Passwort wurde geändert. Bitte melde dich mit deinem neuen Passwort an.')}} onCancel={async()=>{await logout();history.replaceState(null,'','/')}}/>;
-  if(!user)return <Auth onLogin={login} initialMessage={message} invite={invite}/>;
-
+  // Meldungen liegen außerhalb des jeweiligen Bildschirms, damit ein
+  // Wechsel (Anmeldung, Abmeldung, Reset) sie nicht sofort verwirft.
+  let content;
+  if(starting)content=<LoadingScreen/>;
+  else if(recovery)content=<ResetPassword onComplete={()=>{setRecovery(false);reset();history.replaceState(null,'','/');setMessage('Dein Passwort wurde geändert. Bitte melde dich mit deinem neuen Passwort an.')}} onCancel={async()=>{await logout();history.replaceState(null,'','/')}}/>;
+  else if(!user)content=<Auth onLogin={login} initialMessage={message} invite={invite}/>;
+  else{
   const needsOnboarding=!workspaceId||!!invite;
   const navigation=!loadingClubs&&!needsOnboarding;
   const role=workspaces.find(w=>w.id===workspaceId)?.role||'trainer';
@@ -83,7 +87,7 @@ export default function App(){
   // Onboarding die einzige Ansicht, auch wenn schon eine Sitzung besteht.
   const profileIncomplete=!loadingClubs&&!invite&&!user.profile?.firstName;
 
-  return <AppShell page={currentPage} onNavigate={setPage} onLogout={logout} role={role} user={user} workspaces={workspaces} workspaceId={workspaceId} navigation={navigation}>
+  content=<AppShell page={currentPage} onNavigate={setPage} onLogout={logout} role={role} user={user} workspaces={workspaces} workspaceId={workspaceId} navigation={navigation}>
     {message&&<Notice>{message}</Notice>}
     {loadingClubs&&!needsOnboarding&&!profileIncomplete
       ? <Card className="items-center py-16"><div className="flex items-center gap-3 text-sm text-muted-foreground" role="status"><LoaderCircle className="size-4 animate-spin"/>Verein wird geladen …</div></Card>
@@ -100,4 +104,6 @@ export default function App(){
     {navigation&&currentPage==='events'&&<Events key={user.id+':'+workspaceId} workspaceId={workspaceId} onOpenPlan={id=>{setOpenPlanId(id);setPage('training')}}/>}
     {navigation&&role!=='player'&&<div hidden={currentPage!=='training'}><Training key={user.id+':'+workspaceId} userId={user.id} workspaceId={workspaceId} openPlanId={openPlanId} onPlanOpened={()=>setOpenPlanId(null)} onBusy={setBusy}/></div>}
   </AppShell>;
+  }
+  return <><Toaster/>{content}</>;
 }

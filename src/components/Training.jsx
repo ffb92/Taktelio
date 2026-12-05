@@ -3,6 +3,7 @@ import {ageRule,netPlayTarget} from '../../shared/age-rules.mjs';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {Sparkles,SlidersHorizontal,LibraryBig,ClipboardList,LoaderCircle,Save,Printer,Undo2,WandSparkles,CircleAlert,CheckCircle2,Info} from 'lucide-react';
 import {apiFetch} from '../lib/api.js';
+import {notify} from '../lib/toast.js';
 import {loadTrainingSession,saveTrainingSession} from '../lib/training-session.js';
 import Plan from './Plan.jsx';
 import Library from './Library.jsx';
@@ -47,7 +48,7 @@ export default function Training({workspaceId,userId,openPlanId,onPlanOpened,onB
  // Der letzte Entwurf wird bei jeder Änderung gesichert, damit ein Neuladen ihn nicht verliert.
  useEffect(()=>{saveTrainingSession(userId,workspaceId,{draft:record,pending:pending.current})},[userId,workspaceId,record]);
  const field=(name,value)=>setCriteria(old=>({...old,[name]:value}));
- const load=input=>{const r=normalizeRecord(input);if(!r){setMessage('Diese Einheit ist unvollständig und kann nicht geöffnet werden.');return}setPrevious(record);setRecord(r);setCriteria(r.criteria);setMode(r.mode||'hybrid');setView('ai');setMessage('')};
+ const load=input=>{const r=normalizeRecord(input);if(!r){notify.error('Diese Einheit ist unvollständig und kann nicht geöffnet werden.');return}setPrevious(record);setRecord(r);setCriteria(r.criteria);setMode(r.mode||'hybrid');setView('ai');setMessage('')};
  // Öffnen aus einem Termin: Die Einheit wird über die gespeicherte Liste geladen.
  // Die Liste enthält durch die Datenbankregeln nur eigene Einheiten.
  useEffect(()=>{
@@ -59,8 +60,8 @@ export default function Training({workspaceId,userId,openPlanId,onPlanOpened,onB
     const found=(d.records||[]).find(r=>r.id===openPlanId);
     if(!active)return;
     if(found)load({...found.payload,id:found.id});
-    else setMessage('Diese Einheit ist nicht mehr vorhanden.');
-   }catch(e){if(active)setMessage(e.message)}
+    else notify.error('Diese Einheit ist nicht mehr vorhanden.');
+   }catch(e){if(active)notify.error(e.message)}
    finally{if(active)onPlanOpened?.()}
   })();
   return()=>{active=false};
@@ -91,8 +92,8 @@ export default function Training({workspaceId,userId,openPlanId,onPlanOpened,onB
   }
   finally{flight.current=false;if(alive.current){setBusy(false);onBusy(false);await refreshStatus()}}
  }
- async function save(){setSaving(true);const updating=!!record.id;try{const d=await apiFetch('/api/storage',{workspaceId,body:{action:'save',id:record.id||null,payload:record}});if(alive.current){if(d.record?.id)setRecord(old=>old?{...old,id:d.record.id}:old);setMessage(updating?'Einheit aktualisiert.':'Einheit für deinen Verein gespeichert.')}}catch(e){if(alive.current){if(e.status===404&&updating){setRecord(old=>old?{...old,id:null}:old);setMessage('Diese Einheit ist nicht mehr vorhanden. Erneutes Speichern legt eine neue Einheit an.')}else setMessage(e.message)}}finally{if(alive.current)setSaving(false)}}
- async function adopt(block){setSaving(true);try{const age={'U9':9,'U11':11,'U13':13,'U15':15,'U17 / U19':17,'Senioren':18}[record.criteria.age];const payload={title:block.title,topic:record.criteria.goal,phase:block.phase,ageMin:age,ageMax:age,playersMin:Math.min(...block.groups),playersMax:Math.max(...block.groups),duration:block.minutes,fieldSize:block.fieldSize,materials:block.materials,organization:block.organization,steps:block.steps,coaching:block.coaching,easier:block.easier,harder:block.harder,diagram:block.diagram,notes:'Aus einer KI-Einheit übernommen. Fachlich ungeprüft.'};const d=await apiFetch('/api/storage',{workspaceId,body:{action:'adopt',payload}});if(alive.current)setMessage(d.existing?'Dieser Entwurf ist bereits vorhanden.':'Übung im Verein gespeichert.');await reloadCatalog()}catch(e){if(alive.current)setMessage(e.message)}finally{if(alive.current)setSaving(false)}}
+ async function save(){setSaving(true);const updating=!!record.id;try{const d=await apiFetch('/api/storage',{workspaceId,body:{action:'save',id:record.id||null,payload:record}});if(alive.current){if(d.record?.id)setRecord(old=>old?{...old,id:d.record.id}:old);notify.success(updating?'Einheit aktualisiert.':'Einheit für deinen Verein gespeichert.')}}catch(e){if(alive.current){if(e.status===404&&updating){setRecord(old=>old?{...old,id:null}:old);notify.error('Diese Einheit ist nicht mehr vorhanden. Erneutes Speichern legt eine neue Einheit an.')}else notify.error(e.message)}}finally{if(alive.current)setSaving(false)}}
+ async function adopt(block){setSaving(true);try{const age={'U9':9,'U11':11,'U13':13,'U15':15,'U17 / U19':17,'Senioren':18}[record.criteria.age];const payload={title:block.title,topic:record.criteria.goal,phase:block.phase,ageMin:age,ageMax:age,playersMin:Math.min(...block.groups),playersMax:Math.max(...block.groups),duration:block.minutes,fieldSize:block.fieldSize,materials:block.materials,organization:block.organization,steps:block.steps,coaching:block.coaching,easier:block.easier,harder:block.harder,diagram:block.diagram,notes:'Aus einer KI-Einheit übernommen. Fachlich ungeprüft.'};const d=await apiFetch('/api/storage',{workspaceId,body:{action:'adopt',payload}});if(alive.current)notify.success(d.existing?'Dieser Entwurf ist bereits vorhanden.':'Übung im Verein gespeichert.');await reloadCatalog()}catch(e){if(alive.current)notify.error(e.message)}finally{if(alive.current)setSaving(false)}}
 
  return <section>
   <div className="print-hidden mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">

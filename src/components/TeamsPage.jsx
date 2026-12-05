@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from 'react';
 import {apiFetch} from '../lib/api.js';
+import {notify} from '../lib/toast.js';
 import {cachedImage,loadImages} from '../lib/avatar.js';
 import {Users,LoaderCircle} from 'lucide-react';
 import {Card} from '@/components/ui/card';
@@ -20,14 +21,14 @@ function ClubImage({workspaceId,fallback}){
 }
 
 export default function TeamsPage({workspaceId}){
- const [club,setClub]=useState(null),[teams,setTeams]=useState([]),[message,setMessage]=useState(''),[ready,setReady]=useState(false);
- const reloadTeams=async()=>{try{const d=await apiFetch('/api/teams',{workspaceId});setTeams(d.teams||[])}catch(error){setMessage(error.message)}};
+ const [club,setClub]=useState(null),[teams,setTeams]=useState([]),[ready,setReady]=useState(false);
+ const reloadTeams=async()=>{try{const d=await apiFetch('/api/teams',{workspaceId});setTeams(d.teams||[])}catch(error){notify.error(error.message)}};
  useEffect(()=>{
   const controller=new AbortController();
   Promise.all([
    apiFetch('/api/club',{workspaceId,signal:controller.signal}).then(d=>setClub({...d.club,role:d.role,members:d.members||[]})),
    apiFetch('/api/teams',{workspaceId,signal:controller.signal}).then(d=>setTeams(d.teams||[])),
-  ]).catch(e=>{if(e.name!=='AbortError')setMessage(e.message)}).finally(()=>{if(!controller.signal.aborted)setReady(true)});
+  ]).catch(e=>{if(e.name!=='AbortError')notify.error(e.message)}).finally(()=>{if(!controller.signal.aborted)setReady(true)});
   return()=>controller.abort();
  },[workspaceId]);
 
@@ -49,6 +50,6 @@ export default function TeamsPage({workspaceId}){
    <div className="border-b bg-muted/40 px-5 py-4"><p className="text-sm text-muted-foreground">Lege Mannschaften an, verwalte Mitglieder und ordne Termine zu.</p></div>
    <div className="px-5 py-5"><Teams workspaceId={workspaceId} teams={teams} club={club} role={club?.role} onReload={reloadTeams}/></div>
   </Card>
-  {message&&<p role="status" className="rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2 text-sm text-destructive">{message}</p>}
+
  </section>;
 }

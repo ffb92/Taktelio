@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from 'react';
 import {apiFetch} from '../lib/api.js';
+import {notify} from '../lib/toast.js';
 import ImageUpload from './ImageUpload.jsx';
 import {Building2,Users,ShieldCheck,Mail,Link2,Copy,LoaderCircle,UserCheck,UserMinus} from 'lucide-react';
 import {Button} from '@/components/ui/button';
@@ -17,7 +18,7 @@ function Field({label,htmlFor,children,hint}){
 }
 
 export default function Club({workspaceId,onRename,user}){
- const [club,setClub]=useState(null),[name,setName]=useState(''),[email,setEmail]=useState(''),[message,setMessage]=useState(''),[link,setLink]=useState(''),[busy,setBusy]=useState(false),[teams,setTeams]=useState([]),[inviteRole,setInviteRole]=useState('trainer'),[inviteTeam,setInviteTeam]=useState('');
+ const [club,setClub]=useState(null),[name,setName]=useState(''),[email,setEmail]=useState(''),[link,setLink]=useState(''),[busy,setBusy]=useState(false),[teams,setTeams]=useState([]),[inviteRole,setInviteRole]=useState('trainer'),[inviteTeam,setInviteTeam]=useState('');
  const [transferTo,setTransferTo]=useState('');
  const [memberBusy,setMemberBusy]=useState('');
  const owner=club?.role==='owner';
@@ -25,17 +26,17 @@ export default function Club({workspaceId,onRename,user}){
  const request=(path,body)=>apiFetch(path,{workspaceId,body});
  const applyClub=d=>{setClub({...d.club,role:d.role,members:d.members||[],invitations:d.invitations||[]});setName(d.club.name)};
  async function reload(){const d=await request('/api/club');applyClub(d)}
- useEffect(()=>{const controller=new AbortController();apiFetch('/api/club',{workspaceId,signal:controller.signal}).then(applyClub).catch(e=>{if(e.name!=='AbortError')setMessage(e.message)});apiFetch('/api/teams',{workspaceId,signal:controller.signal}).then(d=>setTeams(d.teams||[])).catch(e=>{if(e.name!=='AbortError')setMessage(e.message)});return()=>controller.abort()},[workspaceId]);
- async function run(action){setBusy(true);setMessage('');try{await action()}catch(error){setMessage(error.message)}finally{setBusy(false)}}
+ useEffect(()=>{const controller=new AbortController();apiFetch('/api/club',{workspaceId,signal:controller.signal}).then(applyClub).catch(e=>{if(e.name!=='AbortError')notify.error(e.message)});apiFetch('/api/teams',{workspaceId,signal:controller.signal}).then(d=>setTeams(d.teams||[])).catch(e=>{if(e.name!=='AbortError')notify.error(e.message)});return()=>controller.abort()},[workspaceId]);
+ async function run(action){setBusy(true);try{await action()}catch(error){notify.error(error.message)}finally{setBusy(false)}}
  async function changeRole(member,role){
-  setMemberBusy(member.user_id);setMessage('');
-  try{await request('/api/club/member',{action:'role',userId:member.user_id,role});await reload();setMessage('Rolle geändert.')}
-  catch(error){setMessage(error.message)}finally{setMemberBusy('')}
+  setMemberBusy(member.user_id);
+  try{await request('/api/club/member',{action:'role',userId:member.user_id,role});await reload();notify.success('Rolle geändert.')}
+  catch(error){notify.error(error.message)}finally{setMemberBusy('')}
  }
  async function removeMember(member){
-  setMemberBusy(member.user_id);setMessage('');
-  try{await request('/api/club/member',{action:'remove',userId:member.user_id});await reload();setMessage('Person aus dem Verein entfernt.')}
-  catch(error){setMessage(error.message)}finally{setMemberBusy('')}
+  setMemberBusy(member.user_id);
+  try{await request('/api/club/member',{action:'remove',userId:member.user_id});await reload();notify.success('Person aus dem Verein entfernt.')}
+  catch(error){notify.error(error.message)}finally{setMemberBusy('')}
  }
 
  if(!club)return <Card className="items-center py-16"><p className="flex items-center gap-3 text-sm text-muted-foreground" role="status"><LoaderCircle className="size-4 animate-spin"/>Vereinsdaten werden geladen …</p></Card>;
@@ -55,7 +56,7 @@ export default function Club({workspaceId,onRename,user}){
   </div>
 
   <Card className="gap-0 py-0">
-   <form onSubmit={e=>{e.preventDefault();run(async()=>{const d=await request('/api/club',{name});onRename(d.club);setClub(old=>old?{...old,name:d.club.name}:old);setMessage('Vereinsdaten gespeichert.')})}}>
+   <form onSubmit={e=>{e.preventDefault();run(async()=>{const d=await request('/api/club',{name});onRename(d.club);setClub(old=>old?{...old,name:d.club.name}:old);notify.success('Vereinsdaten gespeichert.')})}}>
     <div className="px-5 py-5"><Field label="Vereinsname" htmlFor="club-name"><Input id="club-name" value={name} onChange={e=>setName(e.target.value)} minLength={2} maxLength={100} disabled={!admin} required/></Field></div>
     {admin&&<div className="border-t px-5 py-4"><Button disabled={busy}>{busy&&<LoaderCircle className="animate-spin"/>}Verein speichern</Button></div>}
    </form>
@@ -113,7 +114,7 @@ export default function Club({workspaceId,onRename,user}){
      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Nur ein Inhaber kann den Verein übergeben. Wähle dafür ein Vereinsmitglied; du bleibst als Trainer im Verein, verlierst aber die Inhaberrechte. Das brauchst du, bevor du dein Konto löschen kannst.</p>
      <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end">
       <div className="flex-1"><Label htmlFor="club-transfer" className="mb-1.5">Neue Person als Inhaber</Label><NativeSelect id="club-transfer" value={transferTo} onChange={e=>setTransferTo(e.target.value)}><option value="">Person wählen</option>{club.members.filter(m=>m.role!=='owner').map(m=><option key={m.user_id} value={m.user_id}>{m.email}</option>)}</NativeSelect></div>
-      <Button variant="outline" className="min-h-10" disabled={busy||!transferTo} onClick={()=>{if(confirm('Inhaberschaft wirklich übergeben? Du behältst nur noch Trainer-Rechte.'))run(async()=>{await apiFetch('/api/account/transfer',{body:{workspaceId,userId:transferTo}});setTransferTo('');await reload();setMessage('Inhaberschaft übergeben. Du bist jetzt Trainer.')})}}><UserCheck/>Übergeben</Button>
+      <Button variant="outline" className="min-h-10" disabled={busy||!transferTo} onClick={()=>{if(confirm('Inhaberschaft wirklich übergeben? Du behältst nur noch Trainer-Rechte.'))run(async()=>{await apiFetch('/api/account/transfer',{body:{workspaceId,userId:transferTo}});setTransferTo('');await reload();notify.success('Inhaberschaft übergeben. Du bist jetzt Trainer.')})}}><UserCheck/>Übergeben</Button>
      </div>
     </div>
    </>}
@@ -121,7 +122,7 @@ export default function Club({workspaceId,onRename,user}){
 
   {club.role!=='player'&&<Card className="gap-0 py-0">
    <div className="border-b bg-muted/40 px-5 py-4"><h3 className="flex items-center gap-2 text-sm font-semibold"><Mail className="size-4 text-primary"/>Mitglied einladen</h3></div>
-   <form className="space-y-3 px-5 py-5" onSubmit={e=>{e.preventDefault();run(async()=>{const role=admin?inviteRole:'player';const teamId=role==='player'?(inviteTeam||teams[0]?.id||''):null;if(role==='player'&&!teamId)return setMessage('Bitte zuerst eine Mannschaft anlegen.');const d=await request('/api/club/invite',{email,role,teamId});setLink(d.url);setEmail('');await reload();setMessage(role==='player'?'Einladung für einen Spieler erstellt. Bitte den Link weitergeben.':'Einladung für einen Trainer erstellt. Bitte den Link weitergeben.')})}}>
+   <form className="space-y-3 px-5 py-5" onSubmit={e=>{e.preventDefault();run(async()=>{const role=admin?inviteRole:'player';const teamId=role==='player'?(inviteTeam||teams[0]?.id||''):null;if(role==='player'&&!teamId)return notify.error('Bitte zuerst eine Mannschaft anlegen.');const d=await request('/api/club/invite',{email,role,teamId});setLink(d.url);setEmail('');await reload();notify.success(role==='player'?'Einladung für einen Spieler erstellt. Bitte den Link weitergeben.':'Einladung für einen Trainer erstellt. Bitte den Link weitergeben.')})}}>
     <div className="grid gap-3 sm:grid-cols-2">
      <Field label="Rolle" htmlFor="invite-role">{admin?<NativeSelect id="invite-role" value={inviteRole} onChange={e=>setInviteRole(e.target.value)}><option value="trainer">Trainer</option><option value="player">Spieler</option></NativeSelect>:<Input id="invite-role" readOnly value="Spieler"/>}</Field>
      {(admin?inviteRole:'player')==='player'&&<Field label="Mannschaft" htmlFor="invite-team"><NativeSelect id="invite-team" required value={inviteTeam||teams[0]?.id||''} onChange={e=>setInviteTeam(e.target.value)}>{teams.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</NativeSelect></Field>}
@@ -133,7 +134,7 @@ export default function Club({workspaceId,onRename,user}){
      <Label htmlFor="invite-link">Einladungslink</Label>
      <div className="flex flex-col gap-2 sm:flex-row">
       <Input id="invite-link" readOnly value={link} onFocus={e=>e.target.select()} className="font-mono text-xs"/>
-      <Button type="button" variant="outline" className="shrink-0" onClick={()=>run(async()=>{await navigator.clipboard.writeText(link);setMessage('Einladungslink kopiert.')})}><Copy/>Link kopieren</Button>
+      <Button type="button" variant="outline" className="shrink-0" onClick={()=>run(async()=>{await navigator.clipboard.writeText(link);notify.success('Einladungslink kopiert.')})}><Copy/>Link kopieren</Button>
      </div>
     </div>}
    </form>
@@ -148,6 +149,6 @@ export default function Club({workspaceId,onRename,user}){
    </div>
   </Card>}
 
-  <p role="status" className="flex min-h-5 items-center gap-2 text-sm text-muted-foreground">{busy&&<LoaderCircle className="size-4 animate-spin"/>}{message||' '}</p>
+  {busy&&<p role="status" className="flex min-h-5 items-center gap-2 text-sm text-muted-foreground"><LoaderCircle className="size-4 animate-spin"/>Wird gespeichert …</p>}
  </section>;
 }

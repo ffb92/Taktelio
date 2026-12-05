@@ -1,5 +1,6 @@
 import React,{useCallback,useEffect,useMemo,useState} from 'react';
 import {apiFetch} from '../lib/api.js';
+import {notify} from '../lib/toast.js';
 import {loadImages} from '../lib/avatar.js';
 import {Button} from '@/components/ui/button';
 import {Card} from '@/components/ui/card';
@@ -62,13 +63,13 @@ function EventForm({workspaceId,teams,event,plans,onSaved,onClose}){
   notes:event?.notes||'',
   trainingPlanId:event?.myTrainingPlan?.id||'',
  }));
- const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ const [busy,setBusy]=useState(false);
  // Eine Kennung je Formularsitzung: Ein Wiederholungsversuch nach einem Fehler
  // legt keinen zweiten Termin an, sondern setzt dieselbe Anfrage fort.
  const [requestId]=useState(()=>crypto.randomUUID());
  const field=(key,value)=>setForm(old=>({...old,[key]:value}));
  async function submit(e){
-  e.preventDefault();setBusy(true);setMessage('');
+  e.preventDefault();setBusy(true);
   try{
    await apiFetch('/api/events',{workspaceId,body:{
     action:editing?'update':'create',...(editing?{id:event.id}:{}),...(editing?{}:{requestId}),
@@ -79,8 +80,9 @@ function EventForm({workspaceId,teams,event,plans,onSaved,onClose}){
     meetAt:isoFromLocal(form.meetAt)||null,responseDeadline:isoFromLocal(form.responseDeadline)||null,
     location:form.location,notes:form.notes,
    }});
+   notify.success(editing?'Termin aktualisiert.':'Termin angelegt.');
    onSaved();
-  }catch(error){setMessage(error.message)}finally{setBusy(false)}
+  }catch(error){notify.error(error.message)}finally{setBusy(false)}
  }
  return <Dialog open onOpenChange={open=>{if(!open&&!busy)onClose()}}>
   <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-xl">
@@ -110,7 +112,7 @@ function EventForm({workspaceId,teams,event,plans,onSaved,onClose}){
      <p className="mt-1 text-xs text-muted-foreground">Nur du siehst diese Verknüpfung. Mitspieler sehen den Plan nicht.</p>
     </div>
     <div><Label htmlFor="event-notes" className="mb-1.5">Hinweise</Label><Textarea id="event-notes" rows={3} maxLength={2000} placeholder="Treffpunkt, Ausrüstung oder organisatorische Hinweise" value={form.notes} onChange={e=>field('notes',e.target.value)}/></div>
-    {message&&<p role="status" className="rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2 text-sm text-destructive">{message}</p>}
+    
     <DialogFooter>
      <Button type="button" variant="outline" disabled={busy} onClick={onClose}>Abbrechen</Button>
      <Button type="submit" disabled={busy||!teams.length}>{busy?<LoaderCircle className="animate-spin"/>:<CalendarPlus/>}{editing?'Änderungen speichern':'Termin anlegen'}</Button>
@@ -121,22 +123,22 @@ function EventForm({workspaceId,teams,event,plans,onSaved,onClose}){
 }
 
 function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onClose}){
- const [note,setNote]=useState(event.myResponse?.note||''),[busy,setBusy]=useState(''),[message,setMessage]=useState('');
+ const [note,setNote]=useState(event.myResponse?.note||''),[busy,setBusy]=useState('');
  const [teamImage,setTeamImage]=useState(null);
  useEffect(()=>{
   loadImages({team:event.teamId},workspaceId).then(d=>setTeamImage(d?.team||null)).catch(()=>{});
  },[event.teamId,workspaceId]);
  async function respond(status){
-  setBusy(status);setMessage('');
+  setBusy(status);
   try{await apiFetch('/api/events/respond',{workspaceId,body:{eventId:event.id,status,note}});onChanged()}
-  catch(error){setMessage(error.message)}finally{setBusy('')}
+  catch(error){notify.error(error.message)}finally{setBusy('')}
  }
  async function manage(action,name){
-  setBusy(action);setMessage('');
+  setBusy(action);
   // Auch das Löschen braucht die Termin-ID; ohne sie kann der Server den Termin
   // nicht zuordnen und lehnt die Anfrage ab.
   try{await apiFetch('/api/events',{workspaceId,body:{action,id:event.id,...(action==='cancel'?{cancelled:!event.cancelledAt}:{})}});onChanged(name)}
-  catch(error){setMessage(error.message)}finally{setBusy('')}
+  catch(error){notify.error(error.message)}finally{setBusy('')}
  }
  const responded=new Map((event.responses||[]).map(r=>[r.userId,r.status]));
  const people=(event.roster||[]).map(person=>({...person,status:responded.get(person.userId)||null}));
@@ -195,7 +197,7 @@ function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onClose}){
     </div>
    </div>
 
-   {message&&<p role="status" className="rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2 text-sm text-destructive">{message}</p>}
+   
 
    {event.canManage&&<DialogFooter className="flex-wrap">
     <Button variant="outline" disabled={!!busy} onClick={onEdit}><Pencil/>Bearbeiten</Button>
@@ -207,7 +209,7 @@ function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onClose}){
 }
 
 export default function Events({workspaceId,onOpenPlan}){
- const [events,setEvents]=useState([]),[teams,setTeams]=useState([]),[plans,setPlans]=useState([]),[loading,setLoading]=useState(true),[message,setMessage]=useState(''),[filter,setFilter]=useState('all'),[selectedId,setSelectedId]=useState(null),[formOpen,setFormOpen]=useState(false),[editing,setEditing]=useState(null),[canManage,setCanManage]=useState(false);
+ const [events,setEvents]=useState([]),[teams,setTeams]=useState([]),[plans,setPlans]=useState([]),[loading,setLoading]=useState(true),[filter,setFilter]=useState('all'),[selectedId,setSelectedId]=useState(null),[formOpen,setFormOpen]=useState(false),[editing,setEditing]=useState(null),[canManage,setCanManage]=useState(false);
  const load=useCallback(async(signal)=>{
   const [eventData,teamData]=await Promise.all([
    apiFetch('/api/events',{workspaceId,signal}),
@@ -215,7 +217,7 @@ export default function Events({workspaceId,onOpenPlan}){
   ]);
   setEvents(eventData.events);setCanManage(eventData.canManage);setTeams(teamData.teams);
  },[workspaceId]);
- useEffect(()=>{const controller=new AbortController();setLoading(true);load(controller.signal).catch(e=>{if(e.name!=='AbortError')setMessage(e.message)}).finally(()=>{if(!controller.signal.aborted)setLoading(false)});return()=>controller.abort()},[load]);
+ useEffect(()=>{const controller=new AbortController();setLoading(true);load(controller.signal).catch(e=>{if(e.name!=='AbortError')notify.error(e.message)}).finally(()=>{if(!controller.signal.aborted)setLoading(false)});return()=>controller.abort()},[load]);
  // Eigene gespeicherte Einheiten für den optionalen Planbezug. Die Liste ist
  // durch die Datenbankregeln auf den eigenen Bestand begrenzt.
  useEffect(()=>{const controller=new AbortController();apiFetch('/api/storage',{workspaceId,signal:controller.signal}).then(d=>setPlans((d.records||[]).map(r=>({id:r.id,title:typeof r.payload?.plan?.title==='string'?r.payload.plan.title:'Eigene Einheit'})))).catch(()=>{});return()=>controller.abort()},[workspaceId]);
@@ -227,9 +229,8 @@ export default function Events({workspaceId,onOpenPlan}){
  const selected=events.find(e=>e.id===selectedId)||null;
 
  async function respond(event,status){
-  setMessage('');
   try{await apiFetch('/api/events/respond',{workspaceId,body:{eventId:event.id,status,note:event.myResponse?.note||''}});await load()}
-  catch(error){setMessage(error.message)}
+  catch(error){notify.error(error.message)}
  }
  async function refresh(close){
   await load();
@@ -259,7 +260,7 @@ export default function Events({workspaceId,onOpenPlan}){
    <Badge variant="secondary" className="w-fit">{upcoming.length} anstehend</Badge>
   </div>
 
-  <p role="status" className="flex min-h-5 items-center gap-2 text-sm text-muted-foreground">{loading&&<LoaderCircle className="size-4 animate-spin"/>}{loading?'Termine werden geladen …':message}</p>
+  <p role="status" className="flex min-h-5 items-center gap-2 text-sm text-muted-foreground">{loading&&<LoaderCircle className="size-4 animate-spin"/>}{loading?'Termine werden geladen …':''}</p>
 
   {!loading&&canManage&&!teams.length&&<Card className="border-dashed px-6 py-8 text-center">
    <Users className="mx-auto size-8 text-primary"/>

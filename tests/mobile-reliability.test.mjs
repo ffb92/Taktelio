@@ -9,6 +9,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 const React=(await import('react')).default;
 const {render,screen,fireEvent,waitFor,cleanup,act}=await import('@testing-library/react');
 const {default:Training}=await import('../src/components/Training.jsx');
+const {default:Toaster}=await import('../src/components/Toaster.jsx');
 const originalFetch=globalThis.fetch;
 const workspaceId='11111111-1111-4111-8111-111111111111',otherWorkspace='33333333-3333-4333-8333-333333333333';
 const userId='user-a',otherUser='user-b';
@@ -29,7 +30,7 @@ function mockBackend(state){
  return state;
 }
 const fresh=()=>({statusCalls:0,planCalls:[],failNext:false});
-const mount=(props={})=>React.createElement(Training,{workspaceId,userId,onBusy:()=>{},...props});
+const mount=(props={})=>React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(Training,{workspaceId,userId,onBusy:()=>{},...props}));
 async function ready(){await waitFor(()=>assert.equal(screen.getByRole('button',{name:'KI-Training erstellen'}).disabled,false))}
 
 test('a reloaded page resumes the same pending request instead of starting a second generation',async()=>{
@@ -231,13 +232,13 @@ test('a plan opened from an event appears in the planner',async()=>{
  state.listing=[{id,payload:{criteria:criteria,mode:'hybrid',plan},created_at:'2026-11-22T10:00:00.000Z',updated_at:'2026-11-22T10:00:00.000Z'}];
  let opened=0;
  try{
-  render(React.createElement(Training,{workspaceId,userId,openPlanId:id,onPlanOpened:()=>{opened++},onBusy:()=>{}}));
+  render(mount({openPlanId:id,onPlanOpened:()=>{opened++}}));
   await screen.findByRole('heading',{name:'Plan A'});
   await waitFor(()=>assert.equal(opened,1));
   assert.equal(screen.getByLabelText('Minuten').value,'60');
   // Ohne offene Absicht und ohne gespeicherten Entwurf bleibt der Planer leer.
   cleanup();sessionStorage.clear();localStorage.clear();
-  render(React.createElement(Training,{workspaceId,userId,openPlanId:null,onPlanOpened:()=>{opened++},onBusy:()=>{}}));
+  render(mount({openPlanId:null,onPlanOpened:()=>{opened++}}));
   await ready();
   assert.equal(screen.queryByRole('heading',{name:'Plan A'}),null);
   assert.equal(opened,1);
@@ -249,7 +250,7 @@ test('a plan deleted in the meantime is reported instead of crashing',async()=>{
  state.listing=[];
  let opened=0;
  try{
-  render(React.createElement(Training,{workspaceId,userId,openPlanId:'99999999-9999-4999-8999-999999999999',onPlanOpened:()=>{opened++},onBusy:()=>{}}));
+  render(mount({openPlanId:'99999999-9999-4999-8999-999999999999',onPlanOpened:()=>{opened++}}));
   await screen.findByText('Diese Einheit ist nicht mehr vorhanden.');
   await waitFor(()=>assert.equal(opened,1));
  }finally{cleanup();globalThis.fetch=originalFetch;sessionStorage.clear();localStorage.clear()}

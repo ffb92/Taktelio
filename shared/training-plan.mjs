@@ -1,8 +1,8 @@
 export const string={type:'string',minLength:1,maxLength:2000};
-const array=(items,min=1,max=20)=>({type:'array',items,minItems:min,maxItems:max});
+export const array=(items,min=1,max=20)=>({type:'array',items,minItems:min,maxItems:max});
 export const object=properties=>({type:'object',properties,required:Object.keys(properties),additionalProperties:false});
-const integer=(min,max)=>({type:'integer',minimum:min,maximum:max});
-const point=object({x:integer(0,100),y:integer(0,100),label:{type:'string',maxLength:20},kind:{type:'string',enum:['player','cone','goal','ball']},team:integer(0,2)});
+export const integer=(min,max)=>({type:'integer',minimum:min,maximum:max});
+export const point=object({x:integer(0,100),y:integer(0,100),label:{type:'string',maxLength:20},kind:{type:'string',enum:['player','cone','goal','ball']},team:integer(0,2)});
 // Fields of a block that older saved plans do not contain. They stay optional so
 // a stored unit remains readable; the model is still required to supply them.
 const block=object({sourceExerciseId:{type:'string',maxLength:40},title:string,phase:{type:'string',enum:['Einstieg','Hauptteil','Spielform','Pause','Abschluss']},minutes:integer(1,120),groups:array(integer(1,24),1,24),organization:string,materials:string,fieldSize:string,steps:array(string,1,8),coaching:array(string,1,5),easier:string,harder:string,diagram:object({caption:string,objects:array(point,0,60),arrows:array(object({x1:integer(0,100),y1:integer(0,100),x2:integer(0,100),y2:integer(0,100),kind:{type:'string',enum:['pass','run']}}),0,20)})});

@@ -195,3 +195,15 @@
     animation: none;
   }
 }
+
+/* Planblöcke: auf dem Handy und Tablet eingeklappt, auf großen Bildschirmen
+   offen. Im Druck ist der Inhalt immer vollständig sichtbar. */
+.plan-block-body[data-collapsed="true"] {
+  display: none;
+}
+
+@media print {
+  .plan-block-body[data-collapsed="true"] {
+    display: block;
+  }
+}

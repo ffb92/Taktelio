@@ -1,5 +1,5 @@
-import React,{useId} from 'react';
-import {ClipboardPlus,LayoutTemplate,Lightbulb,ListChecks,Users,Clock,ShieldAlert,MapPinned,Wrench,Gauge,Timer,Repeat} from 'lucide-react';
+import React,{useId,useState} from 'react';
+import {ClipboardPlus,LayoutTemplate,Lightbulb,ListChecks,Users,Clock,ShieldAlert,MapPinned,Wrench,Gauge,Timer,Repeat,Pencil,ArrowUp,ArrowDown,Copy,Trash2,ChevronDown} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {Badge} from '@/components/ui/badge';
 import {Card} from '@/components/ui/card';
@@ -60,7 +60,43 @@ export function ExerciseContent({exercise:e}){
  </div>;
 }
 
-export default function Plan({record,onAdopt,busy}){
+function PlanBlock({block,index,total,record,busy,editable,onAdopt,onEdit,onMove,onDuplicate,onRemove}){
+ const bodyId=useId();
+ // Auf großen Bildschirmen offen, auf dem Handy eingeklappt: erst Übersicht,
+ // dann Details. Im Druck ist der Inhalt immer sichtbar.
+ const [open,setOpen]=useState(()=>{try{return window.matchMedia?.('(min-width:1024px)')?.matches??false}catch{return false}});
+ return <Card className="print-avoid-break gap-0 py-0">
+  <div className="flex flex-wrap items-center gap-2 border-b bg-muted/30 px-5 py-3">
+   <Badge variant="secondary">{block.phase}</Badge>
+   <span className="inline-flex items-center gap-1 text-xs text-foreground/70"><Clock className="size-3.5"/>{block.minutes} Minuten</span>
+   <span className="inline-flex items-center gap-1 text-xs text-foreground/70"><Users className="size-3.5"/>{block.groups.join(' + ')} Personen</span>
+  </div>
+  <button type="button" onClick={()=>setOpen(value=>!value)} aria-expanded={open} aria-controls={bodyId} className="flex w-full items-center justify-between gap-3 px-5 py-3 text-left transition-colors hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+   <span className="min-w-0">
+    <span role="heading" aria-level={3} className="block truncate text-lg font-semibold tracking-tight">{block.title}</span>
+    <span className="mt-0.5 block text-xs text-muted-foreground">{block.sourceExerciseId?'Grundstock · angepasst':'Eigener Entwurf'}</span>
+   </span>
+   <ChevronDown className={cn('print-hidden size-4 shrink-0 text-foreground/60 transition-transform',open&&'rotate-180')}/>
+  </button>
+  <div id={bodyId} data-collapsed={open?'false':'true'} className="plan-block-body border-t">
+   <div className="space-y-4 px-5 py-5">
+    <div className="print-hidden flex flex-wrap items-center justify-between gap-2">
+     {editable&&<div className="print-hidden flex flex-wrap items-center gap-1">
+      <Button type="button" variant="outline" size="xs" disabled={busy} onClick={()=>onEdit?.(index)}><Pencil/>Bearbeiten</Button>
+      <Button type="button" variant="ghost" size="xs" disabled={busy||index===0} onClick={()=>onMove?.(index,-1)} aria-label={'Block '+(index+1)+' nach oben'}><ArrowUp/></Button>
+      <Button type="button" variant="ghost" size="xs" disabled={busy||index===total-1} onClick={()=>onMove?.(index,1)} aria-label={'Block '+(index+1)+' nach unten'}><ArrowDown/></Button>
+      <Button type="button" variant="ghost" size="xs" disabled={busy||total>=12} onClick={()=>onDuplicate?.(index)} aria-label={'Block '+(index+1)+' duplizieren'}><Copy/></Button>
+      <Button type="button" variant="ghost" size="xs" className="text-destructive hover:text-destructive" disabled={busy||total<=2} onClick={()=>onRemove?.(index)} aria-label={'Block '+(index+1)+' entfernen'}><Trash2/></Button>
+     </div>}
+     {block.phase!=='Pause'&&<Button variant="outline" size="sm" disabled={busy} onClick={()=>onAdopt(block)}><ClipboardPlus/>Als Übungsentwurf übernehmen</Button>}
+    </div>
+    <ExerciseContent exercise={block}/>
+   </div>
+  </div>
+ </Card>;
+}
+
+export default function Plan({record,onAdopt,busy,editable=false,onEdit,onMove,onDuplicate,onRemove}){
  if(!record)return <Card className="items-center border-dashed px-6 py-12 text-center">
   <img src="/images/empty-plan.svg" alt="" aria-hidden="true" width="160" height="160" decoding="async" className="h-40 w-40 rounded-2xl object-cover shadow-sm"/>
   <h3 className="mt-4 text-lg font-semibold">Was möchtest du mit deinem Team verbessern?</h3>
@@ -73,10 +109,9 @@ export default function Plan({record,onAdopt,busy}){
 
  return <div className="space-y-4">
   <Card className="print-avoid-break gap-0 py-0">
-   <div className="flex flex-col gap-3 px-5 py-5 sm:flex-row sm:items-start sm:justify-between">
+   <div className="px-5 py-4">
     <div className="min-w-0">
-     <Badge variant="outline" className="border-brand-lime/60 bg-brand-lime/15 text-brand-deep">KI-Entwurf · fachlich ungeprüft</Badge>
-     <h2 className="mt-2 text-xl font-semibold tracking-tight">{record.plan.title}</h2>
+     <h2 className="text-xl font-semibold tracking-tight">{record.plan.title}</h2>
      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{record.plan.summary}</p>
     </div>
    </div>
@@ -94,22 +129,6 @@ export default function Plan({record,onAdopt,busy}){
    </dl>
   </Card>
 
-  {record.plan.blocks.map((b,i)=><Card className="print-avoid-break gap-0 py-0" key={i}>
-   <div className="flex flex-wrap items-center gap-2 border-b bg-muted/40 px-5 py-3">
-    <Badge variant="secondary">{b.phase}</Badge>
-    <span className="inline-flex items-center gap-1 text-xs text-muted-foreground"><Clock className="size-3.5"/>{b.minutes} Minuten</span>
-    <span className="inline-flex items-center gap-1 text-xs text-muted-foreground"><Users className="size-3.5"/>{b.groups.join(' + ')} Personen</span>
-   </div>
-   <div className="space-y-4 px-5 py-5">
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-     <div className="min-w-0">
-      <h3 className="text-lg font-semibold tracking-tight">{b.title}</h3>
-      <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground"><ShieldAlert className="size-3.5"/>{b.sourceExerciseId?'Auf Basis des Grundstocks · '+b.sourceExerciseId+' · angepasst / ungeprüft':'Neuer KI-Vorschlag · ungeprüft'}</p>
-     </div>
-     {b.phase!=='Pause'&&<Button variant="outline" size="sm" className="print-hidden shrink-0" disabled={busy} onClick={()=>onAdopt(b)}><ClipboardPlus/>Als Übungsentwurf übernehmen</Button>}
-    </div>
-    <ExerciseContent exercise={b}/>
-   </div>
-  </Card>)}
+  {record.plan.blocks.map((block,index)=><PlanBlock key={index} block={block} index={index} total={record.plan.blocks.length} record={record} busy={busy} editable={editable} onAdopt={onAdopt} onEdit={onEdit} onMove={onMove} onDuplicate={onDuplicate} onRemove={onRemove}/>)}
  </div>;
 }

@@ -1,5 +1,5 @@
 import React,{useState} from 'react';
-import {Search,BookOpen,ArrowUpRight,Sparkles,Filter} from 'lucide-react';
+import {Search,BookOpen,ArrowUpRight,Sparkles,Filter,Plus,Pencil,Trash2} from 'lucide-react';
 import {ExerciseContent} from './Plan.jsx';
 import {Button} from '@/components/ui/button';
 import {Card} from '@/components/ui/card';
@@ -8,8 +8,13 @@ import {Label} from '@/components/ui/label';
 import {Badge} from '@/components/ui/badge';
 import {NativeSelect} from '@/components/ui/native-select';
 import {Dialog,DialogContent,DialogDescription,DialogFooter,DialogHeader,DialogTitle} from '@/components/ui/dialog';
+import {apiFetch} from '../lib/api.js';
+import {notify} from '../lib/toast.js';
+import ExerciseForm from './ExerciseForm.jsx';
+import AiExerciseDialog from './AiExerciseDialog.jsx';
+import SectionHeader from './SectionHeader.jsx';
 
-function Detail({exercise,onClose}){
+function Detail({exercise,onClose,onEdit,onDelete}){
  return <Dialog open onOpenChange={open=>{if(!open)onClose()}}>
   <DialogContent className="max-h-[88dvh] overflow-y-auto sm:max-w-3xl">
    <DialogHeader className="gap-2">
@@ -19,20 +24,27 @@ function Detail({exercise,onClose}){
    </DialogHeader>
    <ExerciseContent exercise={exercise}/>
    <p className="rounded-lg bg-muted/60 px-3 py-2 text-xs leading-relaxed text-muted-foreground">{exercise.notes}<br/>{exercise.origin} · Version {exercise.version}</p>
-   <DialogFooter><Button variant="outline" onClick={onClose}>Schließen</Button></DialogFooter>
+   <DialogFooter className="flex-wrap sm:justify-between">
+    <div className="flex flex-wrap gap-2">
+     {exercise.mine&&<>
+      <Button variant="outline" onClick={()=>onEdit?.(exercise)}><Pencil/>Bearbeiten</Button>
+      <Button variant="ghost" className="text-destructive hover:text-destructive" onClick={()=>onDelete?.(exercise)}><Trash2/>Löschen</Button>
+     </>}
+    </div>
+    <Button variant="outline" onClick={onClose}>Schließen</Button>
+   </DialogFooter>
   </DialogContent>
  </Dialog>;
 }
 
-export default function Library({catalog,onPlan,message}){
- const [query,setQuery]=useState(''),[topic,setTopic]=useState(''),[age,setAge]=useState(''),[detail,setDetail]=useState(null);
+export default function Library({catalog,onPlan,message,workspaceId,onCreated}){
+ const [query,setQuery]=useState(''),[topic,setTopic]=useState(''),[age,setAge]=useState(''),[detail,setDetail]=useState(null),[creating,setCreating]=useState(false),[editing,setEditing]=useState(null),[aiOpen,setAiOpen]=useState(false),[aiDraft,setAiDraft]=useState(null);
  const found=catalog.filter(e=>(!query||(e.title+' '+e.topic+' '+e.organization).toLowerCase().includes(query.toLowerCase()))&&(!topic||e.topic===topic)&&(!age||(+age>=e.ageMin&&+age<=e.ageMax)));
  return <section>
-  <div className="mb-5">
-   <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Grundstock</p>
-   <h2 className="mt-1 text-2xl font-semibold tracking-tight">Übungsbibliothek</h2>
-   <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">Übungsentwürfe als Grundstock für eure Planung. Alle Inhalte sind fachlich ungeprüft.</p>
-  </div>
+  <SectionHeader eyebrow="Grundstock" title="Übungsbibliothek" description="Übungsentwürfe als Grundstock für eure Planung. Alle Inhalte sind fachlich ungeprüft." actions={<>
+    <Button variant="outline" className="min-h-11" onClick={()=>{setAiDraft(null);setCreating(true)}}><Plus/>Übung anlegen</Button>
+    <Button className="min-h-11" onClick={()=>setAiOpen(true)}><Sparkles/>Mit KI entwerfen</Button>
+   </>}/>
 
   <Card className="mb-5 gap-0 py-0">
    <div className="grid gap-3 px-4 py-4 md:grid-cols-[minmax(0,1fr)_200px_200px]">
@@ -79,6 +91,8 @@ export default function Library({catalog,onPlan,message}){
    <BookOpen className="size-6 text-muted-foreground"/>
    <p className="mt-3 text-sm text-muted-foreground">Keine passende Übung gefunden.</p>
   </Card>}
-  {detail&&<Detail exercise={detail} onClose={()=>setDetail(null)}/>}
+  {detail&&<Detail exercise={detail} onClose={()=>setDetail(null)} onEdit={exercise=>{setDetail(null);setEditing(exercise)}} onDelete={async exercise=>{if(!confirm('Diese Übung löschen?'))return;try{await apiFetch('/api/storage',{workspaceId,body:{action:'deleteExercise',id:exercise.id}});notify.success('Übung gelöscht.');setDetail(null);await onCreated?.()}catch(error){notify.error(error.message)}}}/>}
+  {aiOpen&&workspaceId&&<AiExerciseDialog workspaceId={workspaceId} onReady={exercise=>{setAiOpen(false);setAiDraft(exercise)}} onClose={()=>setAiOpen(false)}/>}
+  {(creating||editing||aiDraft)&&workspaceId&&<ExerciseForm workspaceId={workspaceId} exercise={editing||undefined} initial={aiDraft||undefined} topics={[...new Set(catalog.map(e=>e.topic))]} onSaved={async()=>{setCreating(false);setEditing(null);setAiDraft(null);await onCreated?.()}} onClose={()=>{setCreating(false);setEditing(null);setAiDraft(null)}}/>}
  </section>;
 }

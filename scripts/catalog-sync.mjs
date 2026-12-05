@@ -18,7 +18,8 @@ const headers={'apikey':key,Authorization:`Bearer ${key}`,'Content-Type':'applic
 async function rest(path,method='GET',body){
  const response=await fetch(`${url}/rest/v1/${path}`,{method,headers:{...headers,...(method==='GET'?{Prefer:'count=exact'}:{Prefer:'return=minimal'})},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(30000)});
  if(!response.ok)throw Error(`${method} ${path} → ${response.status} ${(await response.text()).slice(0,300)}`);
- return response.status===204?null:response.json();
+ const text=await response.text();
+ return text?JSON.parse(text):null;
 }
 
 const catalog=await loadCatalog();

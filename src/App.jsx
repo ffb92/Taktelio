@@ -80,7 +80,7 @@ export default function App(){
       : needsOnboarding
         ? <Onboarding user={user} onLogout={logout} invite={invite} onComplete={complete} onDismiss={()=>{storage.remove('trainer-club-invite',true);setInvite(null)}}/>
         : currentPage==='profil'
-          ? <Profile key={workspaceId} user={user} workspaceId={workspaceId} workspaces={workspaces} onSwitch={switchClub} onUserUpdate={setUser} busy={busy}/>
+          ? <Profile key={workspaceId} user={user} workspaceId={workspaceId} workspaces={workspaces} onSwitch={switchClub} onUserUpdate={setUser} onLogout={logout} busy={busy}/>
           : currentPage==='verein'
             ? <Club key={workspaceId} workspaceId={workspaceId} onRename={club=>setWorkspaces(old=>old.map(w=>w.id===club.id?{...w,name:club.name}:w))}/>
             : currentPage==='mannschaft'

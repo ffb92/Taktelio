@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {authApi} from '../worker/auth.mjs';
-import {readProfile,validateProfile,profileName} from '../worker/profile.mjs';
+import {readProfile,readVisibility,validateProfile,validateVisibility,profileName} from '../worker/profile.mjs';
 import {invitationPreviewApi} from '../worker/storage.mjs';
 const request=(path,body,cookie='')=>new Request('https://taktelio.app'+path,{method:'POST',headers:{origin:'https://taktelio.app',cookie},body:JSON.stringify(body)});
 test('profile validation normalizes names and never accepts authorization fields',()=>{
@@ -11,6 +11,22 @@ test('profile validation normalizes names and never accepts authorization fields
  assert.throws(()=>validateProfile({firstName:'a'.repeat(81),lastName:'Westphal'}));
  assert.equal(readProfile({taktelio_profile:{firstName:{bad:true}}}).firstName,'');
 });
+test('phone is optional, validated, and never leaks authorization fields',()=>{
+ assert.equal(validateProfile({firstName:'Benni',lastName:'Westphal'}).phone,'');
+ assert.equal(validateProfile({firstName:'Benni',lastName:'Westphal',phone:' +49 170 1234567 '}).phone,'+49 170 1234567');
+ assert.equal(validateProfile({firstName:'Benni',lastName:'Westphal',phone:'0170/123-456'}).phone,'0170/123-456');
+ assert.throws(()=>validateProfile({firstName:'Benni',lastName:'Westphal',phone:'ruf mich an'}),/gültige Telefonnummer/);
+ assert.throws(()=>validateProfile({firstName:'Benni',lastName:'Westphal',phone:'1'.repeat(41)}),/Telefonnummer|Länge/);
+ assert.equal(validateProfile({firstName:'Benni',lastName:'Westphal',phone:'+49 170 1234567',role:'owner'}).role,undefined);
+});
+test('visibility defaults to coaches and rejects unknown values',()=>{
+ assert.deepEqual(validateVisibility({}),{phone:'coaches'});
+ assert.deepEqual(validateVisibility({phone:'clubs'}),{phone:'clubs'});
+ assert.throws(()=>validateVisibility({phone:'everyone'}),/Sichtbarkeit/);
+ assert.throws(()=>validateVisibility(null),/Sichtbarkeit/);
+ assert.equal(readVisibility({taktelio_visibility:{phone:'everyone'}}).phone,'coaches');
+ assert.equal(readVisibility({taktelio_visibility:{phone:'clubs'}}).phone,'clubs');
+});
 test('profile saves only allowlisted personal data for the verified current account',async()=>{
  const original=globalThis.fetch;const writes=[];
  try{
@@ -19,11 +35,17 @@ test('profile saves only allowlisted personal data for the verified current acco
   const body=JSON.parse(options.body);writes.push(body);
   return Response.json({id:'user-a',email:'a@example.com',user_metadata:body.data});
  };
- const profile={firstName:'Benni',lastName:'Westphal',displayName:'Benni',team:'U13',qualification:'C-Lizenz',role:'owner'};
- assert.equal((await authApi(request('/api/auth/profile',{profile}))).status,401);assert.equal(writes.length,0);
- const r=await authApi(request('/api/auth/profile',{profile,user_id:'someone-else'},'__Host-trainer-access=access'));
+ const profile={firstName:'Benni',lastName:'Westphal',displayName:'Benni',team:'U13',qualification:'C-Lizenz',phone:'+49 170 1234567',role:'owner'};
+ const visibility={phone:'clubs',role:'owner'};
+ assert.equal((await authApi(request('/api/auth/profile',{profile,visibility}))).status,401);assert.equal(writes.length,0);
+ const r=await authApi(request('/api/auth/profile',{profile,visibility,user_id:'someone-else'},'__Host-trainer-access=access'));
  assert.equal(r.status,200);const data=await r.json();assert.equal(data.user.id,'user-a');assert.equal(data.user.profile.displayName,'Benni');
- assert.deepEqual(Object.keys(writes[0]),['data']);assert.deepEqual(Object.keys(writes[0].data),['taktelio_profile']);assert.equal(writes[0].data.taktelio_profile.role,undefined);
+ assert.deepEqual(Object.keys(writes[0]),['data']);assert.deepEqual(Object.keys(writes[0].data),['taktelio_profile','taktelio_visibility']);assert.equal(writes[0].data.taktelio_profile.role,undefined);
+ assert.equal(writes[0].data.taktelio_visibility.phone,'clubs');assert.equal(data.user.visibility.phone,'clubs');
+ // Ältere Clients senden nur das Profil. Die gespeicherte Sichtbarkeit bleibt dann erhalten.
+ writes.length=0;
+ const legacy=await authApi(request('/api/auth/profile',{profile},'__Host-trainer-access=access'));
+ assert.equal(legacy.status,200);assert.equal(writes[0].data.taktelio_visibility.phone,'coaches');
  }finally{globalThis.fetch=original}
 });
 test('public invitation preview needs a valid token and uses no existing account session',async()=>{

@@ -1,8 +1,31 @@
-export const profileFields={firstName:80,lastName:80,displayName:80,team:100,qualification:100};
+// Persönliches Profil. Die Feldliste ist die einzige Quelle für Speichern,
+// Lesen und Sichtbarkeit. Neue Felder gehören hier eingetragen, sonst tauchen
+// sie weder in der Oberfläche noch in der Datenbank auf.
+export const profileFields={firstName:80,lastName:80,displayName:80,team:100,qualification:100,phone:40};
+
+// Sichtbarkeit je Feld für die eigene Mannschaft. 'clubs' bedeutet alle
+// Vereinsmitglieder, 'coaches' nur Trainer und Administratoren. Name und
+// Anzeigename bleiben immer sichtbar, Rolle und Telefon sind nicht betroffen.
+export const visibilityFields={phone:'coaches'};
+export const VISIBILITIES=['clubs','coaches'];
+export const DEFAULT_VISIBILITY={phone:'coaches'};
+
+// Telefonnummern für Deutschland und Österreich: optional +49/+43, Leerzeichen,
+// Bindestriche, Klammern und Schrägstriche. Bewusst liberal, aber begrenzt.
+const phonePattern=/^\+?[0-9][0-9 ()\/-]{4,38}$/;
+
+export function readVisibility(metadata){
+ const source=metadata?.taktelio_visibility;
+ return Object.fromEntries(Object.entries(visibilityFields).map(([key,fallback])=>[
+  key,typeof source?.[key]==='string'&&VISIBILITIES.includes(source[key])?source[key]:fallback,
+ ]));
+}
+
 export function readProfile(metadata){
  const source=metadata?.taktelio_profile;
  return Object.fromEntries(Object.entries(profileFields).map(([key,max])=>[key,typeof source?.[key]==='string'?source[key].trim().slice(0,max):'']));
 }
+
 export function validateProfile(input){
  if(!input||typeof input!=='object'||Array.isArray(input))throw Error('Bitte gültige Profildaten eingeben.');
  const profile={};
@@ -12,7 +35,22 @@ export function validateProfile(input){
   profile[key]=value.trim();
  }
  if(!profile.firstName||!profile.lastName)throw Error('Bitte Vorname und Nachname eingeben.');
+ if(profile.phone&&!phonePattern.test(profile.phone))throw Error('Bitte eine gültige Telefonnummer eingeben, zum Beispiel +49 170 1234567.');
  return profile;
 }
-export function publicUser(user){return {id:user.id,email:user.email,profile:readProfile(user.user_metadata)}}
+
+// Sichtbarkeit wird getrennt vom Profil validiert, weil sie eine eigene
+// Nutzlast ist. Unbekannte Schlüssel werden ignoriert, ungültige abgelehnt.
+export function validateVisibility(input){
+ if(!input||typeof input!=='object'||Array.isArray(input))throw Error('Bitte gültige Sichtbarkeit eingeben.');
+ const visibility={};
+ for(const [key] of Object.entries(visibilityFields)){
+  const value=input[key]??DEFAULT_VISIBILITY[key];
+  if(typeof value!=='string'||!VISIBILITIES.includes(value))throw Error('Bitte für jedes Feld eine gültige Sichtbarkeit wählen.');
+  visibility[key]=value;
+ }
+ return visibility;
+}
+
+export function publicUser(user){return {id:user.id,email:user.email,profile:readProfile(user.user_metadata),visibility:readVisibility(user.user_metadata)}}
 export function profileName(user){const p=readProfile(user.user_metadata);return p.displayName||[p.firstName,p.lastName].filter(Boolean).join(' ')}

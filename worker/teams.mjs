@@ -32,7 +32,7 @@ export async function teamsApi(request){
     const teamId=url.searchParams.get('teamId');
     if(!isUuid(teamId))return json({error:'Ungültige Mannschaft.'},400);
     const rows=await cloudQuery(ctx,'rpc/workspace_roster','POST',{wid:ctx.workspaceId});
-    return json({members:(rows||[]).filter(r=>r.team_id===teamId).map(r=>({userId:r.user_id,name:r.name,email:r.email,role:r.team_role}))});
+    return json({members:(rows||[]).filter(r=>r.team_id===teamId).map(r=>({userId:r.user_id,name:r.name,email:r.email,phone:r.phone||null,deleted:!!r.deleted,role:r.team_role}))});
    }
    return json({error:'Nicht gefunden.'},404);
   }

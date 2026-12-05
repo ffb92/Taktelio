@@ -179,8 +179,8 @@ function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onClose}){
     </div>
     <div className="mt-2 divide-y rounded-xl border">
      {people.map(person=><div key={person.userId} className="flex items-center justify-between gap-3 px-3 py-2.5">
-      <span className="truncate text-sm">{person.name}{person.userId===event.myUserId?' (du)':''}</span>
-      <Badge variant={person.status==='accepted'?'default':person.status==='declined'?'destructive':'secondary'}>{person.status?RESPONSE_LABELS[person.status]:'Offen'}</Badge>
+      <span className="min-w-0 truncate text-sm">{person.name}{person.userId===event.myUserId?' (du)':''}{person.phone&&<a href={'tel:'+person.phone.replace(/[^+0-9]/g,'')} className="ml-2 text-xs font-normal text-muted-foreground underline-offset-2 hover:underline">{person.phone}</a>}</span>
+      <Badge variant={person.status==='accepted'?'default':person.status==='declined'?'destructive':'secondary'}>{person.deleted?'Gelöscht':person.status?RESPONSE_LABELS[person.status]:'Offen'}</Badge>
      </div>)}
      {!people.length&&<p className="px-3 py-3 text-sm text-muted-foreground">Noch keine Personen in dieser Mannschaft.</p>}
     </div>

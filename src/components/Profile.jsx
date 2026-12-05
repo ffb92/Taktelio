@@ -1,6 +1,6 @@
 import React,{useState} from 'react';
 import {apiFetch} from '../lib/api.js';
-import {UserRound,LockKeyhole,ShieldCheck,Building2,LoaderCircle} from 'lucide-react';
+import {UserRound,LockKeyhole,ShieldCheck,Building2,LoaderCircle,Eye,Trash2} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {Card} from '@/components/ui/card';
 import {Input} from '@/components/ui/input';
@@ -14,14 +14,26 @@ function Field({label,htmlFor,children,hint}){
  return <div className="space-y-1.5"><Label htmlFor={htmlFor}>{label}</Label>{children}{hint&&<p className="text-xs leading-relaxed text-muted-foreground">{hint}</p>}</div>;
 }
 
-export default function Profile({user,workspaceId,workspaces,onSwitch,onUserUpdate,busy:aiBusy}){
+export default function Profile({user,workspaceId,workspaces,onSwitch,onUserUpdate,onLogout,busy:aiBusy}){
  const [password,setPassword]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
- const [profile,setProfile]=useState(()=>({firstName:'',lastName:'',displayName:'',team:'',qualification:'',...user.profile}));
+ const [profile,setProfile]=useState(()=>({firstName:'',lastName:'',displayName:'',team:'',qualification:'',phone:'',...user.profile}));
+ const [visibility,setVisibility]=useState(()=>({phone:'coaches',...user.visibility}));
+ const [ownedClubs,setOwnedClubs]=useState(null);
  const profileInput=(key,value)=>setProfile(old=>({...old,[key]:value}));
  const role=workspaces.find(w=>w.id===workspaceId)?.role;
  const displayName=profile.displayName||[profile.firstName,profile.lastName].filter(Boolean).join(' ')||user.email;
  const initials=(()=>{const parts=displayName.trim().split(/\s+/).filter(Boolean);return ((parts[0]?.[0]||'')+(parts.length>1?parts[parts.length-1][0]:'')).toUpperCase()||'T'})();
  async function run(action){setBusy(true);setMessage('');try{await action()}catch(error){setMessage(error.message)}finally{setBusy(false)}}
+ async function loadDeletion(){
+  setMessage('');setOwnedClubs(null);
+  try{const d=await apiFetch('/api/account/status',{body:{}});setOwnedClubs(d.status.ownedClubs||[])}
+  catch(error){setMessage(error.message)}
+ }
+ async function deleteAccount(){
+  setBusy(true);setMessage('');
+  try{await apiFetch('/api/account/delete',{body:{confirm:true}});await onLogout?.()}
+  catch(error){setMessage(error.message);setBusy(false)}
+ }
 
  return <section className="space-y-5">
   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -41,13 +53,15 @@ export default function Profile({user,workspaceId,workspaces,onSwitch,onUserUpda
     <div className="border-b bg-muted/40 px-5 py-4">
      <h3 className="flex items-center gap-2 text-sm font-semibold"><UserRound className="size-4 text-primary"/>Persönliche Angaben</h3>
     </div>
-    <form onSubmit={e=>{e.preventDefault();run(async()=>{const d=await apiFetch('/api/auth/profile',{body:{profile}});setProfile(d.user.profile);onUserUpdate(d.user);setMessage('Profil gespeichert.')})}}>
+    <form onSubmit={e=>{e.preventDefault();run(async()=>{const d=await apiFetch('/api/auth/profile',{body:{profile,visibility}});setProfile(d.user.profile);setVisibility(d.user.visibility);onUserUpdate(d.user);setMessage('Profil gespeichert.')})}}>
      <div className="grid gap-4 px-5 py-5 sm:grid-cols-2">
       <Field label="Vorname" htmlFor="profile-first-name"><Input id="profile-first-name" autoComplete="given-name" maxLength={80} required value={profile.firstName} onChange={e=>profileInput('firstName',e.target.value)}/></Field>
       <Field label="Nachname" htmlFor="profile-last-name"><Input id="profile-last-name" autoComplete="family-name" maxLength={80} required value={profile.lastName} onChange={e=>profileInput('lastName',e.target.value)}/></Field>
       <div className="sm:col-span-2"><Field label="Anzeigename (optional)" htmlFor="profile-display-name" hint="Bei deinen Einladungen sehen Empfänger diesen Namen und den Vereinsnamen bereits vor der Anmeldung. Ohne Anzeigenamen verwenden wir Vor- und Nachname."><Input id="profile-display-name" autoComplete="nickname" maxLength={80} placeholder="Zum Beispiel Benni Westphal" value={profile.displayName} onChange={e=>profileInput('displayName',e.target.value)}/></Field></div>
-      <Field label="Betreute Mannschaft(en) (optional)" htmlFor="profile-team"><Input id="profile-team" maxLength={100} placeholder="Zum Beispiel U13 und 2. Herren" value={profile.team} onChange={e=>profileInput('team',e.target.value)}/></Field>
+      <Field label="Telefon (optional)" htmlFor="profile-phone" hint="Hilft deinem Trainer, dich am Spieltag zu erreichen."><Input id="profile-phone" type="tel" autoComplete="tel" maxLength={40} placeholder="Zum Beispiel +49 170 1234567" value={profile.phone} onChange={e=>profileInput('phone',e.target.value)}/></Field>
       <Field label="Trainerqualifikation (optional)" htmlFor="profile-qualification"><Input id="profile-qualification" maxLength={100} placeholder="Zum Beispiel Kindertrainer-Zertifikat oder C-Lizenz" value={profile.qualification} onChange={e=>profileInput('qualification',e.target.value)}/></Field>
+      <div className="sm:col-span-2"><Field label="Wer sieht deine Telefonnummer?" htmlFor="profile-phone-visibility" hint="Trainer und Administratoren sehen sie immer. „Vereinsmitglieder“ zeigt sie zusätzlich deinen Mitspielerinnen und Mitspielern."><NativeSelect id="profile-phone-visibility" value={visibility.phone} onChange={e=>setVisibility(old=>({...old,phone:e.target.value}))}><option value="coaches">Nur Trainer und Administratoren</option><option value="clubs">Alle Vereinsmitglieder</option></NativeSelect></Field></div>
+      <Field label="Betreute Mannschaft(en) (optional)" htmlFor="profile-team"><Input id="profile-team" maxLength={100} placeholder="Zum Beispiel U13 und 2. Herren" value={profile.team} onChange={e=>profileInput('team',e.target.value)}/></Field>
       <p className="text-xs leading-relaxed text-muted-foreground sm:col-span-2">Mannschaft und Qualifikation sind persönliche Profilangaben. Sie ändern keine Vereinsrechte und werden nicht auf Einladungsseiten angezeigt.</p>
      </div>
      <div className="border-t px-5 py-4"><Button className="min-h-10" disabled={busy}>{busy&&<LoaderCircle className="animate-spin"/>}Profil speichern</Button></div>
@@ -55,6 +69,15 @@ export default function Profile({user,workspaceId,workspaces,onSwitch,onUserUpda
    </Card>
 
    <div className="space-y-5">
+    <Card className="gap-0 py-0">
+     <div className="border-b bg-muted/40 px-5 py-4"><h3 className="flex items-center gap-2 text-sm font-semibold"><Eye className="size-4 text-primary"/>So sehen dich andere</h3></div>
+     <div className="space-y-3 px-5 py-5 text-sm">
+      <div className="rounded-xl border px-3 py-2.5"><p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">In der Mannschaft</p><p className="mt-1 font-medium">{displayName}</p><p className="text-xs text-muted-foreground">{profile.phone&&visibility.phone==='clubs'?`Telefon ${profile.phone} sichtbar`:'Telefon nicht sichtbar'}</p></div>
+      <div className="rounded-xl border px-3 py-2.5"><p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Trainer und Administratoren</p><p className="mt-1 font-medium">{displayName}</p><p className="text-xs text-muted-foreground">{profile.phone?`Telefon ${profile.phone} sichtbar`:'Keine Telefonnummer hinterlegt'}</p></div>
+      <p className="text-xs leading-relaxed text-muted-foreground">Mitspieler sehen nur deinen Namen. Deine E-Mail-Adresse zeigt die App nur Trainern und Administratoren.</p>
+     </div>
+    </Card>
+
     <Card className="gap-0 py-0">
      <div className="border-b bg-muted/40 px-5 py-4"><h3 className="flex items-center gap-2 text-sm font-semibold"><LockKeyhole className="size-4 text-primary"/>Passwort ändern</h3></div>
      <form onSubmit={e=>{e.preventDefault();run(async()=>{await apiFetch('/api/auth/password',{body:{password}});setPassword('');setMessage('Passwort geändert.')})}}>
@@ -67,6 +90,24 @@ export default function Profile({user,workspaceId,workspaces,onSwitch,onUserUpda
      <div className="border-b bg-muted/40 px-5 py-4"><h3 className="flex items-center gap-2 text-sm font-semibold"><Building2 className="size-4 text-primary"/>Vereinswechsel</h3></div>
      <div className="px-5 py-5"><Field label="Verein wechseln" htmlFor="club-switcher"><NativeSelect id="club-switcher" value={workspaceId} disabled={busy||aiBusy} onChange={e=>onSwitch(e.target.value)}>{workspaces.map(w=><option key={w.id} value={w.id}>{w.name}</option>)}</NativeSelect></Field></div>
     </Card>}
+
+    <Card className="gap-0 border-destructive/30 py-0">
+     <div className="border-b bg-destructive/5 px-5 py-4"><h3 className="flex items-center gap-2 text-sm font-semibold text-destructive"><Trash2 className="size-4"/>Konto löschen</h3></div>
+     <div className="space-y-3 px-5 py-5">
+      {ownedClubs===null?<>
+       <p className="text-xs leading-relaxed text-muted-foreground">Dein Profil, dein Name und deine Telefonnummer werden entfernt und alle Sitzungen beendet. Für Mitspieler erscheinst du danach als „Gelöschtes Mitglied“. Termine und Rückmeldungen bleiben erhalten.</p>
+       <Button variant="outline" className="min-h-10 text-destructive hover:text-destructive" disabled={busy} onClick={loadDeletion}><Trash2/>Konto löschen</Button>
+      </>:ownedClubs.length>0?<>
+       <p className="text-xs leading-relaxed text-muted-foreground">Du bist Inhaber von {ownedClubs.map(c=>`„${c.name}“`).join(', ')}. Übergib diese Vereine zuerst unter „Verein“ an eine andere Person. Erst danach kannst du dein Konto löschen.</p>
+      </>:<>
+       <p className="text-xs leading-relaxed text-muted-foreground">Bitte bestätige: Dein Konto wird gelöscht und du wirst abgemeldet. Das lässt sich nicht rückgängig machen.</p>
+       <div className="flex flex-wrap gap-2">
+        <Button variant="destructive" className="min-h-10" disabled={busy} onClick={()=>{if(confirm('Konto endgültig löschen?'))deleteAccount()}}>{busy&&<LoaderCircle className="animate-spin"/>}Endgültig löschen</Button>
+        <Button variant="ghost" className="min-h-10" disabled={busy} onClick={()=>setOwnedClubs(null)}>Abbrechen</Button>
+       </div>
+      </>}
+     </div>
+    </Card>
    </div>
   </div>
 

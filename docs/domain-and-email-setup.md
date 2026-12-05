@@ -60,6 +60,17 @@ Für die Registrierung wird die Einladung im Bestätigungs-Redirect `https://www
 
 ## Persönliches Profil
 
-Vorname und Nachname werden beim Speichern des Profils benötigt. Anzeigename, betreute Mannschaft(en) und Trainerqualifikation sind optional. Gespeichert wird nur die validierte Feldliste in Supabase Auth unter `user_metadata.taktelio_profile`. Diese Angaben werden niemals für Berechtigungen oder Vereinsrollen ausgewertet. Die eigene E-Mail und Vereinsrolle werden weiterhin aus den bestehenden Auth-/Mitgliedschaftsdaten gelesen.
+Vorname und Nachname werden beim Speichern des Profils benötigt. Anzeigename, Telefon, betreute Mannschaft(en) und Trainerqualifikation sind optional. Gespeichert wird nur die validierte Feldliste in Supabase Auth unter `user_metadata.taktelio_profile`; die Sichtbarkeit der Telefonnummer steht getrennt unter `user_metadata.taktelio_visibility`. Diese Angaben werden niemals für Berechtigungen oder Vereinsrollen ausgewertet. Die eigene E-Mail und Vereinsrolle werden weiterhin aus den bestehenden Auth-/Mitgliedschaftsdaten gelesen.
+
+Telefon-Sichtbarkeit: Standard ist `coaches` – sichtbar für die Person selbst, Trainer der Mannschaft und Vereinsadministratoren. Mit `clubs` sieht die Nummer zusätzlich die eigene Mannschaft. Die Ausgabe erfolgt ausschließlich über `workspace_roster` (Migration `20261205190000_profile_visibility.sql`); gibt es keine Nummer, bleibt das Feld leer.
+
+## Kontolebenszyklus
+
+Beschlossen am 5. Dezember 2026:
+
+- **Vereinsübertragung.** Nur der Inhaber überträgt unter „Verein → Inhaberschaft übergeben“ an ein Vereinsmitglied. Er bleibt als Trainer im Verein. Eine Vereinslöschung gibt es nicht; gelöscht werden weiterhin nur Mannschaften durch Administratoren.
+- **Kontolöschung ist weich** (Migration `20261205200000_account_lifecycle.sql`). Eigene Aktion unter „Profil → Konto löschen“: `taktelio_profile` und `taktelio_visibility` werden aus den Metadaten entfernt, `taktelio_deleted_at` gesetzt, alle Sitzungen beendet. Das Konto bleibt technisch bestehen; eine harte Löschung über den Admin-Endpunkt bräuchte den Service-Role-Key und eine Entscheidung zu den erstellten Inhalten.
+- **Inhaber-Sperre.** Solange jemand Inhaber eines Vereins ist, verweigert die Löschung mit Hinweis auf die Übergabe. Die App zeigt den Grund vorab über `account_deletion_status`.
+- **Darstellung.** Gelöschte Konten erscheinen in Roster und Mitgliederliste als „Gelöschtes Mitglied“ ohne Name, E-Mail oder Telefon. Termine und Rückmeldungen bleiben erhalten.
 
 Einladungen verwenden den Anzeigenamen, ersatzweise Vor- und Nachname. Neue Einladungen setzen einen gespeicherten Namen voraus. Bestehende Einladungen ohne Namen zeigen vorübergehend „Ein Vereinsadministrator“; nach dem Speichern des Namens zeigen dieselben gültigen Links automatisch den Namen.

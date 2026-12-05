@@ -31,10 +31,25 @@ Der Versand über Resend richtet kein Postfach für eingehende Antworten ein. Di
 
 | Supabase-Vorlage | Betreff | HTML-Datei |
 |---|---|---|
-| Confirm sign up | Bestätige deine E-Mail-Adresse für Taktelio | [confirm-signup.html](../emails/confirm-signup.html) |
-| Reset password | Dein neues Passwort für Taktelio | [reset-password.html](../emails/reset-password.html) |
+| Confirm sign up | Bitte bestätige deine E-Mail-Adresse für Taktelio | [confirm-signup.html](../emails/confirm-signup.html) |
+| Reset password | Neues Passwort für dein Taktelio-Konto festlegen | [reset-password.html](../emails/reset-password.html) |
 
 `{{ .ConfirmationURL }}` unverändert lassen: Supabase erzeugt den passenden Bestätigungslink. Keine echten Tokens in diese Dateien eintragen. Die Anwendung verarbeitet den Link. `type=recovery` öffnet ausschließlich die Reset-Seite; der Server setzt nur ein kurzlebiges HttpOnly-Recovery-Cookie und löscht normale App-Cookies. Nach Passwortänderung wird die Sitzung abgemeldet und die Anmeldung angezeigt. Ein Neuladen der Reset-Seite bleibt über `?flow=reset` im Reset-Ablauf.
+
+### Vorlagen einspielen
+
+Die Dateien im Repository sind die Vorlage, aber GitHub allein aktiviert sie nicht. Stand 6. Dezember 2026 waren im Supabase-Dashboard noch die englischen Standardvorlagen aktiv.
+
+1. Supabase-Dashboard → **Authentication → Emails** (je nach Oberfläche „Email Templates“).
+2. **Confirm sign up** öffnen: Betreff aus der Tabelle eintragen, den vollständigen Inhalt von `emails/confirm-signup.html` einfügen, speichern.
+3. **Reset password** genauso mit `emails/reset-password.html`.
+4. Über **Send test email** bzw. eine echte Registrierung prüfen: deutsche Anrede, funktionierender Link, korrekte Absenderdomain.
+
+Bewusst **nicht** über `supabase config push` eingespielt: Die Datei `supabase/config.toml` enthält auch lokale Auth-Einstellungen (etwa `enable_confirmations = false` und auskommentiertes SMTP). Ein Push würde diese ungeprüft auf Produktion übertragen. Die Vorlagen werden deshalb im Dashboard gepflegt; das Repository hält den Stand als Quelle.
+
+Die Vorlagen nutzen `{{ .Email }}` und `{{ .SiteURL }}` zusätzlich zum Bestätigungslink. Beides stellt Supabase in Auth-Mails bereit.
+
+Das Logo laden die Vorlagen über `{{ .SiteURL }}/images/mail-logo.png`. Die Datei ist eine auf 360 px verkleinerte PNG-Fassung von `logo_no_bg.png` (67 KB statt 566 KB) und liegt als öffentliche Datei unter `public/images/`. Blockiert ein Mailclient entfernte Bilder, erscheint der Alt-Text „Taktelio“. Farben: `#005800` (Grün) und `#b0f800` (Limette) wie in der App.
 
 Vereinseinladungen in Taktelio werden derzeit als Link zum Weitergeben erzeugt. Die Supabase-Vorlage „Invite user“ ist ein anderer Ablauf und aktiviert keinen automatischen Versand dieser Vereinslinks.
 

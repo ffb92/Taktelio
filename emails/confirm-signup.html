@@ -1,13 +1,44 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>E-Mail-Adresse bestätigen</title></head>
-<body style="margin:0;padding:24px 12px;background:#f4f6f4;font-family:Arial,Helvetica,sans-serif;color:#17251d;">
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center">
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#ffffff;border:1px solid #dfe7e1;border-radius:12px;"><tr><td style="padding:32px 24px;">
-<p style="margin:0 0 24px;font-size:18px;font-weight:bold;letter-spacing:2px;">TAKTELIO</p>
-<h1 style="margin:0 0 16px;font-size:24px;line-height:1.3;">Willkommen bei Taktelio</h1>
-<p style="font-size:16px;line-height:1.6;">Bestätige deine E-Mail-Adresse, um dein Konto zu aktivieren und mit deiner Trainingsplanung zu starten.</p>
-<p style="margin:28px 0;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 20px;border-radius:6px;background:#195c3b;color:#ffffff;text-decoration:none;font-weight:bold;">E-Mail bestätigen</a></p>
-<p style="font-size:13px;line-height:1.6;color:#526058;">Falls die Schaltfläche nicht funktioniert, öffne diesen Link:<br><a href="{{ .ConfirmationURL }}" style="color:#195c3b;word-break:break-all;">{{ .ConfirmationURL }}</a></p>
-<p style="margin:24px 0 0;font-size:14px;line-height:1.6;color:#526058;">Falls du kein Konto bei Taktelio erstellt hast, kannst du diese E-Mail ignorieren.</p>
-</td></tr></table></td></tr></table>
-</body></html>
+<html lang="de">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="color-scheme" content="light">
+ <title>E-Mail-Adresse bestätigen</title>
+</head>
+<body style="margin:0;padding:0;background:#eef2ee;">
+ <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">Nur noch ein Klick, dann ist dein Taktelio-Konto bereit.</div>
+ <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#eef2ee;">
+  <tr><td align="center" style="padding:32px 12px;">
+   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;background:#ffffff;border:1px solid #dbe4dc;border-radius:14px;overflow:hidden;">
+    <tr><td style="height:5px;background:#b0f800;font-size:0;line-height:0;">&nbsp;</td></tr>
+    <tr><td style="padding:30px 32px 0;font-family:Arial,Helvetica,sans-serif;color:#16211a;">
+     <img src="{{ .SiteURL }}/images/mail-logo.png" width="120" height="120" alt="Taktelio" style="display:block;width:120px;height:120px;border:0;outline:none;text-decoration:none;">
+    </td></tr>
+    <tr><td style="padding:26px 32px 0;font-family:Arial,Helvetica,sans-serif;color:#16211a;">
+     <h1 style="margin:0 0 12px;font-size:26px;line-height:1.25;font-weight:bold;">Willkommen bei Taktelio</h1>
+     <p style="margin:0 0 16px;font-size:16px;line-height:1.65;">Schön, dass du dabei bist. Bestätige bitte einmal deine E-Mail-Adresse <strong style="color:#005800;">{{ .Email }}</strong>, damit dein Konto aktiv wird und dir niemand fremd dazwischenfunken kann.</p>
+     <p style="margin:0 0 8px;font-size:16px;line-height:1.65;">Danach wartet in der App:</p>
+     <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 22px;">
+      <tr><td style="padding:2px 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#33443a;">• dein Name, damit dich dein Team in Listen erkennt</td></tr>
+      <tr><td style="padding:2px 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#33443a;">• dein Verein oder deine Einladung</td></tr>
+      <tr><td style="padding:2px 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#33443a;">• die erste Mannschaft, wenn du selbst startest</td></tr>
+     </table>
+     <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 26px;">
+      <tr><td style="border-radius:8px;background:#005800;">
+       <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:15px 26px;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:8px;">E-Mail-Adresse bestätigen</a>
+      </td></tr>
+     </table>
+     <p style="margin:0 0 24px;font-size:13px;line-height:1.6;color:#5b6b60;">Der Link ist nur eine begrenzte Zeit gültig. Falls der Knopf nicht funktioniert, kopiere diese Adresse in deinen Browser:<br><a href="{{ .ConfirmationURL }}" style="color:#005800;word-break:break-all;">{{ .ConfirmationURL }}</a></p>
+     <hr style="border:0;border-top:1px solid #e3ebe4;margin:0 0 20px;">
+     <p style="margin:0 0 10px;font-size:13px;line-height:1.6;color:#5b6b60;">Du hast dich nicht bei Taktelio registriert? Dann ignoriere diese E-Mail einfach — ohne Bestätigung wird kein Konto aktiv.</p>
+    </td></tr>
+    <tr><td style="padding:0 32px 30px;font-family:Arial,Helvetica,sans-serif;color:#6b7a70;font-size:12px;line-height:1.6;">
+     <p style="margin:0;">Taktelio · <a href="{{ .SiteURL }}" style="color:#005800;text-decoration:none;">{{ .SiteURL }}</a></p>
+     <p style="margin:4px 0 0;">Auf diese E-Mail kannst du nicht antworten. Sie wird automatisch verschickt.</p>
+    </td></tr>
+   </table>
+  </td></tr>
+ </table>
+</body>
+</html>

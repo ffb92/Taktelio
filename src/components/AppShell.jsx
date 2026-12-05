@@ -116,7 +116,6 @@ export default function AppShell({page,onNavigate,onLogout,role='trainer',user,w
             <Brand/>
           </div>
           <div className="hidden min-w-0 items-center gap-3 lg:flex">
-            {clubImage&&<img src={clubImage} alt="" width="40" height="40" className="size-10 shrink-0 rounded-xl object-cover"/>}
             <div className="min-w-0">
               <p className="truncate text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">{club?.name||'Taktelio'}</p>
               <h1 className="truncate text-lg font-semibold tracking-tight">{PAGE_TITLES[page]||'Taktelio'}</h1>

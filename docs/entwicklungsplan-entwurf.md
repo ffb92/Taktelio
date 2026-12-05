@@ -28,6 +28,7 @@ P4-Stand vom 22. November 2026: [QA-Übergabe](p4-qa-uebergabe.md) · Lücke bei
 P5-Stand vom 22. November 2026: [QA-Übergabe](p5-qa-uebergabe.md) · Löschen ohne Termin-ID und Antwortknöpfe für Trainer behoben · 105/105 Tests · abgenommen nach Korrektur.
 P6-Stand vom 22. November 2026: [QA-Übergabe](p6-qa-uebergabe.md) · freigegeben und umgesetzt · persönlicher Bezug, für Mitspieler privat · 113/113 Tests · abgenommen.
 P7-Stand vom 22. November 2026: [Vorbereitung](p7-vorbereitung.md) · Prüfskript, Urteilsbögen und Betriebsnachweise stehen · Testkonten, Migrationen und Praxistest offen.
+Nachtrag vom 5. Dezember 2026 (vor P7): Bestätigungsmail erneut senden (`/api/auth/resend`, Merker im `sessionStorage`) und Abmelden trotz Serverfehler (lokale Sitzung wird immer gelöscht) · 118/118 Tests, Build erfolgreich · Abnahme steht aus.
 
 **Abschluss je Paket:** Paket-ID · Git-Stand und betroffene Dateien · ausgeführte Schritte · Soll/Ist · offene Punkte · QA-Ergebnis. Produktionsänderungen, Commits und Deployments erfordern einen eigenen Auftrag.
 

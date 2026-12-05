@@ -1,6 +1,6 @@
 import React,{useEffect,useState} from 'react';
-import {Mail,LockKeyhole,LoaderCircle,ArrowRight,UserPlus,ShieldCheck,Sparkles,ClipboardCheck} from 'lucide-react';
-import {apiFetch} from '../lib/api.js';
+import {Mail,LockKeyhole,LoaderCircle,ArrowRight,UserPlus,ShieldCheck,Sparkles,ClipboardCheck,Send} from 'lucide-react';
+import {apiFetch,storage} from '../lib/api.js';
 import {Button} from '@/components/ui/button';
 import {Card} from '@/components/ui/card';
 import {Input} from '@/components/ui/input';
@@ -22,9 +22,12 @@ function InvertedBrand(){
 export default function Auth({onLogin,initialMessage='',invite}){
  const [signup,setSignup]=useState(false),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState(initialMessage);
  const [invitation,setInvitation]=useState(null),[inviteError,setInviteError]=useState(''),[checking,setChecking]=useState(!!invite);
+ // Confirmation mails can get lost; remember whether this browser just registered so a resend is discoverable.
+ const [awaitingConfirmation,setAwaitingConfirmation]=useState(()=>!!storage.get('trainer-awaiting-confirmation',true));
  useEffect(()=>{if(!invite)return;const controller=new AbortController();setChecking(true);setInvitation(null);setInviteError('');apiFetch('/api/invitation',{body:{token:invite},signal:controller.signal}).then(d=>setInvitation(d.invitation)).catch(e=>{if(e.name!=='AbortError')setInviteError(e.message)}).finally(()=>{if(!controller.signal.aborted)setChecking(false)});return()=>controller.abort()},[invite]);
- async function submit(e){e.preventDefault();setBusy(true);setMessage('');try{const d=await apiFetch('/api/auth/'+(signup?'register':'login'),{body:{email,password,...(signup&&invite?{invite}:{})}});setPassword('');if(d.message)setMessage(d.message);else await onLogin()}catch(error){setMessage(error.message)}finally{setBusy(false)}}
+ async function submit(e){e.preventDefault();setBusy(true);setMessage('');try{const d=await apiFetch('/api/auth/'+(signup?'register':'login'),{body:{email,password,...(signup&&invite?{invite}:{})}});setPassword('');if(d.message){setAwaitingConfirmation(signup);storage.set('trainer-awaiting-confirmation',signup?'1':'',true);setMessage(d.message)}else{setAwaitingConfirmation(false);storage.remove('trainer-awaiting-confirmation',true);await onLogin()}}catch(error){setMessage(error.message)}finally{setBusy(false)}}
  async function recover(){if(!email.includes('@'))return setMessage('Bitte zuerst deine E-Mail-Adresse eingeben.');setBusy(true);try{await apiFetch('/api/auth/recover',{body:{email}});setMessage('Falls ein Konto existiert, erhältst du eine E-Mail zum Zurücksetzen.')}catch(error){setMessage(error.message)}finally{setBusy(false)}}
+ async function resend(){if(!email.includes('@'))return setMessage('Bitte zuerst deine E-Mail-Adresse eingeben.');setBusy(true);setMessage('');try{const d=await apiFetch('/api/auth/resend',{body:{email:email.trim()}});setMessage(d.message||'Bestätigungsmail erneut versendet.')}catch(error){setMessage(error.message)}finally{setBusy(false)}}
 
  return <div className="min-h-dvh bg-background lg:grid lg:grid-cols-[1.05fr_1fr]">
   <aside className="relative hidden overflow-hidden bg-primary px-12 py-10 text-primary-foreground lg:flex lg:flex-col">
@@ -107,6 +110,13 @@ export default function Auth({onLogin,initialMessage='',invite}){
        </div>
       </div>
      </Card>
+
+     {(signup||awaitingConfirmation)&&<div className="rounded-xl border border-dashed px-4 py-3 text-center">
+      <p className="text-xs leading-relaxed text-muted-foreground">Keine Bestätigungsmail erhalten? Prüfe den Spam-Ordner und die Schreibweise deiner Adresse.</p>
+      <Button type="button" variant="ghost" size="sm" className="mt-2 min-h-11" disabled={busy} onClick={resend}>
+       {busy?<LoaderCircle className="animate-spin"/>:<Send/>}Bestätigungsmail erneut senden
+      </Button>
+     </div>}
 
      <p className="px-1 text-center text-xs leading-relaxed text-muted-foreground lg:text-left">{invite?'Deine Einladung bleibt während der Registrierung und E-Mail-Bestätigung erhalten.':'Registriere dich und richte anschließend deinen Verein ein – oder tritt über eine Einladung bei.'}</p>
     </div>

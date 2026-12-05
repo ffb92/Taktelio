@@ -34,6 +34,67 @@ async function login(){await screen.findByRole('button',{name:'Anmelden',exact:t
 test('React login reports server errors without entering the app',async()=>{
  try{globalThis.fetch=async()=>Response.json({error:'Anmeldung fehlgeschlagen.'},{status:400});let entered=false;render(React.createElement(Auth,{onLogin:()=>{entered=true}}));fireEvent.change(screen.getByLabelText('E-Mail'),{target:{value:'trainer@example.com'}});fireEvent.change(screen.getByLabelText('Passwort'),{target:{value:'test-password'}});fireEvent.submit(screen.getByLabelText('Passwort').closest('form'));await screen.findByText('Anmeldung fehlgeschlagen.');assert.equal(entered,false)}finally{cleanup();globalThis.fetch=realFetch}
 });
+test('a registered trainer can request the confirmation mail again',async()=>{
+ const calls=[];
+ try{
+  globalThis.fetch=async(path,options={})=>{
+   calls.push({path,body:options.body?JSON.parse(options.body):null});
+   if(path==='/api/auth/register')return Response.json({ok:true,message:'Bitte bestätige deine E-Mail und melde dich anschließend an.'});
+   if(path==='/api/auth/resend')return Response.json({ok:true,message:'Falls dein Konto noch nicht bestätigt ist, wurde eine neue Bestätigungsmail versendet.'});
+   throw Error('Unexpected request: '+path);
+  };
+  render(React.createElement(Auth,{onLogin:()=>{throw Error('must not enter the app')}}));
+  fireEvent.click(screen.getByRole('button',{name:'Konto erstellen'}));
+  fireEvent.change(screen.getByLabelText('E-Mail'),{target:{value:'trainer@example.com'}});
+  fireEvent.change(screen.getByLabelText('Passwort'),{target:{value:'test-password'}});
+  fireEvent.submit(screen.getByLabelText('Passwort').closest('form'));
+  await screen.findByText('Bitte bestätige deine E-Mail und melde dich anschließend an.');
+  assert.equal(sessionStorage.getItem('trainer-awaiting-confirmation'),'1');
+  fireEvent.click(screen.getByRole('button',{name:'Bestätigungsmail erneut senden'}));
+  await screen.findByText('Falls dein Konto noch nicht bestätigt ist, wurde eine neue Bestätigungsmail versendet.');
+  assert.deepEqual(calls.at(-1),{path:'/api/auth/resend',body:{email:'trainer@example.com'}});
+ }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear();sessionStorage.clear()}
+});
+
+test('the resend option survives a reload after registration',async()=>{
+ try{
+  sessionStorage.setItem('trainer-awaiting-confirmation','1');
+  render(React.createElement(Auth,{onLogin:()=>{}}));
+  assert.ok(screen.getByRole('button',{name:'Bestätigungsmail erneut senden'}));
+  assert.ok(screen.getByRole('button',{name:'Anmelden',exact:true}));
+ }finally{cleanup();sessionStorage.clear()}
+});
+
+test('logout clears the local session even when the server cannot be reached',async()=>{
+ const calls=[];
+ try{
+  let authenticated=false;
+  globalThis.fetch=async(path,options={})=>{
+   calls.push(path);
+   if(path==='/api/auth/refresh')return Response.json({error:'Bitte anmelden'},{status:401});
+   if(path==='/api/auth/me')return Response.json(authenticated?{user:{id:'test-user',email:'trainer@example.com'}}:{user:null},{status:authenticated?200:401});
+   if(path==='/api/auth/login'){authenticated=true;return Response.json({ok:true})}
+   if(path==='/api/auth/logout')return Response.json({error:'Anmeldedienst momentan nicht erreichbar.'},{status:502});
+   if(path==='/api/workspaces')return Response.json({workspaces:[clubA]});
+   if(path==='/api/status')return Response.json({ready:false,message:'KI-Zugang noch nicht eingerichtet.'});
+   if(path==='/api/exercises')return Response.json({exercises:[]});
+   if(path==='/api/teams')return Response.json({role:'trainer',canManage:true,teams:[teamA]});
+   if(path==='/api/events')return Response.json({role:'trainer',canManage:true,events:[]});
+   throw Error('Unexpected request: '+path);
+  };
+  render(React.createElement(App));
+  await login();
+  await screen.findByRole('button',{name:'KI-Training erstellen'});
+  fireEvent.pointerDown(screen.getByRole('button',{name:'Konto-Menü'}),{button:0,ctrlKey:false,pointerType:'mouse'});
+  fireEvent.click(await screen.findByRole('menuitem',{name:'Abmelden'}));
+  await screen.findByRole('button',{name:'Anmelden',exact:true});
+  assert.equal(screen.queryByRole('button',{name:'KI-Training erstellen'}),null);
+  assert.equal(screen.queryByRole('button',{name:'Konto-Menü'}),null);
+  assert.ok(screen.getByText(/Die Abmeldung am Server ist fehlgeschlagen/));
+  assert.ok(calls.includes('/api/auth/logout'));
+ }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
+});
+
 test('new members must create a club before training and navigation become available',async()=>{
  try{mockBackend([]);render(React.createElement(App));await login();await screen.findByRole('button',{name:'Verein anlegen'});assert.equal(screen.queryByRole('navigation',{name:'Training'}),null);assert.equal(screen.queryByRole('navigation',{name:'Hauptnavigation'}),null)}finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
 });

@@ -78,14 +78,6 @@ export async function imagesApi(request){
   }
   if(request.method!=='POST')return json({error:'Methode nicht erlaubt.'},405);
   if(request.headers.get('origin')!==url.origin)return json({error:'Anfrage nicht erlaubt.'},403);
-  // Das Profilbild hängt nicht am Verein und braucht keine Vereinssitzung.
-  // Verein und Mannschaft verlangen sie wie bisher.
-  const requestedScope=scopeOf(url.searchParams.get('scope'));
-  // Löschungen tragen die Bildart im Körper; dort wird unten nachgeholt.
-  const needWorkspace=url.searchParams.get('action')==='delete'||(requestedScope!==null&&requestedScope!=='user');
-  const ctx=needWorkspace?await cloudContext(request):await cloudContext(request,false);
-  // cloudContext kennt die Anfrage nicht; sie wird für den Storage-Token gebraucht.
-  ctx.request=request;
   if(path==='/api/images'){
    const action=url.searchParams.get('action')||'upload';
    if(action==='delete'){
@@ -94,17 +86,21 @@ export async function imagesApi(request){
     const body=JSON.parse(raw||'{}');
     const scope=scopeOf(body.scope),id=body.id;
     if(!scope||!isUuid(id))return json({error:'Bitte Bildart und Ziel angeben.'},400);
-    // Beim Löschen steht die Bildart im Formularkörper, nicht in der Adresse.
-    // Für das Profilbild wird die Vereinssitzung deshalb hier nachgeholt.
-    const manageCtx=scope==='user'?await cloudContext(request,false):ctx;
-    manageCtx.request=request;
-    if(!await mayManage(manageCtx,scope,id))return json({error:'Keine Berechtigung für dieses Bild.'},403);
+    // Die Bildart steht beim Löschen im Körper, nicht in der Adresse. Das
+    // Profilbild braucht auch hier keine Vereinssitzung.
+    const ctx=scope==='user'?await cloudContext(request,false):await cloudContext(request);
+    // cloudContext kennt die Anfrage nicht; sie wird für den Storage-Token gebraucht.
+    ctx.request=request;
+    if(!await mayManage(ctx,scope,id))return json({error:'Keine Berechtigung für dieses Bild.'},403);
     const {url:base,key}=supabaseConfig();
     await fetch(base+'/storage/v1/object/avatars/'+scope+'/'+id+'.webp',{method:'DELETE',headers:{apikey:key,Authorization:'Bearer '+authToken(request)},signal:AbortSignal.timeout(15000)});
     return json({ok:true,image:null});
    }
    const scope=scopeOf(url.searchParams.get('scope')),id=url.searchParams.get('id');
    if(!scope||!isUuid(id))return json({error:'Bitte Bildart und Ziel angeben.'},400);
+   const ctx=scope==='user'?await cloudContext(request,false):await cloudContext(request);
+   // cloudContext kennt die Anfrage nicht; sie wird für den Storage-Token gebraucht.
+   ctx.request=request;
    if(!await mayManage(ctx,scope,id))return json({error:'Keine Berechtigung für dieses Bild.'},403);
    // Das Formular darf nur einmal gelesen werden. Erst die Datei prüfen, dann
    // den fertigen Blob an Storage geben.

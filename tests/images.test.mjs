@@ -152,3 +152,21 @@ test('picture URLs point at Supabase storage, not at the app origin',async()=>{
   assert.notEqual(new URL(images.user).host,'taktelio.app');
  }finally{env.restore()}
 });
+
+test('a profile picture is removed without a club session',async()=>{
+ const env=environment({role:'player'});
+ try{
+  const r=await imagesApi(new Request('https://taktelio.app/api/images?action=delete',{method:'POST',headers:{origin:'https://taktelio.app',cookie:'__Host-trainer-access=access','Content-Type':'application/json'},body:JSON.stringify({scope:'user',id:OWNER})}));
+  assert.equal(r.status,200);
+  assert.ok(env.calls.some(c=>c.method==='DELETE'&&c.path==='/storage/v1/object/avatars/user/'+OWNER+'.webp'));
+ }finally{env.restore()}
+});
+
+test('club and team pictures still need the club session to be removed',async()=>{
+ const env=environment({role:'admin'});
+ try{
+  const r=await imagesApi(new Request('https://taktelio.app/api/images?action=delete',{method:'POST',headers:{origin:'https://taktelio.app',cookie:'__Host-trainer-access=access','Content-Type':'application/json'},body:JSON.stringify({scope:'team',id:TEAM})}));
+  assert.equal(r.status,403);
+  assert.match((await r.json()).error,/Verein einrichten/);
+ }finally{env.restore()}
+});

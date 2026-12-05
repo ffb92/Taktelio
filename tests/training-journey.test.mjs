@@ -13,7 +13,8 @@ const {default:Toaster}=await import('../src/components/Toaster.jsx');
 const originalFetch=globalThis.fetch;
 const workspaceId='11111111-1111-4111-8111-111111111111';
 // Der Trainingsbildschirm meldet Ergebnisse über Toasts; die müssen im Test mitlaufen.
-const renderTraining=()=>render(React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(Training,{workspaceId,onBusy:()=>{}})));
+const openSettings=()=>{const button=screen.queryByRole('button',{name:'Vorgaben ändern'});if(button)fireEvent.click(button)};
+const renderTraining=()=>{const result=render(React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(Training,{workspaceId,onBusy:()=>{}})));const choice=screen.queryByRole('button',{name:/Mit KI planen/});if(choice)fireEvent.click(choice);return result};
 const criteria={age:'U11',players:12,minutes:60,goal:'Passen',material:'Bälle',space:'Halber Platz',notes:''};
 // Jeder Block trägt eindeutige Textmarker, damit ein Vergleich alle sichtbaren
 // Felder abdeckt und nicht nur Titel, Minuten und Teilnehmerzahl.
@@ -89,7 +90,8 @@ test('P1 journey: generate, adjust, restore, save, reopen and delete keep every 
   assert.ok(screen.getByRole('heading',{name:'A-Spiel'}));
   for(const text of A_TEXTS)assert.ok(screen.getByText(rx(text)),'fehlt nach Rückkehr: '+text);
   for(const text of B_TEXTS)assert.equal(screen.queryByText(rx(text)),null,'Überarbeitung blieb sichtbar: '+text);
-  assert.equal(screen.getByLabelText('Minuten').value,'60');
+  openSettings();
+  await waitFor(()=>assert.equal(screen.getByLabelText('Minuten').value,'60'));
   assert.equal(screen.getByLabelText('Teilnehmende').value,'12');
   assert.equal(screen.getByLabelText('Schwerpunkt').value,'Passspiel und Freilaufen');
 
@@ -104,7 +106,8 @@ test('P1 journey: generate, adjust, restore, save, reopen and delete keep every 
   await screen.findByRole('heading',{name:'Plan A'});
   fireEvent.click(screen.getByRole('button',{name:'Öffnen',exact:true}));
   await screen.findByRole('button',{name:'Einheit speichern'});
-  assert.equal(screen.getByLabelText('Minuten').value,'60');
+  openSettings();
+  await waitFor(()=>assert.equal(screen.getByLabelText('Minuten').value,'60'));
   assert.equal(screen.getByLabelText('Teilnehmende').value,'12');
   assert.ok(screen.getByRole('heading',{name:'A-Einstieg'}));
   assert.ok(screen.getByRole('heading',{name:'A-Spiel'}));
@@ -178,7 +181,8 @@ test('a failed change request keeps inputs, change text and the last valid plan'
   fireEvent.click(screen.getByRole('button',{name:'Anpassung vorschlagen'}));
   await screen.findByText('Vorübergehend nicht erreichbar');
   assert.ok(screen.getByRole('heading',{name:'Plan A'}));
-  assert.equal(screen.getByLabelText('Minuten').value,'60');
+  openSettings();
+  await waitFor(()=>assert.equal(screen.getByLabelText('Minuten').value,'60'));
   assert.equal(screen.getByLabelText('Teilnehmende').value,'12');
   assert.equal(screen.getByPlaceholderText(/einfachere Übungen/).value,'nur noch 5 Bälle');
 
@@ -197,11 +201,12 @@ test('every planning mode is selectable and reaches the shared contract',async()
   renderTraining();
   await waitFor(()=>assert.equal(screen.getByRole('button',{name:'KI-Training erstellen'}).disabled,false));
   for(const mode of ['library','new','hybrid']){
+   openSettings();
    fireEvent.change(screen.getByLabelText('Planungsmodus'),{target:{value:mode}});
    const before=state.planCalls.length;
    fireEvent.click(screen.getByRole('button',{name:'KI-Training erstellen'}));
    await waitFor(()=>assert.equal(state.planCalls.length,before+1));
-   await waitFor(()=>assert.equal(screen.getByRole('button',{name:'KI-Training erstellen'}).disabled,false));
+   await waitFor(()=>assert.ok(screen.queryByRole('button',{name:'Vorgaben ändern'})||screen.queryByRole('button',{name:'KI-Training erstellen'})));
    assert.equal(state.planCalls[before].mode,mode);
   }
   assert.deepEqual(state.planCalls.map(c=>c.mode),['library','new','hybrid']);

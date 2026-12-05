@@ -1,0 +1,161 @@
+import React,{useId,useRef,useState} from 'react';
+import {MousePointer2,Trash2,Undo2} from 'lucide-react';
+import {Button} from '@/components/ui/button';
+import {Input} from '@/components/ui/input';
+import {Label} from '@/components/ui/label';
+import {NativeSelect} from '@/components/ui/native-select';
+import {notify} from '../lib/toast.js';
+import {addArrow,addObject,clearDrawing,moveObject,normalizeDiagram,removeArrow,removeObject,updateObject} from '../../shared/diagram-edit.mjs';
+import {cn} from '@/lib/utils';
+
+const TOOLS=[
+ ['select','Auswahl'],
+ ['player1','Spieler A'],
+ ['player2','Spieler B'],
+ ['cone','Hütchen'],
+ ['goal','Tor'],
+ ['ball','Ball'],
+ ['pass','Pass'],
+ ['run','Laufweg'],
+];
+
+function ToolGlyph({tool}){
+ if(tool==='select')return <MousePointer2 className="size-4"/>;
+ if(tool==='player1')return <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><circle cx="11" cy="8" r="5.5" fill="#ffffff" stroke="currentColor" strokeWidth="1.6"/></svg>;
+ if(tool==='player2')return <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><circle cx="11" cy="8" r="5.5" fill="#b0f800" stroke="currentColor" strokeWidth="1.6"/></svg>;
+ if(tool==='cone')return <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><path d="M11 3 L17 13 H5 Z" fill="#b0f800" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round"/></svg>;
+ if(tool==='goal')return <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><rect x="4" y="5" width="14" height="6" rx="1" fill="none" stroke="currentColor" strokeWidth="1.8"/></svg>;
+ if(tool==='ball')return <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><circle cx="11" cy="8" r="5" fill="#ffffff" stroke="currentColor" strokeWidth="1.6"/><circle cx="11" cy="8" r="1.5" fill="currentColor"/></svg>;
+ const dashed=tool==='pass';
+ return <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><line x1="3" y1="8" x2="15" y2="8" stroke="currentColor" strokeWidth="1.8" strokeDasharray={dashed?'3 2.5':undefined}/><path d="M13 4.5 L18 8 L13 11.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>;
+}
+
+// Zeichnet auf einem Spielfeld im selben Datenmodell wie der Planvertrag.
+// Auf dem Handy legt man per Tippen ab; Ziehen funktioniert mit Touch.
+export default function DiagramEditor({value,onChange,captionLabel='Bildunterschrift',className=''}){
+ const diagram=normalizeDiagram(value);
+ const [tool,setTool]=useState('select');
+ const [selected,setSelected]=useState(null);
+ const [pending,setPending]=useState(null);
+ const drag=useRef(null);
+ const svg=useRef(null);
+ const marker=useId().replaceAll(':','');
+
+ function pointOf(event){
+  const element=svg.current;
+  if(!element)return null;
+  const rect=element.getBoundingClientRect();
+  if(!rect.width||!rect.height)return null;
+  const scale=Math.min(rect.width/440,rect.height/280);
+  const offsetX=(rect.width-440*scale)/2,offsetY=(rect.height-280*scale)/2;
+  const px=(event.clientX-rect.left-offsetX)/scale,py=(event.clientY-rect.top-offsetY)/scale;
+  const x=Math.round(((px-20)/400)*100),y=Math.round(((py-20)/240)*100);
+  return {x:Math.max(0,Math.min(100,x)),y:Math.max(0,Math.min(100,y))};
+ }
+
+ function hitTest(point){
+  let best=-1,bestDistance=13;
+  diagram.objects.forEach((object,index)=>{
+   const distance=Math.hypot((point.x-object.x)*4,(point.y-object.y)*2.4);
+   if(distance<bestDistance){best=index;bestDistance=distance}
+  });
+  return best;
+ }
+
+ function change(next){
+  if(!next)return;
+  onChange?.(next);
+ }
+
+ function down(event){
+  if(event.pointerType==='mouse'&&event.button!==0)return;
+  const point=pointOf(event);
+  if(!point)return;
+  if(tool==='select'){
+   const index=hitTest(point);
+   setSelected(index>=0?index:null);
+   if(index>=0){drag.current={index};event.currentTarget.setPointerCapture?.(event.pointerId)}
+   return;
+  }
+  if(tool==='pass'||tool==='run'){
+   if(!pending){setPending({...point,kind:tool});return}
+   const next=addArrow(diagram,pending,point,tool);
+   if(next.arrows.length===diagram.arrows.length)notify.error('Mehr als 20 Pfeile sind nicht vorgesehen.');
+   else change(next);
+   setPending(null);
+   return;
+  }
+  const kind=tool==='cone'?'cone':tool==='goal'?'goal':tool==='ball'?'ball':'player';
+  const team=tool==='player2'?2:tool==='player1'?1:0;
+  const next=addObject(diagram,{...point,kind,team});
+  if(next.objects.length===diagram.objects.length)return notify.error('Mehr als 60 Objekte sind nicht vorgesehen.');
+  change(next);
+  setSelected(next.objects.length-1);
+ }
+
+ function move(event){
+  if(!drag.current)return;
+  const point=pointOf(event);
+  if(!point)return;
+  change(moveObject(diagram,drag.current.index,point.x,point.y));
+ }
+
+ function up(event){
+  if(drag.current){
+   drag.current=null;
+   try{event.currentTarget.releasePointerCapture?.(event.pointerId)}catch{}
+  }
+ }
+
+ const selectedObject=selected===null?null:diagram.objects[selected];
+
+ return <div className={cn('space-y-2',className)}>
+  <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="Werkzeug">
+   {TOOLS.map(([id,label])=><button key={id} type="button" aria-pressed={tool===id} onClick={()=>{setTool(id);setPending(null)}} className={cn('flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-lg border px-1 py-1 text-[10px] font-medium leading-tight transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50',tool===id?'border-primary bg-primary/10 text-primary':'bg-card text-muted-foreground hover:bg-muted')} aria-label={label} title={label}><ToolGlyph tool={id}/><span>{label}</span></button>)}
+  </div>
+
+  <div className="relative overflow-hidden rounded-xl border">
+   <svg ref={svg} viewBox="0 0 440 280" role="img" aria-label="Spielfeld zum Zeichnen" className="block h-auto w-full touch-none select-none" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+    <defs><marker id={marker} markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7" fill="white"/></marker></defs>
+    <rect width="440" height="280" rx="10" fill="#005800"/>
+    <rect x="20" y="20" width="400" height="240" fill="none" stroke="#b0f800" strokeOpacity=".7"/>
+    <line x1="220" y1="20" x2="220" y2="260" stroke="#b0f800" strokeOpacity=".55" strokeWidth="1.5"/>
+    <circle cx="220" cy="140" r="34" fill="none" stroke="#b0f800" strokeOpacity=".55"/>
+    {diagram.arrows.map((arrow,index)=><line key={'a'+index} x1={20+arrow.x1*4} y1={20+arrow.y1*2.4} x2={20+arrow.x2*4} y2={20+arrow.y2*2.4} stroke="white" strokeWidth="2" strokeDasharray={arrow.kind==='pass'?'6 4':undefined} markerEnd={'url(#'+marker+')'}/>)}
+    {diagram.objects.map((object,index)=>{
+     const x=20+object.x*4,y=20+object.y*2.4,chosen=index===selected;
+     return <g key={index}>
+      {chosen&&<circle cx={x} cy={y} r="15" fill="none" stroke="#b0f800" strokeWidth="2" strokeDasharray="3 3"/>}
+      {object.kind==='cone'?<path d={'M'+x+' '+(y-7)+'l7 14h-14z'} fill="#b0f800"/>:object.kind==='goal'?<rect x={x-10} y={y-5} width="20" height="10" fill="none" stroke="white"/>:<circle cx={x} cy={y} r={object.kind==='ball'?4:10} fill={object.team===2?'#b0f800':object.team===1?'#ffffff':'white'}/>}
+      {object.label&&<text x={x} y={y-13} fill="white" textAnchor="middle" fontSize="10">{object.label}</text>}
+     </g>;
+    })}
+    {pending&&<circle cx={20+pending.x*4} cy={20+pending.y*2.4} r="6" fill="none" stroke="#b0f800" strokeWidth="2"/>}
+   </svg>
+  </div>
+
+  <div className="flex flex-wrap items-center justify-between gap-2">
+   <p className="text-xs text-muted-foreground">{diagram.objects.length}/60 Objekte · {diagram.arrows.length}/20 Pfeile</p>
+   <div className="flex gap-2">
+    <Button type="button" variant="ghost" size="xs" disabled={!diagram.arrows.length} onClick={()=>change(removeArrow(diagram,diagram.arrows.length-1))}><Undo2/>Pfeil zurück</Button>
+    <Button type="button" variant="ghost" size="xs" className="text-destructive hover:text-destructive" disabled={!diagram.objects.length&&!diagram.arrows.length} onClick={()=>{if(confirm('Zeichnung vollständig löschen?'))change(clearDrawing(diagram))}}><Trash2/>Leeren</Button>
+   </div>
+  </div>
+
+  {selectedObject&&<div className="space-y-2 rounded-xl border bg-muted/30 px-3 py-3">
+   <div className="grid grid-cols-2 gap-2">
+    <div><Label htmlFor="diagram-label" className="mb-1">Beschriftung</Label><Input id="diagram-label" value={selectedObject.label} maxLength={20} onChange={e=>change(updateObject(diagram,selected,{label:e.target.value}))}/></div>
+    <div><Label htmlFor="diagram-kind" className="mb-1">Art</Label><NativeSelect id="diagram-kind" value={selectedObject.kind} onChange={e=>change(updateObject(diagram,selected,{kind:e.target.value}))}>
+     <option value="player">Spieler</option><option value="cone">Hütchen</option><option value="goal">Tor</option><option value="ball">Ball</option>
+    </NativeSelect></div>
+    {selectedObject.kind==='player'&&<div className="col-span-2"><Label htmlFor="diagram-team" className="mb-1">Mannschaft</Label><NativeSelect id="diagram-team" value={selectedObject.team} onChange={e=>change(updateObject(diagram,selected,{team:+e.target.value}))}><option value={1}>A (weiß)</option><option value={2}>B (grün)</option></NativeSelect></div>}
+   </div>
+   <Button type="button" variant="ghost" size="xs" className="text-destructive hover:text-destructive" onClick={()=>{change(removeObject(diagram,selected));setSelected(null)}}><Trash2/>Objekt entfernen</Button>
+  </div>}
+
+  <div>
+   <Label htmlFor="diagram-caption" className="mb-1">{captionLabel}</Label>
+   <Input id="diagram-caption" value={diagram.caption} maxLength={2000} placeholder="Zum Beispiel 6 gegen 2 im Feld" onChange={e=>change({...diagram,caption:e.target.value})}/>
+  </div>
+ </div>;
+}

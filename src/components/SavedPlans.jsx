@@ -2,6 +2,7 @@ import {normalizeRecord} from '../../shared/training-plan.mjs';
 import React,{useEffect,useState} from 'react';
 import {apiFetch} from '../lib/api.js';
 import {loadLocalDrafts,LOCAL_DRAFTS_KEY} from '../lib/local-drafts.js';
+import SectionHeader from './SectionHeader.jsx';
 import {Button} from '@/components/ui/button';
 import {Card} from '@/components/ui/card';
 import {Badge} from '@/components/ui/badge';
@@ -11,7 +12,7 @@ const editedFmt=new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'2-digit',y
 const edited=r=>{const value=r.updated_at||r.created_at;const date=value?new Date(value):null;return date&&!Number.isNaN(date.getTime())?editedFmt.format(date):null};
 
 export default function SavedPlans({workspaceId,onOpen}){
- function open(record){const valid=normalizeRecord(record);if(valid)onOpen(valid);else setMessage('Diese Einheit ist unvollständig und kann nicht geöffnet werden. Die gespeicherten Daten bleiben erhalten.')}
+ function open(row){const source=row&&row.payload&&row.payload.plan?row.payload:row;const valid=normalizeRecord(source);if(valid)onOpen({...valid,id:row.id||valid.id,teamId:row.team_id||valid.teamId||null,mine:row.mine!==false});else setMessage('Diese Einheit ist unvollständig und kann nicht geöffnet werden. Die gespeicherten Daten bleiben erhalten.')}
  const [rows,setRows]=useState([]),[next,setNext]=useState(null),[local,setLocal]=useState(loadLocalDrafts),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
  useEffect(()=>{const controller=new AbortController();setBusy(true);apiFetch('/api/storage',{workspaceId,signal:controller.signal}).then(d=>{setRows(d.records);setNext(d.nextOffset)}).catch(e=>{if(e.name!=='AbortError')setMessage(e.message)}).finally(()=>{if(!controller.signal.aborted)setBusy(false)});return()=>controller.abort()},[workspaceId]);
  async function more(){setBusy(true);try{const d=await apiFetch('/api/storage?offset='+next,{workspaceId});setRows(old=>[...old,...d.records]);setNext(d.nextOffset)}catch(e){setMessage(e.message)}finally{setBusy(false)}}
@@ -19,14 +20,7 @@ export default function SavedPlans({workspaceId,onOpen}){
  function removeLocal(index){if(!confirm('Gespeicherten lokalen Entwurf löschen?'))return;try{const updated=local.filter((_,i)=>i!==index);localStorage.setItem(LOCAL_DRAFTS_KEY,JSON.stringify(updated));setLocal(updated)}catch{setMessage('Lokaler Speicher nicht verfügbar. Der Entwurf bleibt erhalten.')}}
 
  return <section>
-  <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-   <div>
-    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Archiv</p>
-    <h2 className="mt-1 text-2xl font-semibold tracking-tight">Deine Einheiten</h2>
-    <p className="mt-1 text-sm text-muted-foreground">Deine gespeicherten Einheiten für deinen Verein.</p>
-   </div>
-   <Badge variant="secondary" className="w-fit">{rows.length} gespeichert</Badge>
-  </div>
+  <SectionHeader eyebrow="Archiv" title="Einheiten" description="Deine Einheiten und die deiner Mannschaft." actions={<Badge variant="secondary" className="w-fit">{rows.length} gespeichert</Badge>}/>
 
   <p role="status" className="mb-4 flex min-h-5 items-center gap-2 text-sm text-muted-foreground">{busy&&<LoaderCircle className="size-4 animate-spin"/>}{busy?'Einheiten werden geladen …':message}</p>
 
@@ -37,12 +31,12 @@ export default function SavedPlans({workspaceId,onOpen}){
       <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><ClipboardList className="size-5"/></span>
       <div className="min-w-0">
        <h3 className="truncate font-semibold">{typeof r.payload?.plan?.title==='string'?r.payload.plan.title:'Unvollständige Einheit'}</h3>
-       <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground"><Clock3 className="size-3.5"/>{r.payload?.criteria?.minutes?`${r.payload.criteria.minutes} Minuten`:'Details beim Öffnen prüfen'}{edited(r)&&<span className="text-muted-foreground/70">· zuletzt bearbeitet {edited(r)}</span>}</p>
+       <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground"><Clock3 className="size-3.5"/>{r.payload?.criteria?.minutes?`${r.payload.criteria.minutes} Minuten`:'Details beim Öffnen prüfen'}{r.teamName&&<span>· {r.teamName}</span>}{r.mine===false&&<span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide">Geteilt</span>}{edited(r)&&<span className="text-muted-foreground/70">· zuletzt bearbeitet {edited(r)}</span>}</p>
       </div>
      </div>
      <div className="flex gap-2 sm:shrink-0">
-      <Button variant="outline" size="sm" className="min-h-11" onClick={()=>open({...r.payload,id:r.id})}><FolderOpen/>Öffnen</Button>
-      <Button variant="ghost" size="sm" className="min-h-11" disabled={busy} onClick={()=>remove(r.id)}><Trash2/>Löschen</Button>
+      <Button variant="outline" size="sm" className="min-h-11" onClick={()=>open(r)}><FolderOpen/>Öffnen</Button>
+      {r.mine!==false&&<Button variant="ghost" size="sm" className="min-h-11" disabled={busy} onClick={()=>remove(r.id)}><Trash2/>Löschen</Button>}
      </div>
     </div>
    </Card>)}

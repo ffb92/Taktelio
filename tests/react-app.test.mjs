@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 const dom=new JSDOM('<!doctype html><html><body></body></html>',{url:'https://example.com/'});
-for(const name of ['window','document','HTMLElement','HTMLInputElement','Event','CustomEvent','KeyboardEvent','MouseEvent','PointerEvent','Element','Node','location','history','localStorage','sessionStorage','MutationObserver'])Object.defineProperty(globalThis,name,{value:dom.window[name],configurable:true,writable:true});
+for(const name of ['window','document','HTMLElement','HTMLInputElement','Event','CustomEvent','KeyboardEvent','MouseEvent','PointerEvent','Element','Node','NodeFilter','location','history','localStorage','sessionStorage','MutationObserver'])Object.defineProperty(globalThis,name,{value:dom.window[name],configurable:true,writable:true});
 Object.defineProperty(globalThis,'navigator',{value:dom.window.navigator,configurable:true});
 Object.defineProperty(globalThis,'getComputedStyle',{value:dom.window.getComputedStyle.bind(dom.window),configurable:true,writable:true});
 globalThis.IS_REACT_ACT_ENVIRONMENT=true;
@@ -32,10 +32,10 @@ function mockBackend(clubs){
   throw Error('Unexpected request: '+path);
  };return calls;
 }
-async function login(){await screen.findByRole('button',{name:'Anmelden',exact:true});fireEvent.change(screen.getByLabelText('E-Mail'),{target:{value:'trainer@example.com'}});fireEvent.change(screen.getByLabelText('Passwort'),{target:{value:'test-password'}});fireEvent.submit(screen.getByLabelText('Passwort').closest('form'))}
+async function login(){await screen.findByRole('button',{name:'Anmelden',exact:true});fireEvent.change(screen.getByLabelText('E-Mail'),{target:{value:'trainer@example.com'}});fireEvent.change(screen.getByLabelText('Passwort'),{target:{value:'test-password'}});fireEvent.submit(screen.getByLabelText('Passwort').closest('form'));await waitFor(()=>assert.equal(screen.queryByRole('button',{name:'Anmelden',exact:true}),null));const choice=screen.queryByRole('button',{name:/Mit KI planen/});if(choice)fireEvent.click(choice)}
 // Die App lädt nach der Anmeldung zuerst den Verein. Tests warten, bis dieser
 // Zwischenzustand vorbei ist, damit Elemente nicht an einer Ladeansicht scheitern.
-async function settled(){await waitFor(()=>assert.equal(Boolean(screen.queryByText('Verein wird geladen …')),false))}
+async function settled(){await waitFor(()=>assert.equal(Boolean(screen.queryByText('Verein wird geladen …')),false));await waitFor(()=>assert.ok(screen.queryByRole('button',{name:/Mit KI planen/})||screen.queryByRole('button',{name:'KI-Training erstellen'})||screen.queryByRole('heading',{name:'Termine und Anwesenheit'})||screen.queryByRole('heading',{name:'Wie heißt du?'})||screen.queryByRole('heading',{name:/Du wurdest eingeladen/})||screen.queryByRole('heading',{name:'Dein Verein'})));const choice=screen.queryByRole('button',{name:/Mit KI planen/});if(choice){fireEvent.click(choice);await waitFor(()=>assert.ok(screen.queryByRole('button',{name:'KI-Training erstellen'})))}}
 test('React login reports server errors without entering the app',async()=>{
  try{globalThis.fetch=async()=>Response.json({error:'Anmeldung fehlgeschlagen.'},{status:400});let entered=false;render(React.createElement(Auth,{onLogin:()=>{entered=true}}));fireEvent.change(screen.getByLabelText('E-Mail'),{target:{value:'trainer@example.com'}});fireEvent.change(screen.getByLabelText('Passwort'),{target:{value:'test-password'}});fireEvent.submit(screen.getByLabelText('Passwort').closest('form'));await screen.findByText('Anmeldung fehlgeschlagen.');assert.equal(entered,false)}finally{cleanup();globalThis.fetch=realFetch}
 });
@@ -178,6 +178,7 @@ test('players see their team events and respond without the trainer planner',asy
   fireEvent.pointerDown(screen.getByRole('button',{name:'Konto-Menü'}),{button:0,ctrlKey:false,pointerType:'mouse'});
   assert.ok(await screen.findByRole('menuitem',{name:'Verein'}));
   assert.equal(screen.queryByRole('menuitem',{name:'Mannschaft'}),null);
+  assert.equal(screen.queryByRole('button',{name:'Taktik'}),null,'players must not see the tactics placeholder');
   fireEvent.keyDown(screen.getByRole('menu'),{key:'Escape'});
   await screen.findByText('Abschlusstraining');
   fireEvent.click(screen.getByRole('button',{name:'Zusage'}));
@@ -187,9 +188,9 @@ test('players see their team events and respond without the trainer planner',asy
 
 test('React planner retries uncertain requests with the same ID and saves the result',async()=>{
  const {default:Training}=await import('../src/components/Training.jsx');
- const renderTraining=()=>render(React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(Training,{workspaceId:clubA.id,onBusy:()=>{}})));
+ const renderTraining=()=>{const result=render(React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(Training,{workspaceId:clubA.id,onBusy:()=>{}})));const choice=screen.queryByRole('button',{name:/Mit KI planen/});if(choice)fireEvent.click(choice);return result};
  const ids=[];let saved;
- const plan={title:'Passspiel am Dienstag',summary:'Gemeinsam trainieren',blocks:[{title:'Passdreieck',phase:'Hauptteil',minutes:75,groups:[6,6],sourceExerciseId:'',fieldSize:'20 x 20 m',materials:'Bälle',organization:'Zwei Felder',steps:['Passen'],coaching:['Freilaufen'],easier:'Mehr Platz',harder:'Weniger Kontakte',diagram:{caption:'Eine Gruppe',objects:[],arrows:[]}}]};
+ const plan={title:'Passspiel am Dienstag',summary:'Gemeinsam trainieren',blocks:[{title:'Passdreieck',phase:'Hauptteil',minutes:40,groups:[6,6],sourceExerciseId:'',fieldSize:'20 x 20 m',materials:'Bälle',organization:'Zwei Felder',steps:['Passen'],coaching:['Freilaufen'],easier:'Mehr Platz',harder:'Weniger Kontakte',diagram:{caption:'Eine Gruppe',objects:[],arrows:[]}},{title:'Abschluss',phase:'Abschluss',minutes:35,groups:[6,6],sourceExerciseId:'',fieldSize:'20 x 20 m',materials:'Bälle',organization:'Zwei Felder',steps:['Spielen'],coaching:['Freilaufen'],easier:'Mehr Platz',harder:'Weniger Kontakte',diagram:{caption:'Eine Gruppe',objects:[],arrows:[]}}]};
  try{
   globalThis.fetch=async(path,options={})=>{
    if(path==='/api/status')return Response.json({ready:true,message:'0 von 10 KI-Generierungen verwendet'});
@@ -268,13 +269,14 @@ test('accepting an invitation opens the invited club instead of the previously a
  };
  try{
   render(React.createElement(App));
-  await login();
+  await login();await settled();
   await screen.findByRole('heading',{name:'Wie heißt du?'});
   fireEvent.submit(screen.getByLabelText('Vorname').closest('form'));
   await screen.findByRole('button',{name:'Einladung annehmen'});
   // Der Verein wird kurz nachgeladen; deshalb die aktuell gerenderte Schaltfläche prüfen.
   await waitFor(()=>assert.equal(screen.getByRole('button',{name:'Einladung annehmen'}).disabled,false));
   fireEvent.click(screen.getByRole('button',{name:'Einladung annehmen'}));
+  await settled();
   await screen.findByRole('button',{name:'KI-Training erstellen'});
   const scoped=calls.find(c=>c.path==='/api/exercises');
   assert.equal(scoped.options.headers['x-workspace-id'],clubB.id);
@@ -403,6 +405,7 @@ test('onboarding collects the name before the club and creates the first team',a
   fireEvent.change(screen.getByLabelText('Vereinsname'),{target:{value:'Neuer Verein'}});
   fireEvent.change(screen.getByLabelText('Erste Mannschaft (optional)'),{target:{value:'U13'}});
   fireEvent.submit(screen.getByLabelText('Vereinsname').closest('form'));
+  await settled();
   await screen.findByRole('button',{name:'KI-Training erstellen'});
   // Nach dem Anlegen darf das Onboarding nicht erneut erscheinen und der
   // Trainingsbereich muss sichtbar sein, nicht nur im Hintergrund hängen.
@@ -416,5 +419,169 @@ test('onboarding collects the name before the club and creates the first team',a
   const teamCall=calls.find(c=>c.path==='/api/teams'&&c.body?.action==='create');
   assert.equal(teamCall.body.name,'U13');
   assert.equal(teamCall.body.name!==undefined,true);
+ }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
+});
+
+test('coaches see the tactics placeholder with board and lineup',async()=>{
+ try{
+  mockBackend([clubA]);render(React.createElement(App));await login();await settled();
+  await screen.findByRole('button',{name:'KI-Training erstellen'});
+  fireEvent.click(screen.getByRole('button',{name:'Taktik'}));
+  await screen.findByRole('heading',{name:'Taktik und Aufstellung.'});
+  assert.ok(screen.getByText('Taktikboard'));
+  assert.ok(screen.getByText('Aufstellung'));
+  assert.equal(screen.getAllByText('Demnächst verfügbar').length,2);
+ }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
+});
+test('a coach can start a blank plan without the AI and edit the first block',async()=>{
+ try{
+  mockBackend([clubA]);render(React.createElement(App));await login();await settled();
+  await screen.findByRole('button',{name:'KI-Training erstellen'});
+  fireEvent.click(screen.getByRole('button',{name:'Zurück zur Auswahl'}));
+  await screen.findByRole('heading',{name:'Wie möchtest du planen?'});
+  fireEvent.click(screen.getByRole('button',{name:/Selbst erstellen/}));
+  await screen.findByRole('button',{name:'Einheit anlegen'});
+  fireEvent.click(screen.getByRole('button',{name:'Einheit anlegen'}));
+  await screen.findByRole('heading',{name:/Block 1/});
+  assert.ok(screen.getByLabelText('Übung').value);
+  assert.ok(screen.getByLabelText('Ablauf 1'));
+  assert.ok(document.querySelector('[aria-label="Werkzeug"]'),'drawing tools missing');
+  assert.ok(document.getElementById('diagram-caption'),'diagram caption missing');
+ }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
+});
+
+test('saving a plan passes the coached team so the squad can see it',async()=>{
+ const {default:Training}=await import('../src/components/Training.jsx');
+ let saved;
+ const plan={title:'Passspiel',summary:'Gemeinsam',blocks:[
+  {title:'Einstieg',phase:'Einstieg',minutes:30,groups:[6,6],sourceExerciseId:'',fieldSize:'20 x 20 m',materials:'Bälle',organization:'Zwei Felder',steps:['Passen'],coaching:['Anbieten'],easier:'Mehr Platz',harder:'Weniger Kontakte',diagram:{caption:'Sechs pro Feld',objects:[],arrows:[]}},
+  {title:'Spielform',phase:'Spielform',minutes:30,groups:[6,6],sourceExerciseId:'',fieldSize:'20 x 20 m',materials:'Bälle',organization:'Ein Feld',steps:['Spielen'],coaching:['Freilaufen'],easier:'Mehr Platz',harder:'Weniger Kontakte',diagram:{caption:'Sechs pro Feld',objects:[],arrows:[]}},
+ ]};
+ try{
+  globalThis.fetch=async(path,options={})=>{
+   if(path==='/api/status')return Response.json({ready:true,message:'0 von 10'});
+   if(path==='/api/exercises')return Response.json({exercises:[]});
+   if(path==='/api/teams')return Response.json({role:'trainer',canManage:true,teams:[{...teamA,myRole:'coach'}]});
+   if(path==='/api/plan')return Response.json({plan,mode:'hybrid'});
+   if(path==='/api/storage'){saved=JSON.parse(options.body);return Response.json({record:{id:'saved'}})};
+   throw Error(path);
+  };
+  render(React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(Training,{workspaceId:clubA.id,onBusy:()=>{}})));
+  fireEvent.click(screen.getByRole('button',{name:/Mit KI planen/}));
+  await waitFor(()=>assert.equal(screen.getByRole('button',{name:'KI-Training erstellen'}).disabled,false));
+  fireEvent.change(screen.getByLabelText('Minuten'),{target:{value:'60'}});
+  fireEvent.click(screen.getByRole('button',{name:'KI-Training erstellen'}));
+  await screen.findByText('Passspiel');
+  await waitFor(()=>assert.equal(screen.getByRole('button',{name:'Einheit speichern'}).disabled,false));
+  fireEvent.click(screen.getByRole('button',{name:'Einheit speichern'}));
+  await waitFor(()=>assert.ok(saved));
+  assert.equal(saved.teamId,teamA.id);
+ }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
+});
+test('a coach can create an own exercise in the library',async()=>{
+ const {default:Training}=await import('../src/components/Training.jsx');
+ let saved;
+ try{
+  globalThis.fetch=async(path,options={})=>{
+   if(path==='/api/status')return Response.json({ready:true,message:'0 von 10 KI-Generierungen verwendet'});
+   if(path==='/api/exercises')return Response.json({exercises:[]});
+   if(path==='/api/teams')return Response.json({role:'trainer',canManage:true,teams:[]});
+   if(path==='/api/storage'){
+    if((options.method||'GET')==='GET')return Response.json({records:[],nextOffset:null});
+    saved=JSON.parse(options.body);
+    return Response.json({exercise:{id:'ex-test',...saved.exercise}});
+   }
+   throw Error(path);
+  };
+  render(React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(Training,{workspaceId:clubA.id,onBusy:()=>{}})));
+  fireEvent.click(screen.getByRole('button',{name:'Übungen'}));
+  fireEvent.click(await screen.findByRole('button',{name:'Übung anlegen'}));
+  await screen.findByRole('heading',{name:'Übung anlegen'});
+  fireEvent.change(document.getElementById('ex-title'),{target:{value:'Passdreieck'}});
+  fireEvent.change(document.getElementById('ex-topic'),{target:{value:'Passen'}});
+  fireEvent.change(document.getElementById('ex-organization'),{target:{value:'Dreieck aufbauen'}});
+  fireEvent.change(screen.getByLabelText('Ablauf 1'),{target:{value:'Passen und freilaufen'}});
+  await waitFor(()=>assert.equal(screen.getByRole('button',{name:'Übung speichern'}).disabled,false));
+  fireEvent.click(screen.getByRole('button',{name:'Übung speichern'}));
+  await waitFor(()=>assert.ok(saved));
+  assert.equal(saved.action,'saveExercise');
+  assert.deepEqual({title:saved.exercise.title,topic:saved.exercise.topic,phase:saved.exercise.phase},{title:'Passdreieck',topic:'Passen',phase:'Hauptteil'});
+ }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
+});
+const ownLibraryExercise={id:'ex-'+'a'.repeat(24),mine:true,scope:'workspace',title:'Passdreieck',topic:'Passen',phase:'Hauptteil',ageMin:9,ageMax:13,playersMin:6,playersMax:12,duration:15,fieldSize:'20 x 20 m',materials:'Bälle',organization:'Dreieck aufbauen',steps:['Passen und freilaufen'],coaching:['Anbieten'],easier:'Mehr Raum',harder:'Weniger Kontakte',version:1,status:'unreviewed',origin:'Eigener Übungsentwurf'};
+function libraryBackend(catalog,onWrite){
+ return async(path,options={})=>{
+  if(path==='/api/status')return Response.json({ready:true,message:'0 von 10'});
+  if(path==='/api/exercises')return Response.json({exercises:catalog});
+  if(path==='/api/teams')return Response.json({role:'trainer',canManage:true,teams:[]});
+  if(path==='/api/storage'){
+   if((options.method||'GET')==='GET')return Response.json({records:[],nextOffset:null});
+   onWrite(JSON.parse(options.body));return Response.json({exercise:ownLibraryExercise});
+  }
+  throw Error(path);
+ };
+}
+test('an own exercise can be edited from the library',async()=>{
+ const {default:Training}=await import('../src/components/Training.jsx');
+ let saved;
+ try{
+  globalThis.fetch=libraryBackend([ownLibraryExercise],body=>{saved=body});
+  render(React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(Training,{workspaceId:clubA.id,onBusy:()=>{}})));
+  fireEvent.click(screen.getByRole('button',{name:'Übungen'}));
+  fireEvent.click(await screen.findByRole('button',{name:/Aufbau & Ablauf/}));
+  fireEvent.click(await screen.findByRole('button',{name:'Bearbeiten'}));
+  await screen.findByRole('heading',{name:'Übung bearbeiten'});
+  assert.equal(document.getElementById('ex-title').value,'Passdreieck');
+  fireEvent.change(document.getElementById('ex-title'),{target:{value:'Passdreieck neu'}});
+  fireEvent.click(screen.getByRole('button',{name:'Änderungen speichern'}));
+  await waitFor(()=>assert.ok(saved));
+  assert.equal(saved.action,'saveExercise');
+  assert.equal(saved.id,ownLibraryExercise.id);
+  assert.equal(saved.exercise.title,'Passdreieck neu');
+ }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
+});
+test('an own exercise can be deleted from the library',async()=>{
+ const {default:Training}=await import('../src/components/Training.jsx');
+ let saved;const originalConfirm=globalThis.confirm;
+ try{
+  globalThis.confirm=()=>true;
+  globalThis.fetch=libraryBackend([ownLibraryExercise],body=>{saved=body});
+  render(React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(Training,{workspaceId:clubA.id,onBusy:()=>{}})));
+  fireEvent.click(screen.getByRole('button',{name:'Übungen'}));
+  fireEvent.click(await screen.findByRole('button',{name:/Aufbau & Ablauf/}));
+  fireEvent.click(await screen.findByRole('button',{name:'Löschen'}));
+  await waitFor(()=>assert.ok(saved));
+  assert.equal(saved.action,'deleteExercise');
+  assert.equal(saved.id,ownLibraryExercise.id);
+ }finally{globalThis.confirm=originalConfirm;cleanup();globalThis.fetch=realFetch;localStorage.clear()}
+});
+test('the AI can draft a single exercise that is reviewed and saved from the library',async()=>{
+ const {default:Training}=await import('../src/components/Training.jsx');
+ const aiExercise={...ownLibraryExercise,id:undefined,mine:undefined,scope:undefined};
+ let saved,requests=0;
+ try{
+  globalThis.fetch=async(path,options={})=>{
+   if(path==='/api/status')return Response.json({ready:true,message:'0 von 10'});
+   if(path==='/api/exercises')return Response.json({exercises:[]});
+   if(path==='/api/teams')return Response.json({role:'trainer',canManage:true,teams:[]});
+   if(path==='/api/exercise'){requests++;return Response.json({exercise:aiExercise})}
+   if(path==='/api/storage'){
+    if((options.method||'GET')==='GET')return Response.json({records:[],nextOffset:null});
+    saved=JSON.parse(options.body);return Response.json({exercise:{id:'ex-ai',...saved.exercise}});
+   }
+   throw Error(path);
+  };
+  render(React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(Training,{workspaceId:clubA.id,onBusy:()=>{}})));
+  fireEvent.click(screen.getByRole('button',{name:'Übungen'}));
+  fireEvent.click(await screen.findByRole('button',{name:/Mit KI entwerfen/}));
+  fireEvent.change(document.getElementById('ai-ex-goal'),{target:{value:'Passen'}});
+  fireEvent.click(screen.getByRole('button',{name:'Übung entwerfen'}));
+  await screen.findByText(/KI-Entwurf. Bitte fachlich prüfen/);
+  assert.equal(requests,1);
+  assert.equal(document.getElementById('ex-title').value,'Passdreieck');
+  fireEvent.click(screen.getByRole('button',{name:'Übung speichern'}));
+  await waitFor(()=>assert.ok(saved));
+  assert.equal(saved.action,'saveExercise');
+  assert.equal(saved.exercise.title,'Passdreieck');
  }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
 });

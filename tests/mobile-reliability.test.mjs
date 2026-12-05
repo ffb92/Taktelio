@@ -31,7 +31,7 @@ function mockBackend(state){
 }
 const fresh=()=>({statusCalls:0,planCalls:[],failNext:false});
 const mount=(props={})=>React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(Training,{workspaceId,userId,onBusy:()=>{},...props}));
-async function ready(){await waitFor(()=>assert.equal(screen.getByRole('button',{name:'KI-Training erstellen'}).disabled,false))}
+async function ready(){const choice=screen.queryByRole('button',{name:/Mit KI planen/});if(choice)fireEvent.click(choice);await waitFor(()=>assert.equal(screen.getByRole('button',{name:'KI-Training erstellen'}).disabled,false))}
 
 test('a reloaded page resumes the same pending request instead of starting a second generation',async()=>{
  const state=mockBackend(fresh());

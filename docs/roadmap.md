@@ -24,6 +24,8 @@ Die Paketnummern dieser Roadmap geben die Arbeitsreihenfolge an. PROJEKT.md verw
 
 **Scouting.** Mit Trainern zunächst an einem fiktiven Spiel klären, welche Beobachtung sie später wiederfinden müssen. Ein möglicher erster Prototyp ist eine Spielbeobachtung mit Datum, Gegner und Freitext zum Mannschaftsverhalten. Vor personenbezogenen Berichten Zweck, Zugriff und Aufbewahrung klären.
 
+**Taktik.** Zwei Werkzeuge sind als Platzhalter in der Navigation, aber noch ohne Funktion. Taktikboard: Spielzüge und Laufwege auf dem Feld zeichnen. Aufstellung: Formation wählen und Spieler auf Positionen setzen. Beides braucht eine eigene Produktentscheidung zu Bedienung (Zeichnen am Handy), Datenmodell und Weitergabe an Spieler.
+
 ## Zurückgestellt (notiert am 6. Dezember 2026)
 
 Diese Punkte blockieren weder den Pilot noch die nächsten Funktionen. Vor einem öffentlichen Betrieb sind sie aber Pflicht; die Datenschutzpunkte spätestens dann, wenn Module personenbezogene Daten wie Beobachtungen oder Fotos verarbeiten.

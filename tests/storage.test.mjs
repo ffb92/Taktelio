@@ -60,3 +60,93 @@ test('invalid stored plans never reach the database write',async()=>{
   assert.equal(writes,0);
  }finally{globalThis.fetch=original}
 });
+
+test('a custom exercise is stored with tenant, owner and an unreviewed status',async()=>{
+ const original=globalThis.fetch;let write;
+ const exercise={title:'Passdreieck',topic:'Passen',phase:'Hauptteil',ageMin:9,ageMax:13,playersMin:6,playersMax:12,duration:15,fieldSize:'20 x 20 m',materials:'Bälle',organization:'Dreieck aufbauen',steps:['Passen und freilaufen'],coaching:['Anbieten'],easier:'Mehr Raum',harder:'Weniger Kontakte'};
+ try{
+  globalThis.fetch=async(url,options={})=>{
+   if(url.includes('/auth/'))return Response.json({id:'user-a',email_confirmed_at:'2026-01-01'});
+   if(url.includes('/memberships'))return Response.json([{role:'trainer'}]);
+   if(url.includes('/rest/v1/exercises')&&options.method==='POST'){write=JSON.parse(options.body);return Response.json([write])}
+   if(url.includes('/rest/v1/exercises'))return Response.json([]);
+   throw Error(url);
+  };
+  const response=await storageApi(req({action:'saveExercise',exercise}));
+  assert.equal(response.status,200);
+  const data=await response.json();
+  assert.match(data.exercise.id,/^ex-[a-f0-9]{24}$/);
+  assert.equal(data.exercise.status,'unreviewed');
+  assert.equal(write.workspace_id,'11111111-1111-4111-8111-111111111111');
+  assert.equal(write.created_by,'user-a');
+  assert.equal(write.payload.title,'Passdreieck');
+ }finally{globalThis.fetch=original}
+});
+
+test('an incomplete custom exercise never reaches the database',async()=>{
+ const original=globalThis.fetch;let writes=0;
+ try{
+  globalThis.fetch=async(url,options={})=>{
+   if(url.includes('/auth/'))return Response.json({id:'user-a',email_confirmed_at:'2026-01-01'});
+   if(url.includes('/memberships'))return Response.json([{role:'trainer'}]);
+   writes++;return Response.json([]);
+  };
+  assert.equal((await storageApi(req({action:'saveExercise',exercise:{title:''}}))).status,400);
+  assert.equal(writes,0);
+ }finally{globalThis.fetch=original}
+});
+
+const ownExercise={title:'Passdreieck neu',topic:'Passen',phase:'Hauptteil',ageMin:9,ageMax:13,playersMin:6,playersMax:12,duration:15,fieldSize:'20 x 20 m',materials:'Bälle',organization:'Dreieck',steps:['Passen'],coaching:['Anbieten'],easier:'Mehr Raum',harder:'Weniger Kontakte'};
+
+test('editing an own exercise keeps its id, status and origin',async()=>{
+ const original=globalThis.fetch;let patch;const id='ex-'+'a'.repeat(24);
+ try{
+  globalThis.fetch=async(url,options={})=>{
+   if(url.includes('/auth/'))return Response.json({id:'user-a',email_confirmed_at:'2026-01-01'});
+   if(url.includes('/memberships'))return Response.json([{role:'trainer'}]);
+   if(url.includes('/rest/v1/exercises')&&options.method==='PATCH'){patch=JSON.parse(options.body);return Response.json([{payload:patch.payload}])}
+   if(url.includes('/rest/v1/exercises'))return Response.json([{id,created_by:'user-a',payload:{status:'unreviewed',title:'Alt',version:1,origin:'Eigener Übungsentwurf',createdAt:'2026-12-01'}}]);
+   throw Error(url);
+  };
+  const response=await storageApi(req({action:'saveExercise',id,exercise:ownExercise}));
+  assert.equal(response.status,200);
+  const data=await response.json();
+  assert.equal(data.exercise.id,id);
+  assert.equal(data.exercise.status,'unreviewed');
+  assert.equal(data.exercise.origin,'Eigener Übungsentwurf');
+  assert.equal(data.exercise.createdAt,'2026-12-01');
+  assert.equal(patch.payload.title,'Passdreieck neu');
+ }finally{globalThis.fetch=original}
+});
+
+test('a foreign exercise cannot be edited or deleted',async()=>{
+ const original=globalThis.fetch;let writes=0;const id='ex-'+'b'.repeat(24);
+ try{
+  globalThis.fetch=async(url,options={})=>{
+   if(url.includes('/auth/'))return Response.json({id:'user-a',email_confirmed_at:'2026-01-01'});
+   if(url.includes('/memberships'))return Response.json([{role:'trainer'}]);
+   if(options.method&&options.method!=='GET')writes++;
+   if(url.includes('/rest/v1/exercises'))return Response.json([{id,created_by:'user-b',payload:{status:'unreviewed',title:'Fremd'}}]);
+   throw Error(url);
+  };
+  assert.equal((await storageApi(req({action:'saveExercise',id,exercise:ownExercise}))).status,403);
+  assert.equal((await storageApi(req({action:'deleteExercise',id}))).status,403);
+  assert.equal(writes,0);
+ }finally{globalThis.fetch=original}
+});
+
+test('deleting an own exercise removes the row',async()=>{
+ const original=globalThis.fetch;let deleted=false;const id='ex-'+'c'.repeat(24);
+ try{
+  globalThis.fetch=async(url,options={})=>{
+   if(url.includes('/auth/'))return Response.json({id:'user-a',email_confirmed_at:'2026-01-01'});
+   if(url.includes('/memberships'))return Response.json([{role:'trainer'}]);
+   if(url.includes('/rest/v1/exercises')&&options.method==='DELETE'){deleted=true;return Response.json([])}
+   if(url.includes('/rest/v1/exercises'))return Response.json([{id,created_by:'user-a',payload:{status:'unreviewed'}}]);
+   throw Error(url);
+  };
+  const response=await storageApi(req({action:'deleteExercise',id}));
+  assert.equal(response.status,200);
+  assert.equal(deleted,true);
+ }finally{globalThis.fetch=original}
+});

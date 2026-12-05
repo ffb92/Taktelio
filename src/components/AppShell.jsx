@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-import {CalendarDays,ClipboardList,ChevronsUpDown,Megaphone,Search,Users,UserRound,Building2,LogOut} from 'lucide-react';
+import {CalendarDays,ClipboardList,ChevronsUpDown,Megaphone,Search,Users,UserRound,Building2,LogOut,PenTool} from 'lucide-react';
 import {cachedImage,loadImages} from '@/lib/avatar.js';
 import {cn} from '@/lib/utils';
 import {DropdownMenu,DropdownMenuContent,DropdownMenuItem,DropdownMenuLabel,DropdownMenuSeparator,DropdownMenuTrigger} from '@/components/ui/dropdown-menu';
@@ -9,9 +9,10 @@ const NAV_ITEMS=[
  {id:'events',label:'Termine',shortLabel:'Termine',icon:CalendarDays},
  {id:'social',label:'Social Media',shortLabel:'Social',icon:Megaphone,coachOnly:true},
  {id:'scouting',label:'Scouting',shortLabel:'Scouting',icon:Search,coachOnly:true},
+ {id:'taktik',label:'Taktik',shortLabel:'Taktik',icon:PenTool,coachOnly:true},
 ];
 
-const PAGE_TITLES={training:'Training',events:'Termine',social:'Social Media',scouting:'Scouting',profil:'Profil',verein:'Verein',mannschaft:'Mannschaft'};
+const PAGE_TITLES={training:'Training',events:'Termine',social:'Social Media',scouting:'Scouting',taktik:'Taktik',profil:'Profil',verein:'Verein',mannschaft:'Mannschaft'};
 const ACCOUNT_PAGES=['profil','verein','mannschaft'];
 
 export function Brand({className}){
@@ -45,7 +46,7 @@ export default function AppShell({page,onNavigate,onLogout,role='trainer',user,w
     return()=>window.removeEventListener('taktelio:images',sync);
   },[user?.id,workspaceId]);
   const items=NAV_ITEMS.filter(item=>!item.coachOnly||role!=='player');
-  const columns=items.length>=4?'grid-cols-4':items.length===3?'grid-cols-3':items.length===2?'grid-cols-2':'grid-cols-1';
+  const columns=items.length>=5?'grid-cols-5':items.length===4?'grid-cols-4':items.length===3?'grid-cols-3':items.length===2?'grid-cols-2':'grid-cols-1';
   const accountActive=ACCOUNT_PAGES.includes(page);
 
   return <div className="flex min-h-dvh flex-col lg:flex-row">

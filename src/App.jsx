@@ -1,5 +1,5 @@
 import React,{useCallback,useEffect,useState} from 'react';
-import {LoaderCircle,Info} from 'lucide-react';
+import {LoaderCircle,Info,PenTool,LayoutGrid,Users} from 'lucide-react';
 import {apiFetch,startSession,storage} from './lib/api.js';
 import ResetPassword from './components/ResetPassword.jsx';
 import Auth from './components/Auth.jsx';
@@ -14,7 +14,7 @@ import AppShell from './components/AppShell.jsx';
 import {Badge} from '@/components/ui/badge';
 import {Card} from '@/components/ui/card';
 
-const ALL_PAGES=['training','events','social','scouting','profil','verein','mannschaft'];
+const ALL_PAGES=['training','events','social','scouting','taktik','profil','verein','mannschaft'];
 const PLAYER_PAGES=['events','profil','verein'];
 
 function LoadingScreen(){
@@ -35,6 +35,28 @@ function Notice({children}){
 }
 
 function ComingSoon({module}){
+  if(module==='taktik')return <Card className="overflow-hidden border-dashed">
+    <div className="flex flex-col items-center px-6 py-12 text-center">
+      <span className="grid size-20 place-items-center rounded-2xl bg-primary/10 text-primary"><PenTool className="size-9"/></span>
+      <Badge variant="secondary" className="mt-5 tracking-[0.16em]">TAKTIK</Badge>
+      <h2 className="mt-3 text-2xl font-semibold tracking-tight">Taktik und Aufstellung.</h2>
+      <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">Zwei Werkzeuge für den Spieltag entstehen hier. Sie sind noch nicht bestellbar und noch nicht nutzbar.</p>
+      <div className="mt-7 grid w-full max-w-md gap-3 text-left sm:grid-cols-2">
+        <div className="rounded-xl border bg-card px-4 py-4">
+          <LayoutGrid className="size-5 text-primary"/>
+          <p className="mt-2 text-sm font-semibold">Taktikboard</p>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Spielzüge auf dem Feld zeichnen, Laufwege und Pässe darstellen.</p>
+          <Badge variant="outline" className="mt-3">Demnächst verfügbar</Badge>
+        </div>
+        <div className="rounded-xl border bg-card px-4 py-4">
+          <Users className="size-5 text-primary"/>
+          <p className="mt-2 text-sm font-semibold">Aufstellung</p>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Formation wählen und Spieler auf ihre Positionen setzen.</p>
+          <Badge variant="outline" className="mt-3">Demnächst verfügbar</Badge>
+        </div>
+      </div>
+    </div>
+  </Card>;
   const social=module==='social';
   return <Card className="overflow-hidden border-dashed">
     <div className="flex flex-col items-center px-6 py-12 text-center">
@@ -103,7 +125,7 @@ export default function App(){
             : currentPage==='mannschaft'
               ? <TeamsPage key={workspaceId} workspaceId={workspaceId}/>
               : null}
-    {navigation&&['social','scouting'].includes(currentPage)&&<ComingSoon module={currentPage}/>}
+    {navigation&&['social','scouting','taktik'].includes(currentPage)&&<ComingSoon module={currentPage}/>}
     {navigation&&currentPage==='events'&&<Events key={user.id+':'+workspaceId} workspaceId={workspaceId} onOpenPlan={id=>{setOpenPlanId(id);setPage('training')}}/>}
     {navigation&&role!=='player'&&<div hidden={currentPage!=='training'}><Training key={user.id+':'+workspaceId} userId={user.id} workspaceId={workspaceId} openPlanId={openPlanId} onPlanOpened={()=>setOpenPlanId(null)} onBusy={setBusy}/></div>}
   </AppShell>;

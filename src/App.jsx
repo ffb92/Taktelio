@@ -55,7 +55,13 @@ export default function App(){
 
   async function login(){const d=await apiFetch('/api/auth/me');setMessage('');setUser(d.user);setPage('training')}
   async function complete(id){const d=await apiFetch('/api/workspaces');choose(d.workspaces,id);storage.remove('trainer-club-invite',true);setInvite(null);setMessage('')}
-  async function logout(){await apiFetch('/api/auth/logout',{body:{}});reset();setMessage('');setRecovery(false)}
+  async function logout(){
+  // Clear local state first: the UI must never keep showing club data just because the
+  // server could not be reached. The server cookies are cleared on the next successful call.
+  const logoutFailed=await apiFetch('/api/auth/logout',{body:{}}).then(()=>false).catch(()=>true);
+  reset();setRecovery(false);
+  setMessage(logoutFailed?'Du bist auf diesem Gerät abgemeldet. Die Abmeldung am Server ist fehlgeschlagen; ohne Verbindung kann die Sitzung beim nächsten Laden wieder aktiv sein. Bitte prüfe deine Verbindung und melde dich erneut ab.':'');
+ }
   function switchClub(id){if(busy)return;setWorkspaceId(id);storage.set('trainer-workspace-'+user.id,id);setPage(current=>workspaces.find(w=>w.id===id)?.role==='player'&&!PLAYER_PAGES.includes(current)?'events':current);setMessage('')}
 
   if(starting)return <LoadingScreen/>;

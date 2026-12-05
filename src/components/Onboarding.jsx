@@ -10,7 +10,7 @@ import {Badge} from '@/components/ui/badge';
 // Onboarding in drei kurzen Schritten: Name, Verein oder Einladung, erste
 // Mannschaft. Der Name kommt zuerst, weil Einladungen und Anwesenheitslisten
 // ihn brauchen. Mit Einladung entfällt der Vereinsschritt.
-export default function Onboarding({invite,user,onLogout,onComplete,onDismiss}){
+export default function Onboarding({invite,user,onLogout,onComplete,onDismiss,onProfileSaved}){
  const [step,setStep]=useState(0);
  const [firstName,setFirstName]=useState(user?.profile?.firstName||''),[lastName,setLastName]=useState(user?.profile?.lastName||'');
  const [name,setName]=useState(''),[teamName,setTeamName]=useState('');
@@ -28,7 +28,11 @@ export default function Onboarding({invite,user,onLogout,onComplete,onDismiss}){
   event.preventDefault();
   setBusy(true);setMessage('');
   try{
-   await apiFetch('/api/auth/profile',{body:{profile:{...user?.profile,firstName,lastName}}});
+   const profile={...user?.profile,firstName,lastName};
+   await apiFetch('/api/auth/profile',{body:{profile}});
+   // Die App muss den Namen sofort kennen; sonst hält sie das Profil für
+   // unvollständig und zeigt den Vereinsschritt nach dem Anlegen erneut.
+   onProfileSaved?.(profile);
    setProfileSaved(true);
    setStep(step+1);
   }catch(error){setMessage(error.message)}finally{setBusy(false)}
@@ -45,7 +49,11 @@ export default function Onboarding({invite,user,onLogout,onComplete,onDismiss}){
     await apiFetch('/api/teams',{workspaceId:club.id,body:{action:'create',name:teamName.trim()}}).catch(()=>{});
    }
    await onComplete(club.id);
-  }catch(error){setMessage(error.message);setBusy(false)}
+  }catch(error){setMessage(error.message)}finally{
+   // Auch im Erfolgsfall zurücksetzen: Bleibt der Bildschirm aus irgendeinem
+   // Grund stehen, darf der Knopf nicht dauerhaft drehen.
+   setBusy(false);
+  }
  }
 
  const canContinue=current==='profile'?Boolean(firstName.trim()&&lastName.trim()):current==='club'?name.trim().length>=2:Boolean(details);

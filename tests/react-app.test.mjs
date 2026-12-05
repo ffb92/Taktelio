@@ -404,6 +404,10 @@ test('onboarding collects the name before the club and creates the first team',a
   fireEvent.change(screen.getByLabelText('Erste Mannschaft (optional)'),{target:{value:'U13'}});
   fireEvent.submit(screen.getByLabelText('Vereinsname').closest('form'));
   await screen.findByRole('button',{name:'KI-Training erstellen'});
+  // Nach dem Anlegen darf das Onboarding nicht erneut erscheinen und der
+  // Trainingsbereich muss sichtbar sein, nicht nur im Hintergrund hängen.
+  assert.equal(screen.queryByRole('heading',{name:'Dein Verein'}),null,'onboarding stayed after creating the club');
+  assert.equal(screen.getByRole('button',{name:'KI-Training erstellen'}).closest('[hidden]'),null,'training stayed hidden');
   const profileCall=calls.find(c=>c.path==='/api/auth/profile');
   assert.equal(profileCall.body.profile.firstName,'Neue');
   assert.equal(profileCall.body.profile.lastName,'Trainerin');

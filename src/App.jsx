@@ -62,7 +62,7 @@ export default function App(){
    const stored=storage.get('trainer-club-invite',true);
    if(!invite&&stored&&/^[a-f0-9-]{72}$/.test(stored))setInvite(stored);
   }
-  async function complete(id){const d=await apiFetch('/api/workspaces');choose(d.workspaces,id);storage.remove('trainer-club-invite',true);setInvite(null);setMessage('')}
+  async function complete(id){const d=await apiFetch('/api/workspaces');choose(d.workspaces,id);storage.remove('trainer-club-invite',true);setInvite(null);setLoadingClubs(false);setMessage('')}
   async function logout(){
   // Clear local state first: the UI must never keep showing club data just because the
   // server could not be reached. The server cookies are cleared on the next successful call.
@@ -80,19 +80,22 @@ export default function App(){
   else if(!user)content=<Auth onLogin={login} initialMessage={message} invite={invite}/>;
   else{
   const needsOnboarding=!workspaceId||!!invite;
-  const navigation=!loadingClubs&&!needsOnboarding;
-  const role=workspaces.find(w=>w.id===workspaceId)?.role||'trainer';
-  const currentPage=role==='player'&&!PLAYER_PAGES.includes(page)?'events':page;
   // Das Profil ist vor dem ersten Verein einzufüllen. Ohne Verein ist das
   // Onboarding die einzige Ansicht, auch wenn schon eine Sitzung besteht.
   const profileIncomplete=!loadingClubs&&!invite&&!user.profile?.firstName;
+  const onboarding=needsOnboarding||profileIncomplete;
+  // Während des Onboardings bleibt die App ruhig: Kein Training im Hintergrund,
+  // das sonst weiterlädt, während der Vereinsschritt noch offen ist.
+  const navigation=!loadingClubs&&!onboarding;
+  const role=workspaces.find(w=>w.id===workspaceId)?.role||'trainer';
+  const currentPage=role==='player'&&!PLAYER_PAGES.includes(page)?'events':page;
 
   content=<AppShell page={currentPage} onNavigate={setPage} onLogout={logout} role={role} user={user} workspaces={workspaces} workspaceId={workspaceId} navigation={navigation}>
     {message&&<Notice>{message}</Notice>}
-    {loadingClubs&&!needsOnboarding&&!profileIncomplete
+    {loadingClubs&&!onboarding
       ? <Card className="items-center py-16"><div className="flex items-center gap-3 text-sm text-muted-foreground" role="status"><LoaderCircle className="size-4 animate-spin"/>Verein wird geladen …</div></Card>
-      : needsOnboarding||profileIncomplete
-        ? <Onboarding key={String(!!invite)} user={user} onLogout={logout} invite={invite} onComplete={complete} onDismiss={()=>{storage.remove('trainer-club-invite',true);setInvite(null)}}/>
+      : onboarding
+        ? <Onboarding key={String(!!invite)} user={user} onLogout={logout} invite={invite} onComplete={complete} onProfileSaved={profile=>setUser(old=>old?{...old,profile:{...old.profile,...profile}}:old)} onDismiss={()=>{storage.remove('trainer-club-invite',true);setInvite(null)}}/>
         : currentPage==='profil'
           ? <Profile key={workspaceId} user={user} workspaceId={workspaceId} workspaces={workspaces} onSwitch={switchClub} onUserUpdate={setUser} onLogout={logout} busy={busy}/>
           : currentPage==='verein'

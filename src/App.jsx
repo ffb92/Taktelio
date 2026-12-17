@@ -20,7 +20,7 @@ const PLAYER_PAGES=['events','profil','verein'];
 function LoadingScreen(){
   return <div className="grid min-h-dvh place-items-center bg-background p-6">
     <div className="flex flex-col items-center gap-4 text-center">
-      <img src="/images/brand-icon.webp" alt="" width="56" height="56" decoding="async" className="size-14 shadow-lg"/>
+      <img src="/images/brand-icon.webp" alt="" width="56" height="56" decoding="async" className="size-14"/>
       <div className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
         <LoaderCircle className="size-4 animate-spin"/>Taktelio wird geladen …
       </div>
@@ -29,28 +29,28 @@ function LoadingScreen(){
 }
 
 function Notice({children}){
-  return <div role="status" className="mb-5 flex items-start gap-3 rounded-xl border border-primary/15 bg-primary/5 px-4 py-3 text-sm leading-relaxed text-foreground">
+  return <div role="status" className="mb-5 flex items-start gap-3 rounded-lg border border-primary/20 border-l-2 bg-primary/[0.04] px-4 py-3 text-sm leading-relaxed text-foreground">
     <Info className="mt-0.5 size-4 shrink-0 text-primary"/><span>{children}</span>
   </div>;
 }
 
 function ComingSoon({module}){
-  if(module==='taktik')return <Card className="overflow-hidden border-dashed">
-    <div className="flex flex-col items-center px-6 py-12 text-center">
-      <span className="grid size-20 place-items-center rounded-2xl bg-primary/10 text-primary"><PenTool className="size-9"/></span>
-      <Badge variant="secondary" className="mt-5 tracking-[0.16em]">TAKTIK</Badge>
-      <h2 className="mt-3 text-2xl font-semibold tracking-tight">Taktik und Aufstellung.</h2>
-      <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">Zwei Werkzeuge für den Spieltag entstehen hier. Sie sind noch nicht bestellbar und noch nicht nutzbar.</p>
-      <div className="mt-7 grid w-full max-w-md gap-3 text-left sm:grid-cols-2">
-        <div className="rounded-xl border bg-card px-4 py-4">
+  if(module==='taktik')return <Card className="overflow-hidden">
+    <div className="flex flex-col items-center px-6 py-14 text-center">
+      <span className="grid size-16 place-items-center rounded-2xl bg-secondary text-primary"><PenTool className="size-7"/></span>
+      <p className="mt-5 text-xs font-semibold text-primary">Taktik</p>
+      <h2 className="mt-1.5 font-display text-3xl font-semibold leading-none">Taktik und Aufstellung.</h2>
+      <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">Zwei Werkzeuge für den Spieltag entstehen hier. Sie sind noch nicht bestellbar und noch nicht nutzbar.</p>
+      <div className="mt-8 grid w-full max-w-lg gap-3 text-left sm:grid-cols-2">
+        <div className="rounded-xl border border-border bg-background/60 px-4 py-4">
           <LayoutGrid className="size-5 text-primary"/>
-          <p className="mt-2 text-sm font-semibold">Taktikboard</p>
+          <p className="mt-2.5 text-sm font-semibold">Taktikboard</p>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Spielzüge auf dem Feld zeichnen, Laufwege und Pässe darstellen.</p>
           <Badge variant="outline" className="mt-3">Demnächst verfügbar</Badge>
         </div>
-        <div className="rounded-xl border bg-card px-4 py-4">
+        <div className="rounded-xl border border-border bg-background/60 px-4 py-4">
           <Users className="size-5 text-primary"/>
-          <p className="mt-2 text-sm font-semibold">Aufstellung</p>
+          <p className="mt-2.5 text-sm font-semibold">Aufstellung</p>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Formation wählen und Spieler auf ihre Positionen setzen.</p>
           <Badge variant="outline" className="mt-3">Demnächst verfügbar</Badge>
         </div>
@@ -58,12 +58,12 @@ function ComingSoon({module}){
     </div>
   </Card>;
   const social=module==='social';
-  return <Card className="overflow-hidden border-dashed">
-    <div className="flex flex-col items-center px-6 py-12 text-center">
-      <img src={social?'/images/social-soon.svg':'/images/scouting-soon.svg'} alt="" aria-hidden="true" width="208" height="208" decoding="async" className="h-44 w-44 rounded-2xl object-cover shadow-sm sm:h-52 sm:w-52"/>
-      <Badge variant="secondary" className="mt-5 tracking-[0.16em]">{social?'SOCIAL MEDIA':'SCOUTING'}</Badge>
-      <h2 className="mt-3 text-2xl font-semibold tracking-tight">{social?'Dein Verein. Mehr Sichtbarkeit.':'Talente im Blick.'}</h2>
-      <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">Hier entsteht dein Bereich für {social?'Social Media':'Scouting'}.</p>
+  return <Card className="overflow-hidden">
+    <div className="flex flex-col items-center px-6 py-14 text-center">
+      <img src={social?'/images/social-soon.svg':'/images/scouting-soon.svg'} alt="" aria-hidden="true" width="208" height="208" decoding="async" className="h-40 w-40 rounded-2xl object-cover sm:h-48 sm:w-48"/>
+      <p className="mt-5 text-xs font-semibold text-primary">{social?'Social Media':'Scouting'}</p>
+      <h2 className="mt-1.5 font-display text-3xl font-semibold leading-none">{social?'Dein Verein. Mehr Sichtbarkeit.':'Talente im Blick.'}</h2>
+      <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">Hier entsteht dein Bereich für {social?'Social Media':'Scouting'}.</p>
       <Badge variant="outline" className="mt-5">Demnächst verfügbar</Badge>
     </div>
   </Card>;

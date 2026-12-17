@@ -85,7 +85,7 @@ function EventForm({workspaceId,teams,event,plans,onSaved,onClose}){
   }catch(error){notify.error(error.message)}finally{setBusy(false)}
  }
  return <Dialog open onOpenChange={open=>{if(!open&&!busy)onClose()}}>
-  <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-xl">
+  <DialogContent className="max-h-[92dvh] overflow-y-auto bg-card sm:max-w-xl">
    <DialogHeader>
     <DialogTitle>{editing?'Termin bearbeiten':'Neuer Termin'}</DialogTitle>
     <DialogDescription>Mannschaft, Zeitpunkt und Treffpunkt. Die Mannschaft bestimmt, wer den Termin sieht.</DialogDescription>
@@ -165,10 +165,10 @@ function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onClose}){
     </DialogDescription>
    </DialogHeader>
 
-   {event.notes&&<p className="whitespace-pre-line rounded-xl bg-muted/60 px-4 py-3 text-sm leading-relaxed">{event.notes}</p>}
+   {event.notes&&<p className="whitespace-pre-line rounded-xl bg-secondary/50 px-4 py-3 text-sm leading-relaxed">{event.notes}</p>}
 
-   {event.myTrainingPlan&&<div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3">
-    <span className="min-w-0 text-sm"><span className="block text-xs uppercase tracking-[0.14em] text-muted-foreground">Deine Einheit</span><span className="block truncate font-medium">{event.myTrainingPlan.title}</span></span>
+   {event.myTrainingPlan&&<div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/20 bg-primary/[0.04] px-4 py-3">
+    <span className="min-w-0 text-sm"><span className="block text-xs font-medium text-muted-foreground">Deine Einheit</span><span className="block truncate font-semibold">{event.myTrainingPlan.title}</span></span>
     <Button variant="outline" className="min-h-11 shrink-0" onClick={()=>onOpenPlan(event.myTrainingPlan.id)}><ClipboardList/>Plan öffnen</Button>
    </div>}
 
@@ -178,7 +178,7 @@ function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onClose}){
     <Label htmlFor="event-response-note" className="sr-only">Hinweis zur Rückmeldung</Label>
     <Input id="event-response-note" maxLength={500} value={note} onChange={e=>setNote(e.target.value)} placeholder="Optionaler Hinweis, zum Beispiel spätere Ankunft"/>
     <p className="text-xs text-muted-foreground">{Date.now()>=deadline?'Die Rückmeldefrist ist abgelaufen.':event.responseDeadline?`Rückmeldung bis ${dateFmt.format(new Date(event.responseDeadline))} um ${timeFmt.format(new Date(event.responseDeadline))} Uhr.`:'Rückmeldung bis zum Beginn möglich.'} Der Hinweis wird mit deiner Rückmeldung gespeichert.</p>
-   </div>:(event.myTeamRole==='coach'?<p className="rounded-xl border bg-muted/40 px-4 py-3 text-sm leading-relaxed text-muted-foreground">Du betreust {event.teamName}. Die Rückmeldungen der Spieler siehst du unten.</p>:<p className="rounded-xl border bg-muted/40 px-4 py-3 text-sm leading-relaxed text-muted-foreground">Du gehörst nicht zur Mannschaft {event.teamName}. Nur Teilnehmende können zu- oder absagen; die Antworten siehst du unten.</p>))}
+   </div>:(event.myTeamRole==='coach'?<p className="rounded-xl border border-border bg-secondary/50 px-4 py-3 text-sm leading-relaxed text-muted-foreground">Du betreust {event.teamName}. Die Rückmeldungen der Spieler siehst du unten.</p>:<p className="rounded-xl border border-border bg-secondary/50 px-4 py-3 text-sm leading-relaxed text-muted-foreground">Du gehörst nicht zur Mannschaft {event.teamName}. Nur Teilnehmende können zu- oder absagen; die Antworten siehst du unten.</p>))}
 
    <div>
     <div className="flex items-center justify-between gap-2">
@@ -242,17 +242,17 @@ export default function Events({workspaceId,onOpenPlan}){
  return <section className="space-y-5">
   <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
    <div>
-    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Mannschaft</p>
-    <h2 className="mt-1 text-2xl font-semibold tracking-tight">Termine und Anwesenheit</h2>
-    <p className="mt-1 text-sm text-muted-foreground">Trainings, Spiele und Treffen. Alle sagen direkt in der App zu oder ab.</p>
+    <p className="mb-1.5 text-xs font-semibold text-primary">Mannschaft</p>
+    <h2 className="font-display text-3xl font-semibold leading-none sm:text-[2.1rem]">Termine und Anwesenheit</h2>
+    <p className="mt-2 text-sm text-muted-foreground">Trainings, Spiele und Treffen. Alle sagen direkt in der App zu oder ab.</p>
    </div>
    {canManage&&<Button size="lg" className="min-h-11" disabled={!teams.length} onClick={openCreate}><CalendarPlus/>Termin anlegen</Button>}
   </div>
 
-  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-   <div className="flex items-center gap-2">
+  <div className="flex flex-wrap items-center justify-between gap-3">
+   <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-none">
     <Label htmlFor="event-filter" className="sr-only">Mannschaft filtern</Label>
-    <NativeSelect id="event-filter" className="min-w-52" value={filter} onChange={e=>setFilter(e.target.value)}>
+    <NativeSelect id="event-filter" className="min-w-0 sm:min-w-52" value={filter} onChange={e=>setFilter(e.target.value)}>
      <option value="all">Alle Mannschaften</option>
      {visibleTeams.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}
     </NativeSelect>
@@ -275,15 +275,15 @@ export default function Events({workspaceId,onOpenPlan}){
   </Card>}
 
   <div className="space-y-3">
-   {upcoming.map(event=><Card key={event.id} className={cn('gap-0 py-0',event.cancelledAt&&'opacity-70')}>
+   {upcoming.map(event=><Card key={event.id} className={cn('gap-0 py-0 transition-colors hover:border-primary/35',event.cancelledAt&&'opacity-70')}>
     <div className="px-4 py-4 sm:px-5">
-     <div className="flex items-start gap-3">
-      <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
-       <span className="text-center leading-none"><span className="block text-base font-bold tabular-nums">{dayFmt.format(new Date(event.startsAt))}</span><span className="block text-[10px] font-semibold uppercase">{monthFmt.format(new Date(event.startsAt))}</span></span>
+     <div className="flex items-start gap-3.5">
+      <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-sidebar text-white">
+       <span className="text-center leading-none"><span className="block font-display text-xl font-semibold tabular-nums text-white">{dayFmt.format(new Date(event.startsAt))}</span><span className="mt-0.5 block text-[10px] font-semibold text-brand-lime">{monthFmt.format(new Date(event.startsAt))}</span></span>
       </span>
       <div className="min-w-0 flex-1">
-       <button type="button" onClick={()=>setSelectedId(event.id)} className="block w-full text-left focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-        <h3 className="truncate font-semibold">{event.title}</h3>
+       <button type="button" onClick={()=>setSelectedId(event.id)} className="block w-full rounded-lg text-left focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+        <h3 className="truncate font-display text-xl font-semibold leading-tight">{event.title}</h3>
         <p className="mt-0.5 text-xs text-muted-foreground">{weekdayFmt.format(new Date(event.startsAt))} · {timeRange(event)}{event.location?` · ${event.location}`:''}</p>
        </button>
        <div className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -301,7 +301,7 @@ export default function Events({workspaceId,onOpenPlan}){
    </Card>)}
 
    {!loading&&!upcoming.length&&<Card className="items-center border-dashed px-6 py-10 text-center">
-    <img src="/images/empty-plan.svg" alt="" aria-hidden="true" width="128" height="128" decoding="async" className="h-28 w-28 rounded-2xl object-cover shadow-sm"/>
+    <img src="/images/empty-plan.svg" alt="" aria-hidden="true" width="128" height="128" decoding="async" className="h-28 w-28 rounded-2xl object-cover"/>
     <p className="mt-3 text-sm font-medium">Kein anstehender Termin.</p>
     <p className="mt-1 text-xs text-muted-foreground">{canManage?'Lege den nächsten Termin an – die Mannschaft sieht ihn sofort.':'Dein Trainer trägt hier die nächsten Termine ein.'}</p>
    </Card>}

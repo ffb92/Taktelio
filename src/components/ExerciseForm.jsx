@@ -103,12 +103,12 @@ export default function ExerciseForm({workspaceId,topics=[],exercise=null,initia
 
     <div><Label htmlFor="ex-organization" className="mb-1.5">Aufbau</Label><Textarea id="ex-organization" rows={2} value={form.organization} maxLength={2000} placeholder="Felder, Hütchen, Tore" onChange={e=>set('organization',e.target.value)}/></div>
     {row('steps','Ablauf',8,'Erster Schritt')}
-    <details className="rounded-xl border bg-muted/30 px-3 py-2">
+    <details className="rounded-lg border border-border bg-background/60 px-3.5 py-3">
      <summary className="cursor-pointer text-sm font-medium marker:text-muted-foreground">Skizze zeichnen <span className="font-normal text-muted-foreground">(optional)</span></summary>
      <div className="mt-3"><DiagramEditor value={form.diagram} onChange={diagram=>set('diagram',diagram)}/></div>
     </details>
 
-    <details className="rounded-xl border bg-muted/30 px-3 py-2">
+    <details className="rounded-lg border border-border bg-background/60 px-3.5 py-3">
      <summary className="cursor-pointer text-sm font-medium marker:text-muted-foreground">Mehr Angaben</summary>
      <div className="mt-3 space-y-3">
       <div className="grid gap-3 sm:grid-cols-2">
@@ -123,7 +123,7 @@ export default function ExerciseForm({workspaceId,topics=[],exercise=null,initia
      </div>
     </details>
    </div>
-   <DialogFooter className="sticky bottom-0 border-t bg-background/95 pt-3 sm:justify-between">
+   <DialogFooter className="sticky bottom-0 border-t border-border bg-card/95 pt-3 sm:justify-between">
     <Button type="button" variant="ghost" disabled={saving} onClick={onClose}>Abbrechen</Button>
     <Button type="button" className="min-h-11" disabled={!canSave} onClick={save}>{saving?<LoaderCircle className="animate-spin"/>:<Plus/>}{exercise?'Änderungen speichern':'Übung speichern'}</Button>
    </DialogFooter>

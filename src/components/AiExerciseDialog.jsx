@@ -40,7 +40,7 @@ export default function AiExerciseDialog({workspaceId,onReady,onClose}){
     <div><Label htmlFor="ai-ex-material" className="mb-1.5">Verfügbares Material</Label><Input id="ai-ex-material" value={criteria.material} maxLength={400} placeholder="Zum Beispiel 8 Bälle, 10 Hütchen" onChange={e=>field('material',e.target.value)}/></div>
     <p className="text-xs leading-relaxed text-muted-foreground">Die KI entwirft eine Übung passend zu diesen Angaben. Du prüfst und speicherst sie anschließend selbst.</p>
    </div>
-   <DialogFooter className="sticky bottom-0 border-t bg-background/95 pt-3 sm:justify-between">
+   <DialogFooter className="sticky bottom-0 border-t border-border bg-card/95 pt-3 sm:justify-between">
     <Button type="button" variant="ghost" disabled={busy} onClick={onClose}>Abbrechen</Button>
     <Button type="button" className="min-h-11" disabled={!canSend} onClick={generate}>{busy?<LoaderCircle className="animate-spin"/>:<Sparkles/>}Übung entwerfen</Button>
    </DialogFooter>

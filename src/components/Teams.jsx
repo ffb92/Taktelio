@@ -45,11 +45,11 @@ export default function Teams({workspaceId,teams,club,role,onReload}){
   <p className="text-xs leading-relaxed text-muted-foreground">Spieler sehen nur Termine ihrer Mannschaft. Spieler-Zugänge lädst du weiter unten per E-Mail ein.{admin?' Trainer verwalten nur die Mannschaften, denen sie hier zugeordnet sind.':''}</p>
 
   <div className="space-y-2">
-   {teams.map(team=>{const canEdit=admin||team.myRole==='coach';return <div key={team.id} className="rounded-xl border">
+   {teams.map(team=>{const canEdit=admin||team.myRole==='coach';return <div key={team.id} className="overflow-hidden rounded-xl border border-border">
     <div className="flex flex-wrap items-center gap-2 px-3 py-2.5">
      {canEdit
       ? <ImageUpload scope="team" id={team.id} workspaceId={workspaceId} label={'Bild für '+team.name} className="size-8" disabled={!!busy} fallback={<Users className="size-4"/>}/>
-      : <span className="grid size-8 shrink-0 place-items-center overflow-hidden rounded-lg bg-primary/10 text-primary"><Users className="size-4"/></span>}
+      : <span className="grid size-8 shrink-0 place-items-center overflow-hidden rounded-lg bg-secondary text-primary"><Users className="size-4"/></span>}
      <div className="min-w-0 flex-1">
       {renaming?.id===team.id?<form className="flex gap-2" onSubmit={e=>{e.preventDefault();run('rename-'+team.id,async()=>{await apiFetch('/api/teams',{workspaceId,body:{action:'rename',id:team.id,name:renaming.name}});setRenaming(null)},'Mannschaft umbenannt.')}}>
        <Input aria-label="Mannschaftsname" className="h-8 max-w-64" value={renaming.name} onChange={e=>setRenaming({...renaming,name:e.target.value})} minLength={2} maxLength={80} required autoFocus/>
@@ -63,7 +63,7 @@ export default function Teams({workspaceId,teams,club,role,onReload}){
      {admin&&<Button type="button" variant="ghost" size="xs" className="text-destructive hover:text-destructive" disabled={!!busy} onClick={()=>{if(confirm(`Mannschaft „${team.name}“ mit allen Terminen löschen?`))run('delete-'+team.id,()=>apiFetch('/api/teams',{workspaceId,body:{action:'delete',id:team.id}}),'Mannschaft gelöscht.')}} aria-label={'Mannschaft '+team.name+' löschen'}><Trash2/></Button>}
     </div>
 
-    {openId===team.id&&<div className="border-t px-3 py-3">
+    {openId===team.id&&<div className="border-t border-border px-3 py-3">
      {busy==='roster'&&!rosters[team.id]&&<p role="status" className="flex items-center gap-2 text-xs text-muted-foreground"><LoaderCircle className="size-3.5 animate-spin"/>Mitglieder werden geladen …</p>}
      <div className="divide-y">
       {(rosters[team.id]||[]).map(member=><div key={member.userId} className="flex items-center justify-between gap-3 py-2">
@@ -87,7 +87,7 @@ export default function Teams({workspaceId,teams,club,role,onReload}){
      {!canEdit&&!admin&&<p className="mt-3 text-xs leading-relaxed text-muted-foreground">Spieler fügst du über die Einladung unten hinzu.</p>}
     </div>}
    </div>})}
-   {!teams.length&&<p className="rounded-xl border border-dashed px-3 py-4 text-sm text-muted-foreground">Noch keine Mannschaft. Lege die erste Mannschaft an, um Termine zu planen.</p>}
+   {!teams.length&&<p className="rounded-xl border border-dashed border-border bg-background/50 px-4 py-5 text-center text-sm text-muted-foreground">Noch keine Mannschaft. Lege die erste Mannschaft an, um Termine zu planen.</p>}
   </div>
 
  </div>;

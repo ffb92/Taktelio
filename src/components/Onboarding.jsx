@@ -1,11 +1,10 @@
 import React,{useEffect,useState} from 'react';
-import {Building2,Users,LoaderCircle,MailWarning,ArrowRight,ArrowLeft,UserRound,Check} from 'lucide-react';
+import {Building2,Users,LoaderCircle,MailWarning,ArrowLeft,UserRound,Check,ShieldCheck} from 'lucide-react';
 import {apiFetch} from '../lib/api.js';
 import {Button} from '@/components/ui/button';
 import {Card} from '@/components/ui/card';
 import {Input} from '@/components/ui/input';
 import {Label} from '@/components/ui/label';
-import {Badge} from '@/components/ui/badge';
 
 // Onboarding in drei kurzen Schritten: Name, Verein oder Einladung, erste
 // Mannschaft. Der Name kommt zuerst, weil Einladungen und Anwesenheitslisten
@@ -59,40 +58,44 @@ export default function Onboarding({invite,user,onLogout,onComplete,onDismiss,on
  const canContinue=current==='profile'?Boolean(firstName.trim()&&lastName.trim()):current==='club'?name.trim().length>=2:Boolean(details);
 
  return <div className="mx-auto max-w-lg">
-  <Card className="gap-0 overflow-hidden py-0 shadow-sm">
-   <div className="relative overflow-hidden bg-primary px-6 py-6 text-primary-foreground">
-    <div className="pointer-events-none absolute -right-12 -top-16 size-40 rounded-full bg-white/10 blur-2xl" aria-hidden="true"/>
-    <span className="grid size-11 place-items-center rounded-xl bg-white/10">{current==='profile'?<UserRound className="size-5"/>:current==='invite'?<Users className="size-5"/>:<Building2 className="size-5"/>}</span>
-    <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-primary-foreground/65">Schritt {step+1} von {stepCount}</p>
-    <h1 className="mt-1 text-2xl font-semibold tracking-tight">
+  <Card className="gap-0 overflow-hidden py-0">
+   <div className="border-b border-border px-6 pb-5 pt-6">
+    <div className="flex items-center justify-between gap-3">
+     <p className="text-xs font-semibold text-primary">Schritt {step+1} von {stepCount}</p>
+     <span className="text-muted-foreground">{current==='profile'?<UserRound className="size-4"/>:current==='invite'?<Users className="size-4"/>:<Building2 className="size-4"/>}</span>
+    </div>
+    <div className="mt-2 flex gap-1.5" aria-hidden="true">
+     {steps.map((_,index)=><span key={index} className={index<=step?'h-1 flex-1 rounded-full bg-primary':'h-1 flex-1 rounded-full bg-secondary'}/>)}
+    </div>
+    <h1 className="mt-5 font-display text-3xl font-semibold leading-none">
      {current==='profile'?'Wie heißt du?':current==='invite'?'Du wurdest eingeladen':'Dein Verein'}
     </h1>
-    <p className="mt-2 text-sm leading-relaxed text-primary-foreground/75">
+    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
      {current==='profile'?'So erscheinst du in Anwesenheitslisten und in Einladungen.':current==='invite'?'Bestätige den Beitritt, um deine Termine zu sehen.':'Lege deinen Verein an. Danach kannst du Mannschaften und Mitglieder hinzufügen.'}
     </p>
    </div>
 
-   <div className="space-y-4 px-6 py-6">
+   <div className="space-y-5 px-6 py-6">
     {current==='profile'&&<form className="space-y-4" onSubmit={saveProfile}>
      <div className="grid gap-3 sm:grid-cols-2">
       <div className="space-y-1.5"><Label htmlFor="onboarding-first">Vorname</Label><Input id="onboarding-first" autoComplete="given-name" maxLength={80} required value={firstName} onChange={e=>setFirstName(e.target.value)}/></div>
       <div className="space-y-1.5"><Label htmlFor="onboarding-last">Nachname</Label><Input id="onboarding-last" autoComplete="family-name" maxLength={80} required value={lastName} onChange={e=>setLastName(e.target.value)}/></div>
      </div>
      <p className="text-xs leading-relaxed text-muted-foreground">Anzeigename, Telefon und Profilbild kannst du später im Profil ergänzen.</p>
-     <Button type="submit" size="lg" className="min-h-11 w-full" disabled={busy||!canContinue}>{busy?<LoaderCircle className="animate-spin"/>:<UserRound/>}Weiter{!busy&&<ArrowRight className="ml-auto"/>}</Button>
+     <Button type="submit" size="lg" className="min-h-12 w-full" disabled={busy||!canContinue}>{busy?<LoaderCircle className="animate-spin"/>:<UserRound/>}Weiter</Button>
     </form>}
 
     {current==='invite'&&<>
-     <div className="rounded-xl border bg-muted/40 p-4">
+     <div className="rounded-xl border border-border bg-secondary/40 p-4">
       {checking&&<p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><LoaderCircle className="size-4 animate-spin"/>Einladung wird geprüft …</p>}
       {details&&<>
-       <p className="flex items-center gap-2 text-sm"><Users className="size-4 text-primary"/><strong className="font-semibold">{details.inviter}</strong> hat dich in den Verein <strong className="font-semibold">{details.club}</strong> eingeladen.</p>
+       <p className="flex items-center gap-2 text-sm"><Users className="size-4 shrink-0 text-primary"/><strong className="font-semibold">{details.inviter}</strong> hat dich in den Verein <strong className="font-semibold">{details.club}</strong> eingeladen.</p>
        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">Einladung für {details.email}. Mit deiner Bestätigung trittst du dem Verein als {details.role==='player'?'Spieler':'Trainer'}{details.team?` der Mannschaft ${details.team}`:''} bei.</p>
       </>}
       <p className="mt-3 text-xs text-muted-foreground">Angemeldet als {user?.email}</p>
      </div>
      <form className="space-y-4" onSubmit={finish}>
-      <Button type="submit" size="lg" className="min-h-11 w-full" disabled={busy||!canContinue}>{busy?<LoaderCircle className="animate-spin"/>:<Users/>}Einladung annehmen{!busy&&<ArrowRight className="ml-auto"/>}</Button>
+      <Button type="submit" size="lg" className="min-h-12 w-full" disabled={busy||!canContinue}>{busy?<LoaderCircle className="animate-spin"/>:<Users/>}Einladung annehmen</Button>
      </form>
      <div className="grid gap-2 sm:grid-cols-2">
       <Button variant="outline" disabled={busy} onClick={onDismiss}><MailWarning/>Einladung verwerfen</Button>
@@ -111,13 +114,13 @@ export default function Onboarding({invite,user,onLogout,onComplete,onDismiss,on
      </div>
      <div className="flex gap-2">
       <Button type="button" variant="ghost" className="min-h-11" disabled={busy} onClick={()=>setStep(Math.max(0,step-1))}><ArrowLeft/>Zurück</Button>
-      <Button type="submit" size="lg" className="min-h-11 flex-1" disabled={busy||!canContinue}>{busy?<LoaderCircle className="animate-spin"/>:<Building2/>}Verein anlegen{!busy&&<ArrowRight className="ml-auto"/>}</Button>
+      <Button type="submit" size="lg" className="min-h-12 flex-1" disabled={busy||!canContinue}>{busy?<LoaderCircle className="animate-spin"/>:<Building2/>}Verein anlegen</Button>
      </div>
     </form>}
 
-    {message&&<p role="status" className="rounded-lg border border-primary/15 bg-primary/5 px-3 py-2 text-sm text-foreground">{message}</p>}
+    {message&&<p role="status" className="rounded-lg border border-primary/20 border-l-2 bg-primary/[0.04] px-3.5 py-2.5 text-sm text-foreground">{message}</p>}
     <div className="flex items-center justify-between gap-2">
-     <Badge variant="secondary" className="w-fit">Alle Angaben bleiben in deinem Verein.</Badge>
+     <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><ShieldCheck className="size-3.5 shrink-0 text-primary"/>Alle Angaben bleiben in deinem Verein.</p>
      {profileSaved&&current!=='profile'&&<span className="flex items-center gap-1 text-xs text-muted-foreground"><Check className="size-3.5 text-primary"/>Profil gespeichert</span>}
     </div>
    </div>

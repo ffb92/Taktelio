@@ -1,5 +1,5 @@
 import React,{useState} from 'react';
-import {Search,BookOpen,ArrowUpRight,Sparkles,Filter,Plus,Pencil,Trash2} from 'lucide-react';
+import {Search,BookOpen,Sparkles,Filter,Plus,Pencil,Trash2} from 'lucide-react';
 import {ExerciseContent} from './Plan.jsx';
 import {Button} from '@/components/ui/button';
 import {Card} from '@/components/ui/card';
@@ -18,12 +18,12 @@ function Detail({exercise,onClose,onEdit,onDelete}){
  return <Dialog open onOpenChange={open=>{if(!open)onClose()}}>
   <DialogContent className="max-h-[88dvh] overflow-y-auto sm:max-w-3xl">
    <DialogHeader className="gap-2">
-    <Badge variant="outline" className="w-fit border-brand-lime/60 bg-brand-lime/15 text-brand-deep">Übungsentwurf · ungeprüft</Badge>
-    <DialogTitle className="text-xl font-semibold tracking-tight">{exercise.title}</DialogTitle>
+    <Badge variant="secondary" className="w-fit">Übungsentwurf · ungeprüft</Badge>
+    <DialogTitle className="text-2xl font-semibold leading-tight">{exercise.title}</DialogTitle>
     <DialogDescription className="text-sm">{exercise.topic} · {exercise.ageMin}–{exercise.ageMax} Jahre · {exercise.playersMin}–{exercise.playersMax} Personen pro Feld</DialogDescription>
    </DialogHeader>
    <ExerciseContent exercise={exercise}/>
-   <p className="rounded-lg bg-muted/60 px-3 py-2 text-xs leading-relaxed text-muted-foreground">{exercise.notes}<br/>{exercise.origin} · Version {exercise.version}</p>
+   <p className="rounded-lg bg-secondary/50 px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground">{exercise.notes}<br/>{exercise.origin} · Version {exercise.version}</p>
    <DialogFooter className="flex-wrap sm:justify-between">
     <div className="flex flex-wrap gap-2">
      {exercise.mine&&<>
@@ -47,7 +47,7 @@ export default function Library({catalog,onPlan,message,workspaceId,onCreated}){
    </>}/>
 
   <Card className="mb-5 gap-0 py-0">
-   <div className="grid gap-3 px-4 py-4 md:grid-cols-[minmax(0,1fr)_200px_200px]">
+   <div className="grid gap-3 px-3.5 py-3.5 md:grid-cols-[minmax(0,1fr)_200px_200px]">
     <div className="relative">
      <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"/>
      <Input aria-label="Übung suchen" placeholder="Übung oder Schwerpunkt suchen …" className="pl-9" value={query} onChange={e=>setQuery(e.target.value)}/>
@@ -73,17 +73,23 @@ export default function Library({catalog,onPlan,message,workspaceId,onCreated}){
   <p className="mb-4 flex items-center gap-2 text-xs text-muted-foreground"><Filter className="size-3.5"/>{found.length} von {catalog.length} Übungen · Suchen und Ansehen verbraucht kein API-Guthaben</p>
 
   <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-   {found.map(e=><Card key={e.id} className="gap-0 py-0">
-    <div className="flex flex-1 flex-col px-5 py-5">
-     <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{e.topic} · {e.id}</p>
-     <h3 className="mt-1.5 text-lg font-semibold tracking-tight">{e.title}</h3>
+   {found.map(e=><Card key={e.id} className="gap-0 py-0 transition-colors hover:border-primary/35">
+    <div className="flex flex-1 flex-col px-5 pb-4 pt-5">
+     <div className="flex items-center justify-between gap-2">
+      <p className="text-xs font-semibold text-primary">{e.topic}</p>
+      <span className="text-[11px] tabular-nums text-muted-foreground/70">{e.id}</span>
+     </div>
+     <h3 className="mt-1.5 font-display text-2xl font-semibold leading-tight">{e.title}</h3>
      <p className="mt-1 text-xs text-muted-foreground">{e.ageMin}–{e.ageMax} Jahre · {e.playersMin}–{e.playersMax} Personen pro Gruppe · ca. {e.duration} min</p>
      <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{e.organization}</p>
-     <div className="mt-auto flex flex-wrap gap-2 pt-4">
-      <Button variant="outline" size="sm" className="min-h-11" onClick={()=>setDetail(e)}><BookOpen/>Aufbau & Ablauf<ArrowUpRight/></Button>
+     <div className="mt-auto flex flex-wrap gap-2 pt-5">
       <Button size="sm" className="min-h-11" onClick={()=>onPlan(e)}><Sparkles/>Training damit planen</Button>
+      <Button variant="outline" size="sm" className="min-h-11" onClick={()=>setDetail(e)}><BookOpen/>Aufbau & Ablauf</Button>
      </div>
-     <p className="mt-3 text-[11px] text-muted-foreground">{e.scope==='global'?'Gemeinsamer Grundstock':'Eigener Verein'} · fachlich ungeprüft</p>
+    </div>
+    <div className="flex items-center justify-between gap-2 border-t border-border px-5 py-3 text-[11px] text-muted-foreground">
+     <span>{e.scope==='global'?'Gemeinsamer Grundstock':'Eigener Verein'}</span>
+     <span>fachlich ungeprüft</span>
     </div>
    </Card>)}
   </div>

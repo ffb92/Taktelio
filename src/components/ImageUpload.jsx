@@ -42,12 +42,12 @@ export default function ImageUpload({scope,id,label,fallback=null,shape='rounded
  const rounded=shape==='circle'?'rounded-full':'rounded-xl';
  const name=label||LABELS[scope];
  return <div className="flex items-center gap-3">
-  <span className={`grid ${className} shrink-0 place-items-center overflow-hidden ${rounded} bg-primary/10 text-primary`}>
+  <span className={`grid ${className} shrink-0 place-items-center overflow-hidden ${rounded} bg-secondary text-primary`}>
    {image?<img src={image} alt="" className={`${className} ${rounded} object-cover`}/>:fallback}
   </span>
   <div className="min-w-0 space-y-1">
    <div className="flex flex-wrap items-center gap-2">
-    <button type="button" disabled={disabled||busy} onClick={()=>input.current?.click()} className="flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium hover:bg-secondary disabled:opacity-50">
+    <button type="button" disabled={disabled||busy} onClick={()=>input.current?.click()} className="flex items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-semibold hover:bg-secondary disabled:opacity-50">
      {busy?<LoaderCircle className="size-3.5 animate-spin"/>:<Camera className="size-3.5"/>}{image?'Ändern':'Bild hochladen'}
     </button>
     {image&&<button type="button" disabled={disabled||busy} onClick={remove} className="flex items-center gap-1 rounded-md px-2 py-1 text-xs text-muted-foreground hover:text-destructive disabled:opacity-50"><X className="size-3.5"/>Entfernen</button>}

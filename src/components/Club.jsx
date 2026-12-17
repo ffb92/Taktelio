@@ -46,10 +46,10 @@ export default function Club({workspaceId,onRename,user}){
    <div className="flex items-center gap-4">
     {admin
      ? <ImageUpload scope="workspace" id={club.id} workspaceId={workspaceId} label="Vereinsbild" className="size-14" disabled={busy} fallback={<Building2 className="size-6"/>}/>
-     : <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-primary/10 text-primary"><Building2 className="size-6"/></span>}
+     : <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-secondary text-primary"><Building2 className="size-6"/></span>}
     <div className="min-w-0">
-     <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Verein</p>
-     <h2 className="truncate text-2xl font-semibold tracking-tight">{club.name}</h2>
+     <p className="text-xs font-semibold text-primary">Verein</p>
+     <h2 className="truncate font-display text-3xl font-semibold leading-none">{club.name}</h2>
     </div>
    </div>
    <Badge variant="secondary" className="w-fit"><ShieldCheck className="size-3.5"/>Deine Rolle: {roles[club.role]||club.role}</Badge>
@@ -121,7 +121,7 @@ export default function Club({workspaceId,onRename,user}){
   </Card>
 
   {club.role!=='player'&&<Card className="gap-0 py-0">
-   <div className="border-b bg-muted/40 px-5 py-4"><h3 className="flex items-center gap-2 text-sm font-semibold"><Mail className="size-4 text-primary"/>Mitglied einladen</h3></div>
+   <div className="border-b border-border px-5 py-3.5"><h3 className="flex items-center gap-2 text-sm font-semibold"><Mail className="size-4 text-primary"/>Mitglied einladen</h3></div>
    <form className="space-y-3 px-5 py-5" onSubmit={e=>{e.preventDefault();run(async()=>{const role=admin?inviteRole:'player';const teamId=role==='player'?(inviteTeam||teams[0]?.id||''):null;if(role==='player'&&!teamId)return notify.error('Bitte zuerst eine Mannschaft anlegen.');const d=await request('/api/club/invite',{email,role,teamId});setLink(d.url);setEmail('');await reload();notify.success(role==='player'?'Einladung für einen Spieler erstellt. Bitte den Link weitergeben.':'Einladung für einen Trainer erstellt. Bitte den Link weitergeben.')})}}>
     <div className="grid gap-3 sm:grid-cols-2">
      <Field label="Rolle" htmlFor="invite-role">{admin?<NativeSelect id="invite-role" value={inviteRole} onChange={e=>setInviteRole(e.target.value)}><option value="trainer">Trainer</option><option value="player">Spieler</option></NativeSelect>:<Input id="invite-role" readOnly value="Spieler"/>}</Field>

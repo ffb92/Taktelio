@@ -56,7 +56,7 @@ export default function Toaster(){
  return <div aria-live="polite" aria-relevant="additions" className="pointer-events-none fixed inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-[60] flex flex-col items-stretch gap-2 sm:inset-x-auto sm:right-[max(1rem,env(safe-area-inset-right))] sm:w-[22rem] lg:bottom-6">
   {items.map(item=>{
    const Icon=ICONS[item.type]||Info;
-   return <div key={item.id} role="status" className={cn('toast pointer-events-auto flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-sm shadow-lg backdrop-blur-md',
+   return <div key={item.id} role="status" className={cn('toast pointer-events-auto flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-sm shadow-[0_16px_40px_-14px_rgba(6,22,13,0.45)] backdrop-blur-md',
     item.leaving?'toast-leave pointer-events-none':item.entering?'toast-enter':'',
     item.type==='error'?'border-destructive/30 bg-destructive/10 text-foreground':'border-border bg-card/95 text-foreground')}>
     <Icon className={cn('mt-0.5 size-4 shrink-0',item.type==='error'?'text-destructive':item.type==='success'?'text-primary':'text-muted-foreground')}/>

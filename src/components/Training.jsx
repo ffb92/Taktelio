@@ -2,7 +2,7 @@ import {normalizeRecord,validCriteria} from '../../shared/training-plan.mjs';
 import {ageRule,blockRuleIssues,netPlayTarget} from '../../shared/age-rules.mjs';
 import {blankPlan,duplicateBlock,missingBlockFields,planProblems,rebalanceGroups,rebalanceMinutes,removeBlock} from '../../shared/plan-edit.mjs';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
-import {Sparkles,SlidersHorizontal,LibraryBig,ClipboardList,LoaderCircle,Save,Printer,Undo2,WandSparkles,CircleAlert,CheckCircle2,Info,Pencil,ArrowRight,ArrowLeft,Plus} from 'lucide-react';
+import {Sparkles,SlidersHorizontal,LibraryBig,ClipboardList,LoaderCircle,Save,Printer,Undo2,WandSparkles,CircleAlert,CheckCircle2,Info,Pencil,ArrowLeft,Plus} from 'lucide-react';
 import {apiFetch} from '../lib/api.js';
 import {notify} from '../lib/toast.js';
 import {loadTrainingSession,saveTrainingSession} from '../lib/training-session.js';
@@ -153,8 +153,8 @@ export default function Training({workspaceId,userId,openPlanId,onPlanOpened,onB
  const formVisible=startMode!==null&&formOpen;
 
  return <section>
-  <nav aria-label="Training" className="print-hidden mb-4 grid w-full grid-cols-3 gap-1 rounded-xl border bg-muted/60 p-1 sm:inline-flex sm:w-fit">
-   {TABS.map(([id,title,Icon])=><button key={id} type="button" disabled={busy||saving} aria-current={view===id?'page':undefined} onClick={()=>setView(id)} className={cn('flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50',view===id?'bg-card text-foreground shadow-sm':'text-muted-foreground hover:text-foreground')}><Icon className="size-4"/>{title}</button>)}
+  <nav aria-label="Training" className="print-hidden mb-6 flex w-full items-center gap-1 border-b border-border sm:w-fit">
+   {TABS.map(([id,title,Icon])=>{const active=view===id;return <button key={id} type="button" disabled={busy||saving} aria-current={active?'page':undefined} onClick={()=>setView(id)} className={cn('relative flex min-h-11 flex-1 items-center justify-center gap-2 px-4 pb-3 pt-1 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 sm:flex-none',active?'text-foreground':'text-muted-foreground hover:text-foreground')}><Icon className={cn('size-4',active&&'text-primary')}/>{title}{active&&<span className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-primary" aria-hidden="true"/>}</button>})}
   </nav>
   {view==='ai'&&<SectionHeader eyebrow="Trainingsplanung" title="Deine nächste Einheit" description="Rahmenbedingungen festlegen, Entwurf prüfen, am Platz nutzen." actions={record?<>
     <Button variant="outline" className="min-h-11" onClick={newPlan}><Plus/>Neue Einheit</Button>
@@ -166,39 +166,39 @@ export default function Training({workspaceId,userId,openPlanId,onPlanOpened,onB
 
   <div hidden={view!=='ai'} id="ai">
    {!record&&startMode===null
-    ? <div className="space-y-6 py-2">
-      <div className="text-center">
-       <h3 className="text-2xl font-semibold tracking-tight">Wie möchtest du planen?</h3>
-       <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">Beide Wege führen zum selben Plan. Blöcke lassen sich anschließend in jedem Fall bearbeiten.</p>
+    ? <div className="space-y-7 py-1">
+      <div>
+       <h3 className="font-display text-3xl font-semibold leading-none">Wie möchtest du planen?</h3>
+       <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">Beide Wege führen zum selben Plan. Blöcke lassen sich anschließend in jedem Fall bearbeiten.</p>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-       <button type="button" onClick={()=>{setStartMode('ai');setFormOpen(true)}} className="group rounded-2xl border bg-card p-6 text-left transition hover:border-primary/40 hover:shadow-sm focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-        <span className="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary"><Sparkles className="size-5"/></span>
-        <h4 className="mt-4 text-lg font-semibold">Mit KI planen</h4>
-        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">Vorgaben eingeben, einen vollständigen Entwurf erhalten und anschließend anpassen.</p>
-        <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary">Vorgaben eingeben <ArrowRight className="size-4"/></span>
+      <div className="grid gap-4 sm:grid-cols-[1.15fr_1fr]">
+       <button type="button" onClick={()=>{setStartMode('ai');setFormOpen(true)}} className="group relative overflow-hidden rounded-2xl bg-sidebar p-6 text-left text-white transition hover:bg-[#103424] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/40">
+        <Sparkles className="size-5 text-brand-lime"/>
+        <h4 className="mt-6 font-display text-3xl font-semibold leading-none text-white">Mit KI planen</h4>
+        <p className="mt-2 max-w-sm text-sm leading-relaxed text-white/65">Vorgaben eingeben, einen vollständigen Entwurf erhalten und anschließend anpassen.</p>
+        <span className="mt-7 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-lime">Vorgaben eingeben</span>
        </button>
-       <button type="button" onClick={()=>{setStartMode('manual');setFormOpen(true)}} className="group rounded-2xl border bg-card p-6 text-left transition hover:border-primary/40 hover:shadow-sm focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-        <span className="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary"><Pencil className="size-5"/></span>
-        <h4 className="mt-4 text-lg font-semibold">Selbst erstellen</h4>
-        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">Leere Einheit mit drei Blöcken. Du füllst Übungen, Zeiten und Ablauf selbst.</p>
-        <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary">Loslegen <ArrowRight className="size-4"/></span>
+       <button type="button" onClick={()=>{setStartMode('manual');setFormOpen(true)}} className="group rounded-2xl border border-border bg-card p-6 text-left transition hover:border-primary/40 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+        <Pencil className="size-5 text-primary"/>
+        <h4 className="mt-6 font-display text-3xl font-semibold leading-none">Selbst erstellen</h4>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Leere Einheit mit drei Blöcken. Du füllst Übungen, Zeiten und Ablauf selbst.</p>
+        <span className="mt-7 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">Loslegen</span>
        </button>
       </div>
      </div>
-    : <div className={formVisible&&record?'grid gap-6 xl:grid-cols-[minmax(0,380px)_minmax(0,1fr)] xl:items-start':'space-y-4'}>
-   {formVisible&&<Card className={cn('print-hidden gap-0 overflow-hidden py-0',record?'xl:sticky xl:top-20':'w-full')}>
-    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b bg-muted/40 px-5 py-3">
+    : <div className={formVisible&&record?'grid gap-6 xl:grid-cols-[minmax(0,430px)_minmax(0,1fr)] xl:items-start':'space-y-4'}>
+   {formVisible&&<Card className={cn('print-hidden gap-0 py-0',record?'xl:sticky xl:top-20 xl:max-h-[calc(100dvh-6rem)] xl:overflow-y-auto':'w-full max-w-3xl overflow-hidden')}>
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-border px-5 py-3">
      {!record&&<Button type="button" variant="ghost" size="sm" className="-ml-2 min-h-9 shrink-0 px-2 text-muted-foreground hover:text-foreground" onClick={()=>{setStartMode(null);setFormOpen(false)}}><ArrowLeft/>Zurück zur Auswahl</Button>}
-     <p className="min-w-0 text-base font-semibold text-foreground">{startMode==='manual'?'Rahmenbedingungen festlegen':'Dein Ziel. Dein Training.'}</p>
+     <p className="min-w-0 font-display text-xl font-semibold leading-tight text-foreground">{startMode==='manual'?'Rahmenbedingungen festlegen':'Dein Ziel. Dein Training.'}</p>
     </div>
     <form ref={form} onSubmit={e=>{e.preventDefault();if(startMode==='manual')startBlank();else generate()}}>
-     <fieldset disabled={busy||saving} className="px-5 py-5">
+     <fieldset disabled={busy||saving} className="@container px-5 py-5">
       {startMode==='manual'?<div className="grid gap-5 md:grid-cols-2">
        <section aria-labelledby="manual-age">
         <p id="manual-age" className="text-sm font-medium text-foreground">Altersgruppe</p>
         <div className="mt-2 grid grid-cols-3 gap-2">
-         {['U9','U11','U13','U15','U17 / U19','Senioren'].map(age=><button key={age} type="button" aria-pressed={criteria.age===age} onClick={()=>field('age',age)} className={cn('min-h-11 rounded-xl border px-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50',criteria.age===age?'border-primary bg-primary/10 text-primary':'bg-card text-muted-foreground hover:bg-muted')}>{age}</button>)}
+         {['U9','U11','U13','U15','U17 / U19','Senioren'].map(age=><button key={age} type="button" aria-pressed={criteria.age===age} onClick={()=>field('age',age)} className={cn('min-h-11 rounded-xl border px-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50',criteria.age===age?'border-primary bg-primary text-primary-foreground':'border-border bg-card text-foreground/75 hover:bg-secondary')}>{age}</button>)}
         </div>
        </section>
 
@@ -214,7 +214,7 @@ export default function Training({workspaceId,userId,openPlanId,onPlanOpened,onB
         <section aria-labelledby="manual-minutes">
          <p id="manual-minutes" className="text-sm font-medium text-foreground">Dauer</p>
          <div className="mt-2 grid grid-cols-3 gap-1.5">
-          {[30,45,60,75,90,120].map(minutes=><button key={minutes} type="button" aria-pressed={criteria.minutes===minutes} onClick={()=>field('minutes',minutes)} className={cn('min-h-11 rounded-xl border px-1 text-sm font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50',criteria.minutes===minutes?'border-primary bg-primary/10 text-primary':'bg-card text-muted-foreground hover:bg-muted')}>{minutes}</button>)}
+          {[30,45,60,75,90,120].map(minutes=><button key={minutes} type="button" aria-pressed={criteria.minutes===minutes} onClick={()=>field('minutes',minutes)} className={cn('min-h-11 rounded-xl border px-1 text-sm font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50',criteria.minutes===minutes?'border-primary bg-primary text-primary-foreground':'border-border bg-card text-foreground/75 hover:bg-secondary')}>{minutes}</button>)}
          </div>
         </section>
        </div>
@@ -224,7 +224,7 @@ export default function Training({workspaceId,userId,openPlanId,onPlanOpened,onB
         <Input id="manual-goal" value={criteria.goal} maxLength={200} placeholder="Zum Beispiel Dribbling oder Passspiel" onChange={e=>field('goal',e.target.value)}/>
        </div>
 
-       <details className="rounded-xl border bg-muted/30 px-3 py-2">
+       <details className="rounded-lg border border-border bg-background/60 px-3.5 py-3">
         <summary className="cursor-pointer text-sm font-medium marker:text-muted-foreground">Material und Platz <span className="font-normal text-muted-foreground">(optional)</span></summary>
         <div className="mt-3 space-y-2">
          <Input aria-label="Material" value={criteria.material} maxLength={400} placeholder="Zum Beispiel 8 Bälle, 10 Hütchen" onChange={e=>field('material',e.target.value)}/>
@@ -235,7 +235,7 @@ export default function Training({workspaceId,userId,openPlanId,onPlanOpened,onB
        <div className="flex flex-col gap-2 sm:flex-row sm:items-center md:col-span-2">
         <Button type="submit" size="lg" className="min-h-12 w-full sm:w-auto sm:min-w-64" disabled={busy||saving||!criteria.goal.trim()}><Pencil/>Einheit anlegen</Button>
        </div>
-      </div>:<div className="grid gap-4 md:grid-cols-2">
+      </div>:<div className="grid gap-4 @md:grid-cols-2">
        <div>
         <Label htmlFor="ai-age" className="mb-1.5">Altersgruppe</Label>
         <NativeSelect id="ai-age" required value={criteria.age} onChange={e=>field('age',e.target.value)}>
@@ -251,18 +251,20 @@ export default function Training({workspaceId,userId,openPlanId,onPlanOpened,onB
          <option value="new">Neue Übungen entwerfen</option>
         </NativeSelect>
        </div>
-       <div className="grid grid-cols-2 gap-3">
-        <div><Label htmlFor="ai-players" className="mb-1.5">Teilnehmende</Label><Input id="ai-players" type="number" min={6} max={24} value={criteria.players} onChange={e=>field('players',+e.target.value)} required/></div>
-        <div><Label htmlFor="ai-minutes" className="mb-1.5">Minuten</Label><Input id="ai-minutes" type="number" min={30} max={120} value={criteria.minutes} onChange={e=>field('minutes',+e.target.value)} required/></div>
+       <div>
+        <Label htmlFor="ai-players" className="mb-1.5">Teilnehmende</Label><Input id="ai-players" type="number" min={6} max={24} value={criteria.players} onChange={e=>field('players',+e.target.value)} required/>
        </div>
-       <div><Label htmlFor="ai-goal" className="mb-1.5">Schwerpunkt</Label><Input id="ai-goal" value={criteria.goal} maxLength={200} onChange={e=>field('goal',e.target.value)} required/></div>
+       <div>
+        <Label htmlFor="ai-minutes" className="mb-1.5">Minuten</Label><Input id="ai-minutes" type="number" min={30} max={120} value={criteria.minutes} onChange={e=>field('minutes',+e.target.value)} required/>
+       </div>
+       <div className="@md:col-span-2"><Label htmlFor="ai-goal" className="mb-1.5">Schwerpunkt</Label><Input id="ai-goal" value={criteria.goal} maxLength={200} onChange={e=>field('goal',e.target.value)} required/></div>
        <div><Label htmlFor="ai-material" className="mb-1.5">Verfügbares Material</Label><Input id="ai-material" value={criteria.material} maxLength={400} onChange={e=>field('material',e.target.value)} required/></div>
        <div><Label htmlFor="ai-space" className="mb-1.5">Fläche</Label><Input id="ai-space" value={criteria.space} maxLength={100} onChange={e=>field('space',e.target.value)} required/></div>
-       <div className="flex gap-2 rounded-lg bg-muted/60 px-3 py-2.5 text-xs leading-relaxed text-foreground/80 md:col-span-2">
+       <div className="flex gap-2 rounded-lg bg-secondary/60 px-3.5 py-2.5 text-xs leading-relaxed text-foreground/80 @md:col-span-2">
         <Info className="mt-0.5 size-3.5 shrink-0"/>Übungsentwürfe als Grundlage. Alle fachlich ungeprüft. Die KI passt Gruppen und Ablauf an eure Vorgaben an.
        </div>
-       <div className="md:col-span-2"><Label htmlFor="ai-notes" className="mb-1.5">Weitere Wünsche <span className="font-normal text-muted-foreground">(optional)</span></Label><Textarea id="ai-notes" rows={3} maxLength={1000} value={criteria.notes} onChange={e=>field('notes',e.target.value)}/></div>
-       <div className="md:col-span-2">
+       <div className="@md:col-span-2"><Label htmlFor="ai-notes" className="mb-1.5">Weitere Wünsche <span className="font-normal text-muted-foreground">(optional)</span></Label><Textarea id="ai-notes" rows={3} maxLength={1000} value={criteria.notes} onChange={e=>field('notes',e.target.value)}/></div>
+       <div className="@md:col-span-2">
         <p className="mb-2 text-xs leading-relaxed text-muted-foreground">Alle Angaben außer „Weitere Wünsche“ sind Pflichtfelder.</p>
         <Button type="submit" size="lg" className="min-h-11 w-full sm:w-auto sm:min-w-64" disabled={busy||!online||!(status.ready||pending.current)}>{busy?<LoaderCircle className="animate-spin"/>:<Sparkles/>}KI-Training erstellen</Button>
         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">Bitte keine Spielernamen oder Gesundheitsdaten eingeben. KI-Entwürfe vor dem Training fachlich prüfen.</p>
@@ -273,11 +275,11 @@ export default function Training({workspaceId,userId,openPlanId,onPlanOpened,onB
    </Card>}
 
    <div className="min-w-0 space-y-4">
-    <p role="status" aria-live="polite" className={cn('print-hidden flex items-start gap-2 text-sm leading-relaxed',message?'rounded-xl border bg-card px-4 py-3':'sr-only')}>
+    <p role="status" aria-live="polite" className={cn('print-hidden flex items-start gap-2 text-sm leading-relaxed',message?'rounded-lg border border-border border-l-2 border-l-primary bg-card px-4 py-3':'sr-only')}>
      {message&&<CircleAlert className="mt-0.5 size-4 shrink-0 text-muted-foreground"/>}{message}
     </p>
 
-    {!online&&<div role="status" className="print-hidden flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-900">
+    {!online&&<div role="status" className="print-hidden flex items-start gap-3 rounded-lg border border-amber-400/50 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-950">
      <CircleAlert className="mt-0.5 size-4 shrink-0"/><span>{offlineMessage}</span>
     </div>}
 
@@ -286,8 +288,8 @@ export default function Training({workspaceId,userId,openPlanId,onPlanOpened,onB
     {record&&<Plan record={record} onAdopt={adopt} busy={busy||saving} editable={record?.mine!==false} onEdit={openEditor} onMove={moveBlock} onDuplicate={duplicateBlockAt} onRemove={dropBlock}/>}
 
     {record&&<Card className="print-hidden gap-0 py-0">
-     <div className="border-b bg-muted/40 px-5 py-3">
-      <p className="text-sm font-semibold">Einheit anpassen</p>
+     <div className="border-b border-border px-5 py-3">
+      <p className="font-display text-xl font-semibold leading-tight">Einheit anpassen</p>
      </div>
      <div className="space-y-3 px-5 py-5">
       <Label htmlFor="ai-change" className="sr-only">Einheit anpassen</Label>
@@ -379,12 +381,12 @@ export default function Training({workspaceId,userId,openPlanId,onPlanOpened,onB
 
       <div><Label htmlFor="edit-organization" className="mb-1.5">Aufbau</Label><Textarea id="edit-organization" rows={2} value={block.organization} maxLength={2000} placeholder="Felder, Hütchen, Tore" onChange={e=>updateBlock(editing.index,{organization:e.target.value})}/></div>
       {listField('steps','Ablauf',8)}
-      <details className="rounded-xl border bg-muted/30 px-3 py-2">
+      <details className="rounded-lg border border-border bg-background/60 px-3.5 py-3">
        <summary className="cursor-pointer text-sm font-medium marker:text-muted-foreground">Skizze zeichnen</summary>
        <div className="mt-3"><DiagramEditor value={block.diagram} onChange={diagram=>updateBlock(editing.index,{diagram})}/></div>
       </details>
 
-      <details className="rounded-xl border bg-muted/30 px-3 py-2" open={blockWarnings.length>0}>
+      <details className="rounded-lg border border-border bg-background/60 px-3.5 py-3" open={blockWarnings.length>0}>
        <summary className="cursor-pointer text-sm font-medium marker:text-muted-foreground">Mehr Angaben</summary>
        <div className="mt-3 space-y-3">
         <div className="grid gap-3 sm:grid-cols-3">
@@ -407,7 +409,7 @@ export default function Training({workspaceId,userId,openPlanId,onPlanOpened,onB
 
       {blockWarnings.length>0&&<p role="status" className="rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs leading-relaxed">{blockWarnings.join(' · ')}</p>}
      </div>
-     <DialogFooter className="sticky bottom-0 border-t bg-background/95 pt-3 sm:justify-between">
+     <DialogFooter className="sticky bottom-0 border-t border-border bg-card/95 pt-3 sm:justify-between">
       <Button type="button" variant="ghost" onClick={revertEditor}>Verwerfen</Button>
       <Button type="button" className="min-h-11" onClick={closeEditor}>Fertig</Button>
      </DialogFooter>

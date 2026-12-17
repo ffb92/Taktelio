@@ -15,7 +15,7 @@ function ClubImage({workspaceId,fallback}){
   window.addEventListener('taktelio:images',sync);
   return()=>window.removeEventListener('taktelio:images',sync);
  },[workspaceId]);
- return <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-primary/10 text-primary">
+ return <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-secondary text-primary">
   {image?<img src={image} alt="" width="56" height="56" className="size-14 object-cover"/>:fallback}
  </span>;
 }
@@ -39,15 +39,15 @@ export default function TeamsPage({workspaceId}){
    <div className="flex items-center gap-4">
     <ClubImage workspaceId={workspaceId} fallback={<Users className="size-6"/>}/>
     <div className="min-w-0">
-     <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Verein</p>
-     <h2 className="text-2xl font-semibold tracking-tight">Mannschaften</h2>
+     <p className="text-xs font-semibold text-primary">Verein</p>
+     <h2 className="font-display text-3xl font-semibold leading-none">Mannschaften</h2>
      <p className="truncate text-sm text-muted-foreground">{club?.name||''}</p>
     </div>
    </div>
   </div>
 
   <Card className="gap-0 py-0">
-   <div className="border-b bg-muted/40 px-5 py-4"><p className="text-sm text-muted-foreground">Lege Mannschaften an, verwalte Mitglieder und ordne Termine zu.</p></div>
+   <div className="border-b border-border px-5 py-3.5"><p className="text-sm text-muted-foreground">Lege Mannschaften an, verwalte Mitglieder und ordne Termine zu.</p></div>
    <div className="px-5 py-5"><Teams workspaceId={workspaceId} teams={teams} club={club} role={club?.role} onReload={reloadTeams}/></div>
   </Card>
 

@@ -22,8 +22,8 @@ const TOOLS=[
 function ToolGlyph({tool}){
  if(tool==='select')return <MousePointer2 className="size-4"/>;
  if(tool==='player1')return <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><circle cx="11" cy="8" r="5.5" fill="#ffffff" stroke="currentColor" strokeWidth="1.6"/></svg>;
- if(tool==='player2')return <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><circle cx="11" cy="8" r="5.5" fill="#b0f800" stroke="currentColor" strokeWidth="1.6"/></svg>;
- if(tool==='cone')return <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><path d="M11 3 L17 13 H5 Z" fill="#b0f800" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round"/></svg>;
+ if(tool==='player2')return <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><circle cx="11" cy="8" r="5.5" fill="#b6f000" stroke="currentColor" strokeWidth="1.6"/></svg>;
+ if(tool==='cone')return <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><path d="M11 3 L17 13 H5 Z" fill="#b6f000" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round"/></svg>;
  if(tool==='goal')return <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><rect x="4" y="5" width="14" height="6" rx="1" fill="none" stroke="currentColor" strokeWidth="1.8"/></svg>;
  if(tool==='ball')return <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><circle cx="11" cy="8" r="5" fill="#ffffff" stroke="currentColor" strokeWidth="1.6"/><circle cx="11" cy="8" r="1.5" fill="currentColor"/></svg>;
  const dashed=tool==='pass';
@@ -111,26 +111,26 @@ export default function DiagramEditor({value,onChange,captionLabel='Bilduntersch
 
  return <div className={cn('space-y-2',className)}>
   <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="Werkzeug">
-   {TOOLS.map(([id,label])=><button key={id} type="button" aria-pressed={tool===id} onClick={()=>{setTool(id);setPending(null)}} className={cn('flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-lg border px-1 py-1 text-[10px] font-medium leading-tight transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50',tool===id?'border-primary bg-primary/10 text-primary':'bg-card text-muted-foreground hover:bg-muted')} aria-label={label} title={label}><ToolGlyph tool={id}/><span>{label}</span></button>)}
+   {TOOLS.map(([id,label])=><button key={id} type="button" aria-pressed={tool===id} onClick={()=>{setTool(id);setPending(null)}} className={cn('flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-lg border px-1 py-1 text-[10px] font-medium leading-tight transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50',tool===id?'border-primary bg-primary text-primary-foreground':'border-border bg-card text-muted-foreground hover:bg-secondary')} aria-label={label} title={label}><ToolGlyph tool={id}/><span>{label}</span></button>)}
   </div>
 
-  <div className="relative overflow-hidden rounded-xl border">
+  <div className="relative overflow-hidden rounded-xl border border-border">
    <svg ref={svg} viewBox="0 0 440 280" role="img" aria-label="Spielfeld zum Zeichnen" className="block h-auto w-full touch-none select-none" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
     <defs><marker id={marker} markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7" fill="white"/></marker></defs>
-    <rect width="440" height="280" rx="10" fill="#005800"/>
-    <rect x="20" y="20" width="400" height="240" fill="none" stroke="#b0f800" strokeOpacity=".7"/>
-    <line x1="220" y1="20" x2="220" y2="260" stroke="#b0f800" strokeOpacity=".55" strokeWidth="1.5"/>
-    <circle cx="220" cy="140" r="34" fill="none" stroke="#b0f800" strokeOpacity=".55"/>
+    <rect width="440" height="280" rx="10" fill="#0a5422"/>
+    <rect x="20" y="20" width="400" height="240" fill="none" stroke="#b6f000" strokeOpacity=".7"/>
+    <line x1="220" y1="20" x2="220" y2="260" stroke="#b6f000" strokeOpacity=".55" strokeWidth="1.5"/>
+    <circle cx="220" cy="140" r="34" fill="none" stroke="#b6f000" strokeOpacity=".55"/>
     {diagram.arrows.map((arrow,index)=><line key={'a'+index} x1={20+arrow.x1*4} y1={20+arrow.y1*2.4} x2={20+arrow.x2*4} y2={20+arrow.y2*2.4} stroke="white" strokeWidth="2" strokeDasharray={arrow.kind==='pass'?'6 4':undefined} markerEnd={'url(#'+marker+')'}/>)}
     {diagram.objects.map((object,index)=>{
      const x=20+object.x*4,y=20+object.y*2.4,chosen=index===selected;
      return <g key={index}>
-      {chosen&&<circle cx={x} cy={y} r="15" fill="none" stroke="#b0f800" strokeWidth="2" strokeDasharray="3 3"/>}
-      {object.kind==='cone'?<path d={'M'+x+' '+(y-7)+'l7 14h-14z'} fill="#b0f800"/>:object.kind==='goal'?<rect x={x-10} y={y-5} width="20" height="10" fill="none" stroke="white"/>:<circle cx={x} cy={y} r={object.kind==='ball'?4:10} fill={object.team===2?'#b0f800':object.team===1?'#ffffff':'white'}/>}
+      {chosen&&<circle cx={x} cy={y} r="15" fill="none" stroke="#b6f000" strokeWidth="2" strokeDasharray="3 3"/>}
+      {object.kind==='cone'?<path d={'M'+x+' '+(y-7)+'l7 14h-14z'} fill="#b6f000"/>:object.kind==='goal'?<rect x={x-10} y={y-5} width="20" height="10" fill="none" stroke="white"/>:<circle cx={x} cy={y} r={object.kind==='ball'?4:10} fill={object.team===2?'#b6f000':object.team===1?'#ffffff':'white'}/>}
       {object.label&&<text x={x} y={y-13} fill="white" textAnchor="middle" fontSize="10">{object.label}</text>}
      </g>;
     })}
-    {pending&&<circle cx={20+pending.x*4} cy={20+pending.y*2.4} r="6" fill="none" stroke="#b0f800" strokeWidth="2"/>}
+    {pending&&<circle cx={20+pending.x*4} cy={20+pending.y*2.4} r="6" fill="none" stroke="#b6f000" strokeWidth="2"/>}
    </svg>
   </div>
 
@@ -142,7 +142,7 @@ export default function DiagramEditor({value,onChange,captionLabel='Bilduntersch
    </div>
   </div>
 
-  {selectedObject&&<div className="space-y-2 rounded-xl border bg-muted/30 px-3 py-3">
+  {selectedObject&&<div className="space-y-2 rounded-lg border border-border bg-background/60 px-3.5 py-3">
    <div className="grid grid-cols-2 gap-2">
     <div><Label htmlFor="diagram-label" className="mb-1">Beschriftung</Label><Input id="diagram-label" value={selectedObject.label} maxLength={20} onChange={e=>change(updateObject(diagram,selected,{label:e.target.value}))}/></div>
     <div><Label htmlFor="diagram-kind" className="mb-1">Art</Label><NativeSelect id="diagram-kind" value={selectedObject.kind} onChange={e=>change(updateObject(diagram,selected,{kind:e.target.value}))}>

@@ -4,6 +4,7 @@ import {notify} from '../lib/toast.js';
 import {loadImages} from '../lib/avatar.js';
 import {Button} from '@/components/ui/button';
 import {Card} from '@/components/ui/card';
+import EmptyPitch from './EmptyPitch.jsx';
 import {Badge} from '@/components/ui/badge';
 import {Input} from '@/components/ui/input';
 import {Label} from '@/components/ui/label';
@@ -37,15 +38,15 @@ function ResponseButtons({event,onRespond,busy,compact=false}){
  const disabled=busy||!!event.cancelledAt;
  const deadline=Date.parse(event.responseDeadline||event.startsAt);
  const closed=!disabled&&Date.now()>=deadline;
- return <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Deine Rückmeldung">
+ return <div className="inline-flex flex-wrap items-center gap-0.5 rounded-lg border border-border bg-background/60 p-1" role="group" aria-label="Deine Rückmeldung">
   {RESPONSES.map(([status,label,Icon])=>{
    const active=event.myResponse?.status===status;
-   return <button key={status} type="button" disabled={disabled||closed} aria-pressed={active} onClick={()=>onRespond(event,status)} className={cn('inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50',active?'border-primary bg-primary text-primary-foreground':status==='declined'?'border-border bg-card text-muted-foreground hover:border-destructive/40 hover:text-destructive':'border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground')}>
+   return <button key={status} type="button" disabled={disabled||closed} aria-pressed={active} onClick={()=>onRespond(event,status)} className={cn('inline-flex min-h-9 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50',active?(status==='declined'?'bg-destructive text-destructive-foreground':'bg-primary text-primary-foreground'):status==='declined'?'text-muted-foreground hover:bg-destructive/10 hover:text-destructive':'text-muted-foreground hover:bg-card hover:text-foreground')}>
     <Icon className="size-3.5"/>{label}
-    {!compact&&event.summary[status]?<span className={cn('ml-0.5 tabular-nums',active?'text-primary-foreground/75':'text-muted-foreground/80')}>{event.summary[status]}</span>:null}
+    {!compact&&event.summary[status]?<span className={cn('ml-0.5 tabular-nums',active?'text-white/75':'text-muted-foreground/75')}>{event.summary[status]}</span>:null}
    </button>;
   })}
-  {closed&&<span className="text-xs text-muted-foreground">Rückmeldung geschlossen</span>}
+  {closed&&<span className="px-1 text-xs text-muted-foreground">Rückmeldung geschlossen</span>}
  </div>;
 }
 
@@ -149,13 +150,13 @@ function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onClose}){
  return <Dialog open onOpenChange={open=>{if(!open&&!busy)onClose()}}>
   <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-xl">
    <DialogHeader>
-    <div className="flex flex-wrap items-center gap-2 pr-8">
+    <div className="flex flex-wrap items-center gap-1.5 pr-8">
      <Badge variant="secondary">{EVENT_KIND_LABELS[event.kind]}</Badge>
      {teamImage&&<img src={teamImage} alt="" width="20" height="20" className="size-5 shrink-0 rounded object-cover"/>}
      <Badge variant="outline"><Users className="size-3"/>{event.teamName}</Badge>
      {event.cancelledAt&&<Badge variant="destructive">Abgesagt</Badge>}
     </div>
-    <DialogTitle className="text-xl">{event.title}</DialogTitle>
+    <DialogTitle className="text-[1.85rem] leading-[1.05]">{event.title}</DialogTitle>
     <DialogDescription asChild>
      <div className="space-y-1.5 text-sm text-muted-foreground">
       <p className="flex items-center gap-2 text-foreground"><CalendarDays className="size-4 text-primary"/>{dateFmt.format(new Date(event.startsAt))} · {timeRange(event)}</p>
@@ -165,27 +166,27 @@ function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onClose}){
     </DialogDescription>
    </DialogHeader>
 
-   {event.notes&&<p className="whitespace-pre-line rounded-xl bg-secondary/50 px-4 py-3 text-sm leading-relaxed">{event.notes}</p>}
+   {event.notes&&<p className="whitespace-pre-line rounded-lg border border-border bg-background/45 px-4 py-3 text-sm leading-relaxed">{event.notes}</p>}
 
-   {event.myTrainingPlan&&<div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/20 bg-primary/[0.04] px-4 py-3">
+   {event.myTrainingPlan&&<div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/20 border-l-[3px] border-l-primary bg-primary/[0.04] px-4 py-3">
     <span className="min-w-0 text-sm"><span className="block text-xs font-medium text-muted-foreground">Deine Einheit</span><span className="block truncate font-semibold">{event.myTrainingPlan.title}</span></span>
     <Button variant="outline" className="min-h-11 shrink-0" onClick={()=>onOpenPlan(event.myTrainingPlan.id)}><ClipboardList/>Plan öffnen</Button>
    </div>}
 
-   {!event.cancelledAt&&(event.myTeamRole==='player'?<div className="space-y-2 rounded-xl border px-4 py-4">
+   {!event.cancelledAt&&(event.myTeamRole==='player'?<div className="space-y-2.5 rounded-lg border border-border bg-background/35 px-4 py-4">
     <p className="text-sm font-medium">Deine Rückmeldung</p>
     <ResponseButtons event={event} busy={!!busy} onRespond={(_,status)=>respond(status)}/>
     <Label htmlFor="event-response-note" className="sr-only">Hinweis zur Rückmeldung</Label>
     <Input id="event-response-note" maxLength={500} value={note} onChange={e=>setNote(e.target.value)} placeholder="Optionaler Hinweis, zum Beispiel spätere Ankunft"/>
     <p className="text-xs text-muted-foreground">{Date.now()>=deadline?'Die Rückmeldefrist ist abgelaufen.':event.responseDeadline?`Rückmeldung bis ${dateFmt.format(new Date(event.responseDeadline))} um ${timeFmt.format(new Date(event.responseDeadline))} Uhr.`:'Rückmeldung bis zum Beginn möglich.'} Der Hinweis wird mit deiner Rückmeldung gespeichert.</p>
-   </div>:(event.myTeamRole==='coach'?<p className="rounded-xl border border-border bg-secondary/50 px-4 py-3 text-sm leading-relaxed text-muted-foreground">Du betreust {event.teamName}. Die Rückmeldungen der Spieler siehst du unten.</p>:<p className="rounded-xl border border-border bg-secondary/50 px-4 py-3 text-sm leading-relaxed text-muted-foreground">Du gehörst nicht zur Mannschaft {event.teamName}. Nur Teilnehmende können zu- oder absagen; die Antworten siehst du unten.</p>))}
+   </div>:(event.myTeamRole==='coach'?<p className="rounded-lg border border-border bg-background/45 px-4 py-3 text-sm leading-relaxed text-muted-foreground">Du betreust {event.teamName}. Die Rückmeldungen der Spieler siehst du unten.</p>:<p className="rounded-lg border border-border bg-background/45 px-4 py-3 text-sm leading-relaxed text-muted-foreground">Du gehörst nicht zur Mannschaft {event.teamName}. Nur Teilnehmende können zu- oder absagen; die Antworten siehst du unten.</p>))}
 
    <div>
     <div className="flex items-center justify-between gap-2">
      <h3 className="text-sm font-semibold">Anwesenheit</h3>
      <p className="text-xs text-muted-foreground">{event.summary.accepted} zu · {event.summary.maybe} vielleicht · {event.summary.declined} ab · {event.summary.open} offen</p>
     </div>
-    <div className="mt-2 divide-y rounded-xl border">
+    <div className="mt-2 divide-y divide-border overflow-hidden rounded-lg border border-border">
      {people.map(person=><div key={person.userId} className="flex items-center justify-between gap-3 px-3 py-2.5">
       <span className="flex min-w-0 items-center gap-2">
        {person.image&&<img src={person.image} alt="" width="24" height="24" className="size-6 shrink-0 rounded-full object-cover"/>}
@@ -240,27 +241,26 @@ export default function Events({workspaceId,onOpenPlan}){
  function openEdit(event){setSelectedId(null);setEditing(event);setFormOpen(true)}
 
  return <section className="space-y-5">
-  <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-   <div>
-    <p className="mb-1.5 text-xs font-semibold text-primary">Mannschaft</p>
-    <h2 className="font-display text-3xl font-semibold leading-none sm:text-[2.1rem]">Termine und Anwesenheit</h2>
-    <p className="mt-2 text-sm text-muted-foreground">Trainings, Spiele und Treffen. Alle sagen direkt in der App zu oder ab.</p>
+  <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+   <div className="min-w-0">
+    <h2 className="font-display text-[2.15rem] font-semibold leading-[0.95] tracking-[0.005em] sm:text-[2.55rem]">Termine und Anwesenheit</h2>
+    <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">Trainings, Spiele und Treffen. Alle sagen direkt in der App zu oder ab.</p>
    </div>
-   {canManage&&<Button size="lg" className="min-h-11" disabled={!teams.length} onClick={openCreate}><CalendarPlus/>Termin anlegen</Button>}
+   {canManage&&<Button size="lg" className="min-h-11 sm:shrink-0" disabled={!teams.length} onClick={openCreate}><CalendarPlus/>Termin anlegen</Button>}
   </div>
 
   <div className="flex flex-wrap items-center justify-between gap-3">
    <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-none">
     <Label htmlFor="event-filter" className="sr-only">Mannschaft filtern</Label>
-    <NativeSelect id="event-filter" className="min-w-0 sm:min-w-52" value={filter} onChange={e=>setFilter(e.target.value)}>
+    <NativeSelect id="event-filter" className="min-w-0 bg-card sm:min-w-56" value={filter} onChange={e=>setFilter(e.target.value)}>
      <option value="all">Alle Mannschaften</option>
      {visibleTeams.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}
     </NativeSelect>
    </div>
-   <Badge variant="secondary" className="w-fit">{upcoming.length} anstehend</Badge>
+   <Badge variant="secondary" className="w-fit tabular-nums">{upcoming.length} anstehend</Badge>
   </div>
 
-  <p role="status" className="flex min-h-5 items-center gap-2 text-sm text-muted-foreground">{loading&&<LoaderCircle className="size-4 animate-spin"/>}{loading?'Termine werden geladen …':''}</p>
+  {loading&&<p role="status" className="flex min-h-5 items-center gap-2 text-sm text-muted-foreground"><LoaderCircle className="size-4 animate-spin"/>Termine werden geladen …</p>}
 
   {!loading&&canManage&&!teams.length&&<Card className="border-dashed px-6 py-8 text-center">
    <Users className="mx-auto size-8 text-primary"/>
@@ -275,17 +275,20 @@ export default function Events({workspaceId,onOpenPlan}){
   </Card>}
 
   <div className="space-y-3">
-   {upcoming.map(event=><Card key={event.id} className={cn('gap-0 py-0 transition-colors hover:border-primary/35',event.cancelledAt&&'opacity-70')}>
+   {upcoming.map(event=><Card key={event.id} className={cn('gap-0 overflow-hidden py-0 transition-colors hover:border-primary/40',event.cancelledAt&&'opacity-70')}>
     <div className="px-4 py-4 sm:px-5">
-     <div className="flex items-start gap-3.5">
-      <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-sidebar text-white">
-       <span className="text-center leading-none"><span className="block font-display text-xl font-semibold tabular-nums text-white">{dayFmt.format(new Date(event.startsAt))}</span><span className="mt-0.5 block text-[10px] font-semibold text-brand-lime">{monthFmt.format(new Date(event.startsAt))}</span></span>
+     <div className="flex items-start gap-4">
+      <span className="grid size-[3.35rem] shrink-0 place-items-center rounded-lg bg-sidebar text-white">
+       <span className="text-center leading-none"><span className="block font-display text-[1.55rem] font-semibold tabular-nums text-white">{dayFmt.format(new Date(event.startsAt))}</span><span className="mt-0.5 block text-[10px] font-semibold text-brand-lime">{monthFmt.format(new Date(event.startsAt))}</span></span>
       </span>
       <div className="min-w-0 flex-1">
-       <button type="button" onClick={()=>setSelectedId(event.id)} className="block w-full rounded-lg text-left focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-        <h3 className="truncate font-display text-xl font-semibold leading-tight">{event.title}</h3>
-        <p className="mt-0.5 text-xs text-muted-foreground">{weekdayFmt.format(new Date(event.startsAt))} · {timeRange(event)}{event.location?` · ${event.location}`:''}</p>
-       </button>
+       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+        <button type="button" onClick={()=>setSelectedId(event.id)} className="min-w-0 rounded-md text-left focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+         <h3 className="truncate font-display text-[1.4rem] font-semibold leading-tight">{event.title}</h3>
+         <p className="mt-0.5 text-xs text-muted-foreground">{weekdayFmt.format(new Date(event.startsAt))} · {timeRange(event)}{event.location?` · ${event.location}`:''}</p>
+        </button>
+        <span className="shrink-0 pt-1 text-xs tabular-nums text-muted-foreground">{event.summary.accepted} zu · {event.summary.open} offen</span>
+       </div>
        <div className="mt-2 flex flex-wrap items-center gap-1.5">
         <Badge variant="outline"><Users className="size-3"/>{event.teamName}</Badge>
         <Badge variant="secondary">{EVENT_KIND_LABELS[event.kind]}</Badge>
@@ -293,24 +296,23 @@ export default function Events({workspaceId,onOpenPlan}){
        </div>
       </div>
      </div>
-     <div className="mt-3 flex flex-wrap items-center gap-2">
+     <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-border pt-3">
       {event.cancelledAt?<p className="text-xs text-muted-foreground">Dieser Termin wurde abgesagt.</p>:event.myTeamRole==='player'?<ResponseButtons event={event} onRespond={respond}/>:event.myTeamRole==='coach'?<p className="text-xs text-muted-foreground">Du betreust diese Mannschaft und siehst alle Antworten.</p>:<p className="text-xs text-muted-foreground">Nur Teilnehmende der Mannschaft können zu- oder absagen.</p>}
-      <span className="ml-auto text-xs text-muted-foreground">{event.summary.accepted} zu · {event.summary.open} offen</span>
      </div>
     </div>
    </Card>)}
 
-   {!loading&&!upcoming.length&&<Card className="items-center border-dashed px-6 py-10 text-center">
-    <img src="/images/empty-plan.svg" alt="" aria-hidden="true" width="128" height="128" decoding="async" className="h-28 w-28 rounded-2xl object-cover"/>
-    <p className="mt-3 text-sm font-medium">Kein anstehender Termin.</p>
+   {!loading&&!upcoming.length&&<Card className="items-center border-dashed border-input bg-card/60 px-6 py-10 text-center">
+    <EmptyPitch className="max-w-[11rem]"/>
+    <p className="mt-4 text-sm font-medium">Kein anstehender Termin.</p>
     <p className="mt-1 text-xs text-muted-foreground">{canManage?'Lege den nächsten Termin an – die Mannschaft sieht ihn sofort.':'Dein Trainer trägt hier die nächsten Termine ein.'}</p>
    </Card>}
   </div>
 
-  {past.length>0&&<details className="rounded-xl border bg-card px-4 py-3">
+  {past.length>0&&<details className="rounded-xl border border-border bg-card px-4 py-3">
    <summary className="cursor-pointer text-sm font-medium">Vergangene Termine ({past.length})</summary>
    <div className="mt-3 space-y-2">
-    {past.slice(0,20).map(event=><button key={event.id} type="button" onClick={()=>setSelectedId(event.id)} className="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-sm hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+    {past.slice(0,20).map(event=><button key={event.id} type="button" onClick={()=>setSelectedId(event.id)} className="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-background/40 px-3 py-2 text-left text-sm transition-colors hover:border-primary/30 hover:bg-secondary/60 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
      <span className="min-w-0 truncate">{event.title} <span className="text-muted-foreground">· {event.teamName}</span></span>
      <span className="text-xs text-muted-foreground">{dateFmt.format(new Date(event.startsAt))}</span>
     </button>)}

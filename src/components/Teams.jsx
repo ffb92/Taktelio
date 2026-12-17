@@ -45,10 +45,10 @@ export default function Teams({workspaceId,teams,club,role,onReload}){
   <p className="text-xs leading-relaxed text-muted-foreground">Spieler sehen nur Termine ihrer Mannschaft. Spieler-Zugänge lädst du weiter unten per E-Mail ein.{admin?' Trainer verwalten nur die Mannschaften, denen sie hier zugeordnet sind.':''}</p>
 
   <div className="space-y-2">
-   {teams.map(team=>{const canEdit=admin||team.myRole==='coach';return <div key={team.id} className="overflow-hidden rounded-xl border border-border">
+   {teams.map(team=>{const canEdit=admin||team.myRole==='coach';return <div key={team.id} className="overflow-hidden rounded-xl border border-border bg-card">
     <div className="flex flex-wrap items-center gap-2 px-3 py-2.5">
      {canEdit
-      ? <ImageUpload scope="team" id={team.id} workspaceId={workspaceId} label={'Bild für '+team.name} className="size-8" disabled={!!busy} fallback={<Users className="size-4"/>}/>
+      ? <ImageUpload compact scope="team" id={team.id} workspaceId={workspaceId} label={'Bild für '+team.name} className="size-9" disabled={!!busy} fallback={<Users className="size-4"/>}/>
       : <span className="grid size-8 shrink-0 place-items-center overflow-hidden rounded-lg bg-secondary text-primary"><Users className="size-4"/></span>}
      <div className="min-w-0 flex-1">
       {renaming?.id===team.id?<form className="flex gap-2" onSubmit={e=>{e.preventDefault();run('rename-'+team.id,async()=>{await apiFetch('/api/teams',{workspaceId,body:{action:'rename',id:team.id,name:renaming.name}});setRenaming(null)},'Mannschaft umbenannt.')}}>
@@ -63,9 +63,9 @@ export default function Teams({workspaceId,teams,club,role,onReload}){
      {admin&&<Button type="button" variant="ghost" size="xs" className="text-destructive hover:text-destructive" disabled={!!busy} onClick={()=>{if(confirm(`Mannschaft „${team.name}“ mit allen Terminen löschen?`))run('delete-'+team.id,()=>apiFetch('/api/teams',{workspaceId,body:{action:'delete',id:team.id}}),'Mannschaft gelöscht.')}} aria-label={'Mannschaft '+team.name+' löschen'}><Trash2/></Button>}
     </div>
 
-    {openId===team.id&&<div className="border-t border-border px-3 py-3">
+    {openId===team.id&&<div className="border-t border-border bg-background/35 px-3 py-3">
      {busy==='roster'&&!rosters[team.id]&&<p role="status" className="flex items-center gap-2 text-xs text-muted-foreground"><LoaderCircle className="size-3.5 animate-spin"/>Mitglieder werden geladen …</p>}
-     <div className="divide-y">
+     <div className="divide-y divide-border">
       {(rosters[team.id]||[]).map(member=><div key={member.userId} className="flex items-center justify-between gap-3 py-2">
        <span className="min-w-0"><span className="block truncate text-sm">{member.name}</span>{member.email&&<span className="block truncate text-xs text-muted-foreground">{member.email}</span>}</span>
        <div className="flex shrink-0 items-center gap-1.5">

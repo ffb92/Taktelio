@@ -10,7 +10,7 @@ function InvertedBrand(){
   <img src="/images/brand-icon.webp" alt="" width="44" height="44" decoding="async" className="size-11"/>
   <span className="flex flex-col">
    <img src="/images/brand-wordmark.webp" alt="Taktelio" width="113" height="24" decoding="async" className="h-6 w-auto brightness-0 invert"/>
-   <span className="text-xs text-white/55">Raum für dein Team.</span>
+   <span className="text-xs text-white/60">Raum für dein Team.</span>
   </span>
  </div>;
 }
@@ -25,25 +25,30 @@ export default function Auth({onLogin,initialMessage='',invite}){
  async function recover(){if(!email.includes('@'))return setMessage('Bitte zuerst deine E-Mail-Adresse eingeben.');setBusy(true);try{await apiFetch('/api/auth/recover',{body:{email}});setMessage('Falls ein Konto existiert, erhältst du eine E-Mail zum Zurücksetzen.')}catch(error){setMessage(error.message)}finally{setBusy(false)}}
  async function resend(){if(!email.includes('@'))return setMessage('Bitte zuerst deine E-Mail-Adresse eingeben.');setBusy(true);setMessage('');try{const d=await apiFetch('/api/auth/resend',{body:{email:email.trim()}});setMessage(d.message||'Bestätigungsmail erneut versendet.')}catch(error){setMessage(error.message)}finally{setBusy(false)}}
 
- return <div className="min-h-dvh bg-background lg:grid lg:grid-cols-[1.05fr_1fr]">
-  <aside className="relative hidden overflow-hidden bg-sidebar px-12 py-10 text-white lg:flex lg:flex-col">
-   <img src="/images/auth-hero-photo.webp" alt="" aria-hidden="true" decoding="async" className="absolute inset-0 size-full object-cover object-[62%_42%]"/>
-   <div className="absolute inset-0 bg-gradient-to-t from-[#071d12]/95 via-[#0a2617]/70 to-[#0a2617]/25" aria-hidden="true"/>
+ return <div className="min-h-dvh bg-background lg:grid lg:grid-cols-[1.08fr_0.92fr]">
+  <aside className="relative hidden overflow-hidden bg-brand-deep px-12 py-10 text-white lg:flex lg:flex-col">
+   <img src="/images/auth-hero-photo.webp" alt="" aria-hidden="true" decoding="async" className="absolute inset-0 size-full object-cover object-[58%_48%]"/>
+   <div className="absolute inset-0 bg-gradient-to-r from-[#041a10]/95 via-[#062116]/72 to-[#062116]/25" aria-hidden="true"/>
+   <div className="absolute inset-0 bg-gradient-to-t from-[#041a10]/88 via-transparent to-[#041a10]/45" aria-hidden="true"/>
    <div className="relative z-10"><InvertedBrand/></div>
-   <div className="relative z-10 my-auto max-w-lg py-10">
-    <p className="text-sm font-semibold text-brand-lime">Für Fußballtrainer</p>
-    <h1 className="mt-3 font-display text-6xl font-semibold leading-[0.95] text-white xl:text-7xl">Mehr Zeit<br/>auf dem Platz.</h1>
-    <p className="mt-5 max-w-md text-base leading-relaxed text-white/70">Dein Training, deine Übungen und dein Team – an einem Ort.</p>
+
+   <div className="relative z-10 my-auto max-w-xl py-10">
+    <p className="flex items-center gap-2.5 text-sm font-semibold text-brand-lime">
+     <span className="h-px w-7 bg-brand-lime/80" aria-hidden="true"/>Für Fußballtrainer
+    </p>
+    <h1 className="mt-4 font-display text-[4.2rem] font-bold leading-[0.88] tracking-[0.005em] text-white xl:text-[5.1rem]">Mehr Zeit<br/>auf dem Platz.</h1>
+    <p className="mt-6 max-w-sm text-base leading-relaxed text-white/75">Dein Training, deine Übungen und dein Team – an einem Ort.</p>
    </div>
-   <ul className="relative z-10 max-w-lg border-t border-white/15 text-sm text-white/85">
-    <li className="flex items-center gap-3 border-b border-white/15 py-3.5"><Sparkles className="size-4 shrink-0 text-brand-lime"/>Trainingsentwürfe, die zu deiner Gruppe passen.</li>
-    <li className="flex items-center gap-3 border-b border-white/15 py-3.5"><ClipboardCheck className="size-4 shrink-0 text-brand-lime"/>Übungen am Platz griffbereit – auch auf dem Handy.</li>
-    <li className="flex items-center gap-3 py-3.5"><ShieldCheck className="size-4 shrink-0 text-brand-lime"/>Gemeinsam im Verein, getrennt nach Rolle.</li>
+
+   <ul className="relative z-10 grid max-w-md gap-2.5 text-sm text-white/85">
+    <li className="flex items-center gap-3"><span className="grid size-7 shrink-0 place-items-center rounded-md bg-white/10 text-brand-lime ring-1 ring-white/15"><Sparkles className="size-3.5"/></span>Trainingsentwürfe, die zu deiner Gruppe passen.</li>
+    <li className="flex items-center gap-3"><span className="grid size-7 shrink-0 place-items-center rounded-md bg-white/10 text-brand-lime ring-1 ring-white/15"><ClipboardCheck className="size-3.5"/></span>Übungen am Platz griffbereit – auch auf dem Handy.</li>
+    <li className="flex items-center gap-3"><span className="grid size-7 shrink-0 place-items-center rounded-md bg-white/10 text-brand-lime ring-1 ring-white/15"><ShieldCheck className="size-3.5"/></span>Gemeinsam im Verein, getrennt nach Rolle.</li>
    </ul>
   </aside>
 
   <div className="flex min-h-dvh flex-col">
-   <header className="flex items-center justify-between border-b border-border/60 px-5 py-3.5 lg:hidden">
+   <header className="flex items-center justify-between border-b border-border/70 px-5 py-3.5 lg:hidden">
     <div className="flex items-center gap-3">
      <img src="/images/brand-icon.webp" alt="" width="40" height="40" decoding="async" className="size-10"/>
      <span className="flex flex-col">
@@ -54,13 +59,13 @@ export default function Auth({onLogin,initialMessage='',invite}){
    </header>
 
    <main className="flex flex-1 items-center justify-center px-4 py-8 sm:px-8">
-    <div className="w-full max-w-[25rem] space-y-6">
-     <div>
-      <h2 className="font-display text-4xl font-semibold leading-none lg:hidden">Mehr Zeit auf dem Platz.</h2>
-      <p className="mt-2 text-sm leading-relaxed text-muted-foreground lg:hidden">Dein Training, deine Übungen und dein Team – an einem Ort.</p>
+    <div className="w-full max-w-[24rem] space-y-6">
+     <div className="lg:hidden">
+      <h2 className="font-display text-4xl font-bold leading-none">Mehr Zeit auf dem Platz.</h2>
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Dein Training, deine Übungen und dein Team – an einem Ort.</p>
      </div>
 
-     {invite&&<div className="rounded-xl border border-primary/20 bg-card p-4">
+     {invite&&<div className="rounded-lg border border-primary/20 border-l-[3px] border-l-primary bg-primary/[0.035] p-4">
       <p className="text-xs font-semibold text-primary">Einladung</p>
       <h3 className="mt-1 text-base font-semibold">{invitation?'Einladung zu '+invitation.club:'Einladung zu einem Verein'}</h3>
       {checking?<p role="status" className="mt-2 flex items-center gap-2 text-sm text-muted-foreground"><LoaderCircle className="size-4 animate-spin"/>Einladung wird geprüft …</p>:invitation?<><p className="mt-2 text-sm leading-relaxed text-muted-foreground"><strong className="text-foreground">{invitation.inviter}</strong> hat dich in den Verein <strong className="text-foreground">{invitation.club}</strong> eingeladen.</p><p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">Du trittst als {invitation.role==='player'?'Spieler':'Trainer'}{invitation.team?` der Mannschaft ${invitation.team}`:''} bei. Melde dich mit der eingeladenen E-Mail-Adresse an oder erstelle damit ein Konto. Anschließend kannst du den Beitritt bestätigen.</p></>:<p role="status" className="mt-2 text-sm text-destructive">{inviteError}</p>}
@@ -68,8 +73,8 @@ export default function Auth({onLogin,initialMessage='',invite}){
 
      <div className="space-y-6">
       <div>
-       <h2 className="font-display text-4xl font-semibold leading-none">{signup?'Dein Konto erstellen':'Willkommen zurück'}</h2>
-       <p className="mt-2 text-sm text-muted-foreground">{signup?'Starte mit deiner E-Mail-Adresse.':'Melde dich mit deinem Taktelio-Konto an.'}</p>
+       <h2 className="font-display text-[2.75rem] font-bold leading-[0.92]">{signup?'Dein Konto erstellen':'Willkommen zurück'}</h2>
+       <p className="mt-2.5 text-sm text-muted-foreground">{signup?'Starte mit deiner E-Mail-Adresse.':'Melde dich mit deinem Taktelio-Konto an.'}</p>
       </div>
 
       <form className="space-y-4" onSubmit={submit}>
@@ -77,14 +82,14 @@ export default function Auth({onLogin,initialMessage='',invite}){
         <Label htmlFor="login-email">E-Mail</Label>
         <div className="relative">
          <Mail className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"/>
-         <Input id="login-email" type="email" autoComplete="email" className="h-11 pl-10" value={email} onChange={e=>setEmail(e.target.value)} maxLength={254} required/>
+         <Input id="login-email" type="email" autoComplete="email" className="h-12 bg-white pl-10" value={email} onChange={e=>setEmail(e.target.value)} maxLength={254} required/>
         </div>
        </div>
        <div className="space-y-1.5">
         <Label htmlFor="login-password">Passwort</Label>
         <div className="relative">
          <LockKeyhole className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"/>
-         <Input id="login-password" type="password" autoComplete={signup?'new-password':'current-password'} className="h-11 pl-10" minLength={8} maxLength={200} value={password} onChange={e=>setPassword(e.target.value)} required/>
+         <Input id="login-password" type="password" autoComplete={signup?'new-password':'current-password'} className="h-12 bg-white pl-10" minLength={8} maxLength={200} value={password} onChange={e=>setPassword(e.target.value)} required/>
         </div>
        </div>
        <Button type="submit" size="lg" className="min-h-12 w-full" disabled={busy}>
@@ -93,17 +98,17 @@ export default function Auth({onLogin,initialMessage='',invite}){
        </Button>
       </form>
 
-      {message&&<p role="status" className="rounded-lg border border-primary/20 border-l-2 bg-primary/[0.04] px-3.5 py-2.5 text-sm leading-relaxed text-foreground">{message}</p>}
+      {message&&<p role="status" className="rounded-lg border border-primary/20 border-l-2 border-l-primary bg-primary/[0.04] px-3.5 py-2.5 text-sm leading-relaxed text-foreground">{message}</p>}
 
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
        <Button type="button" variant="outline" disabled={busy} onClick={()=>{setSignup(!signup);setMessage('')}}>
         {signup?<LogIn/>:<UserPlus/>}{signup?'Ich habe bereits ein Konto':'Konto erstellen'}
        </Button>
-       <Button type="button" variant="ghost" disabled={busy} onClick={recover}>Passwort vergessen</Button>
+       <Button type="button" variant="ghost" disabled={busy} onClick={recover} className="px-3">Passwort vergessen</Button>
       </div>
      </div>
 
-     {(signup||awaitingConfirmation)&&<div className="rounded-xl border border-dashed border-border bg-card/50 px-4 py-3 text-center">
+     {(signup||awaitingConfirmation)&&<div className="rounded-lg border border-dashed border-input bg-card/70 px-4 py-3 text-center">
       <p className="text-xs leading-relaxed text-muted-foreground">Keine Bestätigungsmail erhalten? Prüfe den Spam-Ordner und die Schreibweise deiner Adresse.</p>
       <Button type="button" variant="ghost" size="sm" className="mt-2 min-h-11" disabled={busy} onClick={resend}>
        {busy?<LoaderCircle className="animate-spin"/>:<Send/>}Bestätigungsmail erneut senden

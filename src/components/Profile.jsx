@@ -42,21 +42,20 @@ export default function Profile({user,workspaceId,workspaces,onSwitch,onUserUpda
  }
 
  return <section className="space-y-5">
-  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-   <div className="flex items-center gap-4">
-    <ImageUpload scope="user" id={user.id} shape="circle" className="size-14" fallback={<span className="text-lg font-bold">{initials}</span>} disabled={busy}/>
-    <div className="min-w-0">
-     <p className="text-xs font-semibold text-primary">Konto</p>
-     <h2 className="font-display text-3xl font-semibold leading-none">{displayName}</h2>
-     <p className="truncate text-sm text-muted-foreground">{user.email}</p>
+  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+   <div className="min-w-0">
+    <div className="flex flex-wrap items-center gap-2.5">
+     <h2 className="font-display text-[2.15rem] font-semibold leading-[0.95]">{displayName}</h2>
+     {role&&<Badge variant="secondary" className="w-fit"><ShieldCheck className="size-3.5"/>{roles[role]||role}</Badge>}
     </div>
+    <p className="mt-0.5 truncate text-sm text-muted-foreground">{user.email}</p>
    </div>
-   {role&&<Badge variant="secondary" className="w-fit"><ShieldCheck className="size-3.5"/>{roles[role]||role}</Badge>}
+   <ImageUpload scope="user" id={user.id} shape="circle" className="size-14" fallback={<span className="text-lg font-bold">{initials}</span>} disabled={busy}/>
   </div>
 
   <div className="grid gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] xl:items-start">
-   <Card className="gap-0 py-0">
-    <div className="border-b border-border px-5 py-3.5">
+   <Card className="gap-0 overflow-hidden py-0">
+    <div className="border-b border-border bg-background/35 px-5 py-3.5">
      <h3 className="flex items-center gap-2 text-sm font-semibold"><UserRound className="size-4 text-primary"/>Persönliche Angaben</h3>
     </div>
     <form onSubmit={e=>{e.preventDefault();run(async()=>{const d=await apiFetch('/api/auth/profile',{body:{profile,visibility}});setProfile(d.user.profile);setVisibility(d.user.visibility);onUserUpdate(d.user);notify.success('Profil gespeichert.')})}}>
@@ -74,33 +73,33 @@ export default function Profile({user,workspaceId,workspaces,onSwitch,onUserUpda
    </Card>
 
    <div className="space-y-5">
-    <Card className="gap-0 py-0">
-     <div className="border-b border-border px-5 py-3.5"><h3 className="flex items-center gap-2 text-sm font-semibold"><Eye className="size-4 text-primary"/>So sehen dich andere</h3></div>
+    <Card className="gap-0 overflow-hidden py-0">
+     <div className="border-b border-border bg-background/35 px-5 py-3.5"><h3 className="flex items-center gap-2 text-sm font-semibold"><Eye className="size-4 text-primary"/>So sehen dich andere</h3></div>
      <div className="space-y-3 px-5 py-5 text-sm">
-      <div className="rounded-xl bg-secondary/45 px-3.5 py-3"><p className="text-[11px] font-semibold text-muted-foreground">In der Mannschaft</p><p className="mt-1 font-medium">{displayName}</p><p className="text-xs text-muted-foreground">{profile.phone&&visibility.phone==='clubs'?`Telefon ${profile.phone} sichtbar`:'Telefon nicht sichtbar'}</p></div>
-      <div className="rounded-xl bg-secondary/45 px-3.5 py-3"><p className="text-[11px] font-semibold text-muted-foreground">Trainer und Administratoren</p><p className="mt-1 font-medium">{displayName}</p><p className="text-xs text-muted-foreground">{profile.phone?`Telefon ${profile.phone} sichtbar`:'Keine Telefonnummer hinterlegt'}</p></div>
-      <div className="flex items-start justify-between gap-3 rounded-xl bg-secondary/45 px-3.5 py-3">
+      <div className="rounded-lg border border-border bg-background/45 px-3.5 py-3"><p className="text-[11px] font-semibold text-muted-foreground">In der Mannschaft</p><p className="mt-1 font-medium">{displayName}</p><p className="text-xs text-muted-foreground">{profile.phone&&visibility.phone==='clubs'?`Telefon ${profile.phone} sichtbar`:'Telefon nicht sichtbar'}</p></div>
+      <div className="rounded-lg border border-border bg-background/45 px-3.5 py-3"><p className="text-[11px] font-semibold text-muted-foreground">Trainer und Administratoren</p><p className="mt-1 font-medium">{displayName}</p><p className="text-xs text-muted-foreground">{profile.phone?`Telefon ${profile.phone} sichtbar`:'Keine Telefonnummer hinterlegt'}</p></div>
+      <div className="flex items-start justify-between gap-3 rounded-lg border border-border bg-background/45 px-3.5 py-3">
        <span className="min-w-0"><span className="block text-[11px] font-semibold text-muted-foreground">Meine Mannschaften</span><span className="mt-1 block font-medium">{teams.length?teams.map(t=>t.name).join(' · '):'Noch keiner Mannschaft zugeordnet'}</span></span>
       </div>
       <p className="text-xs leading-relaxed text-muted-foreground">Mitspieler sehen nur deinen Namen. Deine E-Mail-Adresse zeigt die App nur Trainern und Administratoren. Die Mannschaftszuordnung pflegt dein Trainer unter „Mannschaft“; das Profilbild bleibt auf diesem Gerät.</p>
      </div>
     </Card>
 
-    <Card className="gap-0 py-0">
-     <div className="border-b border-border px-5 py-3.5"><h3 className="flex items-center gap-2 text-sm font-semibold"><LockKeyhole className="size-4 text-primary"/>Passwort ändern</h3></div>
+    <Card className="gap-0 overflow-hidden py-0">
+     <div className="border-b border-border bg-background/35 px-5 py-3.5"><h3 className="flex items-center gap-2 text-sm font-semibold"><LockKeyhole className="size-4 text-primary"/>Passwort ändern</h3></div>
      <form onSubmit={e=>{e.preventDefault();run(async()=>{await apiFetch('/api/auth/password',{body:{password}});setPassword('');notify.success('Passwort geändert.')})}}>
       <div className="px-5 py-5"><Field label="Neues Passwort" htmlFor="new-password"><Input id="new-password" type="password" autoComplete="new-password" minLength={8} maxLength={200} required value={password} onChange={e=>setPassword(e.target.value)}/></Field></div>
       <div className="border-t px-5 py-4"><Button variant="outline" disabled={busy}>Passwort ändern</Button></div>
      </form>
     </Card>
 
-    {workspaces.length>1&&<Card className="gap-0 py-0">
-     <div className="border-b border-border px-5 py-3.5"><h3 className="flex items-center gap-2 text-sm font-semibold"><Building2 className="size-4 text-primary"/>Vereinswechsel</h3></div>
+    {workspaces.length>1&&<Card className="gap-0 overflow-hidden py-0">
+     <div className="border-b border-border bg-background/35 px-5 py-3.5"><h3 className="flex items-center gap-2 text-sm font-semibold"><Building2 className="size-4 text-primary"/>Vereinswechsel</h3></div>
      <div className="px-5 py-5"><Field label="Verein wechseln" htmlFor="club-switcher"><NativeSelect id="club-switcher" value={workspaceId} disabled={busy||aiBusy} onChange={e=>onSwitch(e.target.value)}>{workspaces.map(w=><option key={w.id} value={w.id}>{w.name}</option>)}</NativeSelect></Field></div>
     </Card>}
 
-    <Card className="gap-0 border-destructive/30 py-0">
-     <div className="border-b border-destructive/20 bg-destructive/[0.04] px-5 py-3.5"><h3 className="flex items-center gap-2 text-sm font-semibold text-destructive"><Trash2 className="size-4"/>Konto löschen</h3></div>
+    <Card className="gap-0 overflow-hidden border-destructive/30 py-0">
+     <div className="border-b border-destructive/20 bg-destructive/[0.05] px-5 py-3.5"><h3 className="flex items-center gap-2 text-sm font-semibold text-destructive"><Trash2 className="size-4"/>Konto löschen</h3></div>
      <div className="space-y-3 px-5 py-5">
       {ownedClubs===null?<>
        <p className="text-xs leading-relaxed text-muted-foreground">Dein Profil, dein Name und deine Telefonnummer werden entfernt und alle Sitzungen beendet. Für Mitspieler erscheinst du danach als „Gelöschtes Mitglied“. Termine und Rückmeldungen bleiben erhalten.</p>

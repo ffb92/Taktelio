@@ -39,15 +39,14 @@ export default function TeamsPage({workspaceId}){
    <div className="flex items-center gap-4">
     <ClubImage workspaceId={workspaceId} fallback={<Users className="size-6"/>}/>
     <div className="min-w-0">
-     <p className="text-xs font-semibold text-primary">Verein</p>
-     <h2 className="font-display text-3xl font-semibold leading-none">Mannschaften</h2>
-     <p className="truncate text-sm text-muted-foreground">{club?.name||''}</p>
+     <h2 className="font-display text-[2.15rem] font-semibold leading-[0.95]">Mannschaften</h2>
+     <p className="mt-0.5 truncate text-sm text-muted-foreground">{club?.name||''}</p>
     </div>
    </div>
   </div>
 
-  <Card className="gap-0 py-0">
-   <div className="border-b border-border px-5 py-3.5"><p className="text-sm text-muted-foreground">Lege Mannschaften an, verwalte Mitglieder und ordne Termine zu.</p></div>
+  <Card className="gap-0 overflow-hidden py-0">
+   <div className="border-b border-border bg-background/35 px-5 py-3.5"><p className="text-sm text-muted-foreground">Lege Mannschaften an, verwalte Mitglieder und ordne Termine zu.</p></div>
    <div className="px-5 py-5"><Teams workspaceId={workspaceId} teams={teams} club={club} role={club?.role} onReload={reloadTeams}/></div>
   </Card>
 

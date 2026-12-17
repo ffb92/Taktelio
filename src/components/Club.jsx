@@ -42,20 +42,20 @@ export default function Club({workspaceId,onRename,user}){
  if(!club)return <Card className="items-center py-16"><p className="flex items-center gap-3 text-sm text-muted-foreground" role="status"><LoaderCircle className="size-4 animate-spin"/>Vereinsdaten werden geladen …</p></Card>;
 
  return <section className="space-y-5">
-  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-   <div className="flex items-center gap-4">
-    {admin
-     ? <ImageUpload scope="workspace" id={club.id} workspaceId={workspaceId} label="Vereinsbild" className="size-14" disabled={busy} fallback={<Building2 className="size-6"/>}/>
-     : <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-secondary text-primary"><Building2 className="size-6"/></span>}
-    <div className="min-w-0">
-     <p className="text-xs font-semibold text-primary">Verein</p>
-     <h2 className="truncate font-display text-3xl font-semibold leading-none">{club.name}</h2>
+  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+   <div className="min-w-0">
+    <div className="flex flex-wrap items-center gap-2.5">
+     <h2 className="truncate font-display text-[2.15rem] font-semibold leading-[0.95]">{club.name}</h2>
+     <Badge variant="secondary" className="w-fit"><ShieldCheck className="size-3.5"/>Deine Rolle: {roles[club.role]||club.role}</Badge>
     </div>
+    <p className="mt-0.5 text-sm text-muted-foreground">Vereinsverwaltung</p>
    </div>
-   <Badge variant="secondary" className="w-fit"><ShieldCheck className="size-3.5"/>Deine Rolle: {roles[club.role]||club.role}</Badge>
+   {admin
+    ? <ImageUpload scope="workspace" id={club.id} workspaceId={workspaceId} label="Vereinsbild" className="size-14" disabled={busy} fallback={<Building2 className="size-6"/>}/>
+    : <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-secondary text-primary"><Building2 className="size-6"/></span>}
   </div>
 
-  <Card className="gap-0 py-0">
+  <Card className="gap-0 overflow-hidden py-0">
    <form onSubmit={e=>{e.preventDefault();run(async()=>{const d=await request('/api/club',{name});onRename(d.club);setClub(old=>old?{...old,name:d.club.name}:old);notify.success('Vereinsdaten gespeichert.')})}}>
     <div className="px-5 py-5"><Field label="Vereinsname" htmlFor="club-name"><Input id="club-name" value={name} onChange={e=>setName(e.target.value)} minLength={2} maxLength={100} disabled={!admin} required/></Field></div>
     {admin&&<div className="border-t px-5 py-4"><Button disabled={busy}>{busy&&<LoaderCircle className="animate-spin"/>}Verein speichern</Button></div>}
@@ -66,7 +66,7 @@ export default function Club({workspaceId,onRename,user}){
     <div className="px-5 py-5">
      <h3 className="flex items-center gap-2 text-sm font-semibold"><Users className="size-4 text-primary"/>Mitglieder</h3>
      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Rollen lassen sich hier ändern. Entfernen löst nur die Vereins- und Mannschaftszugehörigkeit, keine Termine oder Pläne.</p>
-     <div className="mt-3 divide-y rounded-xl border">
+     <div className="mt-3 divide-y divide-border overflow-hidden rounded-lg border border-border">
       {club.members.map(m=>{
        const self=m.user_id===user?.id,ownerRow=m.role==='owner';
        const busyRow=memberBusy===m.user_id;
@@ -99,7 +99,7 @@ export default function Club({workspaceId,onRename,user}){
     return <>
      <Separator/>
      <div className="px-5 py-4">
-      <div role="status" className="rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-sm leading-relaxed">
+      <div role="status" className="rounded-lg border border-amber-500/30 border-l-[3px] border-l-amber-500/70 bg-amber-500/5 px-4 py-3 text-sm leading-relaxed">
        <p className="font-medium">Trainer ohne Mannschaftszuordnung</p>
        <p className="mt-0.5 text-xs text-muted-foreground">{unassigned.map(m=>m.email).join(', ')} {unassigned.length===1?'sieht':'sehen'} keine Termine, bis eine Mannschaft zugeordnet ist. Zuordnen unter „Mannschaft“ beim jeweiligen Team mit der Rolle „Trainer“.</p>
       </div>
@@ -120,8 +120,8 @@ export default function Club({workspaceId,onRename,user}){
    </>}
   </Card>
 
-  {club.role!=='player'&&<Card className="gap-0 py-0">
-   <div className="border-b border-border px-5 py-3.5"><h3 className="flex items-center gap-2 text-sm font-semibold"><Mail className="size-4 text-primary"/>Mitglied einladen</h3></div>
+  {club.role!=='player'&&<Card className="gap-0 overflow-hidden py-0">
+   <div className="border-b border-border bg-background/35 px-5 py-3.5"><h3 className="flex items-center gap-2 text-sm font-semibold"><Mail className="size-4 text-primary"/>Mitglied einladen</h3></div>
    <form className="space-y-3 px-5 py-5" onSubmit={e=>{e.preventDefault();run(async()=>{const role=admin?inviteRole:'player';const teamId=role==='player'?(inviteTeam||teams[0]?.id||''):null;if(role==='player'&&!teamId)return notify.error('Bitte zuerst eine Mannschaft anlegen.');const d=await request('/api/club/invite',{email,role,teamId});setLink(d.url);setEmail('');await reload();notify.success(role==='player'?'Einladung für einen Spieler erstellt. Bitte den Link weitergeben.':'Einladung für einen Trainer erstellt. Bitte den Link weitergeben.')})}}>
     <div className="grid gap-3 sm:grid-cols-2">
      <Field label="Rolle" htmlFor="invite-role">{admin?<NativeSelect id="invite-role" value={inviteRole} onChange={e=>setInviteRole(e.target.value)}><option value="trainer">Trainer</option><option value="player">Spieler</option></NativeSelect>:<Input id="invite-role" readOnly value="Spieler"/>}</Field>
@@ -143,7 +143,7 @@ export default function Club({workspaceId,onRename,user}){
    <div className="px-5 py-5">
     <h3 className="flex items-center gap-2 text-sm font-semibold"><Link2 className="size-4 text-primary"/>Einladungen</h3>
     <div className="mt-3 space-y-2">
-     {club.invitations.map(i=>{const state=i.accepted_at?'Angenommen':i.revoked_at?'Widerrufen':Date.parse(i.expires_at)<Date.now()?'Abgelaufen':'Offen';const teamName=teams.find(t=>t.id===i.team_id)?.name;return <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2.5" key={i.id}><span className="min-w-0 truncate text-sm">{i.email} · {(i.role||'trainer')==='player'?'Spieler':'Trainer'}{teamName?` · ${teamName}`:''} · {state}</span>{state==='Offen'&&<Button variant="outline" size="xs" className="min-h-11" disabled={busy} onClick={()=>run(async()=>{await request('/api/club/revoke',{id:i.id});await reload()})}>Widerrufen</Button>}</div>})}
+     {club.invitations.map(i=>{const state=i.accepted_at?'Angenommen':i.revoked_at?'Widerrufen':Date.parse(i.expires_at)<Date.now()?'Abgelaufen':'Offen';const teamName=teams.find(t=>t.id===i.team_id)?.name;return <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-background/40 px-3 py-2.5" key={i.id}><span className="min-w-0 truncate text-sm">{i.email} · {(i.role||'trainer')==='player'?'Spieler':'Trainer'}{teamName?` · ${teamName}`:''} · {state}</span>{state==='Offen'&&<Button variant="outline" size="xs" className="min-h-11" disabled={busy} onClick={()=>run(async()=>{await request('/api/club/revoke',{id:i.id});await reload()})}>Widerrufen</Button>}</div>})}
      {!club.invitations.length&&<p className="text-xs text-muted-foreground">Noch keine Einladung erstellt.</p>}
     </div>
    </div>

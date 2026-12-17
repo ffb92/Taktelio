@@ -5,13 +5,17 @@ import path from 'node:path';
 // Requires FAL_KEY in the environment or in .env.local. Never commit the key.
 //
 // The login hero photograph (auth-hero-photo.webp) was generated separately with
-// fal-ai/flux/dev, 1024x1408, seed 3392, and this prompt:
-// "Photorealistic wide shot of a youth football team training on a green pitch in
-// the evening, floodlights beginning to glow, a coach in a dark jacket demonstrating
-// a pass, kids in bibs listening, training cones and footballs scattered on the grass,
-// slightly misty air, cinematic and warm, authentic German amateur club, no text,
-// no logos, no watermarks."
-// The result was resized to 1400 px wide and saved as WebP (quality 84).
+// fal-ai/flux/dev, 1400x1925, 32 inference steps, guidance 3.5, seed 1077247025,
+// and this prompt:
+// "Photorealistic wide shot of a youth football team training on a dewy green pitch
+// at dusk, tall floodlights glowing through light mist in the upper right, a coach
+// in a dark tracksuit seen from behind on the left half demonstrating a pass, five
+// kids in orange training bibs listening attentively on the right side, training
+// cones and footballs on the grass, dark soft sky with generous empty space in the
+// upper left third for text, cinematic warm rim light on the players, authentic
+// German amateur football club, shallow depth of field, no text, no logos, no
+// watermarks."
+// The result (1392x1920) was saved directly as WebP (quality 84, method 6, about 70 KB).
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const OUT = path.join(ROOT, 'public/images');

@@ -57,17 +57,17 @@ export default function Onboarding({invite,user,onLogout,onComplete,onDismiss,on
 
  const canContinue=current==='profile'?Boolean(firstName.trim()&&lastName.trim()):current==='club'?name.trim().length>=2:Boolean(details);
 
- return <div className="mx-auto max-w-lg">
+ return <div className="mx-auto max-w-xl">
   <Card className="gap-0 overflow-hidden py-0">
-   <div className="border-b border-border px-6 pb-5 pt-6">
+   <div className="border-b border-border bg-background/35 px-6 pb-5 pt-6">
     <div className="flex items-center justify-between gap-3">
-     <p className="text-xs font-semibold text-primary">Schritt {step+1} von {stepCount}</p>
+     <p className="text-xs font-medium text-primary">Schritt {step+1} von {stepCount}</p>
      <span className="text-muted-foreground">{current==='profile'?<UserRound className="size-4"/>:current==='invite'?<Users className="size-4"/>:<Building2 className="size-4"/>}</span>
     </div>
     <div className="mt-2 flex gap-1.5" aria-hidden="true">
      {steps.map((_,index)=><span key={index} className={index<=step?'h-1 flex-1 rounded-full bg-primary':'h-1 flex-1 rounded-full bg-secondary'}/>)}
     </div>
-    <h1 className="mt-5 font-display text-3xl font-semibold leading-none">
+    <h1 className="mt-5 font-display text-[2.3rem] font-semibold leading-[0.95]">
      {current==='profile'?'Wie heißt du?':current==='invite'?'Du wurdest eingeladen':'Dein Verein'}
     </h1>
     <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -86,7 +86,7 @@ export default function Onboarding({invite,user,onLogout,onComplete,onDismiss,on
     </form>}
 
     {current==='invite'&&<>
-     <div className="rounded-xl border border-border bg-secondary/40 p-4">
+     <div className="rounded-lg border border-border bg-background/45 p-4">
       {checking&&<p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><LoaderCircle className="size-4 animate-spin"/>Einladung wird geprüft …</p>}
       {details&&<>
        <p className="flex items-center gap-2 text-sm"><Users className="size-4 shrink-0 text-primary"/><strong className="font-semibold">{details.inviter}</strong> hat dich in den Verein <strong className="font-semibold">{details.club}</strong> eingeladen.</p>
@@ -118,7 +118,7 @@ export default function Onboarding({invite,user,onLogout,onComplete,onDismiss,on
      </div>
     </form>}
 
-    {message&&<p role="status" className="rounded-lg border border-primary/20 border-l-2 bg-primary/[0.04] px-3.5 py-2.5 text-sm text-foreground">{message}</p>}
+    {message&&<p role="status" className="rounded-lg border border-primary/20 border-l-[3px] border-l-primary bg-primary/[0.04] px-3.5 py-2.5 text-sm text-foreground">{message}</p>}
     <div className="flex items-center justify-between gap-2">
      <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><ShieldCheck className="size-3.5 shrink-0 text-primary"/>Alle Angaben bleiben in deinem Verein.</p>
      {profileSaved&&current!=='profile'&&<span className="flex items-center gap-1 text-xs text-muted-foreground"><Check className="size-3.5 text-primary"/>Profil gespeichert</span>}

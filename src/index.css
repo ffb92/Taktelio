@@ -4,52 +4,51 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --radius: 0.75rem;
+  --radius: 0.625rem;
 
-  /* Kühles Papiergrün statt Creme: ruhiger Grund, auf dem Weiß und
-     Tiefgrün klar getrennt stehen. */
-  --background: #f2f5f0;
-  --foreground: #12241a;
+  /* Chalk paper, pitch ink: kühles, helles Papiergrün als ruhiger Grund. */
+  --background: #f1f3ee;
+  --foreground: #14251b;
 
   --card: #ffffff;
-  --card-foreground: #12241a;
+  --card-foreground: #14251b;
   --popover: #ffffff;
-  --popover-foreground: #12241a;
+  --popover-foreground: #14251b;
 
-  /* Platzgrün als Primärfarbe, Tiefgrün als Ink für Flächen. */
-  --primary: #0c5c24;
+  /* Tiefes Platzgrün für Aktionen und dunkle Flächen. */
+  --primary: #0f3b26;
   --primary-foreground: #ffffff;
 
-  --secondary: #e6eee3;
-  --secondary-foreground: #1b3a26;
+  --secondary: #e4ebe1;
+  --secondary-foreground: #1b3526;
 
-  --muted: #e9efe6;
-  --muted-foreground: #586a5d;
+  --muted: #e9eee6;
+  --muted-foreground: #58685e;
 
-  --accent: #e2f2c5;
-  --accent-foreground: #233f0b;
+  --accent: #e7f4c4;
+  --accent-foreground: #1f3810;
 
-  --destructive: #b8332a;
+  --destructive: #b42318;
   --destructive-foreground: #ffffff;
 
-  --border: #d6e0d3;
-  --input: #ccd8c9;
-  --ring: #0c5c24;
+  --border: #d6ded3;
+  --input: #c7d2c4;
+  --ring: #0f3b26;
 
-  /* Sidebar als dunkle Trainingsbank. */
-  --sidebar: #0d2b1d;
-  --sidebar-foreground: #f3f7f1;
-  --sidebar-primary: #b6f000;
-  --sidebar-primary-foreground: #102310;
-  --sidebar-accent: #173d2b;
+  /* Trainingsbank: dunkles Grün mit Kalk-Limette als Marker. */
+  --sidebar: #0b2a1c;
+  --sidebar-foreground: #eff4ec;
+  --sidebar-primary: #c6f24e;
+  --sidebar-primary-foreground: #0c2416;
+  --sidebar-accent: #143b29;
   --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #1e4433;
-  --sidebar-ring: #b6f000;
+  --sidebar-border: #1b4331;
+  --sidebar-ring: #c6f24e;
 
-  --brand: #0c5c24;
-  --brand-deep: #073d18;
-  --brand-lime: #b6f000;
-  --ink: #0d2b1d;
+  --brand: #0f3b26;
+  --brand-deep: #08261a;
+  --brand-lime: #c6f24e;
+  --ink: #0c2a1c;
 }
 
 @theme inline {
@@ -110,28 +109,36 @@
     @apply bg-background text-foreground antialiased;
     min-height: 100dvh;
     font-family: var(--font-sans);
-    font-feature-settings: "ss01", "cv01";
+    font-feature-settings: "tnum" 0;
   }
 
-  /* Überschriften tragen die schmale, sportliche Display-Schrift.
-     Drei Ebenen reichen: Größe und Gewicht machen die Hierarchie. */
+  /* Überschriften tragen die schmale, sportliche Display-Schrift. */
   h1,
   h2,
   [data-slot="dialog-title"] {
     font-family: var(--font-display);
     font-weight: 600;
-    letter-spacing: 0.005em;
+    letter-spacing: 0.008em;
+  }
+
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: default;
   }
 
   ::selection {
-    background: #cdf37c;
-    color: #0d2b1d;
+    background: var(--brand-lime);
+    color: var(--brand-deep);
   }
 
   [data-slot="native-select"] {
     appearance: none;
     padding-right: 2.25rem;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23586a5d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2358685e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 0.7rem center;
     background-size: 1rem;
@@ -143,8 +150,8 @@
   }
 
   dialog::backdrop {
-    background: rgba(6, 22, 13, 0.58);
-    backdrop-filter: blur(4px);
+    background: rgba(5, 20, 13, 0.62);
+    backdrop-filter: blur(5px);
   }
 }
 
@@ -152,12 +159,15 @@
   padding-bottom: max(env(safe-area-inset-bottom), 0px);
 }
 
-@utility eyebrow {
-  @apply text-xs font-semibold text-primary;
+/* Feine Platzlinien für dunkle Flächen: zurückhaltend, nur als Textur. */
+@utility pitch-lines {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
 }
 
-/* Dunkle Trainingsbank: unterstreicht aktive Punkte mit einem Lime-
-   Marker wie eine Hütchenlinie. */
+/* Dunkle Trainingsbank: aktive Punkte mit einem Lime-Marker. */
 @keyframes marker-in {
   from {
     transform: scaleX(0);
@@ -208,8 +218,7 @@
   }
 }
 
-/* Meldungen unten rechts: kurz hereingleiten und ausgleiten, statt zu
-   erscheinen. Die Dauer passt zu LEAVE_MS in Toaster.jsx. */
+/* Meldungen unten rechts: kurz hereingleiten und ausgleiten. */
 @keyframes toast-in {
   from {
     opacity: 0;

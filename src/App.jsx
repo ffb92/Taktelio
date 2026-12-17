@@ -1,5 +1,5 @@
 import React,{useCallback,useEffect,useState} from 'react';
-import {LoaderCircle,Info,PenTool,LayoutGrid,Users} from 'lucide-react';
+import {LoaderCircle,Info,PenTool,LayoutGrid,Users,Megaphone,Search} from 'lucide-react';
 import {apiFetch,startSession,storage} from './lib/api.js';
 import ResetPassword from './components/ResetPassword.jsx';
 import Auth from './components/Auth.jsx';
@@ -29,7 +29,7 @@ function LoadingScreen(){
 }
 
 function Notice({children}){
-  return <div role="status" className="mb-5 flex items-start gap-3 rounded-lg border border-primary/20 border-l-2 bg-primary/[0.04] px-4 py-3 text-sm leading-relaxed text-foreground">
+  return <div role="status" className="mb-5 flex items-start gap-3 rounded-lg border border-primary/20 border-l-[3px] border-l-primary bg-primary/[0.04] px-4 py-3 text-sm leading-relaxed text-foreground">
     <Info className="mt-0.5 size-4 shrink-0 text-primary"/><span>{children}</span>
   </div>;
 }
@@ -37,20 +37,19 @@ function Notice({children}){
 function ComingSoon({module}){
   if(module==='taktik')return <Card className="overflow-hidden">
     <div className="flex flex-col items-center px-6 py-14 text-center">
-      <span className="grid size-16 place-items-center rounded-2xl bg-secondary text-primary"><PenTool className="size-7"/></span>
-      <p className="mt-5 text-xs font-semibold text-primary">Taktik</p>
-      <h2 className="mt-1.5 font-display text-3xl font-semibold leading-none">Taktik und Aufstellung.</h2>
+      <span className="grid size-14 place-items-center rounded-xl bg-sidebar text-brand-lime ring-1 ring-inset ring-white/10"><PenTool className="size-6"/></span>
+      <h2 className="mt-5 font-display text-[2.4rem] font-semibold leading-[0.95]">Taktik und Aufstellung.</h2>
       <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">Zwei Werkzeuge für den Spieltag entstehen hier. Sie sind noch nicht bestellbar und noch nicht nutzbar.</p>
       <div className="mt-8 grid w-full max-w-lg gap-3 text-left sm:grid-cols-2">
-        <div className="rounded-xl border border-border bg-background/60 px-4 py-4">
+        <div className="rounded-xl border border-border bg-background/55 px-4 py-4">
           <LayoutGrid className="size-5 text-primary"/>
-          <p className="mt-2.5 text-sm font-semibold">Taktikboard</p>
+          <p className="mt-3 text-sm font-semibold">Taktikboard</p>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Spielzüge auf dem Feld zeichnen, Laufwege und Pässe darstellen.</p>
           <Badge variant="outline" className="mt-3">Demnächst verfügbar</Badge>
         </div>
-        <div className="rounded-xl border border-border bg-background/60 px-4 py-4">
+        <div className="rounded-xl border border-border bg-background/55 px-4 py-4">
           <Users className="size-5 text-primary"/>
-          <p className="mt-2.5 text-sm font-semibold">Aufstellung</p>
+          <p className="mt-3 text-sm font-semibold">Aufstellung</p>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Formation wählen und Spieler auf ihre Positionen setzen.</p>
           <Badge variant="outline" className="mt-3">Demnächst verfügbar</Badge>
         </div>
@@ -58,11 +57,15 @@ function ComingSoon({module}){
     </div>
   </Card>;
   const social=module==='social';
+  const Icon=social?Megaphone:Search;
   return <Card className="overflow-hidden">
     <div className="flex flex-col items-center px-6 py-14 text-center">
-      <img src={social?'/images/social-soon.svg':'/images/scouting-soon.svg'} alt="" aria-hidden="true" width="208" height="208" decoding="async" className="h-40 w-40 rounded-2xl object-cover sm:h-48 sm:w-48"/>
-      <p className="mt-5 text-xs font-semibold text-primary">{social?'Social Media':'Scouting'}</p>
-      <h2 className="mt-1.5 font-display text-3xl font-semibold leading-none">{social?'Dein Verein. Mehr Sichtbarkeit.':'Talente im Blick.'}</h2>
+      <div className="pitch-lines relative grid h-36 w-full max-w-xs place-items-center overflow-hidden rounded-xl bg-sidebar text-brand-lime ring-1 ring-inset ring-white/10">
+        <span className="absolute size-28 rounded-full border border-brand-lime/25" aria-hidden="true"/>
+        <span className="absolute h-px w-full bg-brand-lime/15" aria-hidden="true"/>
+        <Icon className="relative size-10"/>
+      </div>
+      <h2 className="mt-6 font-display text-[2.2rem] font-semibold leading-[0.95]">{social?'Dein Verein. Mehr Sichtbarkeit.':'Talente im Blick.'}</h2>
       <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">Hier entsteht dein Bereich für {social?'Social Media':'Scouting'}.</p>
       <Badge variant="outline" className="mt-5">Demnächst verfügbar</Badge>
     </div>

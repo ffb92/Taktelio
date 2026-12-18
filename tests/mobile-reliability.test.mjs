@@ -235,6 +235,8 @@ test('a plan opened from an event appears in the planner',async()=>{
   render(mount({openPlanId:id,onPlanOpened:()=>{opened++}}));
   await screen.findByRole('heading',{name:'Plan A'});
   await waitFor(()=>assert.equal(opened,1));
+  // Die Vorgaben einer geöffneten Einheit erscheinen hinter „Vorgaben ändern“.
+  fireEvent.click(screen.getByRole('button',{name:'Vorgaben ändern'}));
   assert.equal(screen.getByLabelText('Minuten').value,'60');
   // Ohne offene Absicht und ohne gespeicherten Entwurf bleibt der Planer leer.
   cleanup();sessionStorage.clear();localStorage.clear();

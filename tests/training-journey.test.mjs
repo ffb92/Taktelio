@@ -106,6 +106,9 @@ test('P1 journey: generate, adjust, restore, save, reopen and delete keep every 
   await screen.findByRole('heading',{name:'Plan A'});
   fireEvent.click(screen.getByRole('button',{name:'Öffnen',exact:true}));
   await screen.findByRole('button',{name:'Einheit speichern'});
+  // Beim Öffnen einer gespeicherten Einheit bleibt das Vorgabenformular zugeklappt.
+  assert.equal(screen.queryByRole('button',{name:'KI-Training erstellen'}),null);
+  assert.ok(screen.getByRole('button',{name:'Vorgaben ändern'}));
   openSettings();
   await waitFor(()=>assert.equal(screen.getByLabelText('Minuten').value,'60'));
   assert.equal(screen.getByLabelText('Teilnehmende').value,'12');

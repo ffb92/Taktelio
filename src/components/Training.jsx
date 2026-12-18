@@ -76,7 +76,7 @@ export default function Training({workspaceId,userId,openPlanId,onPlanOpened,onB
  // Der letzte Entwurf wird bei jeder Änderung gesichert, damit ein Neuladen ihn nicht verliert.
  useEffect(()=>{saveTrainingSession(userId,workspaceId,{draft:record,pending:pending.current})},[userId,workspaceId,record]);
  const field=(name,value)=>setCriteria(old=>({...old,[name]:value}));
- const load=input=>{const r=normalizeRecord(input);if(!r){notify.error('Diese Einheit ist unvollständig und kann nicht geöffnet werden.');return}setPrevious(record);setRecord(r);setCriteria(r.criteria);setMode(r.mode||'hybrid');setTeamId(r.teamId||'');setStartMode(current=>current||'ai');setView('ai');setMessage('')};
+ const load=input=>{const r=normalizeRecord(input);if(!r){notify.error('Diese Einheit ist unvollständig und kann nicht geöffnet werden.');return}setPrevious(record);setRecord(r);setCriteria(r.criteria);setMode(r.mode||'hybrid');setTeamId(r.teamId||'');setStartMode(current=>current||'ai');setFormOpen(false);setView('ai');setMessage('')};
  const snapshot=()=>record?record.plan.blocks.map(block=>structuredClone(block)):null;
  const openEditor=index=>{if(!record)return;setEditing({index,snapshot:snapshot()})};
  const closeEditor=()=>setEditing(null);

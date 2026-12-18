@@ -243,6 +243,7 @@ test('a complete legacy saved plan opens in the planner with its criteria intact
   await screen.findByRole('heading',{name:'Bestehende Einheit'});
   fireEvent.click(screen.getByRole('button',{name:'Öffnen',exact:true}));
   await screen.findByRole('button',{name:'Einheit speichern'});
+  fireEvent.click(screen.getByRole('button',{name:'Vorgaben ändern'}));
   assert.equal(screen.getByLabelText('Minuten').value,'60');
   assert.equal(screen.getByLabelText('Teilnehmende').value,'12');
   assert.equal(screen.getByLabelText('Planungsmodus').value,'hybrid');

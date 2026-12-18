@@ -1,0 +1,2396 @@
+{
+  "catalogVersion": "fa772cef",
+  "ruleSetVersion": 1,
+  "seed": 20261218,
+  "sampleSize": 12,
+  "totals": {
+    "exercises": 300,
+    "affectedExercises": 62,
+    "violations": 147
+  },
+  "ageGroups": [
+    {
+      "age": "U9",
+      "total": 84,
+      "violations": 27,
+      "affected": 21,
+      "byRule": {
+        "duration_window": 15,
+        "players_per_field": 0,
+        "required_material": 12,
+        "field_length": 0,
+        "ball_size": 0,
+        "heading": 0,
+        "game_format": 0
+      }
+    },
+    {
+      "age": "U11",
+      "total": 230,
+      "violations": 42,
+      "affected": 41,
+      "byRule": {
+        "duration_window": 0,
+        "players_per_field": 2,
+        "required_material": 40,
+        "field_length": 0,
+        "ball_size": 0,
+        "heading": 0,
+        "game_format": 0
+      }
+    },
+    {
+      "age": "U13",
+      "total": 167,
+      "violations": 30,
+      "affected": 29,
+      "byRule": {
+        "duration_window": 0,
+        "players_per_field": 2,
+        "required_material": 28,
+        "field_length": 0,
+        "ball_size": 0,
+        "heading": 0,
+        "game_format": 0
+      }
+    },
+    {
+      "age": "U15",
+      "total": 152,
+      "violations": 24,
+      "affected": 24,
+      "byRule": {
+        "duration_window": 0,
+        "players_per_field": 0,
+        "required_material": 24,
+        "field_length": 0,
+        "ball_size": 0,
+        "heading": 0,
+        "game_format": 0
+      }
+    },
+    {
+      "age": "U17 / U19",
+      "total": 81,
+      "violations": 12,
+      "affected": 12,
+      "byRule": {
+        "duration_window": 0,
+        "players_per_field": 0,
+        "required_material": 12,
+        "field_length": 0,
+        "ball_size": 0,
+        "heading": 0,
+        "game_format": 0
+      }
+    },
+    {
+      "age": "Senioren",
+      "total": 81,
+      "violations": 12,
+      "affected": 12,
+      "byRule": {
+        "duration_window": 0,
+        "players_per_field": 0,
+        "required_material": 12,
+        "field_length": 0,
+        "ball_size": 0,
+        "heading": 0,
+        "game_format": 0
+      }
+    }
+  ],
+  "rules": [
+    {
+      "id": "duration_window",
+      "label": "Dauer",
+      "description": "Dauer außerhalb des Zeitkorridors der Altersgruppe und Phase",
+      "count": 15,
+      "exercises": [
+        "sc27-119",
+        "sc27-123",
+        "sc27-127",
+        "sc27-184",
+        "sc27-188",
+        "sc27-192",
+        "sc27-197",
+        "sc27-201",
+        "sc27-205",
+        "sc27-262",
+        "sc27-266",
+        "sc27-270",
+        "sc27-288",
+        "sc27-292",
+        "sc27-296"
+      ]
+    },
+    {
+      "id": "players_per_field",
+      "label": "Spieler/Feld",
+      "description": "Zu viele Teilnehmende für die Feldfläche",
+      "count": 4,
+      "exercises": [
+        "sc27-222",
+        "sc27-235"
+      ]
+    },
+    {
+      "id": "required_material",
+      "label": "Material",
+      "description": "Pflichtmaterial fehlt (Ball oder Tor)",
+      "count": 128,
+      "exercises": [
+        "sc27-067",
+        "sc27-068",
+        "sc27-069",
+        "sc27-070",
+        "sc27-071",
+        "sc27-072",
+        "sc27-073",
+        "sc27-074",
+        "sc27-075",
+        "sc27-076",
+        "sc27-077",
+        "sc27-078",
+        "sc27-079",
+        "sc27-184",
+        "sc27-185",
+        "sc27-186",
+        "sc27-187",
+        "sc27-188",
+        "sc27-189",
+        "sc27-190",
+        "sc27-191",
+        "sc27-192",
+        "sc27-193",
+        "sc27-194",
+        "sc27-195",
+        "sc27-196",
+        "sc27-223",
+        "sc27-224",
+        "sc27-225",
+        "sc27-226",
+        "sc27-227",
+        "sc27-228",
+        "sc27-229",
+        "sc27-230",
+        "sc27-231",
+        "sc27-232",
+        "sc27-233",
+        "sc27-234",
+        "sc27-235",
+        "sc27-288",
+        "sc27-289",
+        "sc27-290",
+        "sc27-291",
+        "sc27-292",
+        "sc27-293",
+        "sc27-294",
+        "sc27-295",
+        "sc27-296",
+        "sc27-297",
+        "sc27-298",
+        "sc27-299",
+        "sc27-300"
+      ]
+    },
+    {
+      "id": "field_length",
+      "label": "Feldlänge",
+      "description": "Feld länger als für die Altersgruppe zulässig",
+      "count": 0,
+      "exercises": []
+    },
+    {
+      "id": "ball_size",
+      "label": "Ballgröße",
+      "description": "Ballgröße über der Altersgrenze",
+      "count": 0,
+      "exercises": []
+    },
+    {
+      "id": "heading",
+      "label": "Kopfball",
+      "description": "Kopfball bei Altersgruppe ohne Kopfballtraining",
+      "count": 0,
+      "exercises": []
+    },
+    {
+      "id": "game_format",
+      "label": "Spielform",
+      "description": "Spielform größer als das Wettbewerbsformat der Altersgruppe",
+      "count": 0,
+      "exercises": []
+    }
+  ],
+  "violations": [
+    {
+      "id": "sc27-067",
+      "ageGroup": "U9",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "1 gegen 1 auf zwei Tore (U9–U11)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-071",
+      "ageGroup": "U9",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "1 gegen 1 auf zwei Tore – mit Zeitlimit (U9–U11)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-075",
+      "ageGroup": "U9",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "1 gegen 1 auf zwei Tore – als Wettkampf (U9–U11)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-119",
+      "ageGroup": "U9",
+      "rule": "duration_window",
+      "message": "Dauer 18 min außerhalb des Korridors 8–15 min für Hauptteil (U9).",
+      "title": "Rondo 5 gegen 2 (U9–U11)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-123",
+      "ageGroup": "U9",
+      "rule": "duration_window",
+      "message": "Dauer 18 min außerhalb des Korridors 8–15 min für Hauptteil (U9).",
+      "title": "Rondo 5 gegen 2 – mit Zeitlimit (U9–U11)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-127",
+      "ageGroup": "U9",
+      "rule": "duration_window",
+      "message": "Dauer 18 min außerhalb des Korridors 8–15 min für Hauptteil (U9).",
+      "title": "Rondo 5 gegen 2 – als Wettkampf (U9–U11)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-184",
+      "ageGroup": "U9",
+      "rule": "duration_window",
+      "message": "Dauer 15 min außerhalb des Korridors 5–12 min für Abschluss (U9).",
+      "title": "Torschuss nach Zuspiel (U9–U11)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-184",
+      "ageGroup": "U9",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Torschuss).",
+      "title": "Torschuss nach Zuspiel (U9–U11)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-188",
+      "ageGroup": "U9",
+      "rule": "duration_window",
+      "message": "Dauer 15 min außerhalb des Korridors 5–12 min für Abschluss (U9).",
+      "title": "Torschuss nach Zuspiel – mit Zeitlimit (U9–U11)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-188",
+      "ageGroup": "U9",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Torschuss).",
+      "title": "Torschuss nach Zuspiel – mit Zeitlimit (U9–U11)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-192",
+      "ageGroup": "U9",
+      "rule": "duration_window",
+      "message": "Dauer 15 min außerhalb des Korridors 5–12 min für Abschluss (U9).",
+      "title": "Torschuss nach Zuspiel – als Wettkampf (U9–U11)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-192",
+      "ageGroup": "U9",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Torschuss).",
+      "title": "Torschuss nach Zuspiel – als Wettkampf (U9–U11)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-197",
+      "ageGroup": "U9",
+      "rule": "duration_window",
+      "message": "Dauer 18 min außerhalb des Korridors 8–15 min für Hauptteil (U9).",
+      "title": "Flanken und Abschluss (U9–U11)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-201",
+      "ageGroup": "U9",
+      "rule": "duration_window",
+      "message": "Dauer 18 min außerhalb des Korridors 8–15 min für Hauptteil (U9).",
+      "title": "Flanken und Abschluss – mit Zeitlimit (U9–U11)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-205",
+      "ageGroup": "U9",
+      "rule": "duration_window",
+      "message": "Dauer 18 min außerhalb des Korridors 8–15 min für Hauptteil (U9).",
+      "title": "Flanken und Abschluss – als Wettkampf (U9–U11)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-223",
+      "ageGroup": "U9",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "Spielform auf zwei Tore (U9–U11)",
+      "phase": "Spielform"
+    },
+    {
+      "id": "sc27-227",
+      "ageGroup": "U9",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "Spielform auf zwei Tore – mit Zeitlimit (U9–U11)",
+      "phase": "Spielform"
+    },
+    {
+      "id": "sc27-231",
+      "ageGroup": "U9",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "Spielform auf zwei Tore – als Wettkampf (U9–U11)",
+      "phase": "Spielform"
+    },
+    {
+      "id": "sc27-262",
+      "ageGroup": "U9",
+      "rule": "duration_window",
+      "message": "Dauer 18 min außerhalb des Korridors 8–15 min für Hauptteil (U9).",
+      "title": "Spielaufbau über das Mittelfeld (U9–U11)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-266",
+      "ageGroup": "U9",
+      "rule": "duration_window",
+      "message": "Dauer 18 min außerhalb des Korridors 8–15 min für Hauptteil (U9).",
+      "title": "Spielaufbau über das Mittelfeld – mit Zeitlimit (U9–U11)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-270",
+      "ageGroup": "U9",
+      "rule": "duration_window",
+      "message": "Dauer 18 min außerhalb des Korridors 8–15 min für Hauptteil (U9).",
+      "title": "Spielaufbau über das Mittelfeld – als Wettkampf (U9–U11)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-288",
+      "ageGroup": "U9",
+      "rule": "duration_window",
+      "message": "Dauer 15 min außerhalb des Korridors 5–12 min für Abschluss (U9).",
+      "title": "Standards: Ecke und Freistoß (U9–U11)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-288",
+      "ageGroup": "U9",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Standards).",
+      "title": "Standards: Ecke und Freistoß (U9–U11)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-292",
+      "ageGroup": "U9",
+      "rule": "duration_window",
+      "message": "Dauer 15 min außerhalb des Korridors 5–12 min für Abschluss (U9).",
+      "title": "Standards: Ecke und Freistoß – mit Zeitlimit (U9–U11)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-292",
+      "ageGroup": "U9",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Standards).",
+      "title": "Standards: Ecke und Freistoß – mit Zeitlimit (U9–U11)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-296",
+      "ageGroup": "U9",
+      "rule": "duration_window",
+      "message": "Dauer 15 min außerhalb des Korridors 5–12 min für Abschluss (U9).",
+      "title": "Standards: Ecke und Freistoß – als Wettkampf (U9–U11)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-296",
+      "ageGroup": "U9",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Standards).",
+      "title": "Standards: Ecke und Freistoß – als Wettkampf (U9–U11)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-067",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "1 gegen 1 auf zwei Tore (U9–U11)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-068",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "1 gegen 1 auf zwei Tore (U11–U13)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-069",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "1 gegen 1 auf zwei Tore (U11–U15)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-071",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "1 gegen 1 auf zwei Tore – mit Zeitlimit (U9–U11)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-072",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "1 gegen 1 auf zwei Tore – mit Zeitlimit (U11–U13)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-073",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "1 gegen 1 auf zwei Tore – mit Zeitlimit (U11–U15)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-075",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "1 gegen 1 auf zwei Tore – als Wettkampf (U9–U11)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-076",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "1 gegen 1 auf zwei Tore – als Wettkampf (U11–U13)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-077",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "1 gegen 1 auf zwei Tore – als Wettkampf (U11–U15)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-079",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "1 gegen 1 auf zwei Tore – im kleinen Feld (U11–U13)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-184",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Torschuss).",
+      "title": "Torschuss nach Zuspiel (U9–U11)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-185",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Torschuss).",
+      "title": "Torschuss nach Zuspiel (U11–U13)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-186",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Torschuss).",
+      "title": "Torschuss nach Zuspiel (U11–U15)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-188",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Torschuss).",
+      "title": "Torschuss nach Zuspiel – mit Zeitlimit (U9–U11)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-189",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Torschuss).",
+      "title": "Torschuss nach Zuspiel – mit Zeitlimit (U11–U13)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-190",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Torschuss).",
+      "title": "Torschuss nach Zuspiel – mit Zeitlimit (U11–U15)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-192",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Torschuss).",
+      "title": "Torschuss nach Zuspiel – als Wettkampf (U9–U11)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-193",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Torschuss).",
+      "title": "Torschuss nach Zuspiel – als Wettkampf (U11–U13)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-194",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Torschuss).",
+      "title": "Torschuss nach Zuspiel – als Wettkampf (U11–U15)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-196",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Torschuss).",
+      "title": "Torschuss nach Zuspiel – im kleinen Feld (U11–U13)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-222",
+      "ageGroup": "U11",
+      "rule": "players_per_field",
+      "message": "Feld 384 m² bei 35 m² je Teilnehmendem erlaubt höchstens 10 Teilnehmende, angegeben sind 12 (U11).",
+      "title": "Spielform mit Endzonen – im kleinen Feld (U11–U13)",
+      "phase": "Spielform"
+    },
+    {
+      "id": "sc27-223",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "Spielform auf zwei Tore (U9–U11)",
+      "phase": "Spielform"
+    },
+    {
+      "id": "sc27-224",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "Spielform auf zwei Tore (U11–U13)",
+      "phase": "Spielform"
+    },
+    {
+      "id": "sc27-225",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "Spielform auf zwei Tore (U11–U15)",
+      "phase": "Spielform"
+    },
+    {
+      "id": "sc27-227",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "Spielform auf zwei Tore – mit Zeitlimit (U9–U11)",
+      "phase": "Spielform"
+    },
+    {
+      "id": "sc27-228",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "Spielform auf zwei Tore – mit Zeitlimit (U11–U13)",
+      "phase": "Spielform"
+    },
+    {
+      "id": "sc27-229",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "Spielform auf zwei Tore – mit Zeitlimit (U11–U15)",
+      "phase": "Spielform"
+    },
+    {
+      "id": "sc27-231",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "Spielform auf zwei Tore – als Wettkampf (U9–U11)",
+      "phase": "Spielform"
+    },
+    {
+      "id": "sc27-232",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "Spielform auf zwei Tore – als Wettkampf (U11–U13)",
+      "phase": "Spielform"
+    },
+    {
+      "id": "sc27-233",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "Spielform auf zwei Tore – als Wettkampf (U11–U15)",
+      "phase": "Spielform"
+    },
+    {
+      "id": "sc27-235",
+      "ageGroup": "U11",
+      "rule": "players_per_field",
+      "message": "Feld 384 m² bei 35 m² je Teilnehmendem erlaubt höchstens 10 Teilnehmende, angegeben sind 12 (U11).",
+      "title": "Spielform auf zwei Tore – im kleinen Feld (U11–U13)",
+      "phase": "Spielform"
+    },
+    {
+      "id": "sc27-235",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "Spielform auf zwei Tore – im kleinen Feld (U11–U13)",
+      "phase": "Spielform"
+    },
+    {
+      "id": "sc27-288",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Standards).",
+      "title": "Standards: Ecke und Freistoß (U9–U11)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-289",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Standards).",
+      "title": "Standards: Ecke und Freistoß (U11–U13)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-290",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Standards).",
+      "title": "Standards: Ecke und Freistoß (U11–U15)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-292",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Standards).",
+      "title": "Standards: Ecke und Freistoß – mit Zeitlimit (U9–U11)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-293",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Standards).",
+      "title": "Standards: Ecke und Freistoß – mit Zeitlimit (U11–U13)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-294",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Standards).",
+      "title": "Standards: Ecke und Freistoß – mit Zeitlimit (U11–U15)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-296",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Standards).",
+      "title": "Standards: Ecke und Freistoß – als Wettkampf (U9–U11)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-297",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Standards).",
+      "title": "Standards: Ecke und Freistoß – als Wettkampf (U11–U13)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-298",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Standards).",
+      "title": "Standards: Ecke und Freistoß – als Wettkampf (U11–U15)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-300",
+      "ageGroup": "U11",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Standards).",
+      "title": "Standards: Ecke und Freistoß – im kleinen Feld (U11–U13)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-068",
+      "ageGroup": "U13",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "1 gegen 1 auf zwei Tore (U11–U13)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-069",
+      "ageGroup": "U13",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "1 gegen 1 auf zwei Tore (U11–U15)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-072",
+      "ageGroup": "U13",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "1 gegen 1 auf zwei Tore – mit Zeitlimit (U11–U13)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-073",
+      "ageGroup": "U13",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "1 gegen 1 auf zwei Tore – mit Zeitlimit (U11–U15)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-076",
+      "ageGroup": "U13",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "1 gegen 1 auf zwei Tore – als Wettkampf (U11–U13)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-077",
+      "ageGroup": "U13",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "1 gegen 1 auf zwei Tore – als Wettkampf (U11–U15)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-079",
+      "ageGroup": "U13",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "1 gegen 1 auf zwei Tore – im kleinen Feld (U11–U13)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-185",
+      "ageGroup": "U13",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Torschuss).",
+      "title": "Torschuss nach Zuspiel (U11–U13)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-186",
+      "ageGroup": "U13",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Torschuss).",
+      "title": "Torschuss nach Zuspiel (U11–U15)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-189",
+      "ageGroup": "U13",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Torschuss).",
+      "title": "Torschuss nach Zuspiel – mit Zeitlimit (U11–U13)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-190",
+      "ageGroup": "U13",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Torschuss).",
+      "title": "Torschuss nach Zuspiel – mit Zeitlimit (U11–U15)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-193",
+      "ageGroup": "U13",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Torschuss).",
+      "title": "Torschuss nach Zuspiel – als Wettkampf (U11–U13)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-194",
+      "ageGroup": "U13",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Torschuss).",
+      "title": "Torschuss nach Zuspiel – als Wettkampf (U11–U15)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-196",
+      "ageGroup": "U13",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Torschuss).",
+      "title": "Torschuss nach Zuspiel – im kleinen Feld (U11–U13)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-222",
+      "ageGroup": "U13",
+      "rule": "players_per_field",
+      "message": "Feld 384 m² bei 35 m² je Teilnehmendem erlaubt höchstens 10 Teilnehmende, angegeben sind 12 (U13).",
+      "title": "Spielform mit Endzonen – im kleinen Feld (U11–U13)",
+      "phase": "Spielform"
+    },
+    {
+      "id": "sc27-224",
+      "ageGroup": "U13",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "Spielform auf zwei Tore (U11–U13)",
+      "phase": "Spielform"
+    },
+    {
+      "id": "sc27-225",
+      "ageGroup": "U13",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "Spielform auf zwei Tore (U11–U15)",
+      "phase": "Spielform"
+    },
+    {
+      "id": "sc27-228",
+      "ageGroup": "U13",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "Spielform auf zwei Tore – mit Zeitlimit (U11–U13)",
+      "phase": "Spielform"
+    },
+    {
+      "id": "sc27-229",
+      "ageGroup": "U13",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "Spielform auf zwei Tore – mit Zeitlimit (U11–U15)",
+      "phase": "Spielform"
+    },
+    {
+      "id": "sc27-232",
+      "ageGroup": "U13",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "Spielform auf zwei Tore – als Wettkampf (U11–U13)",
+      "phase": "Spielform"
+    },
+    {
+      "id": "sc27-233",
+      "ageGroup": "U13",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "Spielform auf zwei Tore – als Wettkampf (U11–U15)",
+      "phase": "Spielform"
+    },
+    {
+      "id": "sc27-235",
+      "ageGroup": "U13",
+      "rule": "players_per_field",
+      "message": "Feld 384 m² bei 35 m² je Teilnehmendem erlaubt höchstens 10 Teilnehmende, angegeben sind 12 (U13).",
+      "title": "Spielform auf zwei Tore – im kleinen Feld (U11–U13)",
+      "phase": "Spielform"
+    },
+    {
+      "id": "sc27-235",
+      "ageGroup": "U13",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "Spielform auf zwei Tore – im kleinen Feld (U11–U13)",
+      "phase": "Spielform"
+    },
+    {
+      "id": "sc27-289",
+      "ageGroup": "U13",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Standards).",
+      "title": "Standards: Ecke und Freistoß (U11–U13)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-290",
+      "ageGroup": "U13",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Standards).",
+      "title": "Standards: Ecke und Freistoß (U11–U15)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-293",
+      "ageGroup": "U13",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Standards).",
+      "title": "Standards: Ecke und Freistoß – mit Zeitlimit (U11–U13)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-294",
+      "ageGroup": "U13",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Standards).",
+      "title": "Standards: Ecke und Freistoß – mit Zeitlimit (U11–U15)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-297",
+      "ageGroup": "U13",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Standards).",
+      "title": "Standards: Ecke und Freistoß – als Wettkampf (U11–U13)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-298",
+      "ageGroup": "U13",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Standards).",
+      "title": "Standards: Ecke und Freistoß – als Wettkampf (U11–U15)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-300",
+      "ageGroup": "U13",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Standards).",
+      "title": "Standards: Ecke und Freistoß – im kleinen Feld (U11–U13)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-069",
+      "ageGroup": "U15",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "1 gegen 1 auf zwei Tore (U11–U15)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-070",
+      "ageGroup": "U15",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "1 gegen 1 auf zwei Tore (U15–Senioren)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-073",
+      "ageGroup": "U15",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "1 gegen 1 auf zwei Tore – mit Zeitlimit (U11–U15)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-074",
+      "ageGroup": "U15",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "1 gegen 1 auf zwei Tore – mit Zeitlimit (U15–Senioren)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-077",
+      "ageGroup": "U15",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "1 gegen 1 auf zwei Tore – als Wettkampf (U11–U15)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-078",
+      "ageGroup": "U15",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "1 gegen 1 auf zwei Tore – als Wettkampf (U15–Senioren)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-186",
+      "ageGroup": "U15",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Torschuss).",
+      "title": "Torschuss nach Zuspiel (U11–U15)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-187",
+      "ageGroup": "U15",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Torschuss).",
+      "title": "Torschuss nach Zuspiel (U15–Senioren)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-190",
+      "ageGroup": "U15",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Torschuss).",
+      "title": "Torschuss nach Zuspiel – mit Zeitlimit (U11–U15)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-191",
+      "ageGroup": "U15",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Torschuss).",
+      "title": "Torschuss nach Zuspiel – mit Zeitlimit (U15–Senioren)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-194",
+      "ageGroup": "U15",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Torschuss).",
+      "title": "Torschuss nach Zuspiel – als Wettkampf (U11–U15)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-195",
+      "ageGroup": "U15",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Torschuss).",
+      "title": "Torschuss nach Zuspiel – als Wettkampf (U15–Senioren)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-225",
+      "ageGroup": "U15",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "Spielform auf zwei Tore (U11–U15)",
+      "phase": "Spielform"
+    },
+    {
+      "id": "sc27-226",
+      "ageGroup": "U15",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "Spielform auf zwei Tore (U15–Senioren)",
+      "phase": "Spielform"
+    },
+    {
+      "id": "sc27-229",
+      "ageGroup": "U15",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "Spielform auf zwei Tore – mit Zeitlimit (U11–U15)",
+      "phase": "Spielform"
+    },
+    {
+      "id": "sc27-230",
+      "ageGroup": "U15",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "Spielform auf zwei Tore – mit Zeitlimit (U15–Senioren)",
+      "phase": "Spielform"
+    },
+    {
+      "id": "sc27-233",
+      "ageGroup": "U15",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "Spielform auf zwei Tore – als Wettkampf (U11–U15)",
+      "phase": "Spielform"
+    },
+    {
+      "id": "sc27-234",
+      "ageGroup": "U15",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "Spielform auf zwei Tore – als Wettkampf (U15–Senioren)",
+      "phase": "Spielform"
+    },
+    {
+      "id": "sc27-290",
+      "ageGroup": "U15",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Standards).",
+      "title": "Standards: Ecke und Freistoß (U11–U15)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-291",
+      "ageGroup": "U15",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Standards).",
+      "title": "Standards: Ecke und Freistoß (U15–Senioren)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-294",
+      "ageGroup": "U15",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Standards).",
+      "title": "Standards: Ecke und Freistoß – mit Zeitlimit (U11–U15)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-295",
+      "ageGroup": "U15",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Standards).",
+      "title": "Standards: Ecke und Freistoß – mit Zeitlimit (U15–Senioren)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-298",
+      "ageGroup": "U15",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Standards).",
+      "title": "Standards: Ecke und Freistoß – als Wettkampf (U11–U15)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-299",
+      "ageGroup": "U15",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Standards).",
+      "title": "Standards: Ecke und Freistoß – als Wettkampf (U15–Senioren)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-070",
+      "ageGroup": "U17 / U19",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "1 gegen 1 auf zwei Tore (U15–Senioren)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-074",
+      "ageGroup": "U17 / U19",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "1 gegen 1 auf zwei Tore – mit Zeitlimit (U15–Senioren)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-078",
+      "ageGroup": "U17 / U19",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "1 gegen 1 auf zwei Tore – als Wettkampf (U15–Senioren)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-187",
+      "ageGroup": "U17 / U19",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Torschuss).",
+      "title": "Torschuss nach Zuspiel (U15–Senioren)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-191",
+      "ageGroup": "U17 / U19",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Torschuss).",
+      "title": "Torschuss nach Zuspiel – mit Zeitlimit (U15–Senioren)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-195",
+      "ageGroup": "U17 / U19",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Torschuss).",
+      "title": "Torschuss nach Zuspiel – als Wettkampf (U15–Senioren)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-226",
+      "ageGroup": "U17 / U19",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "Spielform auf zwei Tore (U15–Senioren)",
+      "phase": "Spielform"
+    },
+    {
+      "id": "sc27-230",
+      "ageGroup": "U17 / U19",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "Spielform auf zwei Tore – mit Zeitlimit (U15–Senioren)",
+      "phase": "Spielform"
+    },
+    {
+      "id": "sc27-234",
+      "ageGroup": "U17 / U19",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "Spielform auf zwei Tore – als Wettkampf (U15–Senioren)",
+      "phase": "Spielform"
+    },
+    {
+      "id": "sc27-291",
+      "ageGroup": "U17 / U19",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Standards).",
+      "title": "Standards: Ecke und Freistoß (U15–Senioren)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-295",
+      "ageGroup": "U17 / U19",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Standards).",
+      "title": "Standards: Ecke und Freistoß – mit Zeitlimit (U15–Senioren)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-299",
+      "ageGroup": "U17 / U19",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Standards).",
+      "title": "Standards: Ecke und Freistoß – als Wettkampf (U15–Senioren)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-070",
+      "ageGroup": "Senioren",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "1 gegen 1 auf zwei Tore (U15–Senioren)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-074",
+      "ageGroup": "Senioren",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "1 gegen 1 auf zwei Tore – mit Zeitlimit (U15–Senioren)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-078",
+      "ageGroup": "Senioren",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "1 gegen 1 auf zwei Tore – als Wettkampf (U15–Senioren)",
+      "phase": "Hauptteil"
+    },
+    {
+      "id": "sc27-187",
+      "ageGroup": "Senioren",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Torschuss).",
+      "title": "Torschuss nach Zuspiel (U15–Senioren)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-191",
+      "ageGroup": "Senioren",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Torschuss).",
+      "title": "Torschuss nach Zuspiel – mit Zeitlimit (U15–Senioren)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-195",
+      "ageGroup": "Senioren",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Torschuss).",
+      "title": "Torschuss nach Zuspiel – als Wettkampf (U15–Senioren)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-226",
+      "ageGroup": "Senioren",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "Spielform auf zwei Tore (U15–Senioren)",
+      "phase": "Spielform"
+    },
+    {
+      "id": "sc27-230",
+      "ageGroup": "Senioren",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "Spielform auf zwei Tore – mit Zeitlimit (U15–Senioren)",
+      "phase": "Spielform"
+    },
+    {
+      "id": "sc27-234",
+      "ageGroup": "Senioren",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Aufbau nennt Torhüter oder Mini-Tore).",
+      "title": "Spielform auf zwei Tore – als Wettkampf (U15–Senioren)",
+      "phase": "Spielform"
+    },
+    {
+      "id": "sc27-291",
+      "ageGroup": "Senioren",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Standards).",
+      "title": "Standards: Ecke und Freistoß (U15–Senioren)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-295",
+      "ageGroup": "Senioren",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Standards).",
+      "title": "Standards: Ecke und Freistoß – mit Zeitlimit (U15–Senioren)",
+      "phase": "Abschluss"
+    },
+    {
+      "id": "sc27-299",
+      "ageGroup": "Senioren",
+      "rule": "required_material",
+      "message": "Material nennt kein Tor (Thema Standards).",
+      "title": "Standards: Ecke und Freistoß – als Wettkampf (U15–Senioren)",
+      "phase": "Abschluss"
+    }
+  ],
+  "fieldAreaNotEvaluable": [
+    {
+      "id": "sc27-007",
+      "fieldSize": "Je Paar 8 × 4 m"
+    },
+    {
+      "id": "sc27-008",
+      "fieldSize": "Dreieck mit 8 m Seitenlänge"
+    },
+    {
+      "id": "sc27-020",
+      "fieldSize": "6 × 6 m je Paar"
+    },
+    {
+      "id": "sc27-029",
+      "fieldSize": "Je Paar 8 × 4 m"
+    },
+    {
+      "id": "sc27-030",
+      "fieldSize": "Kreis etwa 8 m Durchmesser"
+    },
+    {
+      "id": "sc27-032",
+      "fieldSize": "Dreieck mit 10 m Seitenlänge"
+    },
+    {
+      "id": "sc27-035",
+      "fieldSize": "Halbfeld mit einem Tor"
+    },
+    {
+      "id": "sc27-037",
+      "fieldSize": "Halbfeld mit zwei Toren"
+    },
+    {
+      "id": "sc27-040",
+      "fieldSize": "Strafraum mit einem Tor"
+    }
+  ],
+  "sample": {
+    "seed": 20261218,
+    "size": 12,
+    "groups": {
+      "U9": [
+        {
+          "id": "sc27-005",
+          "title": "Sohlenwechsel in Inseln",
+          "topic": "Ballgefühl",
+          "phase": "Einstieg",
+          "ageMin": 7,
+          "ageMax": 12,
+          "playersMin": 4,
+          "playersMax": 8,
+          "duration": 8,
+          "fieldSize": "16 × 16 m",
+          "materials": "1 Ball pro Person, 12 Hütchen"
+        },
+        {
+          "id": "sc27-006",
+          "title": "Dribbeln und Ausweichen",
+          "topic": "Dribbling",
+          "phase": "Einstieg",
+          "ageMin": 9,
+          "ageMax": 16,
+          "playersMin": 6,
+          "playersMax": 8,
+          "duration": 12,
+          "fieldSize": "20 × 20 m",
+          "materials": "1 Ball pro dribbelnder Person, 4 Hütchen, 2 Leibchen"
+        },
+        {
+          "id": "sc27-012",
+          "title": "Passpendel mit offener Stellung",
+          "topic": "Ballannahme",
+          "phase": "Hauptteil",
+          "ageMin": 9,
+          "ageMax": 16,
+          "playersMin": 3,
+          "playersMax": 3,
+          "duration": 10,
+          "fieldSize": "12 × 6 m",
+          "materials": "1 Ball, 4 Hütchen je Trio"
+        },
+        {
+          "id": "sc27-019",
+          "title": "Eins gegen eins auf zwei Tore",
+          "topic": "Zweikampf",
+          "phase": "Hauptteil",
+          "ageMin": 9,
+          "ageMax": 16,
+          "playersMin": 2,
+          "playersMax": 4,
+          "duration": 12,
+          "fieldSize": "12 × 10 m",
+          "materials": "1 Ball, 8 Hütchen je Feld"
+        },
+        {
+          "id": "sc27-021",
+          "title": "Zwei gegen eins zur Endlinie",
+          "topic": "Überzahl",
+          "phase": "Hauptteil",
+          "ageMin": 9,
+          "ageMax": 16,
+          "playersMin": 3,
+          "playersMax": 3,
+          "duration": 12,
+          "fieldSize": "15 × 12 m",
+          "materials": "1 Ball, 4 Hütchen, 1 Leibchen"
+        },
+        {
+          "id": "sc27-025",
+          "title": "Dribbelspiel über Endlinien",
+          "topic": "Spielform",
+          "phase": "Spielform",
+          "ageMin": 7,
+          "ageMax": 14,
+          "playersMin": 4,
+          "playersMax": 8,
+          "duration": 15,
+          "fieldSize": "20 × 16 m",
+          "materials": "1 Ball, 4 Hütchen, Leibchen"
+        },
+        {
+          "id": "sc27-030",
+          "title": "Passkreis mit kurzem Rückblick",
+          "topic": "Abschluss",
+          "phase": "Abschluss",
+          "ageMin": 7,
+          "ageMax": 18,
+          "playersMin": 4,
+          "playersMax": 8,
+          "duration": 6,
+          "fieldSize": "Kreis etwa 8 m Durchmesser",
+          "materials": "1 Ball je Gruppe"
+        },
+        {
+          "id": "sc27-071",
+          "title": "1 gegen 1 auf zwei Tore – mit Zeitlimit (U9–U11)",
+          "topic": "Zweikampf",
+          "phase": "Hauptteil",
+          "ageMin": 7,
+          "ageMax": 11,
+          "playersMin": 2,
+          "playersMax": 4,
+          "duration": 12,
+          "fieldSize": "30 × 20 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 3"
+        },
+        {
+          "id": "sc27-097",
+          "title": "Passquadrat mit zwei Kontakten – mit Zeitlimit (U9–U11)",
+          "topic": "Passspiel",
+          "phase": "Hauptteil",
+          "ageMin": 7,
+          "ageMax": 11,
+          "playersMin": 4,
+          "playersMax": 8,
+          "duration": 15,
+          "fieldSize": "30 × 20 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 3"
+        },
+        {
+          "id": "sc27-114",
+          "title": "Rondo 4 gegen 1 – als Wettkampf (U9–U11)",
+          "topic": "Ballhalten",
+          "phase": "Hauptteil",
+          "ageMin": 7,
+          "ageMax": 11,
+          "playersMin": 5,
+          "playersMax": 6,
+          "duration": 15,
+          "fieldSize": "30 × 20 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 3"
+        },
+        {
+          "id": "sc27-132",
+          "title": "Passen durch Hütchentore (U9–U11)",
+          "topic": "Passspiel",
+          "phase": "Einstieg",
+          "ageMin": 7,
+          "ageMax": 11,
+          "playersMin": 3,
+          "playersMax": 6,
+          "duration": 10,
+          "fieldSize": "30 × 20 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 3"
+        },
+        {
+          "id": "sc27-197",
+          "title": "Flanken und Abschluss (U9–U11)",
+          "topic": "Abschluss",
+          "phase": "Hauptteil",
+          "ageMin": 7,
+          "ageMax": 11,
+          "playersMin": 4,
+          "playersMax": 8,
+          "duration": 18,
+          "fieldSize": "30 × 20 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 3"
+        }
+      ],
+      "U11": [
+        {
+          "id": "sc27-024",
+          "title": "Ballgewinn und Sicherungspass",
+          "topic": "Umschalten",
+          "phase": "Hauptteil",
+          "ageMin": 11,
+          "ageMax": 18,
+          "playersMin": 6,
+          "playersMax": 8,
+          "duration": 14,
+          "fieldSize": "20 × 18 m",
+          "materials": "1 Ball, 4 Hütchen, Leibchen"
+        },
+        {
+          "id": "sc27-027",
+          "title": "Vier-Tore-Spiel",
+          "topic": "Spielform",
+          "phase": "Spielform",
+          "ageMin": 9,
+          "ageMax": 18,
+          "playersMin": 4,
+          "playersMax": 8,
+          "duration": 15,
+          "fieldSize": "24 × 20 m",
+          "materials": "1 Ball, 12 Hütchen, Leibchen"
+        },
+        {
+          "id": "sc27-075",
+          "title": "1 gegen 1 auf zwei Tore – als Wettkampf (U9–U11)",
+          "topic": "Zweikampf",
+          "phase": "Hauptteil",
+          "ageMin": 7,
+          "ageMax": 11,
+          "playersMin": 2,
+          "playersMax": 4,
+          "duration": 12,
+          "fieldSize": "30 × 20 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 3"
+        },
+        {
+          "id": "sc27-080",
+          "title": "2 gegen 1 zur Endlinie (U9–U11)",
+          "topic": "Überzahl",
+          "phase": "Hauptteil",
+          "ageMin": 7,
+          "ageMax": 11,
+          "playersMin": 3,
+          "playersMax": 4,
+          "duration": 12,
+          "fieldSize": "30 × 20 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 3"
+        },
+        {
+          "id": "sc27-093",
+          "title": "Passquadrat mit zwei Kontakten (U9–U11)",
+          "topic": "Passspiel",
+          "phase": "Hauptteil",
+          "ageMin": 7,
+          "ageMax": 11,
+          "playersMin": 4,
+          "playersMax": 8,
+          "duration": 15,
+          "fieldSize": "30 × 20 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 3"
+        },
+        {
+          "id": "sc27-110",
+          "title": "Rondo 4 gegen 1 – mit Zeitlimit (U9–U11)",
+          "topic": "Ballhalten",
+          "phase": "Hauptteil",
+          "ageMin": 7,
+          "ageMax": 11,
+          "playersMin": 5,
+          "playersMax": 6,
+          "duration": 15,
+          "fieldSize": "30 × 20 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 3"
+        },
+        {
+          "id": "sc27-112",
+          "title": "Rondo 4 gegen 1 – mit Zeitlimit (U11–U15)",
+          "topic": "Ballhalten",
+          "phase": "Hauptteil",
+          "ageMin": 11,
+          "ageMax": 16,
+          "playersMin": 5,
+          "playersMax": 6,
+          "duration": 15,
+          "fieldSize": "50 × 33 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4"
+        },
+        {
+          "id": "sc27-168",
+          "title": "Ballannahme aus der Luft – als Wettkampf (U11–U15)",
+          "topic": "Ballannahme",
+          "phase": "Hauptteil",
+          "ageMin": 11,
+          "ageMax": 16,
+          "playersMin": 3,
+          "playersMax": 6,
+          "duration": 12,
+          "fieldSize": "50 × 33 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4"
+        },
+        {
+          "id": "sc27-172",
+          "title": "Ballkontrolle auf engem Raum (U11–U13)",
+          "topic": "Ballgefühl",
+          "phase": "Einstieg",
+          "ageMin": 10,
+          "ageMax": 14,
+          "playersMin": 3,
+          "playersMax": 8,
+          "duration": 10,
+          "fieldSize": "40 × 26 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4"
+        },
+        {
+          "id": "sc27-194",
+          "title": "Torschuss nach Zuspiel – als Wettkampf (U11–U15)",
+          "topic": "Torschuss",
+          "phase": "Abschluss",
+          "ageMin": 11,
+          "ageMax": 16,
+          "playersMin": 3,
+          "playersMax": 6,
+          "duration": 15,
+          "fieldSize": "50 × 33 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4"
+        },
+        {
+          "id": "sc27-245",
+          "title": "Umschalten nach Ballgewinn – als Wettkampf (U11–U13)",
+          "topic": "Umschalten",
+          "phase": "Spielform",
+          "ageMin": 10,
+          "ageMax": 14,
+          "playersMin": 6,
+          "playersMax": 10,
+          "duration": 18,
+          "fieldSize": "40 × 26 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4"
+        },
+        {
+          "id": "sc27-289",
+          "title": "Standards: Ecke und Freistoß (U11–U13)",
+          "topic": "Standards",
+          "phase": "Abschluss",
+          "ageMin": 10,
+          "ageMax": 14,
+          "playersMin": 6,
+          "playersMax": 10,
+          "duration": 15,
+          "fieldSize": "40 × 26 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4"
+        }
+      ],
+      "U13": [
+        {
+          "id": "sc27-019",
+          "title": "Eins gegen eins auf zwei Tore",
+          "topic": "Zweikampf",
+          "phase": "Hauptteil",
+          "ageMin": 9,
+          "ageMax": 16,
+          "playersMin": 2,
+          "playersMax": 4,
+          "duration": 12,
+          "fieldSize": "12 × 10 m",
+          "materials": "1 Ball, 8 Hütchen je Feld"
+        },
+        {
+          "id": "sc27-055",
+          "title": "Slalom mit Richtungswechsel (U11–U13)",
+          "topic": "Dribbling",
+          "phase": "Einstieg",
+          "ageMin": 10,
+          "ageMax": 14,
+          "playersMin": 2,
+          "playersMax": 6,
+          "duration": 10,
+          "fieldSize": "40 × 26 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4"
+        },
+        {
+          "id": "sc27-081",
+          "title": "2 gegen 1 zur Endlinie (U11–U13)",
+          "topic": "Überzahl",
+          "phase": "Hauptteil",
+          "ageMin": 10,
+          "ageMax": 14,
+          "playersMin": 3,
+          "playersMax": 4,
+          "duration": 12,
+          "fieldSize": "40 × 26 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4"
+        },
+        {
+          "id": "sc27-085",
+          "title": "2 gegen 1 zur Endlinie – mit Zeitlimit (U11–U13)",
+          "topic": "Überzahl",
+          "phase": "Hauptteil",
+          "ageMin": 10,
+          "ageMax": 14,
+          "playersMin": 3,
+          "playersMax": 4,
+          "duration": 12,
+          "fieldSize": "40 × 26 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4"
+        },
+        {
+          "id": "sc27-107",
+          "title": "Rondo 4 gegen 1 (U11–U13)",
+          "topic": "Ballhalten",
+          "phase": "Hauptteil",
+          "ageMin": 10,
+          "ageMax": 14,
+          "playersMin": 5,
+          "playersMax": 6,
+          "duration": 15,
+          "fieldSize": "40 × 26 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4"
+        },
+        {
+          "id": "sc27-121",
+          "title": "Rondo 5 gegen 2 (U11–U15)",
+          "topic": "Ballhalten",
+          "phase": "Hauptteil",
+          "ageMin": 11,
+          "ageMax": 16,
+          "playersMin": 7,
+          "playersMax": 9,
+          "duration": 18,
+          "fieldSize": "50 × 33 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4"
+        },
+        {
+          "id": "sc27-124",
+          "title": "Rondo 5 gegen 2 – mit Zeitlimit (U11–U13)",
+          "topic": "Ballhalten",
+          "phase": "Hauptteil",
+          "ageMin": 10,
+          "ageMax": 14,
+          "playersMin": 7,
+          "playersMax": 9,
+          "duration": 18,
+          "fieldSize": "40 × 26 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4"
+        },
+        {
+          "id": "sc27-146",
+          "title": "Doppelpass und Freilaufen (U11–U13)",
+          "topic": "Freilaufen",
+          "phase": "Hauptteil",
+          "ageMin": 10,
+          "ageMax": 14,
+          "playersMin": 4,
+          "playersMax": 8,
+          "duration": 15,
+          "fieldSize": "40 × 26 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4"
+        },
+        {
+          "id": "sc27-157",
+          "title": "Doppelpass und Freilaufen – im kleinen Feld (U11–U13)",
+          "topic": "Freilaufen",
+          "phase": "Hauptteil",
+          "ageMin": 10,
+          "ageMax": 14,
+          "playersMin": 4,
+          "playersMax": 8,
+          "duration": 15,
+          "fieldSize": "24 × 16 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4"
+        },
+        {
+          "id": "sc27-172",
+          "title": "Ballkontrolle auf engem Raum (U11–U13)",
+          "topic": "Ballgefühl",
+          "phase": "Einstieg",
+          "ageMin": 10,
+          "ageMax": 14,
+          "playersMin": 3,
+          "playersMax": 8,
+          "duration": 10,
+          "fieldSize": "40 × 26 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4"
+        },
+        {
+          "id": "sc27-186",
+          "title": "Torschuss nach Zuspiel (U11–U15)",
+          "topic": "Torschuss",
+          "phase": "Abschluss",
+          "ageMin": 11,
+          "ageMax": 16,
+          "playersMin": 3,
+          "playersMax": 6,
+          "duration": 15,
+          "fieldSize": "50 × 33 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4"
+        },
+        {
+          "id": "sc27-235",
+          "title": "Spielform auf zwei Tore – im kleinen Feld (U11–U13)",
+          "topic": "Spielform",
+          "phase": "Spielform",
+          "ageMin": 10,
+          "ageMax": 14,
+          "playersMin": 8,
+          "playersMax": 12,
+          "duration": 20,
+          "fieldSize": "24 × 16 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4"
+        }
+      ],
+      "U15": [
+        {
+          "id": "sc27-026",
+          "title": "Passspiel in die Endzone",
+          "topic": "Spielform",
+          "phase": "Spielform",
+          "ageMin": 9,
+          "ageMax": 18,
+          "playersMin": 4,
+          "playersMax": 8,
+          "duration": 15,
+          "fieldSize": "24 × 18 m, Endzonen je 3 m",
+          "materials": "1 Ball, 8 Hütchen, Leibchen"
+        },
+        {
+          "id": "sc27-078",
+          "title": "1 gegen 1 auf zwei Tore – als Wettkampf (U15–Senioren)",
+          "topic": "Zweikampf",
+          "phase": "Hauptteil",
+          "ageMin": 15,
+          "ageMax": 18,
+          "playersMin": 2,
+          "playersMax": 4,
+          "duration": 12,
+          "fieldSize": "60 × 39 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5"
+        },
+        {
+          "id": "sc27-086",
+          "title": "2 gegen 1 zur Endlinie – mit Zeitlimit (U11–U15)",
+          "topic": "Überzahl",
+          "phase": "Hauptteil",
+          "ageMin": 11,
+          "ageMax": 16,
+          "playersMin": 3,
+          "playersMax": 4,
+          "duration": 12,
+          "fieldSize": "50 × 33 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4"
+        },
+        {
+          "id": "sc27-091",
+          "title": "2 gegen 1 zur Endlinie – als Wettkampf (U15–Senioren)",
+          "topic": "Überzahl",
+          "phase": "Hauptteil",
+          "ageMin": 15,
+          "ageMax": 18,
+          "playersMin": 3,
+          "playersMax": 4,
+          "duration": 12,
+          "fieldSize": "60 × 39 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5"
+        },
+        {
+          "id": "sc27-129",
+          "title": "Rondo 5 gegen 2 – als Wettkampf (U11–U15)",
+          "topic": "Ballhalten",
+          "phase": "Hauptteil",
+          "ageMin": 11,
+          "ageMax": 16,
+          "playersMin": 7,
+          "playersMax": 9,
+          "duration": 18,
+          "fieldSize": "50 × 33 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4"
+        },
+        {
+          "id": "sc27-143",
+          "title": "Passen durch Hütchentore – als Wettkampf (U15–Senioren)",
+          "topic": "Passspiel",
+          "phase": "Einstieg",
+          "ageMin": 15,
+          "ageMax": 18,
+          "playersMin": 3,
+          "playersMax": 6,
+          "duration": 10,
+          "fieldSize": "60 × 39 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5"
+        },
+        {
+          "id": "sc27-165",
+          "title": "Ballannahme aus der Luft – mit Zeitlimit (U15–Senioren)",
+          "topic": "Ballannahme",
+          "phase": "Hauptteil",
+          "ageMin": 15,
+          "ageMax": 18,
+          "playersMin": 3,
+          "playersMax": 6,
+          "duration": 12,
+          "fieldSize": "60 × 39 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5"
+        },
+        {
+          "id": "sc27-194",
+          "title": "Torschuss nach Zuspiel – als Wettkampf (U11–U15)",
+          "topic": "Torschuss",
+          "phase": "Abschluss",
+          "ageMin": 11,
+          "ageMax": 16,
+          "playersMin": 3,
+          "playersMax": 6,
+          "duration": 15,
+          "fieldSize": "50 × 33 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4"
+        },
+        {
+          "id": "sc27-229",
+          "title": "Spielform auf zwei Tore – mit Zeitlimit (U11–U15)",
+          "topic": "Spielform",
+          "phase": "Spielform",
+          "ageMin": 11,
+          "ageMax": 16,
+          "playersMin": 8,
+          "playersMax": 12,
+          "duration": 20,
+          "fieldSize": "50 × 33 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4"
+        },
+        {
+          "id": "sc27-243",
+          "title": "Umschalten nach Ballgewinn – mit Zeitlimit (U15–Senioren)",
+          "topic": "Umschalten",
+          "phase": "Spielform",
+          "ageMin": 15,
+          "ageMax": 18,
+          "playersMin": 6,
+          "playersMax": 10,
+          "duration": 18,
+          "fieldSize": "60 × 39 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5"
+        },
+        {
+          "id": "sc27-290",
+          "title": "Standards: Ecke und Freistoß (U11–U15)",
+          "topic": "Standards",
+          "phase": "Abschluss",
+          "ageMin": 11,
+          "ageMax": 16,
+          "playersMin": 6,
+          "playersMax": 10,
+          "duration": 15,
+          "fieldSize": "50 × 33 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4"
+        },
+        {
+          "id": "sc27-295",
+          "title": "Standards: Ecke und Freistoß – mit Zeitlimit (U15–Senioren)",
+          "topic": "Standards",
+          "phase": "Abschluss",
+          "ageMin": 15,
+          "ageMax": 18,
+          "playersMin": 6,
+          "playersMax": 10,
+          "duration": 15,
+          "fieldSize": "60 × 39 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5"
+        }
+      ],
+      "U17 / U19": [
+        {
+          "id": "sc27-028",
+          "title": "Drei gegen drei auf Minitore",
+          "topic": "Spielform",
+          "phase": "Spielform",
+          "ageMin": 7,
+          "ageMax": 18,
+          "playersMin": 6,
+          "playersMax": 6,
+          "duration": 15,
+          "fieldSize": "24 × 18 m",
+          "materials": "1 Ball, 4 Hütchen, 2 Minitore, Leibchen"
+        },
+        {
+          "id": "sc27-030",
+          "title": "Passkreis mit kurzem Rückblick",
+          "topic": "Abschluss",
+          "phase": "Abschluss",
+          "ageMin": 7,
+          "ageMax": 18,
+          "playersMin": 4,
+          "playersMax": 8,
+          "duration": 6,
+          "fieldSize": "Kreis etwa 8 m Durchmesser",
+          "materials": "1 Ball je Gruppe"
+        },
+        {
+          "id": "sc27-052",
+          "title": "Dribbling durch Tore – als Wettkampf (U15–Senioren)",
+          "topic": "Dribbling",
+          "phase": "Einstieg",
+          "ageMin": 15,
+          "ageMax": 18,
+          "playersMin": 2,
+          "playersMax": 6,
+          "duration": 10,
+          "fieldSize": "60 × 39 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5"
+        },
+        {
+          "id": "sc27-083",
+          "title": "2 gegen 1 zur Endlinie (U15–Senioren)",
+          "topic": "Überzahl",
+          "phase": "Hauptteil",
+          "ageMin": 15,
+          "ageMax": 18,
+          "playersMin": 3,
+          "playersMax": 4,
+          "duration": 12,
+          "fieldSize": "60 × 39 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5"
+        },
+        {
+          "id": "sc27-087",
+          "title": "2 gegen 1 zur Endlinie – mit Zeitlimit (U15–Senioren)",
+          "topic": "Überzahl",
+          "phase": "Hauptteil",
+          "ageMin": 15,
+          "ageMax": 18,
+          "playersMin": 3,
+          "playersMax": 4,
+          "duration": 12,
+          "fieldSize": "60 × 39 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5"
+        },
+        {
+          "id": "sc27-104",
+          "title": "Passquadrat mit zwei Kontakten – als Wettkampf (U15–Senioren)",
+          "topic": "Passspiel",
+          "phase": "Hauptteil",
+          "ageMin": 15,
+          "ageMax": 18,
+          "playersMin": 4,
+          "playersMax": 8,
+          "duration": 15,
+          "fieldSize": "60 × 39 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5"
+        },
+        {
+          "id": "sc27-139",
+          "title": "Passen durch Hütchentore – mit Zeitlimit (U15–Senioren)",
+          "topic": "Passspiel",
+          "phase": "Einstieg",
+          "ageMin": 15,
+          "ageMax": 18,
+          "playersMin": 3,
+          "playersMax": 6,
+          "duration": 10,
+          "fieldSize": "60 × 39 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5"
+        },
+        {
+          "id": "sc27-169",
+          "title": "Ballannahme aus der Luft – als Wettkampf (U15–Senioren)",
+          "topic": "Ballannahme",
+          "phase": "Hauptteil",
+          "ageMin": 15,
+          "ageMax": 18,
+          "playersMin": 3,
+          "playersMax": 6,
+          "duration": 12,
+          "fieldSize": "60 × 39 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5"
+        },
+        {
+          "id": "sc27-200",
+          "title": "Flanken und Abschluss (U15–Senioren)",
+          "topic": "Abschluss",
+          "phase": "Hauptteil",
+          "ageMin": 15,
+          "ageMax": 18,
+          "playersMin": 4,
+          "playersMax": 8,
+          "duration": 18,
+          "fieldSize": "60 × 39 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5"
+        },
+        {
+          "id": "sc27-204",
+          "title": "Flanken und Abschluss – mit Zeitlimit (U15–Senioren)",
+          "topic": "Abschluss",
+          "phase": "Hauptteil",
+          "ageMin": 15,
+          "ageMax": 18,
+          "playersMin": 4,
+          "playersMax": 8,
+          "duration": 18,
+          "fieldSize": "60 × 39 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5"
+        },
+        {
+          "id": "sc27-256",
+          "title": "Pressing mit Fangspiel – mit Zeitlimit (U15–Senioren)",
+          "topic": "Pressing",
+          "phase": "Hauptteil",
+          "ageMin": 15,
+          "ageMax": 18,
+          "playersMin": 6,
+          "playersMax": 10,
+          "duration": 15,
+          "fieldSize": "60 × 39 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5"
+        },
+        {
+          "id": "sc27-278",
+          "title": "Aktivierung mit Laufwegen (U15–Senioren)",
+          "topic": "Aktivierung",
+          "phase": "Einstieg",
+          "ageMin": 15,
+          "ageMax": 18,
+          "playersMin": 4,
+          "playersMax": 12,
+          "duration": 8,
+          "fieldSize": "60 × 39 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5"
+        }
+      ],
+      "Senioren": [
+        {
+          "id": "sc27-018",
+          "title": "Zwei gegen zwei mit Anspielern",
+          "topic": "Ballhalten",
+          "phase": "Hauptteil",
+          "ageMin": 11,
+          "ageMax": 18,
+          "playersMin": 6,
+          "playersMax": 6,
+          "duration": 14,
+          "fieldSize": "18 × 14 m",
+          "materials": "1 Ball, 4 Hütchen, 3 Leibchenfarben"
+        },
+        {
+          "id": "sc27-024",
+          "title": "Ballgewinn und Sicherungspass",
+          "topic": "Umschalten",
+          "phase": "Hauptteil",
+          "ageMin": 11,
+          "ageMax": 18,
+          "playersMin": 6,
+          "playersMax": 8,
+          "duration": 14,
+          "fieldSize": "20 × 18 m",
+          "materials": "1 Ball, 4 Hütchen, Leibchen"
+        },
+        {
+          "id": "sc27-030",
+          "title": "Passkreis mit kurzem Rückblick",
+          "topic": "Abschluss",
+          "phase": "Abschluss",
+          "ageMin": 7,
+          "ageMax": 18,
+          "playersMin": 4,
+          "playersMax": 8,
+          "duration": 6,
+          "fieldSize": "Kreis etwa 8 m Durchmesser",
+          "materials": "1 Ball je Gruppe"
+        },
+        {
+          "id": "sc27-032",
+          "title": "Passfolge im Dreieckstakt",
+          "topic": "Passspiel",
+          "phase": "Einstieg",
+          "ageMin": 15,
+          "ageMax": 18,
+          "playersMin": 4,
+          "playersMax": 8,
+          "duration": 10,
+          "fieldSize": "Dreieck mit 10 m Seitenlänge",
+          "materials": "1 Ball je Vierergruppe, 6 Hütchen"
+        },
+        {
+          "id": "sc27-087",
+          "title": "2 gegen 1 zur Endlinie – mit Zeitlimit (U15–Senioren)",
+          "topic": "Überzahl",
+          "phase": "Hauptteil",
+          "ageMin": 15,
+          "ageMax": 18,
+          "playersMin": 3,
+          "playersMax": 4,
+          "duration": 12,
+          "fieldSize": "60 × 39 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5"
+        },
+        {
+          "id": "sc27-148",
+          "title": "Doppelpass und Freilaufen (U15–Senioren)",
+          "topic": "Freilaufen",
+          "phase": "Hauptteil",
+          "ageMin": 15,
+          "ageMax": 18,
+          "playersMin": 4,
+          "playersMax": 8,
+          "duration": 15,
+          "fieldSize": "60 × 39 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5"
+        },
+        {
+          "id": "sc27-182",
+          "title": "Ballkontrolle auf engem Raum – als Wettkampf (U15–Senioren)",
+          "topic": "Ballgefühl",
+          "phase": "Einstieg",
+          "ageMin": 15,
+          "ageMax": 18,
+          "playersMin": 3,
+          "playersMax": 8,
+          "duration": 10,
+          "fieldSize": "60 × 39 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5"
+        },
+        {
+          "id": "sc27-226",
+          "title": "Spielform auf zwei Tore (U15–Senioren)",
+          "topic": "Spielform",
+          "phase": "Spielform",
+          "ageMin": 15,
+          "ageMax": 18,
+          "playersMin": 8,
+          "playersMax": 12,
+          "duration": 20,
+          "fieldSize": "60 × 39 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5"
+        },
+        {
+          "id": "sc27-243",
+          "title": "Umschalten nach Ballgewinn – mit Zeitlimit (U15–Senioren)",
+          "topic": "Umschalten",
+          "phase": "Spielform",
+          "ageMin": 15,
+          "ageMax": 18,
+          "playersMin": 6,
+          "playersMax": 10,
+          "duration": 18,
+          "fieldSize": "60 × 39 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5"
+        },
+        {
+          "id": "sc27-247",
+          "title": "Umschalten nach Ballgewinn – als Wettkampf (U15–Senioren)",
+          "topic": "Umschalten",
+          "phase": "Spielform",
+          "ageMin": 15,
+          "ageMax": 18,
+          "playersMin": 6,
+          "playersMax": 10,
+          "duration": 18,
+          "fieldSize": "60 × 39 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5"
+        },
+        {
+          "id": "sc27-273",
+          "title": "Spielaufbau über das Mittelfeld – als Wettkampf (U15–Senioren)",
+          "topic": "Spielaufbau",
+          "phase": "Hauptteil",
+          "ageMin": 15,
+          "ageMax": 18,
+          "playersMin": 6,
+          "playersMax": 10,
+          "duration": 18,
+          "fieldSize": "60 × 39 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5"
+        },
+        {
+          "id": "sc27-299",
+          "title": "Standards: Ecke und Freistoß – als Wettkampf (U15–Senioren)",
+          "topic": "Standards",
+          "phase": "Abschluss",
+          "ageMin": 15,
+          "ageMax": 18,
+          "playersMin": 6,
+          "playersMax": 10,
+          "duration": 15,
+          "fieldSize": "60 × 39 m",
+          "materials": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5"
+        }
+      ]
+    }
+  }
+}

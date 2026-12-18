@@ -11,6 +11,7 @@
     "typecheck": "tsc -p tsconfig.typecheck.json",
     "db:schema": "node scripts/database-schema.mjs",
     "catalog:validate": "node scripts/catalog-validate.mjs",
+    "catalog:audit": "node scripts/catalog-audit.mjs",
     "catalog:coverage": "node scripts/catalog-coverage.mjs",
     "catalog:sync": "node scripts/catalog-sync.mjs",
     "test:db": "node --test tests/database.test.mjs",

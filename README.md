@@ -21,6 +21,22 @@ Die Bild-Assets unter `public/images/` wurden mit fal AI erzeugt: das Login-Foto
 
 Für eine getrennte Testumgebung `.env.example` nach `.env.local` kopieren und `SUPABASE_URL` sowie `SUPABASE_PUBLISHABLE_KEY` gemeinsam auf ein separates Supabase-Projekt setzen. Beide Werte sind ausschließlich serverseitig; ohne diese Angaben bleibt das bestehende Taktelio-Projekt aktiv. KI-Schlüssel sind für Tests, Build und die Anmeldeseite nicht erforderlich. Der lokale API-Adapter befindet sich in `scripts/dev-api.mjs`.
 
+## Scouting-Prototyp (Beobachtungen)
+
+Prototyp des Scouting-Moduls: Spielbeobachtungen mit Datum, Gegner und Freitext. Datenmodell, Schnittstelle, Rechte und Aufbewahrung stehen in [docs/scouting-beobachtungen-spezifikation.md](docs/scouting-beobachtungen-spezifikation.md), die Oberfläche folgt dem UI-Konzept unter `docs/design/scouting/`.
+
+Lokal starten:
+
+1. Migration `supabase/migrations/20261219090000_scouting_observations.sql` in das Supabase-Projekt einspielen, auf das `.env.local` zeigt (Supabase CLI oder SQL-Editor). In Produktion erst nach Freigabe; ohne die Migration antworten die Scouting-Endpunkte mit 503.
+2. `.env.local` mit `SUPABASE_URL` und `SUPABASE_PUBLISHABLE_KEY` dieses Projekts füllen (siehe `.env.example`).
+3. `npm ci`, dann `npm run dev` und `http://localhost:5173` öffnen.
+4. Als Trainer mit `coach`-Zeile für eine Mannschaft oder als `owner`/`admin` anmelden und in der Navigation „Scouting“ öffnen. Andere Rollen sehen die Meldung, dass Scouting Trainern der Mannschaft und der Vereinsadministration vorbehalten ist.
+5. Beobachtung erfassen (Datum ist mit heute vorbelegt, Gegner und Freitext sind optional), in der Liste wiederfinden, nach Gegner filtern, im Freitext suchen, öffnen, bearbeiten und löschen. Die Einträge liegen in `public.scouting_observations` und bleiben nach einem Neuladen erhalten.
+
+Automatische Prüfungen: `npm test` enthält `tests/scouting.sql` (PGlite: Spalten, Trigger, Frist, Rechte, Suche, Löschfunktion, Kontolöschung), `tests/scouting.test.mjs` (API mit simuliertem PostgREST), `tests/scouting-ui.test.mjs` (Formular, Liste, Suche, Filter, Detail, Bearbeiten, Löschen) und `tests/purge-scouting.test.mjs`.
+
+Aufräumjob für abgelaufene Beobachtungen: `node scripts/purge-scouting.mjs --verbose` mit `TAKTELIO_SUPABASE_URL` und `TAKTELIO_SERVICE_ROLE_KEY` in der Umgebung. Log und Host-Einrichtung stehen in [docs/runbook-backup-restore.md](docs/runbook-backup-restore.md), Abschnitt 9; Cron-Job und Secret-Datei sind Host-Aktionen und noch nicht eingerichtet.
+
 ## Struktur
 
 - `src/App.jsx`: Sitzung, Verein und Navigation.

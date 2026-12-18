@@ -10,6 +10,7 @@ import Club from './components/Club.jsx';
 import TeamsPage from './components/TeamsPage.jsx';
 import Training from './components/Training.jsx';
 import Events from './components/Events.jsx';
+import Scouting from './components/Scouting.jsx';
 import AppShell from './components/AppShell.jsx';
 import {Badge} from '@/components/ui/badge';
 import {Card} from '@/components/ui/card';
@@ -128,7 +129,8 @@ export default function App(){
             : currentPage==='mannschaft'
               ? <TeamsPage key={workspaceId} workspaceId={workspaceId}/>
               : null}
-    {navigation&&['social','scouting','taktik'].includes(currentPage)&&<ComingSoon module={currentPage}/>}
+    {navigation&&['social','taktik'].includes(currentPage)&&<ComingSoon module={currentPage}/>}
+    {navigation&&currentPage==='scouting'&&<Scouting key={workspaceId} workspaceId={workspaceId}/>}
     {navigation&&currentPage==='events'&&<Events key={user.id+':'+workspaceId} workspaceId={workspaceId} onOpenPlan={id=>{setOpenPlanId(id);setPage('training')}}/>}
     {navigation&&role!=='player'&&<div hidden={currentPage!=='training'}><Training key={user.id+':'+workspaceId} userId={user.id} workspaceId={workspaceId} openPlanId={openPlanId} onPlanOpened={()=>setOpenPlanId(null)} onBusy={setBusy}/></div>}
   </AppShell>;

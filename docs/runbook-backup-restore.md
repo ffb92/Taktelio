@@ -372,3 +372,35 @@ Sind alle Dumps gelöscht oder der Server ist weg, bleibt nur ein neuer `pg_dump
 - Commit `d203d50` mit dem Backup-Skript liegt lokal auf `main` und ist noch nicht gepusht.
 - Es gibt noch keinen automatischen periodischen Restore-Test. Der Test vom 18.12.2026 war manuell.
 - Einmal im Jahr oder nach Schemaänderungen sollte der Restore-Test wiederholt und Abschnitt 6 aktualisiert werden.
+
+## 9. Scouting-Löschjob (Beobachtungen)
+
+Abgelaufene Scouting-Beobachtungen werden 12 Monate nach Erstellung hart gelöscht (siehe [scouting-beobachtungen-spezifikation.md](scouting-beobachtungen-spezifikation.md) §6). Bis der physische Löschjob läuft, sind sie ohnehin unsichtbar: RLS-Policy, Suchfunktion und Worker filtern auf `delete_after > now()`.
+
+| Merkmal | Wert |
+|---|---|
+| Rhythmus | sonntags 02:30 Europe/Berlin (`30 2 * * 0`), vor dem `pg_dump` um 03:00 |
+| Mechanik | Hermes-Cron, Modus `no_agent`, Wrapper `/opt/data/scripts/taktelio-scouting-purge.sh` → `node scripts/purge-scouting.mjs` im Repo |
+| Secret-Datei | `/opt/data/secrets/taktelio-scouting-purge.env` (Rechte 600) mit `TAKTELIO_SUPABASE_URL` und `TAKTELIO_SERVICE_ROLE_KEY`; nie im Repo, nie in der Ausgabe |
+| Datenbank | `POST /rest/v1/rpc/purge_expired_scouting_observations` (service_role) ruft `private.purge_expired_scouting_observations()` und liefert die Zahl der gelöschten Zeilen |
+| Log | `/opt/data/logs/taktelio-scouting-purge.log`, eine Zeile je Lauf: `OK <ISO-UTC> deleted=<n>` oder `ERROR <ISO-UTC> <code>` |
+| Fehler | Exit-Code ≠ 0, Meldung auf stderr, Logcode ohne Zugangsdaten (`CONFIG`, `HTTP <status>`, `TIMEOUT`, `FETCH`, `RESPONSE`); keine Wiederholung in derselben Minute |
+| Zeitlimit | 15 Sekunden pro HTTP-Aufruf (`AbortSignal.timeout`) |
+
+Status: Skript und DB-Funktion sind im Repo (Migration `20261219090000_scouting_observations.sql`, `scripts/purge-scouting.mjs`). Der Cron-Job und die Secret-Datei sind Host-Aktionen auf dem Hermes-Server und noch nicht eingerichtet; sie werden mit Bennis Freigabe angelegt. Bis dahin bleiben abgelaufene Zeilen unsichtbar und werden beim ersten Lauf entfernt.
+
+Manueller Lauf mit gesetzten Zugangsdaten (oder nach Einlesen der Secret-Datei):
+
+```sh
+node scripts/purge-scouting.mjs --verbose
+```
+
+Mit `--verbose` erscheint zusätzlich die Zeile `OK <ISO-UTC> deleted=<n>` auf stdout; am Logfile ändert das nichts. Ohne `--verbose` ist Erfolg still. Fehler beenden das Skript mit Exit-Code 1 und nennen auf stderr nur den Logcode.
+
+Prüfung nach einem Lauf:
+
+```sh
+tail -n 5 /opt/data/logs/taktelio-scouting-purge.log
+```
+
+Erwartet wird eine `OK`-Zeile mit dem Datum des Laufs und der Anzahl gelöschter Zeilen oder `deleted=0`. Eine `ERROR`-Zeile nennt den Code; bei `HTTP 401`/`403` die Secret-Datei und die Service-Role-Grants prüfen, bei `CONFIG` die Variablennamen in der Secret-Datei.

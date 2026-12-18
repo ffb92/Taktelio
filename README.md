@@ -81,6 +81,10 @@ Historische Datenbankdateien bleiben unverändert. Für eine leere Supabase-Test
 
 Die SQL-Tests laufen ebenfalls in `npm test` und separat mit `npm run test:db`. Sie erzeugen eine isolierte PostgreSQL-Datenbank im Arbeitsspeicher mit PGlite. Nur die für Policies benötigte Auth-Schnittstelle wird simuliert; Tabellen, Funktionen, Grants und RLS werden tatsächlich durch PostgreSQL ausgeführt. Keine Netzwerkverbindung und keine Produktionszugänge sind dafür nötig. GitHub Actions führt bei Push und Pull Request Installation, Tests und Build unter Node 22 aus.
 
+## Datensicherung
+
+Die Supabase-Datenbank wird wöchentlich sonntags per `pg_dump` außerhalb Supabase gesichert. Ablageort, Zeitplan, Credentials, Fehlerfall und die Restore-Anleitung stehen im [Runbook Backup und Restore](docs/runbook-backup-restore.md). Der letzte Restore-Test ist im [Protokoll vom 18.12.2026](docs/backup-restore-test-2026-12-18.md) dokumentiert.
+
 ## Anbindungen
 
 Vercel und Supabase sind als gepinnte devDependencies eingebunden (`npx vercel`, `npx supabase`). Nach einem frischen Checkout einmalig `npx vercel link` und `npx supabase link --project-ref iyhyibjmfzjuypgybnno` ausführen; die Login-Tokens liegen außerhalb des Repositories. `supabase/config.toml` enthält lokale Standardwerte und darf nicht per `supabase config push` gegen die Produktion geschrieben werden.

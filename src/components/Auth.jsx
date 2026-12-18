@@ -89,8 +89,9 @@ export default function Auth({onLogin,initialMessage='',invite}){
         <Label htmlFor="login-password">Passwort</Label>
         <div className="relative">
          <LockKeyhole className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"/>
-         <Input id="login-password" type="password" autoComplete={signup?'new-password':'current-password'} className="h-12 bg-white pl-10" minLength={8} maxLength={200} value={password} onChange={e=>setPassword(e.target.value)} required/>
+         <Input id="login-password" type="password" autoComplete={signup?'new-password':'current-password'} className="h-12 bg-white pl-10" minLength={8} maxLength={200} value={password} onChange={e=>setPassword(e.target.value)} aria-describedby={signup?'login-password-hint':undefined} required/>
         </div>
+        {signup&&<p id="login-password-hint" className="text-xs leading-relaxed text-muted-foreground">Mindestens 8 Zeichen.</p>}
        </div>
        <Button type="submit" size="lg" className="min-h-12 w-full" disabled={busy}>
         {busy&&<LoaderCircle className="animate-spin"/>}
@@ -104,7 +105,7 @@ export default function Auth({onLogin,initialMessage='',invite}){
        <Button type="button" variant="outline" disabled={busy} onClick={()=>{setSignup(!signup);setMessage('')}}>
         {signup?<LogIn/>:<UserPlus/>}{signup?'Ich habe bereits ein Konto':'Konto erstellen'}
        </Button>
-       <Button type="button" variant="ghost" disabled={busy} onClick={recover} className="px-3">Passwort vergessen</Button>
+       {!signup&&<Button type="button" variant="ghost" disabled={busy} onClick={recover} className="px-3">Passwort vergessen</Button>}
       </div>
      </div>
 

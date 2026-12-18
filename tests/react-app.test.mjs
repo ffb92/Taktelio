@@ -50,6 +50,9 @@ test('a registered trainer can request the confirmation mail again',async()=>{
   };
   render(React.createElement(Auth,{onLogin:()=>{throw Error('must not enter the app')}}));
   fireEvent.click(screen.getByRole('button',{name:'Konto erstellen'}));
+  // Im Registrieren-Modus steht der Hinweis am Passwortfeld, der Link zum Zurücksetzen fehlt.
+  assert.ok(screen.getByText('Mindestens 8 Zeichen.'));
+  assert.equal(screen.queryByRole('button',{name:'Passwort vergessen'}),null);
   fireEvent.change(screen.getByLabelText('E-Mail'),{target:{value:'trainer@example.com'}});
   fireEvent.change(screen.getByLabelText('Passwort'),{target:{value:'test-password'}});
   fireEvent.submit(screen.getByLabelText('Passwort').closest('form'));

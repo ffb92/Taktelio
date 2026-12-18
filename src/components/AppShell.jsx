@@ -73,7 +73,7 @@ export default function AppShell({page,onNavigate,onLogout,role='trainer',user,w
       {clubImage?<img src={clubImage} alt="" width="36" height="36" className="size-9 object-cover"/>:<Users className="size-4"/>}
      </span>
      <div className="min-w-0">
-      <p className="text-[11px] font-medium text-white/45">Verein</p>
+      <p className="text-[11px] font-medium text-white/60">Verein</p>
       <p className="truncate text-sm font-semibold leading-tight text-white">{club?.name||'Noch kein Verein'}</p>
      </div>
     </div>
@@ -100,7 +100,7 @@ export default function AppShell({page,onNavigate,onLogout,role='trainer',user,w
       <span className={cn('grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-brand-lime text-xs font-bold text-ink shadow-sm ring-2 ring-card transition-shadow lg:ring-0',accountActive&&'ring-brand-lime/70 ring-offset-2 ring-offset-sidebar')}>{avatar?<img src={avatar} alt="" width="36" height="36" className="size-9 object-cover"/>:initials(fullName)}</span>
       <span className="hidden min-w-0 flex-1 text-left lg:block">
        <span className="block truncate text-sm font-semibold leading-tight text-white">{fullName}</span>
-       <span className="block truncate text-xs font-normal text-white/45">{user?.email}</span>
+       <span className="block truncate text-xs font-normal text-white/60">{user?.email}</span>
       </span>
       <ChevronsUpDown className={cn('hidden size-4 shrink-0 text-white/40 lg:block',accountActive&&'text-brand-lime')}/>
      </button>
@@ -126,6 +126,7 @@ export default function AppShell({page,onNavigate,onLogout,role='trainer',user,w
    <header className={cn('print-hidden sticky top-0 z-30 flex items-center gap-3 border-b border-border/75 bg-background/88 backdrop-blur-md',navigation?'h-14 px-4 lg:h-16 lg:px-10':'h-16 px-4 sm:px-6')}>
     {navigation?<>
      <div className="flex min-w-0 items-center gap-2.5 lg:hidden">
+      <h1 className="sr-only">{PAGE_TITLES[page]||'Taktelio'}</h1>
       <Brand className="[&>span>span]:hidden"/>
      </div>
      <div className="hidden min-w-0 items-center gap-3 lg:flex">

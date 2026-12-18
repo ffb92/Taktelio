@@ -1,6 +1,6 @@
 # Taktelio
 
-Virtueller Trainingsassistent für Fußballvereine. React-Oberfläche (Vite, Tailwind CSS, shadcn/ui) mit Anmeldung, Vereinseinrichtung, Mitgliederverwaltung, Übungsbibliothek und KI-Trainingsplanung.
+Virtueller Trainingsassistent für Fußballvereine. React-Oberfläche (Vite, Tailwind CSS, shadcn/ui) mit Anmeldung, Vereinseinrichtung, Mitgliederverwaltung, Profilen mit Sichtbarkeit je Feld, Mannschaften und Terminen mit Rückmeldung, Übungsbibliothek und KI-Trainingsplanung.
 
 Produktziel, vorhandene Funktionen und priorisierte nächste Schritte stehen in [PROJEKT.md](PROJEKT.md).
 

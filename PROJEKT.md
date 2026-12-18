@@ -1,6 +1,6 @@
 # Taktelio – Projekt und Produktrichtung
 
-Stand: 15. November 2026. Dieses Dokument beschreibt Produktziel, bestehenden Umfang und nächste Schritte. Es wird bei Produktentscheidungen und abgeschlossenen Arbeitspaketen aktualisiert. Technische Einrichtung steht im [README](README.md), Prüfnachweise im [technischen Bericht](docs/technical-readiness.md).
+Stand: 18. Dezember 2026. Dieses Dokument beschreibt Produktziel, bestehenden Umfang und nächste Schritte. Es wird bei Produktentscheidungen und abgeschlossenen Arbeitspaketen aktualisiert. Technische Einrichtung steht im [README](README.md), Prüfnachweise im [technischen Bericht](docs/technical-readiness.md).
 
 ## 1. Ziel
 
@@ -56,9 +56,10 @@ Für die erste Version ist dieser vollständige Ablauf wichtiger als zusätzlich
 | Bibliothek | 300 gemeinsame Übungsentwürfe (20 Übungsfamilien, altersgerechte Varianten aus `scripts/catalog-generate.mjs`), Suche, Filter, Detailansicht, Übernahme eigener Entwürfe; eigene Übungen anlegen, bearbeiten und löschen (nur die erstellende Person, Status bleibt ungeprüft) sowie eine einzelne Übung mit KI entwerfen und vor dem Speichern prüfen | Alle Übungen fachlich ungeprüft; kein redaktioneller Freigabeprozess |
 | Gespeicherte Einheiten | Speichern, Liste, Öffnen, Löschen und eigene lokale Entwürfe; wahlweise Freigabe für eine Mannschaft, dann für alle ihre Trainer sichtbar; beim Öffnen geteilter Einheiten nur Lesen und Drucken | Kein Kalender, keine Datumszuordnung, keine Suche und keine Duplizierfunktion; Prototyp-Entwürfe aus der SC27-Version unter dem alten Browserschlüssel werden nicht mehr übernommen |
 | Ausgabe | Druckansicht über den Browser, dadurch PDF über den Druckdialog möglich | Kein eigener PDF-Export und kein Freigabelink |
+| Mannschaften und Termine | Mannschaften mit Trainerzuordnung (`team_members` mit `coach`/`player`); Termine (Training, Spiel, sonstiges) mit Datum, Ort, Zu- und Absage, Vielleicht, Rückmeldefrist, Absage und optionalem Bezug auf eine persönliche Einheit; Einladung per Link mit Mannschaftsbindung | Keine Wiederholungen, Erinnerungen oder Nominierung; Elternzugang zurückgestellt (E1) |
 | KI-Schutz | Serverprüfung, Kontingente, Budget, Begrenzung laufender Anfragen und idempotente Wiederholung | Pilotkonfiguration; noch kein beschlossenes Geschäftsmodell |
 | Technik | React/Vite, Tailwind CSS und shadcn/ui, serverseitige API, Supabase, Vercel-Konfiguration und getrennt konfigurierbares Testprojekt | Deployment, Domain, API und Datenbankanbindung geprüft; Anmeldung, Passwort-Reset, Einladung und KI-Planung am 14. November 2026 manuell bestätigt |
-| Qualität | Gemeinsamer Datenvertrag, 75 bestandene Tests, Datenbanktests, Node-22-Build und lokale Browserprüfung | CI läuft bei Push und Pull Request; kein Linter/Typecheck und kein vollständiger Browser-Abnahmetest |
+| Qualität | Gemeinsamer Datenvertrag, 194 bestandene Tests, Datenbanktests, Node-22-Build und lokale Browserprüfung | CI läuft bei Push und Pull Request; kein Linter/Typecheck und kein vollständiger Browser-Abnahmetest |
 | Weitere Module | Navigationsplatzhalter für Social Media, Scouting sowie Taktik mit Taktikboard und Aufstellung | Keine fertigen Funktionen |
 
 ## 5. Anforderungen an die erste nutzbare Version
@@ -128,7 +129,7 @@ Grundlage der obigen Trainingspakete ist die Durchsicht des bestehenden Plans: E
 
 - Native Apps und App-Store-Veröffentlichung.
 - Mannschaftsvorlagen mit dauerhaft gespeicherten Rahmenbedingungen.
-- Kalender, Wochenplanung und Trainingshistorie.
+- Kalender mit Wochen- und Monatsansicht, Wochenplanung und Trainingshistorie (Grundtermine mit Zu- und Absage bestehen bereits).
 - Direktes Bearbeiten, Austauschen und Umordnen einzelner Übungsblöcke.
 - Planfreigabe an Co-Trainer, gemeinsame Bearbeitung und Vereinsvorlagen.
 - Installierbarkeit, Offline-Speicherung und Verhalten auf gemeinsam genutzten Geräten.

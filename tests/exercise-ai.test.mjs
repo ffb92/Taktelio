@@ -64,6 +64,16 @@ test('a repeated request is answered from the stored result',async()=>{
  }finally{backendState.restore()}
 });
 
+test('an unreachable auth service answers 502 with the retry message',async()=>{
+ const original=globalThis.fetch;
+ globalThis.fetch=async()=>{throw Error('network down')};
+ try{
+  const response=await exerciseApi(req({criteria,requestId}),env);
+  assert.equal(response.status,502);
+  assert.match((await response.json()).error,/KI-Dienst/);
+ }finally{globalThis.fetch=original}
+});
+
 test('players and invalid criteria never reach the model',async()=>{
  let backendState=backend({role:'player'});
  try{assert.equal((await exerciseApi(req({criteria,requestId}),env)).status,403)}finally{backendState.restore()}

@@ -11,6 +11,7 @@ const MAX_OUTPUT_TOKENS=4000;
 // Erzeugt genau eine Übung. Nutzt denselben Kontingent- und Kennungsweg wie die
 // Trainingsplanung: Reservierung vor dem Modellaufruf, Buchung danach.
 export async function exerciseApi(request,env){
+ let cost=null;
  try{
   if(request.method!=='POST')return json({error:'POST erforderlich.'},405);
   if(request.headers.get('origin')!==new URL(request.url).origin)return json({error:'Anfrage nicht erlaubt.'},403);
@@ -32,7 +33,6 @@ export async function exerciseApi(request,env){
   if(reservation.code==='replay')return json(reservation.result);
   if(reservation.code!=='reserved')return json({code:reservation.code,error:LIMIT_MESSAGES[reservation.code]||LIMIT_MESSAGES.unavailable},['quota','budget','rate','running','disabled'].includes(reservation.code)?429:409);
 
-  let cost=null;
   async function finish(result,status=200){
    try{
     const settled=await limitGate(request,env,'finish',body.requestId,null,{outcome:status===200?'succeeded':cost?'failed':'unknown',...(cost||{}),...(status===200?{result}:{})});

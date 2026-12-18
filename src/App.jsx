@@ -39,7 +39,7 @@ function ComingSoon({module}){
     <div className="flex flex-col items-center px-6 py-14 text-center">
       <span className="grid size-14 place-items-center rounded-xl bg-sidebar text-brand-lime ring-1 ring-inset ring-white/10"><PenTool className="size-6"/></span>
       <h2 className="mt-5 font-display text-[2.4rem] font-semibold leading-[0.95]">Taktik und Aufstellung.</h2>
-      <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">Zwei Werkzeuge für den Spieltag entstehen hier. Sie sind noch nicht bestellbar und noch nicht nutzbar.</p>
+      <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">Zwei Werkzeuge für den Spieltag entstehen hier. Sie sind noch nicht verfügbar.</p>
       <div className="mt-8 grid w-full max-w-lg gap-3 text-left sm:grid-cols-2">
         <div className="rounded-xl border border-border bg-background/55 px-4 py-4">
           <LayoutGrid className="size-5 text-primary"/>

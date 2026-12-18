@@ -188,7 +188,7 @@ export default function Training({workspaceId,userId,openPlanId,onPlanOpened,onB
         <span className="relative flex h-full flex-col">
          <span className="flex items-start justify-between gap-3">
           <span className="grid size-10 place-items-center rounded-lg bg-brand-lime text-ink"><Sparkles className="size-5"/></span>
-          <span className="text-xs font-medium text-white/45">Automatisch</span>
+          <span className="text-xs font-medium text-white/60">Automatisch</span>
          </span>
          <span className="mt-7 block font-display text-[2.2rem] font-semibold leading-none text-white">Mit KI planen</span>
          <span className="mt-2.5 block max-w-[19rem] text-sm leading-relaxed text-white/70">Vorgaben eingeben, einen vollständigen Entwurf erhalten und anschließend anpassen.</span>

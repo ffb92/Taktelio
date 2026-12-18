@@ -84,6 +84,8 @@ test('the model receives the age rules and a repeated violation ends without a s
   assert.equal(response.status,422);assert.equal(calls,2);
   assert.match((await response.json()).error,/Kopfball/);
   assert.match(instructions,/Ballgröße 3/);assert.match(instructions,/Kein Kopfballtraining/);
+  assert.match(instructions,/Nettospielzeit-Ziel dieser Einheit: mindestens 24 Minuten netto/);
+  assert.match(instructions,/Prüfe vor der Ausgabe und korrigiere den Entwurf noch im selben Lauf/);
   assert.equal(rules.ballSize,3);assert.equal(rules.heading,'');
  }finally{globalThis.fetch=old}
 });

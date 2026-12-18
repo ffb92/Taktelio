@@ -1,4 +1,4 @@
-import React,{useEffect,useState} from 'react';
+import {useEffect,useState} from 'react';
 import {CalendarDays,ClipboardList,ChevronsUpDown,Megaphone,Search,Users,UserRound,Building2,LogOut,PenTool} from 'lucide-react';
 import {cachedImage,loadImages} from '@/lib/avatar.js';
 import {cn} from '@/lib/utils';

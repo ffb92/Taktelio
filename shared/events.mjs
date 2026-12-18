@@ -6,6 +6,7 @@ export const EVENT_KINDS=['training','match','other'];
 export const RESPONSE_STATUSES=['accepted','declined','maybe'];
 export const TEAM_ROLES=['coach','player'];
 const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+// eslint-disable-next-line no-control-regex -- prüft absichtlich Steuerzeichen in Eingaben.
 const CONTROL=/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/;
 
 export function isUuid(value){return typeof value==='string'&&UUID.test(value)}

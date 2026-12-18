@@ -1,4 +1,3 @@
-import React from 'react';
 import {cn} from '@/lib/utils';
 
 // Kleine, eigene Taktikbrett-Grafik für leere Zustände. Bewusst als

@@ -16,8 +16,7 @@ async function query(ctx,path,method='GET',payload){
  if(!response.ok){
   let message='';
   try{const body=await response.json();message=typeof body?.message==='string'?body.message:''}catch{}
-  const error=Error(message||'Kontovorgang konnte nicht ausgeführt werden.');
-  error.status=response.status===401||response.status===403?403:400;
+  const error=Object.assign(Error(message||'Kontovorgang konnte nicht ausgeführt werden.'),{status:response.status===401||response.status===403?403:400});
   throw error;
  }
  return response.status===204?null:await response.json();

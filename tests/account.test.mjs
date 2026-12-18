@@ -20,14 +20,12 @@ function stubFetch(handler){
 }
 
 test('account actions require a confirmed session and the own origin',async()=>{
+ const restore=stubFetch(()=>Response.json({}));
  try{
-  const restore=stubFetch(()=>Response.json({}));
-  try{
-   assert.equal((await accountApi(request('/api/account/delete',{confirm:true},{cookie:''}))).status,401);
-   assert.equal((await accountApi(request('/api/account/delete',{confirm:true},{origin:'https://evil.example'}))).status,403);
-   assert.equal((await accountApi(request('/api/account/transfer',{workspaceId:'a',userId:'b'}))).status,400);
-  }finally{restore()}
- }catch(error){throw error}
+  assert.equal((await accountApi(request('/api/account/delete',{confirm:true},{cookie:''}))).status,401);
+  assert.equal((await accountApi(request('/api/account/delete',{confirm:true},{origin:'https://evil.example'}))).status,403);
+  assert.equal((await accountApi(request('/api/account/transfer',{workspaceId:'a',userId:'b'}))).status,400);
+ }finally{restore()}
 });
 
 test('transfer sends the workspace and person to the ownership function',async()=>{

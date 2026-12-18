@@ -47,8 +47,7 @@ async function putObject(ctx,scope,id,bytes){
   try{const body=await response.json();reason=typeof body?.message==='string'?body.message:'';code=typeof body?.error==='string'?body.error:''}catch{}
   const detail=[response.status,code,reason].filter(Boolean).join(' ');
   console.error('avatar_upload_failed',JSON.stringify({status:response.status,code,reason:reason.slice(0,200)}));
-  const error=Error(response.status===413?'Das Bild ist zu groß.':'Das Bild konnte nicht gespeichert werden ('+detail+').');
-  error.upstream={status:response.status,detail:reason.slice(0,120)};
+  const error=Object.assign(Error(response.status===413?'Das Bild ist zu groß.':'Das Bild konnte nicht gespeichert werden ('+detail+').'),{upstream:{status:response.status,detail:reason.slice(0,120)}});
   throw error;
  }
  return true;

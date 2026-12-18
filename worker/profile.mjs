@@ -18,7 +18,7 @@ export const DEFAULT_VISIBILITY={phone:'coaches'};
 
 // Telefonnummern für Deutschland und Österreich: optional +49/+43, Leerzeichen,
 // Bindestriche, Klammern und Schrägstriche. Bewusst liberal, aber begrenzt.
-const phonePattern=/^\+?[0-9][0-9 ()\/-]{4,38}$/;
+const phonePattern=/^\+?[0-9][0-9 ()/-]{4,38}$/;
 
 export function readVisibility(metadata){
  const source=metadata?.taktelio_visibility;
@@ -38,6 +38,7 @@ export function validateProfile(input){
  const profile={};
  for(const [key,max] of Object.entries(profileFields)){
   const value=input[key]??'';
+  // eslint-disable-next-line no-control-regex -- lehnt Steuerzeichen in Profilfeldern ab.
   if(typeof value!=='string'||value.length>max||/[\u0000-\u001f\u007f]/.test(value))throw Error('Bitte gültige Profildaten innerhalb der angegebenen Länge eingeben.');
   profile[key]=value.trim();
  }

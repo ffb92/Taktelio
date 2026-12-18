@@ -92,7 +92,7 @@ test('every offered allocation covers all players and respects its source exerci
    const timed=timedPlanSchema(47,null,choices);
    const wire={title:plan.title,summary:plan.summary,blocks:Object.fromEntries(Object.entries(timed.properties.blocks.properties).map(([key,s])=>{
     assert.ok(s.properties.allocationId.enum.includes(choice.id));assert.ok(!s.properties.groups);assert.ok(!s.properties.sourceExerciseId);
-    const {groups,sourceExerciseId,...rest}=game;
+    const {groups:_groups,sourceExerciseId:_sourceExerciseId,...rest}=game;
     return [key,{...rest,minutes:s.properties.minutes.enum[0],netPlayingMinutes:s.properties.minutes.enum[0],allocationId:choice.id}];
    }))};
    const unpacked=unpackTimedPlan(wire,timed,choices);

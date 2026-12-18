@@ -1,4 +1,4 @@
-import React,{useCallback,useEffect,useMemo,useState} from 'react';
+import {useCallback,useEffect,useMemo,useState} from 'react';
 import {apiFetch} from '../lib/api.js';
 import {notify} from '../lib/toast.js';
 import {loadImages} from '../lib/avatar.js';

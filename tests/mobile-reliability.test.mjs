@@ -56,7 +56,7 @@ test('a reloaded page resumes the same pending request instead of starting a sec
 });
 
 test('the restored draft stays with its user and club',async()=>{
- const state=mockBackend(fresh());
+ const _state=mockBackend(fresh());
  try{
   render(mount());
   await ready();
@@ -89,7 +89,7 @@ test('the restored draft stays with its user and club',async()=>{
 test('reloading while the request is still running resumes that very request',async()=>{
  const state=fresh();state.planCalls=[];
  let release;const first=new Promise(r=>{release=r});
- const base=mockBackend(state);const routed=globalThis.fetch;
+ const _base=mockBackend(state);const routed=globalThis.fetch;
  globalThis.fetch=async(path,options={})=>{
   if(path==='/api/plan'&&state.planCalls.length===0){const body=JSON.parse(options.body);state.planCalls.push(body);await first;return Response.json({plan,mode:body.mode,source:'ai'})}
   if(path==='/api/plan'){const body=JSON.parse(options.body);state.planCalls.push(body);return Response.json({plan,mode:body.mode,source:'ai'})}
@@ -195,7 +195,7 @@ test('without a connection the page explains what stays usable and blocks new ge
 });
 
 test('the plan overview names focus, age group, duration, players and material',async()=>{
- const state=mockBackend(fresh());
+ const _state=mockBackend(fresh());
  try{
   render(mount());
   await ready();
@@ -212,7 +212,7 @@ test('the plan overview names focus, age group, duration, players and material',
 });
 
 test('required fields and the optional wish are distinguishable',async()=>{
- const state=mockBackend(fresh());
+ const _state=mockBackend(fresh());
  try{
   render(mount());
   await ready();

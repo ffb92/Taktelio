@@ -6,8 +6,8 @@ import {authApi,verifiedUser} from './auth.mjs';
 import {accountApi} from './account.mjs';
 import {imagesApi} from './images.mjs';
 import {exerciseApi} from './exercise-ai.mjs';
-import {catalog,selectExercises,groupSizes,catalogVersion} from './catalog.mjs';
-import {schema,string,object,matches,validatePlan,validCriteria} from '../shared/training-plan.mjs';
+import {selectExercises,groupSizes,catalogVersion} from './catalog.mjs';
+import {schema,string,object,matches,validCriteria} from '../shared/training-plan.mjs';
 import {ageRule,blockRuleIssues,ruleSummary,netPlayTarget} from '../shared/age-rules.mjs';
 export {schema,matches,validatePlan} from '../shared/training-plan.mjs';
 export function planAllocations(players,candidates,mode){

@@ -1,0 +1,1284 @@
+{
+  "catalogVersion": "fa772cef",
+  "reviewedAt": "2026-12-18",
+  "sampleSeed": 20261218,
+  "samplePerGroup": 12,
+  "scope": "Fachliche Sichtprüfung der Stichprobe; keine Vollprüfung aller 300 Übungen.",
+  "categories": [
+    {
+      "code": "spielerzahl",
+      "label": "Spielerzahl passt nicht zum Aufbau",
+      "description": "Der Aufbau verlangt mehr Spieler, als angegeben sind (z. B. „9 gegen 9“ bei 6–10 Spielern oder zwei Wettkampfgruppen bei einer Gruppe von 5–6)."
+    },
+    {
+      "code": "tor_material",
+      "label": "Tor fehlt im Material",
+      "description": "Aufbau oder Thema setzt Tore, Mini-Tore oder Torhüter voraus, das Material nennt aber keines."
+    },
+    {
+      "code": "feldgroesse",
+      "label": "Feldgröße zu groß",
+      "description": "Die Feldangabe ist für die Übungsform unverhältnismäßig groß (mehr als 300 m² je Spieler bei Kleingruppen-Übungen wie 1 gegen 1, 2 gegen 1 oder Hütchentoren)."
+    },
+    {
+      "code": "material_widerspruch",
+      "label": "Material widerspricht dem Aufbau",
+      "description": "Der Aufbau verlangt etwas anderes als das Material nennt (z. B. „jeder mit Ball“ bei „1 Ball pro Paar“, zwölf Hütchen bei acht angegebenen)."
+    },
+    {
+      "code": "dauer",
+      "label": "Dauer außerhalb des Zeitkorridors",
+      "description": "Die Übungsdauer liegt außerhalb des Korridors der Altersgruppe und Phase (Befund der Regelprüfung)."
+    },
+    {
+      "code": "feldkapazitaet",
+      "label": "Zu viele Spieler für die Feldfläche",
+      "description": "Die Feldfläche reicht bei der angegebenen Spielerzahl nicht aus (Befund der Regelprüfung)."
+    },
+    {
+      "code": "altersbezug",
+      "label": "Zu komplex für die Altersgruppe",
+      "description": "Inhalt und Laufwege überfordern die jüngste angegebene Altersgruppe (z. B. Flanken und gestaffelte Laufwege in den Strafraum bei U9)."
+    }
+  ],
+  "exercises": {
+    "sc27-005": {
+      "id": "sc27-005",
+      "title": "Sohlenwechsel in Inseln",
+      "ageMin": 7,
+      "ageMax": 12,
+      "players": "4–8",
+      "duration": 8,
+      "fieldSize": "16 × 16 m",
+      "phase": "Einstieg",
+      "material": "1 Ball pro Person, 12 Hütchen",
+      "groups": [
+        "U9"
+      ],
+      "verdict": "mark",
+      "categories": [],
+      "notes": []
+    },
+    "sc27-006": {
+      "id": "sc27-006",
+      "title": "Dribbeln und Ausweichen",
+      "ageMin": 9,
+      "ageMax": 16,
+      "players": "6–8",
+      "duration": 12,
+      "fieldSize": "20 × 20 m",
+      "phase": "Einstieg",
+      "material": "1 Ball pro dribbelnder Person, 4 Hütchen, 2 Leibchen",
+      "groups": [
+        "U9"
+      ],
+      "verdict": "mark",
+      "categories": [],
+      "notes": []
+    },
+    "sc27-012": {
+      "id": "sc27-012",
+      "title": "Passpendel mit offener Stellung",
+      "ageMin": 9,
+      "ageMax": 16,
+      "players": "3",
+      "duration": 10,
+      "fieldSize": "12 × 6 m",
+      "phase": "Hauptteil",
+      "material": "1 Ball, 4 Hütchen je Trio",
+      "groups": [
+        "U9"
+      ],
+      "verdict": "mark",
+      "categories": [],
+      "notes": []
+    },
+    "sc27-018": {
+      "id": "sc27-018",
+      "title": "Zwei gegen zwei mit Anspielern",
+      "ageMin": 11,
+      "ageMax": 18,
+      "players": "6",
+      "duration": 14,
+      "fieldSize": "18 × 14 m",
+      "phase": "Hauptteil",
+      "material": "1 Ball, 4 Hütchen, 3 Leibchenfarben",
+      "groups": [
+        "Senioren"
+      ],
+      "verdict": "mark",
+      "categories": [],
+      "notes": []
+    },
+    "sc27-019": {
+      "id": "sc27-019",
+      "title": "Eins gegen eins auf zwei Tore",
+      "ageMin": 9,
+      "ageMax": 16,
+      "players": "2–4",
+      "duration": 12,
+      "fieldSize": "12 × 10 m",
+      "phase": "Hauptteil",
+      "material": "1 Ball, 8 Hütchen je Feld",
+      "groups": [
+        "U9",
+        "U13"
+      ],
+      "verdict": "mark",
+      "categories": [],
+      "notes": []
+    },
+    "sc27-021": {
+      "id": "sc27-021",
+      "title": "Zwei gegen eins zur Endlinie",
+      "ageMin": 9,
+      "ageMax": 16,
+      "players": "3",
+      "duration": 12,
+      "fieldSize": "15 × 12 m",
+      "phase": "Hauptteil",
+      "material": "1 Ball, 4 Hütchen, 1 Leibchen",
+      "groups": [
+        "U9"
+      ],
+      "verdict": "mark",
+      "categories": [],
+      "notes": []
+    },
+    "sc27-024": {
+      "id": "sc27-024",
+      "title": "Ballgewinn und Sicherungspass",
+      "ageMin": 11,
+      "ageMax": 18,
+      "players": "6–8",
+      "duration": 14,
+      "fieldSize": "20 × 18 m",
+      "phase": "Hauptteil",
+      "material": "1 Ball, 4 Hütchen, Leibchen",
+      "groups": [
+        "U11",
+        "Senioren"
+      ],
+      "verdict": "mark",
+      "categories": [],
+      "notes": []
+    },
+    "sc27-025": {
+      "id": "sc27-025",
+      "title": "Dribbelspiel über Endlinien",
+      "ageMin": 7,
+      "ageMax": 14,
+      "players": "4–8",
+      "duration": 15,
+      "fieldSize": "20 × 16 m",
+      "phase": "Spielform",
+      "material": "1 Ball, 4 Hütchen, Leibchen",
+      "groups": [
+        "U9"
+      ],
+      "verdict": "mark",
+      "categories": [],
+      "notes": []
+    },
+    "sc27-026": {
+      "id": "sc27-026",
+      "title": "Passspiel in die Endzone",
+      "ageMin": 9,
+      "ageMax": 18,
+      "players": "4–8",
+      "duration": 15,
+      "fieldSize": "24 × 18 m, Endzonen je 3 m",
+      "phase": "Spielform",
+      "material": "1 Ball, 8 Hütchen, Leibchen",
+      "groups": [
+        "U15"
+      ],
+      "verdict": "mark",
+      "categories": [],
+      "notes": []
+    },
+    "sc27-027": {
+      "id": "sc27-027",
+      "title": "Vier-Tore-Spiel",
+      "ageMin": 9,
+      "ageMax": 18,
+      "players": "4–8",
+      "duration": 15,
+      "fieldSize": "24 × 20 m",
+      "phase": "Spielform",
+      "material": "1 Ball, 12 Hütchen, Leibchen",
+      "groups": [
+        "U11"
+      ],
+      "verdict": "mark",
+      "categories": [],
+      "notes": []
+    },
+    "sc27-028": {
+      "id": "sc27-028",
+      "title": "Drei gegen drei auf Minitore",
+      "ageMin": 7,
+      "ageMax": 18,
+      "players": "6",
+      "duration": 15,
+      "fieldSize": "24 × 18 m",
+      "phase": "Spielform",
+      "material": "1 Ball, 4 Hütchen, 2 Minitore, Leibchen",
+      "groups": [
+        "U17 / U19"
+      ],
+      "verdict": "mark",
+      "categories": [],
+      "notes": []
+    },
+    "sc27-030": {
+      "id": "sc27-030",
+      "title": "Passkreis mit kurzem Rückblick",
+      "ageMin": 7,
+      "ageMax": 18,
+      "players": "4–8",
+      "duration": 6,
+      "fieldSize": "Kreis etwa 8 m Durchmesser",
+      "phase": "Abschluss",
+      "material": "1 Ball je Gruppe",
+      "groups": [
+        "U9",
+        "U17 / U19",
+        "Senioren"
+      ],
+      "verdict": "mark",
+      "categories": [],
+      "notes": []
+    },
+    "sc27-032": {
+      "id": "sc27-032",
+      "title": "Passfolge im Dreieckstakt",
+      "ageMin": 15,
+      "ageMax": 18,
+      "players": "4–8",
+      "duration": 10,
+      "fieldSize": "Dreieck mit 10 m Seitenlänge",
+      "phase": "Einstieg",
+      "material": "1 Ball je Vierergruppe, 6 Hütchen",
+      "groups": [
+        "Senioren"
+      ],
+      "verdict": "mark",
+      "categories": [],
+      "notes": []
+    },
+    "sc27-052": {
+      "id": "sc27-052",
+      "title": "Dribbling durch Tore – als Wettkampf (U15–Senioren)",
+      "ageMin": 15,
+      "ageMax": 18,
+      "players": "2–6",
+      "duration": 10,
+      "fieldSize": "60 × 39 m",
+      "phase": "Einstieg",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5",
+      "groups": [
+        "U17 / U19"
+      ],
+      "verdict": "rework",
+      "categories": [
+        "material_widerspruch",
+        "feldgroesse"
+      ],
+      "notes": [
+        "Aufbau: „Alle dribbeln gleichzeitig mit eigenem Ball“; Material: „1 Ball pro Paar“.",
+        "Hütchentor-Dribbling auf 60 × 39 m mit 2–6 Spielern (390 m² je Spieler)."
+      ]
+    },
+    "sc27-055": {
+      "id": "sc27-055",
+      "title": "Slalom mit Richtungswechsel (U11–U13)",
+      "ageMin": 10,
+      "ageMax": 14,
+      "players": "2–6",
+      "duration": 10,
+      "fieldSize": "40 × 26 m",
+      "phase": "Einstieg",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4",
+      "groups": [
+        "U13"
+      ],
+      "verdict": "rework",
+      "categories": [
+        "material_widerspruch"
+      ],
+      "notes": [
+        "Aufbau: „Zwei Slalomreihen mit je sechs Hütchen“ (12 Hütchen); Material nennt 8 Hütchen."
+      ]
+    },
+    "sc27-071": {
+      "id": "sc27-071",
+      "title": "1 gegen 1 auf zwei Tore – mit Zeitlimit (U9–U11)",
+      "ageMin": 7,
+      "ageMax": 11,
+      "players": "2–4",
+      "duration": 12,
+      "fieldSize": "30 × 20 m",
+      "phase": "Hauptteil",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 3",
+      "groups": [
+        "U9"
+      ],
+      "verdict": "rework",
+      "categories": [
+        "tor_material"
+      ],
+      "notes": [
+        "Aufbau: „Zwei Mini-Tore gegenüber“, Material nennt nur Hütchen und Leibchen; Mini-Tore ergänzen (Regelprüfung)."
+      ]
+    },
+    "sc27-075": {
+      "id": "sc27-075",
+      "title": "1 gegen 1 auf zwei Tore – als Wettkampf (U9–U11)",
+      "ageMin": 7,
+      "ageMax": 11,
+      "players": "2–4",
+      "duration": 12,
+      "fieldSize": "30 × 20 m",
+      "phase": "Hauptteil",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 3",
+      "groups": [
+        "U11"
+      ],
+      "verdict": "rework",
+      "categories": [
+        "tor_material"
+      ],
+      "notes": [
+        "Aufbau: „Zwei Mini-Tore gegenüber“, Material nennt keine Tore (Regelprüfung)."
+      ]
+    },
+    "sc27-078": {
+      "id": "sc27-078",
+      "title": "1 gegen 1 auf zwei Tore – als Wettkampf (U15–Senioren)",
+      "ageMin": 15,
+      "ageMax": 18,
+      "players": "2–4",
+      "duration": 12,
+      "fieldSize": "60 × 39 m",
+      "phase": "Hauptteil",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5",
+      "groups": [
+        "U15"
+      ],
+      "verdict": "rework",
+      "categories": [
+        "tor_material",
+        "feldgroesse"
+      ],
+      "notes": [
+        "Aufbau: zwei Mini-Tore, Material nennt keine (Regelprüfung).",
+        "1 gegen 1 auf 60 × 39 m: 585 m² je Spieler; für einen Zweikampf genügen etwa 20 × 15 m."
+      ]
+    },
+    "sc27-080": {
+      "id": "sc27-080",
+      "title": "2 gegen 1 zur Endlinie (U9–U11)",
+      "ageMin": 7,
+      "ageMax": 11,
+      "players": "3–4",
+      "duration": 12,
+      "fieldSize": "30 × 20 m",
+      "phase": "Hauptteil",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 3",
+      "groups": [
+        "U11"
+      ],
+      "verdict": "mark",
+      "categories": [],
+      "notes": []
+    },
+    "sc27-081": {
+      "id": "sc27-081",
+      "title": "2 gegen 1 zur Endlinie (U11–U13)",
+      "ageMin": 10,
+      "ageMax": 14,
+      "players": "3–4",
+      "duration": 12,
+      "fieldSize": "40 × 26 m",
+      "phase": "Hauptteil",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4",
+      "groups": [
+        "U13"
+      ],
+      "verdict": "mark",
+      "categories": [],
+      "notes": []
+    },
+    "sc27-083": {
+      "id": "sc27-083",
+      "title": "2 gegen 1 zur Endlinie (U15–Senioren)",
+      "ageMin": 15,
+      "ageMax": 18,
+      "players": "3–4",
+      "duration": 12,
+      "fieldSize": "60 × 39 m",
+      "phase": "Hauptteil",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5",
+      "groups": [
+        "U17 / U19"
+      ],
+      "verdict": "rework",
+      "categories": [
+        "feldgroesse"
+      ],
+      "notes": [
+        "2 gegen 1 auf 60 × 39 m (585 m² je Spieler)."
+      ]
+    },
+    "sc27-085": {
+      "id": "sc27-085",
+      "title": "2 gegen 1 zur Endlinie – mit Zeitlimit (U11–U13)",
+      "ageMin": 10,
+      "ageMax": 14,
+      "players": "3–4",
+      "duration": 12,
+      "fieldSize": "40 × 26 m",
+      "phase": "Hauptteil",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4",
+      "groups": [
+        "U13"
+      ],
+      "verdict": "mark",
+      "categories": [],
+      "notes": []
+    },
+    "sc27-086": {
+      "id": "sc27-086",
+      "title": "2 gegen 1 zur Endlinie – mit Zeitlimit (U11–U15)",
+      "ageMin": 11,
+      "ageMax": 16,
+      "players": "3–4",
+      "duration": 12,
+      "fieldSize": "50 × 33 m",
+      "phase": "Hauptteil",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4",
+      "groups": [
+        "U15"
+      ],
+      "verdict": "rework",
+      "categories": [
+        "feldgroesse"
+      ],
+      "notes": [
+        "2 gegen 1 auf 50 × 33 m (413 m² je Spieler); der Durchgang endet nach 25 Sekunden, das Feld ist für drei Spieler zu groß."
+      ]
+    },
+    "sc27-087": {
+      "id": "sc27-087",
+      "title": "2 gegen 1 zur Endlinie – mit Zeitlimit (U15–Senioren)",
+      "ageMin": 15,
+      "ageMax": 18,
+      "players": "3–4",
+      "duration": 12,
+      "fieldSize": "60 × 39 m",
+      "phase": "Hauptteil",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5",
+      "groups": [
+        "U17 / U19",
+        "Senioren"
+      ],
+      "verdict": "rework",
+      "categories": [
+        "feldgroesse"
+      ],
+      "notes": [
+        "2 gegen 1 auf 60 × 39 m (585 m² je Spieler)."
+      ]
+    },
+    "sc27-091": {
+      "id": "sc27-091",
+      "title": "2 gegen 1 zur Endlinie – als Wettkampf (U15–Senioren)",
+      "ageMin": 15,
+      "ageMax": 18,
+      "players": "3–4",
+      "duration": 12,
+      "fieldSize": "60 × 39 m",
+      "phase": "Hauptteil",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5",
+      "groups": [
+        "U15"
+      ],
+      "verdict": "rework",
+      "categories": [
+        "feldgroesse"
+      ],
+      "notes": [
+        "2 gegen 1 auf 60 × 39 m (585 m² je Spieler)."
+      ]
+    },
+    "sc27-093": {
+      "id": "sc27-093",
+      "title": "Passquadrat mit zwei Kontakten (U9–U11)",
+      "ageMin": 7,
+      "ageMax": 11,
+      "players": "4–8",
+      "duration": 15,
+      "fieldSize": "30 × 20 m",
+      "phase": "Hauptteil",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 3",
+      "groups": [
+        "U11"
+      ],
+      "verdict": "mark",
+      "categories": [],
+      "notes": []
+    },
+    "sc27-097": {
+      "id": "sc27-097",
+      "title": "Passquadrat mit zwei Kontakten – mit Zeitlimit (U9–U11)",
+      "ageMin": 7,
+      "ageMax": 11,
+      "players": "4–8",
+      "duration": 15,
+      "fieldSize": "30 × 20 m",
+      "phase": "Hauptteil",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 3",
+      "groups": [
+        "U9"
+      ],
+      "verdict": "mark",
+      "categories": [],
+      "notes": []
+    },
+    "sc27-104": {
+      "id": "sc27-104",
+      "title": "Passquadrat mit zwei Kontakten – als Wettkampf (U15–Senioren)",
+      "ageMin": 15,
+      "ageMax": 18,
+      "players": "4–8",
+      "duration": 15,
+      "fieldSize": "60 × 39 m",
+      "phase": "Hauptteil",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5",
+      "groups": [
+        "U17 / U19"
+      ],
+      "verdict": "mark",
+      "categories": [],
+      "notes": []
+    },
+    "sc27-107": {
+      "id": "sc27-107",
+      "title": "Rondo 4 gegen 1 (U11–U13)",
+      "ageMin": 10,
+      "ageMax": 14,
+      "players": "5–6",
+      "duration": 15,
+      "fieldSize": "40 × 26 m",
+      "phase": "Hauptteil",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4",
+      "groups": [
+        "U13"
+      ],
+      "verdict": "mark",
+      "categories": [],
+      "notes": []
+    },
+    "sc27-110": {
+      "id": "sc27-110",
+      "title": "Rondo 4 gegen 1 – mit Zeitlimit (U9–U11)",
+      "ageMin": 7,
+      "ageMax": 11,
+      "players": "5–6",
+      "duration": 15,
+      "fieldSize": "30 × 20 m",
+      "phase": "Hauptteil",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 3",
+      "groups": [
+        "U11"
+      ],
+      "verdict": "mark",
+      "categories": [],
+      "notes": []
+    },
+    "sc27-112": {
+      "id": "sc27-112",
+      "title": "Rondo 4 gegen 1 – mit Zeitlimit (U11–U15)",
+      "ageMin": 11,
+      "ageMax": 16,
+      "players": "5–6",
+      "duration": 15,
+      "fieldSize": "50 × 33 m",
+      "phase": "Hauptteil",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4",
+      "groups": [
+        "U11"
+      ],
+      "verdict": "mark",
+      "categories": [],
+      "notes": []
+    },
+    "sc27-114": {
+      "id": "sc27-114",
+      "title": "Rondo 4 gegen 1 – als Wettkampf (U9–U11)",
+      "ageMin": 7,
+      "ageMax": 11,
+      "players": "5–6",
+      "duration": 15,
+      "fieldSize": "30 × 20 m",
+      "phase": "Hauptteil",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 3",
+      "groups": [
+        "U9"
+      ],
+      "verdict": "rework",
+      "categories": [
+        "spielerzahl"
+      ],
+      "notes": [
+        "Wettkampf-Baustein verlangt „zwei Gruppen“; ein Rondo 4 gegen 1 braucht 5 Spieler, zwei Gruppen also 10–12. Angegeben sind 5–6."
+      ]
+    },
+    "sc27-121": {
+      "id": "sc27-121",
+      "title": "Rondo 5 gegen 2 (U11–U15)",
+      "ageMin": 11,
+      "ageMax": 16,
+      "players": "7–9",
+      "duration": 18,
+      "fieldSize": "50 × 33 m",
+      "phase": "Hauptteil",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4",
+      "groups": [
+        "U13"
+      ],
+      "verdict": "mark",
+      "categories": [],
+      "notes": []
+    },
+    "sc27-124": {
+      "id": "sc27-124",
+      "title": "Rondo 5 gegen 2 – mit Zeitlimit (U11–U13)",
+      "ageMin": 10,
+      "ageMax": 14,
+      "players": "7–9",
+      "duration": 18,
+      "fieldSize": "40 × 26 m",
+      "phase": "Hauptteil",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4",
+      "groups": [
+        "U13"
+      ],
+      "verdict": "mark",
+      "categories": [],
+      "notes": []
+    },
+    "sc27-129": {
+      "id": "sc27-129",
+      "title": "Rondo 5 gegen 2 – als Wettkampf (U11–U15)",
+      "ageMin": 11,
+      "ageMax": 16,
+      "players": "7–9",
+      "duration": 18,
+      "fieldSize": "50 × 33 m",
+      "phase": "Hauptteil",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4",
+      "groups": [
+        "U15"
+      ],
+      "verdict": "rework",
+      "categories": [
+        "spielerzahl"
+      ],
+      "notes": [
+        "Wettkampf-Baustein verlangt „zwei Gruppen“; ein Rondo 5 gegen 2 braucht 7 Spieler, zwei Gruppen also 14. Angegeben sind 7–9."
+      ]
+    },
+    "sc27-132": {
+      "id": "sc27-132",
+      "title": "Passen durch Hütchentore (U9–U11)",
+      "ageMin": 7,
+      "ageMax": 11,
+      "players": "3–6",
+      "duration": 10,
+      "fieldSize": "30 × 20 m",
+      "phase": "Einstieg",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 3",
+      "groups": [
+        "U9"
+      ],
+      "verdict": "mark",
+      "categories": [],
+      "notes": []
+    },
+    "sc27-139": {
+      "id": "sc27-139",
+      "title": "Passen durch Hütchentore – mit Zeitlimit (U15–Senioren)",
+      "ageMin": 15,
+      "ageMax": 18,
+      "players": "3–6",
+      "duration": 10,
+      "fieldSize": "60 × 39 m",
+      "phase": "Einstieg",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5",
+      "groups": [
+        "U17 / U19"
+      ],
+      "verdict": "rework",
+      "categories": [
+        "feldgroesse"
+      ],
+      "notes": [
+        "Hütchentore-Passen auf 60 × 39 m mit 3–6 Spielern (390 m² je Spieler)."
+      ]
+    },
+    "sc27-143": {
+      "id": "sc27-143",
+      "title": "Passen durch Hütchentore – als Wettkampf (U15–Senioren)",
+      "ageMin": 15,
+      "ageMax": 18,
+      "players": "3–6",
+      "duration": 10,
+      "fieldSize": "60 × 39 m",
+      "phase": "Einstieg",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5",
+      "groups": [
+        "U15"
+      ],
+      "verdict": "rework",
+      "categories": [
+        "feldgroesse"
+      ],
+      "notes": [
+        "Hütchentore-Passen auf 60 × 39 m mit 3–6 Spielern (390 m² je Spieler); auf einer Feldhälfte aufbauen."
+      ]
+    },
+    "sc27-146": {
+      "id": "sc27-146",
+      "title": "Doppelpass und Freilaufen (U11–U13)",
+      "ageMin": 10,
+      "ageMax": 14,
+      "players": "4–8",
+      "duration": 15,
+      "fieldSize": "40 × 26 m",
+      "phase": "Hauptteil",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4",
+      "groups": [
+        "U13"
+      ],
+      "verdict": "mark",
+      "categories": [],
+      "notes": []
+    },
+    "sc27-148": {
+      "id": "sc27-148",
+      "title": "Doppelpass und Freilaufen (U15–Senioren)",
+      "ageMin": 15,
+      "ageMax": 18,
+      "players": "4–8",
+      "duration": 15,
+      "fieldSize": "60 × 39 m",
+      "phase": "Hauptteil",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5",
+      "groups": [
+        "Senioren"
+      ],
+      "verdict": "mark",
+      "categories": [],
+      "notes": []
+    },
+    "sc27-157": {
+      "id": "sc27-157",
+      "title": "Doppelpass und Freilaufen – im kleinen Feld (U11–U13)",
+      "ageMin": 10,
+      "ageMax": 14,
+      "players": "4–8",
+      "duration": 15,
+      "fieldSize": "24 × 16 m",
+      "phase": "Hauptteil",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4",
+      "groups": [
+        "U13"
+      ],
+      "verdict": "mark",
+      "categories": [],
+      "notes": []
+    },
+    "sc27-165": {
+      "id": "sc27-165",
+      "title": "Ballannahme aus der Luft – mit Zeitlimit (U15–Senioren)",
+      "ageMin": 15,
+      "ageMax": 18,
+      "players": "3–6",
+      "duration": 12,
+      "fieldSize": "60 × 39 m",
+      "phase": "Hauptteil",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5",
+      "groups": [
+        "U15"
+      ],
+      "verdict": "mark",
+      "categories": [],
+      "notes": []
+    },
+    "sc27-168": {
+      "id": "sc27-168",
+      "title": "Ballannahme aus der Luft – als Wettkampf (U11–U15)",
+      "ageMin": 11,
+      "ageMax": 16,
+      "players": "3–6",
+      "duration": 12,
+      "fieldSize": "50 × 33 m",
+      "phase": "Hauptteil",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4",
+      "groups": [
+        "U11"
+      ],
+      "verdict": "mark",
+      "categories": [],
+      "notes": []
+    },
+    "sc27-169": {
+      "id": "sc27-169",
+      "title": "Ballannahme aus der Luft – als Wettkampf (U15–Senioren)",
+      "ageMin": 15,
+      "ageMax": 18,
+      "players": "3–6",
+      "duration": 12,
+      "fieldSize": "60 × 39 m",
+      "phase": "Hauptteil",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5",
+      "groups": [
+        "U17 / U19"
+      ],
+      "verdict": "mark",
+      "categories": [],
+      "notes": []
+    },
+    "sc27-172": {
+      "id": "sc27-172",
+      "title": "Ballkontrolle auf engem Raum (U11–U13)",
+      "ageMin": 10,
+      "ageMax": 14,
+      "players": "3–8",
+      "duration": 10,
+      "fieldSize": "40 × 26 m",
+      "phase": "Einstieg",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4",
+      "groups": [
+        "U11",
+        "U13"
+      ],
+      "verdict": "rework",
+      "categories": [
+        "material_widerspruch"
+      ],
+      "notes": [
+        "Aufbau: „Jeder mit Ball“; Material: „1 Ball pro Paar“. Ballzahl an die Gruppe anpassen."
+      ]
+    },
+    "sc27-182": {
+      "id": "sc27-182",
+      "title": "Ballkontrolle auf engem Raum – als Wettkampf (U15–Senioren)",
+      "ageMin": 15,
+      "ageMax": 18,
+      "players": "3–8",
+      "duration": 10,
+      "fieldSize": "60 × 39 m",
+      "phase": "Einstieg",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5",
+      "groups": [
+        "Senioren"
+      ],
+      "verdict": "rework",
+      "categories": [
+        "material_widerspruch",
+        "feldgroesse"
+      ],
+      "notes": [
+        "Aufbau: „Jeder mit Ball“; Material: „1 Ball pro Paar“.",
+        "„Ballkontrolle auf engem Raum“ auf 60 × 39 m angesetzt (293 m² je Spieler)."
+      ]
+    },
+    "sc27-186": {
+      "id": "sc27-186",
+      "title": "Torschuss nach Zuspiel (U11–U15)",
+      "ageMin": 11,
+      "ageMax": 16,
+      "players": "3–6",
+      "duration": 15,
+      "fieldSize": "50 × 33 m",
+      "phase": "Abschluss",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4",
+      "groups": [
+        "U13"
+      ],
+      "verdict": "rework",
+      "categories": [
+        "tor_material"
+      ],
+      "notes": [
+        "Thema Torschuss und Aufbau „Ein Tor“: Material nennt kein Tor (Regelprüfung)."
+      ]
+    },
+    "sc27-194": {
+      "id": "sc27-194",
+      "title": "Torschuss nach Zuspiel – als Wettkampf (U11–U15)",
+      "ageMin": 11,
+      "ageMax": 16,
+      "players": "3–6",
+      "duration": 15,
+      "fieldSize": "50 × 33 m",
+      "phase": "Abschluss",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4",
+      "groups": [
+        "U11",
+        "U15"
+      ],
+      "verdict": "rework",
+      "categories": [
+        "tor_material"
+      ],
+      "notes": [
+        "Thema Torschuss und Aufbau „Ein Tor“: Material nennt kein Tor (Regelprüfung)."
+      ]
+    },
+    "sc27-197": {
+      "id": "sc27-197",
+      "title": "Flanken und Abschluss (U9–U11)",
+      "ageMin": 7,
+      "ageMax": 11,
+      "players": "4–8",
+      "duration": 18,
+      "fieldSize": "30 × 20 m",
+      "phase": "Hauptteil",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 3",
+      "groups": [
+        "U9"
+      ],
+      "verdict": "rework",
+      "categories": [
+        "dauer",
+        "tor_material",
+        "altersbezug"
+      ],
+      "notes": [
+        "18 Minuten Hauptteil, U9-Korridor 8–15 Minuten (Regelprüfung).",
+        "Aufbau: „Zwei Tore gegenüber“, Material nennt keine Tore.",
+        "Flanken und gestaffelte Laufwege in den Strafraum sind für U9 (ab 7 Jahren) zu komplex."
+      ]
+    },
+    "sc27-200": {
+      "id": "sc27-200",
+      "title": "Flanken und Abschluss (U15–Senioren)",
+      "ageMin": 15,
+      "ageMax": 18,
+      "players": "4–8",
+      "duration": 18,
+      "fieldSize": "60 × 39 m",
+      "phase": "Hauptteil",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5",
+      "groups": [
+        "U17 / U19"
+      ],
+      "verdict": "rework",
+      "categories": [
+        "tor_material"
+      ],
+      "notes": [
+        "Aufbau: „Zwei Tore gegenüber“ und Torhüter im Coaching, Material nennt kein Tor; von der Regelprüfung nicht erfasst."
+      ]
+    },
+    "sc27-204": {
+      "id": "sc27-204",
+      "title": "Flanken und Abschluss – mit Zeitlimit (U15–Senioren)",
+      "ageMin": 15,
+      "ageMax": 18,
+      "players": "4–8",
+      "duration": 18,
+      "fieldSize": "60 × 39 m",
+      "phase": "Hauptteil",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5",
+      "groups": [
+        "U17 / U19"
+      ],
+      "verdict": "rework",
+      "categories": [
+        "tor_material"
+      ],
+      "notes": [
+        "Aufbau: „Zwei Tore gegenüber“ und Torhüter im Coaching, Material nennt kein Tor; von der Regelprüfung nicht erfasst."
+      ]
+    },
+    "sc27-226": {
+      "id": "sc27-226",
+      "title": "Spielform auf zwei Tore (U15–Senioren)",
+      "ageMin": 15,
+      "ageMax": 18,
+      "players": "8–12",
+      "duration": 20,
+      "fieldSize": "60 × 39 m",
+      "phase": "Spielform",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5",
+      "groups": [
+        "Senioren"
+      ],
+      "verdict": "rework",
+      "categories": [
+        "spielerzahl",
+        "tor_material"
+      ],
+      "notes": [
+        "Aufbau: „9 gegen 9 mit je einem Torhüter“ braucht 20 Spieler, angegeben sind 8–12.",
+        "Aufbau nennt Torhüter, Material nennt kein Tor (Regelprüfung)."
+      ]
+    },
+    "sc27-229": {
+      "id": "sc27-229",
+      "title": "Spielform auf zwei Tore – mit Zeitlimit (U11–U15)",
+      "ageMin": 11,
+      "ageMax": 16,
+      "players": "8–12",
+      "duration": 20,
+      "fieldSize": "50 × 33 m",
+      "phase": "Spielform",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4",
+      "groups": [
+        "U15"
+      ],
+      "verdict": "rework",
+      "categories": [
+        "spielerzahl",
+        "tor_material"
+      ],
+      "notes": [
+        "Aufbau: „7 gegen 7 mit je einem Torhüter“ braucht 16 Spieler, angegeben sind 8–12.",
+        "Aufbau nennt Torhüter, Material nennt kein Tor (Regelprüfung)."
+      ]
+    },
+    "sc27-235": {
+      "id": "sc27-235",
+      "title": "Spielform auf zwei Tore – im kleinen Feld (U11–U13)",
+      "ageMin": 10,
+      "ageMax": 14,
+      "players": "8–12",
+      "duration": 20,
+      "fieldSize": "24 × 16 m",
+      "phase": "Spielform",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4",
+      "groups": [
+        "U13"
+      ],
+      "verdict": "rework",
+      "categories": [
+        "spielerzahl",
+        "tor_material",
+        "feldkapazitaet"
+      ],
+      "notes": [
+        "Aufbau: „5 gegen 5 mit je einem Torhüter“ braucht 12 Spieler, angegeben sind 8–12 (nur mit der Höchstzahl spielbar).",
+        "Aufbau nennt Torhüter, Material nennt kein Tor (Regelprüfung).",
+        "24 × 16 m bei 12 Spielern sind 32 m² je Spieler, Korridor 35 m² (Regelprüfung)."
+      ]
+    },
+    "sc27-243": {
+      "id": "sc27-243",
+      "title": "Umschalten nach Ballgewinn – mit Zeitlimit (U15–Senioren)",
+      "ageMin": 15,
+      "ageMax": 18,
+      "players": "6–10",
+      "duration": 18,
+      "fieldSize": "60 × 39 m",
+      "phase": "Spielform",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5",
+      "groups": [
+        "U15",
+        "Senioren"
+      ],
+      "verdict": "rework",
+      "categories": [
+        "spielerzahl"
+      ],
+      "notes": [
+        "Aufbau: „9 gegen 9“ braucht 18 Spieler, angegeben sind 6–10."
+      ]
+    },
+    "sc27-245": {
+      "id": "sc27-245",
+      "title": "Umschalten nach Ballgewinn – als Wettkampf (U11–U13)",
+      "ageMin": 10,
+      "ageMax": 14,
+      "players": "6–10",
+      "duration": 18,
+      "fieldSize": "40 × 26 m",
+      "phase": "Spielform",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4",
+      "groups": [
+        "U11"
+      ],
+      "verdict": "rework",
+      "categories": [
+        "spielerzahl"
+      ],
+      "notes": [
+        "Aufbau: „5 gegen 5“ braucht 10 Spieler, angegeben sind 6–10; der Wettkampf-Baustein verlangt zusätzlich zwei Gruppen (20 Spieler)."
+      ]
+    },
+    "sc27-247": {
+      "id": "sc27-247",
+      "title": "Umschalten nach Ballgewinn – als Wettkampf (U15–Senioren)",
+      "ageMin": 15,
+      "ageMax": 18,
+      "players": "6–10",
+      "duration": 18,
+      "fieldSize": "60 × 39 m",
+      "phase": "Spielform",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5",
+      "groups": [
+        "Senioren"
+      ],
+      "verdict": "rework",
+      "categories": [
+        "spielerzahl"
+      ],
+      "notes": [
+        "Aufbau: „9 gegen 9“ braucht 18 Spieler, angegeben sind 6–10."
+      ]
+    },
+    "sc27-256": {
+      "id": "sc27-256",
+      "title": "Pressing mit Fangspiel – mit Zeitlimit (U15–Senioren)",
+      "ageMin": 15,
+      "ageMax": 18,
+      "players": "6–10",
+      "duration": 15,
+      "fieldSize": "60 × 39 m",
+      "phase": "Hauptteil",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5",
+      "groups": [
+        "U17 / U19"
+      ],
+      "verdict": "mark",
+      "categories": [],
+      "notes": []
+    },
+    "sc27-273": {
+      "id": "sc27-273",
+      "title": "Spielaufbau über das Mittelfeld – als Wettkampf (U15–Senioren)",
+      "ageMin": 15,
+      "ageMax": 18,
+      "players": "6–10",
+      "duration": 18,
+      "fieldSize": "60 × 39 m",
+      "phase": "Hauptteil",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5",
+      "groups": [
+        "Senioren"
+      ],
+      "verdict": "rework",
+      "categories": [
+        "spielerzahl"
+      ],
+      "notes": [
+        "Aufbau: „9 gegen 9“ braucht 18 Spieler, angegeben sind 6–10."
+      ]
+    },
+    "sc27-278": {
+      "id": "sc27-278",
+      "title": "Aktivierung mit Laufwegen (U15–Senioren)",
+      "ageMin": 15,
+      "ageMax": 18,
+      "players": "4–12",
+      "duration": 8,
+      "fieldSize": "60 × 39 m",
+      "phase": "Einstieg",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5",
+      "groups": [
+        "U17 / U19"
+      ],
+      "verdict": "mark",
+      "categories": [],
+      "notes": []
+    },
+    "sc27-289": {
+      "id": "sc27-289",
+      "title": "Standards: Ecke und Freistoß (U11–U13)",
+      "ageMin": 10,
+      "ageMax": 14,
+      "players": "6–10",
+      "duration": 15,
+      "fieldSize": "40 × 26 m",
+      "phase": "Abschluss",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4",
+      "groups": [
+        "U11"
+      ],
+      "verdict": "rework",
+      "categories": [
+        "tor_material"
+      ],
+      "notes": [
+        "Thema Standards: Material nennt kein Tor (Regelprüfung)."
+      ]
+    },
+    "sc27-290": {
+      "id": "sc27-290",
+      "title": "Standards: Ecke und Freistoß (U11–U15)",
+      "ageMin": 11,
+      "ageMax": 16,
+      "players": "6–10",
+      "duration": 15,
+      "fieldSize": "50 × 33 m",
+      "phase": "Abschluss",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 4",
+      "groups": [
+        "U15"
+      ],
+      "verdict": "rework",
+      "categories": [
+        "tor_material"
+      ],
+      "notes": [
+        "Thema Standards: Material nennt kein Tor (Regelprüfung)."
+      ]
+    },
+    "sc27-295": {
+      "id": "sc27-295",
+      "title": "Standards: Ecke und Freistoß – mit Zeitlimit (U15–Senioren)",
+      "ageMin": 15,
+      "ageMax": 18,
+      "players": "6–10",
+      "duration": 15,
+      "fieldSize": "60 × 39 m",
+      "phase": "Abschluss",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5",
+      "groups": [
+        "U15"
+      ],
+      "verdict": "rework",
+      "categories": [
+        "tor_material"
+      ],
+      "notes": [
+        "Thema Standards: Material nennt kein Tor (Regelprüfung)."
+      ]
+    },
+    "sc27-299": {
+      "id": "sc27-299",
+      "title": "Standards: Ecke und Freistoß – als Wettkampf (U15–Senioren)",
+      "ageMin": 15,
+      "ageMax": 18,
+      "players": "6–10",
+      "duration": 15,
+      "fieldSize": "60 × 39 m",
+      "phase": "Abschluss",
+      "material": "1 Ball pro Paar, 8 Hütchen, 4 Leibchen, Ballgröße 5",
+      "groups": [
+        "Senioren"
+      ],
+      "verdict": "rework",
+      "categories": [
+        "tor_material"
+      ],
+      "notes": [
+        "Thema Standards: Material nennt kein Tor (Regelprüfung)."
+      ]
+    }
+  }
+}

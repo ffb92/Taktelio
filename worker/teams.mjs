@@ -5,7 +5,7 @@ const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:
 const sameOrigin=request=>request.headers.get('origin')===new URL(request.url).origin;
 async function body(request,limit=4000){
  const raw=await request.text();
- if(raw.length>limit){const error=Error('Anfrage zu groß.');error.status=413;throw error}
+ if(raw.length>limit){const error=Object.assign(Error('Anfrage zu groß.'),{status:413});throw error}
  if(!raw)return {};
  const value=JSON.parse(raw);
  if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Ungültige Anfrage.');

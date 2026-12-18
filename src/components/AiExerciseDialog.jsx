@@ -1,4 +1,4 @@
-import React,{useState} from 'react';
+import {useState} from 'react';
 import {LoaderCircle,Sparkles} from 'lucide-react';
 import {apiFetch} from '../lib/api.js';
 import {notify} from '../lib/toast.js';

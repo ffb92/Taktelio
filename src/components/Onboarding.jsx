@@ -1,4 +1,4 @@
-import React,{useEffect,useState} from 'react';
+import {useEffect,useState} from 'react';
 import {Building2,Users,LoaderCircle,MailWarning,ArrowLeft,UserRound,Check,ShieldCheck} from 'lucide-react';
 import {apiFetch} from '../lib/api.js';
 import {Button} from '@/components/ui/button';

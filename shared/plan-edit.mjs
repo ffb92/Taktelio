@@ -3,7 +3,7 @@
 //
 // Die Regeln stammen aus training-plan.mjs und age-rules.mjs, damit Editor und
 // Server dieselben Maßstäbe haben.
-import {matches,schema,validatePlan,validCriteria} from './training-plan.mjs';
+import {matches,schema,validCriteria} from './training-plan.mjs';
 import {ageRule,blockRuleIssues,netPlayTarget} from './age-rules.mjs';
 
 export const MAX_BLOCK_MINUTES=120;

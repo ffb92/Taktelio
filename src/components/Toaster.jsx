@@ -1,4 +1,4 @@
-import React,{useEffect,useRef,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {CheckCircle2,CircleAlert,Info,X} from 'lucide-react';
 import {cn} from '@/lib/utils';
 import {clearToasts,dismiss,subscribe} from '@/lib/toast.js';

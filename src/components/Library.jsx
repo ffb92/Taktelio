@@ -1,4 +1,4 @@
-import React,{useState} from 'react';
+import {useState} from 'react';
 import {Search,BookOpen,Sparkles,Filter,Plus,Pencil,Trash2} from 'lucide-react';
 import {ExerciseContent} from './Plan.jsx';
 import EmptyPitch from './EmptyPitch.jsx';

@@ -7,7 +7,7 @@ Object.defineProperty(globalThis,'navigator',{value:dom.window.navigator,configu
 Object.defineProperty(globalThis,'getComputedStyle',{value:dom.window.getComputedStyle.bind(dom.window),configurable:true,writable:true});
 globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 const React=(await import('react')).default;
-const {render,screen,fireEvent,waitFor,cleanup,within,act}=await import('@testing-library/react');
+const {render,screen,fireEvent,waitFor,cleanup,within}=await import('@testing-library/react');
 const {default:Events}=await import('../src/components/Events.jsx');
 const {default:Toaster}=await import('../src/components/Toaster.jsx');
 const originalFetch=globalThis.fetch;
@@ -176,7 +176,7 @@ test('P5: a player answers two games separately and the trainer sees what is ope
 
 test('P5: a cancelled game stays visible but closed for answers',async()=>{
  const cancelledAt=new Date().toISOString();
- const state=backend({role:'player',events:[{id:'cccccccc-cccc-4ccc-8ccc-cccccccccccc',teamId:team.id,teamName:'U13',kind:'match',title:'Ausgefallen',startsAt:new Date(Date.now()+2*86400000).toISOString(),endsAt:null,meetAt:null,location:'Platz',notes:'',responseDeadline:null,cancelledAt,canManage:false,myUserId:'p1',myTeamRole:'player',myResponse:null,summary:{accepted:0,declined:0,maybe:0,open:1,total:1},roster:[{userId:'p1',name:'Pia',teamRole:'player'}],responses:[]}]});
+ const _state=backend({role:'player',events:[{id:'cccccccc-cccc-4ccc-8ccc-cccccccccccc',teamId:team.id,teamName:'U13',kind:'match',title:'Ausgefallen',startsAt:new Date(Date.now()+2*86400000).toISOString(),endsAt:null,meetAt:null,location:'Platz',notes:'',responseDeadline:null,cancelledAt,canManage:false,myUserId:'p1',myTeamRole:'player',myResponse:null,summary:{accepted:0,declined:0,maybe:0,open:1,total:1},roster:[{userId:'p1',name:'Pia',teamRole:'player'}],responses:[]}]});
  try{
   await mount({manage:false});
   await screen.findByText('Ausgefallen');
@@ -187,7 +187,7 @@ test('P5: a cancelled game stays visible but closed for answers',async()=>{
 
 test('P5: the trainer sees open answers after a reload',async()=>{
  const event={id:'dddddddd-dddd-4ddd-8ddd-dddddddddddd',teamId:team.id,teamName:'U13',kind:'match',title:'Spiel Samstag',startsAt:new Date(Date.now()+2*86400000).toISOString(),endsAt:null,meetAt:null,location:'Platz',notes:'',responseDeadline:null,cancelledAt:null,canManage:true,myUserId:'coach-1',myTeamRole:'coach',myResponse:null,summary:{accepted:1,declined:1,maybe:0,open:1,total:3},roster:[{userId:'p1',name:'Pia',teamRole:'player'},{userId:'p2',name:'Bea',teamRole:'player'},{userId:'p3',name:'Cem',teamRole:'player'}],responses:[{userId:'p1',name:'Pia',status:'accepted',note:''},{userId:'p2',name:'Bea',status:'declined',note:''}]};
- const state=backend({events:[event]});
+ const _state=backend({events:[event]});
  try{
   await mount();
   await screen.findByText('Spiel Samstag');
@@ -203,7 +203,7 @@ test('P5: the trainer sees open answers after a reload',async()=>{
 
 test('P5: a coach is not offered response buttons the server would reject',async()=>{
  const event={id:'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',teamId:team.id,teamName:'U13',kind:'match',title:'Spiel Sonntag',startsAt:new Date(Date.now()+2*86400000).toISOString(),endsAt:null,meetAt:null,location:'Platz',notes:'',responseDeadline:null,cancelledAt:null,canManage:true,myUserId:'coach-1',myTeamRole:'coach',myResponse:null,summary:{accepted:0,declined:0,maybe:0,open:1,total:1},roster:[{userId:'p1',name:'Pia',teamRole:'player'}],responses:[]};
- const state=backend({events:[event]});
+ const _state=backend({events:[event]});
  try{
   await mount();
   await screen.findByText('Spiel Sonntag');
@@ -263,7 +263,7 @@ test('P6: the coach links an own plan to an event and opens it from there',async
 
 test('P6: a player sees the event without any hint of the coach plan',async()=>{
  const event={id:'abababab-abab-4bab-8bab-abababababab',teamId:team.id,teamName:'U13',kind:'training',title:'Training ohne Plananzeige',startsAt:new Date(Date.now()+2*86400000).toISOString(),endsAt:null,meetAt:null,location:'Platz',notes:'',responseDeadline:null,cancelledAt:null,canManage:false,myUserId:'p1',myTeamRole:'player',myResponse:null,myTrainingPlan:null,summary:{accepted:0,declined:0,maybe:0,open:1,total:1},roster:[{userId:'p1',name:'Pia',teamRole:'player'}],responses:[]};
- const state=backend({role:'player',events:[event],plans:[{id:'99999999-9999-4999-8999-999999999999',title:'Geheim'}]});
+ const _state=backend({role:'player',events:[event],plans:[{id:'99999999-9999-4999-8999-999999999999',title:'Geheim'}]});
  try{
   await mount({manage:false});
   await screen.findByText('Training ohne Plananzeige');

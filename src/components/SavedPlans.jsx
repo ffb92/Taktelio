@@ -1,5 +1,5 @@
 import {normalizeRecord} from '../../shared/training-plan.mjs';
-import React,{useEffect,useState} from 'react';
+import {useEffect,useState} from 'react';
 import {apiFetch} from '../lib/api.js';
 import {loadLocalDrafts,LOCAL_DRAFTS_KEY} from '../lib/local-drafts.js';
 import SectionHeader from './SectionHeader.jsx';

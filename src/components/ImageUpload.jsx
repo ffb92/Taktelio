@@ -1,4 +1,4 @@
-import React,{useEffect,useRef,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {Camera,LoaderCircle,X} from 'lucide-react';
 import {cachedImage,compressToWebp,loadImages,removeImage,uploadImage,clearLocalAvatar} from '../lib/avatar.js';
 import {notify} from '../lib/toast.js';

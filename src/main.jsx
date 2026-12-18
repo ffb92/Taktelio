@@ -1,4 +1,4 @@
-import React,{Component} from 'react';
+import {Component} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App.jsx';
 import '@fontsource/barlow/400.css';

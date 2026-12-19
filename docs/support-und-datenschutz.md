@@ -52,7 +52,7 @@ Rechtlich (auf der Datenschutzseite unter „Noch zu prüfen“ sichtbar):
 Betrieblich:
 
 7. Postfach `support@taktelio.app` einrichten oder Weiterleitung bestätigen.
-8. Migrationen `20261218233000_user_data_export.sql` und `20261219000000_account_hard_delete.sql` sind nicht in Produktion angewendet; `SUPABASE_SERVICE_ROLE_KEY` muss in Vercel gesetzt sein. Ohne beides scheitert die Kontolöschung (503) und der Export (503).
+8. Migrationen `20261218233000_user_data_export.sql` und `20261219000000_account_hard_delete.sql` sind seit 19.12.2026 in Produktion angewendet. `SUPABASE_SERVICE_ROLE_KEY` muss in Vercel gesetzt sein; ohne ihn scheitert die Kontolöschung (503) und der Export (503).
 9. Die Vercel-Rewrites für `/hilfe`, `/support`, `/datenschutz` sind lokal mit `vite preview` geprüft, nicht auf Vercel.
 
 ## Prüfung

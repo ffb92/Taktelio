@@ -1,6 +1,6 @@
 # Harte Kontolöschung über die Service-Rolle
 
-Umsetzung der Entscheidung aus [loeschstrategie.md](loeschstrategie.md). Stand 18.12.2026; Code und Migration sind angelegt und geprüft, aber nicht in Produktion ausgerollt oder angewendet.
+Umsetzung der Entscheidung aus [loeschstrategie.md](loeschstrategie.md). Stand 19.12.2026: Code und Migration sind in Produktion ausgerollt und angewendet (`20261219000000_account_hard_delete`). Ohne `SUPABASE_SERVICE_ROLE_KEY` in Vercel scheitert die Kontolöschung weiterhin mit 503.
 
 ## Bestandteile
 

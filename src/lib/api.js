@@ -64,11 +64,7 @@ export function startSession(){
     query.delete('invite');
     const recovery=hash.get('type')==='recovery'||query.get('flow')==='reset';
     // Strip tokens before any network operation; never persist them in browser storage.
-    if(hash.has('error')){
-     const expired=hash.get('error_code')==='otp_expired'||hash.get('error')==='access_denied';
-     history.replaceState(null,'',location.pathname);
-     return {user:null,recovery:false,error:expired?'Der Link ist abgelaufen oder wurde schon benutzt. Bitte fordere einen neuen Link an.':'Der Link ist ungültig. Bitte fordere einen neuen Link an.'};
-    }
+    if(hash.has('error')){history.replaceState(null,'',location.pathname);return {user:null,recovery:false,error:'Dieser E-Mail-Link ist ungültig oder abgelaufen. Bitte einen neuen Link anfordern.'}}
     if(recovery)query.set('flow','reset');
     if(hash.has('access_token')||invite||recovery)history.replaceState(null,'',location.pathname+(query.size?'?'+query:'')+(hash.has('access_token')?'':location.hash));
     try{

@@ -73,7 +73,7 @@ export default function PrivacyPage(){
      <Section id="daten" title="Welche Daten wir verarbeiten">
       <p>Wir verarbeiten die Daten, die für Anmeldung, Vereinsverwaltung, Termine und Trainingsplanung anfallen. Manche Angaben sind freiwillig; wo das so ist, steht es dabei.</p>
       <dl className="mt-4">
-       <DataRow label="Konto und Anmeldung">E-Mail-Adresse, Passwort (nur als Hash gespeichert), Zeitpunkt der Kontoanlage, der Bestätigung und der letzten Anmeldung. Spieler melden sich mit einem E-Mail-Link an; dabei werden E-Mail-Adresse und IP-Adresse als gehashte Werte für höchstens einen Tag gespeichert, um Missbrauch zu begrenzen.</DataRow>
+       <DataRow label="Konto und Anmeldung">E-Mail-Adresse, Passwort (nur als Hash gespeichert), Zeitpunkt der Kontoanlage, der Bestätigung und der letzten Anmeldung.</DataRow>
        <DataRow label="Profil">Vorname, Nachname, Anzeigename (optional), Telefonnummer (optional), Trainerqualifikation (optional), Sichtbarkeit der Telefonnummer, Einstellung zu Termin-Mails, Profilbild. Deinen Namen sehen die Mitglieder deines Vereins, deine E-Mail-Adresse Trainer und Administratoren. Deine Telefonnummer regelst du über die Sichtbarkeitseinstellung.</DataRow>
        <DataRow label="Verein und Mannschaft">Vereinszugehörigkeit mit Rolle (Inhaber, Administrator, Trainer, Spieler) und Mannschaftszugehörigkeiten mit Mannschaftsrolle.</DataRow>
        <DataRow label="Termine">Termine und Terminserien, die du anlegst; deine Zusagen und Absagen zu Terminen mit dem optionalen Hinweistext.</DataRow>
@@ -100,7 +100,7 @@ export default function PrivacyPage(){
       <Bullets items={[
        'Supabase: Datenbank, Anmeldung und Speicher für Bilder',
        'Vercel: Auslieferung der App und Ausführung der Serverfunktionen',
-       'Resend: Versand der E-Mails (Bestätigung, Anmeldelink, Passwort-Reset, Einladungen, Termin-Mails)',
+       'Resend: Versand der E-Mails (Bestätigung, Passwort-Reset, Einladungen, Termin-Mails)',
        'OpenAI: Erzeugung von Trainingsentwürfen. Übermittelt werden Trainingsvorgaben, die ausgewählte Übungsliste, der bisherige Entwurf und Änderungswünsche; nicht dein Name, deine E-Mail-Adresse oder dein Profil.',
       ]}/>
       <p>Innerhalb eines Vereins sehen Trainer und Administratoren die Daten der Personen, die ihren Mannschaften zugeordnet sind. Deine Telefonnummer siehst du in der Sichtbarkeitseinstellung: nur Trainerschaft und Administration oder alle Vereinsmitglieder.</p>
@@ -178,7 +178,6 @@ export default function PrivacyPage(){
      <Section id="speicherung" title="Speicherung und Sicherungen">
       <p>Deine Daten bleiben gespeichert, solange dein Konto besteht. Nach der Löschung bleiben nur die oben genannten Inhalte ohne Personenbezug erhalten.</p>
       <Bullets items={[
-       'Spieler-Anmeldeanfragen: gehashte E-Mail- und IP-Adresse, höchstens ein Tag; die Tabelle räumt sich selbst auf.',
        'Versandprotokoll: Zeilen an deine E-Mail-Adresse werden bei der Kontolöschung entfernt.',
        'Datenbanksicherung: Die Datenbank wird wöchentlich gesichert. Sicherungen werden acht Wochen aufbewahrt, danach ersetzt, und dienen ausschließlich der Wiederherstellung nach einem Ausfall.',
       ]}/>

@@ -41,7 +41,8 @@ test('die Hilfeseite lädt ohne Anmeldung und nennt einen sichtbaren Kontaktweg'
    assert.ok(screen.getByText(question),`FAQ-Frage fehlt: ${question}`);
   }
   assert.ok(screen.getByText(/Der Export ist auf 10 MB begrenzt/));
-  assert.ok(screen.getByText(/Der Link gilt 15 Minuten und lässt sich nur einmal verwenden/));
+  assert.ok(screen.getByText(/melden sich mit E-Mail-Adresse und Passwort an/));
+ assert.ok(screen.getByText(/Nach dem Setzen eines neuen Passworts wirst du abgemeldet/));
   assert.ok(screen.getByText(/Eine Einladung gilt sieben Tage/));
   assert.ok(screen.getAllByText(/LÖSCHEN/).length>0,'Tippbestätigung LÖSCHEN wird erklärt');
  }finally{cleanup();globalThis.fetch=realFetch}

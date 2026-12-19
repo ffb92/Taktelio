@@ -16,35 +16,14 @@ function InvertedBrand(){
 }
 
 export default function Auth({onLogin,initialMessage='',invite}){
- // Spieler melden sich mit E-Mail-Adresse und Einmal-Link an, Trainer und
- // Admins mit Passwort. Welcher Weg gilt, hängt von der Einladung ab; ohne
- // Einladung startet die Seite bei der Spieler-Anmeldung. Wer gerade ein
- // Trainer-Konto registriert hat, landet direkt wieder beim Passwort-Formular.
- const storedAwaiting=!!storage.get('trainer-awaiting-confirmation',true);
- const [mode,setMode]=useState(storedAwaiting?'password':'player');
- const [email,setEmail]=useState(()=>storage.get('taktelio-player-email')||'');
- const [password,setPassword]=useState('');
- const [busy,setBusy]=useState(false);
- const [message,setMessage]=useState(initialMessage);
- const [linkSent,setLinkSent]=useState(false);
- const [signup,setSignup]=useState(false);
- const [invitation,setInvitation]=useState(null);
- const [inviteError,setInviteError]=useState('');
- const [checking,setChecking]=useState(!!invite);
+ const [signup,setSignup]=useState(false),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState(initialMessage);
+ const [invitation,setInvitation]=useState(null),[inviteError,setInviteError]=useState(''),[checking,setChecking]=useState(!!invite);
  // Confirmation mails can get lost; remember whether this browser just registered so a resend is discoverable.
- const [awaitingConfirmation,setAwaitingConfirmation]=useState(storedAwaiting);
- useEffect(()=>{if(!invite)return;const controller=new AbortController();setChecking(true);setInvitation(null);setInviteError('');apiFetch('/api/invitation',{body:{token:invite},signal:controller.signal}).then(d=>{setInvitation(d.invitation);if(d.invitation?.role==='player')setMode('player');else if(d.invitation)setMode('password')}).catch(e=>{if(e.name!=='AbortError')setInviteError(e.message)}).finally(()=>{if(!controller.signal.aborted)setChecking(false)});return()=>controller.abort()},[invite]);
- const playerInvite=invitation?.role==='player';
- const showPlayerSwitch=!playerInvite;
-
- function switchMode(next){if(busy)return;setMode(next);setMessage('');setLinkSent(false)}
-
+ const [awaitingConfirmation,setAwaitingConfirmation]=useState(()=>!!storage.get('trainer-awaiting-confirmation',true));
+ useEffect(()=>{if(!invite)return;const controller=new AbortController();setChecking(true);setInvitation(null);setInviteError('');apiFetch('/api/invitation',{body:{token:invite},signal:controller.signal}).then(d=>setInvitation(d.invitation)).catch(e=>{if(e.name!=='AbortError')setInviteError(e.message)}).finally(()=>{if(!controller.signal.aborted)setChecking(false)});return()=>controller.abort()},[invite]);
  async function submit(e){e.preventDefault();setBusy(true);setMessage('');try{const d=await apiFetch('/api/auth/'+(signup?'register':'login'),{body:{email,password,...(signup&&invite?{invite}:{})}});setPassword('');if(d.message){setAwaitingConfirmation(signup);storage.set('trainer-awaiting-confirmation',signup?'1':'',true);setMessage(d.message)}else{setAwaitingConfirmation(false);storage.remove('trainer-awaiting-confirmation',true);await onLogin()}}catch(error){setMessage(error.message)}finally{setBusy(false)}}
- async function sendPlayerLink(e){e.preventDefault();setBusy(true);setMessage('');try{const d=await apiFetch('/api/auth/player-link',{body:{email:email.trim(),...(invite?{invite}:{})}});storage.set('taktelio-player-email',email.trim());setLinkSent(true);setMessage(d.message||'Wir haben dir einen Anmeldelink geschickt. Öffne die E-Mail und tippe auf „Jetzt anmelden“.')}catch(error){setMessage(error.message)}finally{setBusy(false)}}
  async function recover(){if(!email.includes('@'))return setMessage('Bitte zuerst deine E-Mail-Adresse eingeben.');setBusy(true);try{await apiFetch('/api/auth/recover',{body:{email}});setMessage('Falls ein Konto existiert, erhältst du eine E-Mail zum Zurücksetzen.')}catch(error){setMessage(error.message)}finally{setBusy(false)}}
  async function resend(){if(!email.includes('@'))return setMessage('Bitte zuerst deine E-Mail-Adresse eingeben.');setBusy(true);setMessage('');try{const d=await apiFetch('/api/auth/resend',{body:{email:email.trim()}});setMessage(d.message||'Bestätigungsmail erneut versendet.')}catch(error){setMessage(error.message)}finally{setBusy(false)}}
-
- const newLink=linkSent||Boolean(initialMessage);
 
  return <div className="min-h-dvh bg-background lg:grid lg:grid-cols-[1.08fr_0.92fr]">
   <aside className="relative hidden overflow-hidden bg-brand-deep px-12 py-10 text-white lg:flex lg:flex-col">
@@ -89,38 +68,10 @@ export default function Auth({onLogin,initialMessage='',invite}){
      {invite&&<div className="rounded-lg border border-primary/20 border-l-[3px] border-l-primary bg-primary/[0.035] p-4">
       <p className="text-xs font-semibold text-primary">Einladung</p>
       <h3 className="mt-1 text-base font-semibold">{invitation?'Einladung zu '+invitation.club:'Einladung zu einem Verein'}</h3>
-      {checking?<p role="status" className="mt-2 flex items-center gap-2 text-sm text-muted-foreground"><LoaderCircle className="size-4 animate-spin"/>Einladung wird geprüft …</p>:invitation?<><p className="mt-2 text-sm leading-relaxed text-muted-foreground"><strong className="text-foreground">{invitation.inviter}</strong> hat dich in den Verein <strong className="text-foreground">{invitation.club}</strong> eingeladen.</p><p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{invitation.role==='player'?'Du trittst als Spieler'+(invitation.team?` der Mannschaft ${invitation.team}`:'')+' bei. Gib die eingeladene E-Mail-Adresse ein – wir schicken dir einen Link, mit dem du direkt beitrittst.':'Du trittst als Trainer'+(invitation.team?` der Mannschaft ${invitation.team}`:'')+' bei. Melde dich mit der eingeladenen E-Mail-Adresse an oder erstelle damit ein Konto. Anschließend kannst du den Beitritt bestätigen.'}</p></>:<p role="status" className="mt-2 text-sm text-destructive">{inviteError}</p>}
+      {checking?<p role="status" className="mt-2 flex items-center gap-2 text-sm text-muted-foreground"><LoaderCircle className="size-4 animate-spin"/>Einladung wird geprüft …</p>:invitation?<><p className="mt-2 text-sm leading-relaxed text-muted-foreground"><strong className="text-foreground">{invitation.inviter}</strong> hat dich in den Verein <strong className="text-foreground">{invitation.club}</strong> eingeladen.</p><p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">Du trittst als {invitation.role==='player'?'Spieler':'Trainer'}{invitation.team?` der Mannschaft ${invitation.team}`:''} bei. Melde dich mit der eingeladenen E-Mail-Adresse an oder erstelle damit ein Konto. Anschließend kannst du den Beitritt bestätigen.</p></>:<p role="status" className="mt-2 text-sm text-destructive">{inviteError}</p>}
      </div>}
 
-     {mode==='player'?<div className="space-y-6">
-      <div>
-       <h2 className="font-display text-[2.75rem] font-bold leading-[0.92]">Dein Anmeldelink</h2>
-       <p className="mt-2.5 text-sm text-muted-foreground">E-Mail eingeben, Link in der Mail antippen, fertig. Ein Passwort brauchst du nicht.</p>
-      </div>
-
-      <form className="space-y-4" onSubmit={sendPlayerLink}>
-       <div className="space-y-1.5">
-        <Label htmlFor="player-email">E-Mail</Label>
-        <div className="relative">
-         <Mail className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"/>
-         <Input id="player-email" type="email" autoComplete="email" className="h-12 bg-white pl-10" value={email} onChange={e=>setEmail(e.target.value)} maxLength={254} required/>
-        </div>
-       </div>
-       <Button type="submit" size="lg" className="min-h-12 w-full" disabled={busy}>
-        {busy?<LoaderCircle className="animate-spin"/>:<Send/>}
-        {busy?'Bitte warten …':newLink?'Neuen Link senden':'Anmeldelink senden'}
-       </Button>
-      </form>
-
-      {message&&<p role="status" className="rounded-lg border border-primary/20 border-l-2 border-l-primary bg-primary/[0.04] px-3.5 py-2.5 text-sm leading-relaxed text-foreground">{message}</p>}
-
-      {linkSent&&<p className="text-xs leading-relaxed text-muted-foreground">Der Link ist 15 Minuten gültig und lässt sich nur einmal verwenden. Keine Mail bekommen? Schau in deinen Spam-Ordner.</p>}
-
-      {showPlayerSwitch&&<div className="border-t border-border pt-4">
-       <Button type="button" variant="outline" disabled={busy} onClick={()=>switchMode('password')}><LockKeyhole/>Mit Passwort anmelden</Button>
-       <p className="mt-2 text-xs leading-relaxed text-muted-foreground">Für Trainer und Admins.</p>
-      </div>}
-     </div>:<div className="space-y-6">
+     <div className="space-y-6">
       <div>
        <h2 className="font-display text-[2.75rem] font-bold leading-[0.92]">{signup?'Dein Konto erstellen':'Willkommen zurück'}</h2>
        <p className="mt-2.5 text-sm text-muted-foreground">{signup?'Starte mit deiner E-Mail-Adresse.':'Melde dich mit deinem Taktelio-Konto an.'}</p>
@@ -156,21 +107,16 @@ export default function Auth({onLogin,initialMessage='',invite}){
        </Button>
        {!signup&&<Button type="button" variant="ghost" disabled={busy} onClick={recover} className="px-3">Passwort vergessen</Button>}
       </div>
+     </div>
 
-      {(signup||awaitingConfirmation)&&<div className="rounded-lg border border-dashed border-input bg-card/70 px-4 py-3 text-center">
-       <p className="text-xs leading-relaxed text-muted-foreground">Keine Bestätigungsmail erhalten? Prüfe den Spam-Ordner und die Schreibweise deiner Adresse.</p>
-       <Button type="button" variant="ghost" size="sm" className="mt-2 min-h-11" disabled={busy} onClick={resend}>
-        {busy?<LoaderCircle className="animate-spin"/>:<Send/>}Bestätigungsmail erneut senden
-       </Button>
-      </div>}
-
-      {showPlayerSwitch&&<div className="border-t border-border pt-4">
-       <Button type="button" variant="ghost" disabled={busy} onClick={()=>switchMode('player')} className="px-3"><Mail/>Mit E-Mail-Link anmelden</Button>
-       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Für Spieler – ohne Passwort.</p>
-      </div>}
+     {(signup||awaitingConfirmation)&&<div className="rounded-lg border border-dashed border-input bg-card/70 px-4 py-3 text-center">
+      <p className="text-xs leading-relaxed text-muted-foreground">Keine Bestätigungsmail erhalten? Prüfe den Spam-Ordner und die Schreibweise deiner Adresse.</p>
+      <Button type="button" variant="ghost" size="sm" className="mt-2 min-h-11" disabled={busy} onClick={resend}>
+       {busy?<LoaderCircle className="animate-spin"/>:<Send/>}Bestätigungsmail erneut senden
+      </Button>
      </div>}
 
-     <p className="text-xs leading-relaxed text-muted-foreground">{playerInvite?'Deine Einladung bleibt während der Anmeldung per E-Mail-Link erhalten.':invite?'Deine Einladung bleibt während der Registrierung und E-Mail-Bestätigung erhalten.':'Registriere dich und richte anschließend deinen Verein ein – oder tritt über eine Einladung bei.'}</p>
+     <p className="text-xs leading-relaxed text-muted-foreground">{invite?'Deine Einladung bleibt während der Registrierung und E-Mail-Bestätigung erhalten.':'Registriere dich und richte anschließend deinen Verein ein – oder tritt über eine Einladung bei.'}</p>
     </div>
    </main>
 

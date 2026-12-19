@@ -32,12 +32,12 @@ function mockBackend(clubs){
   throw Error('Unexpected request: '+path);
  };return calls;
 }
-async function login(){await screen.findByLabelText('E-Mail');const toPassword=screen.queryByRole('button',{name:'Mit Passwort anmelden'});if(toPassword)fireEvent.click(toPassword);await screen.findByRole('button',{name:'Anmelden',exact:true});fireEvent.change(screen.getByLabelText('E-Mail'),{target:{value:'trainer@example.com'}});fireEvent.change(screen.getByLabelText('Passwort'),{target:{value:'test-password'}});fireEvent.submit(screen.getByLabelText('Passwort').closest('form'));await waitFor(()=>assert.equal(screen.queryByRole('button',{name:'Anmelden',exact:true}),null));const choice=screen.queryByRole('button',{name:/Mit KI planen/});if(choice)fireEvent.click(choice)}
+async function login(){await screen.findByRole('button',{name:'Anmelden',exact:true});fireEvent.change(screen.getByLabelText('E-Mail'),{target:{value:'trainer@example.com'}});fireEvent.change(screen.getByLabelText('Passwort'),{target:{value:'test-password'}});fireEvent.submit(screen.getByLabelText('Passwort').closest('form'));await waitFor(()=>assert.equal(screen.queryByRole('button',{name:'Anmelden',exact:true}),null));const choice=screen.queryByRole('button',{name:/Mit KI planen/});if(choice)fireEvent.click(choice)}
 // Die App lädt nach der Anmeldung zuerst den Verein. Tests warten, bis dieser
 // Zwischenzustand vorbei ist, damit Elemente nicht an einer Ladeansicht scheitern.
 async function settled(){await waitFor(()=>assert.equal(Boolean(screen.queryByText('Verein wird geladen …')),false));await waitFor(()=>assert.ok(screen.queryByRole('button',{name:/Mit KI planen/})||screen.queryByRole('button',{name:'KI-Training erstellen'})||screen.queryByRole('heading',{name:'Termine und Anwesenheit'})||screen.queryByRole('heading',{name:'Wie heißt du?'})||screen.queryByRole('heading',{name:/Du wurdest eingeladen/})||screen.queryByRole('heading',{name:'Dein Verein'})));const choice=screen.queryByRole('button',{name:/Mit KI planen/});if(choice){fireEvent.click(choice);await waitFor(()=>assert.ok(screen.queryByRole('button',{name:'KI-Training erstellen'})))}}
 test('React login reports server errors without entering the app',async()=>{
- try{globalThis.fetch=async()=>Response.json({error:'Anmeldung fehlgeschlagen.'},{status:400});let entered=false;render(React.createElement(Auth,{onLogin:()=>{entered=true}}));fireEvent.click(screen.getByRole('button',{name:'Mit Passwort anmelden'}));fireEvent.change(screen.getByLabelText('E-Mail'),{target:{value:'trainer@example.com'}});fireEvent.change(screen.getByLabelText('Passwort'),{target:{value:'test-password'}});fireEvent.submit(screen.getByLabelText('Passwort').closest('form'));await screen.findByText('Anmeldung fehlgeschlagen.');assert.equal(entered,false)}finally{cleanup();globalThis.fetch=realFetch}
+ try{globalThis.fetch=async()=>Response.json({error:'Anmeldung fehlgeschlagen.'},{status:400});let entered=false;render(React.createElement(Auth,{onLogin:()=>{entered=true}}));fireEvent.change(screen.getByLabelText('E-Mail'),{target:{value:'trainer@example.com'}});fireEvent.change(screen.getByLabelText('Passwort'),{target:{value:'test-password'}});fireEvent.submit(screen.getByLabelText('Passwort').closest('form'));await screen.findByText('Anmeldung fehlgeschlagen.');assert.equal(entered,false)}finally{cleanup();globalThis.fetch=realFetch}
 });
 test('a registered trainer can request the confirmation mail again',async()=>{
  const calls=[];
@@ -49,7 +49,6 @@ test('a registered trainer can request the confirmation mail again',async()=>{
    throw Error('Unexpected request: '+path);
   };
   render(React.createElement(Auth,{onLogin:()=>{throw Error('must not enter the app')}}));
-  fireEvent.click(screen.getByRole('button',{name:'Mit Passwort anmelden'}));
   fireEvent.click(screen.getByRole('button',{name:'Konto erstellen'}));
   // Im Registrieren-Modus steht der Hinweis am Passwortfeld, der Link zum Zurücksetzen fehlt.
   assert.ok(screen.getByText('Mindestens 8 Zeichen.'));
@@ -96,8 +95,6 @@ test('logout clears the local session even when the server cannot be reached',as
   await screen.findByRole('button',{name:'KI-Training erstellen'});
   fireEvent.pointerDown(screen.getByRole('button',{name:'Konto-Menü'}),{button:0,ctrlKey:false,pointerType:'mouse'});
   fireEvent.click(await screen.findByRole('menuitem',{name:'Abmelden'}));
-  await screen.findByLabelText('E-Mail');
-  fireEvent.click(screen.getByRole('button',{name:'Mit Passwort anmelden'}));
   await screen.findByRole('button',{name:'Anmelden',exact:true});
   assert.equal(screen.queryByRole('button',{name:'KI-Training erstellen'}),null);
   assert.equal(screen.queryByRole('button',{name:'Konto-Menü'}),null);
@@ -108,6 +105,27 @@ test('logout clears the local session even when the server cannot be reached',as
 
 test('new members must create a club before training and navigation become available',async()=>{
  try{mockBackend([]);render(React.createElement(App));await login();await settled();await screen.findByRole('heading',{name:'Wie heißt du?'});assert.equal(screen.queryByRole('navigation',{name:'Hauptnavigation'}),null)}finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
+});
+test('existing users see the loading card instead of the name question after login',async()=>{
+ let release;
+ const gate=new Promise(resolve=>{release=resolve});
+ mockBackend([clubA]);
+ const routed=globalThis.fetch;
+ globalThis.fetch=async(path,options={})=>{
+  if(path==='/api/workspaces')await gate;
+  return routed(path,options);
+ };
+ try{
+  render(React.createElement(App));
+  await login();
+  // Solange der Verein lädt, darf das Onboarding nicht kurz aufblitzen.
+  await screen.findByText('Verein wird geladen …');
+  assert.equal(screen.queryByRole('heading',{name:'Wie heißt du?'}),null);
+  release();
+  await settled();
+  await screen.findByRole('button',{name:'KI-Training erstellen'});
+  assert.equal(screen.queryByRole('heading',{name:'Wie heißt du?'}),null);
+ }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
 });
 test('club switching scopes requests and logout clears all club UI',async()=>{
  try{
@@ -128,8 +146,6 @@ test('club switching scopes requests and logout clears all club UI',async()=>{
   await screen.findByRole('heading',{name:'Persönliche Angaben'});
   assert.equal(screen.queryByRole('button',{name:'Abmelden'}),null);
   await openMenu();fireEvent.click(screen.getByRole('menuitem',{name:'Abmelden'}));
-  await screen.findByLabelText('E-Mail');
-  fireEvent.click(screen.getByRole('button',{name:'Mit Passwort anmelden'}));
   await screen.findByRole('button',{name:'Anmelden',exact:true});
   assert.equal(screen.queryByRole('button',{name:'Konto-Menü'}),null);assert.equal(screen.queryByRole('button',{name:'KI-Training erstellen'}),null);
  }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}

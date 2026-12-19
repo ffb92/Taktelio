@@ -25,7 +25,7 @@ test('failed reset retains reset session for correction and never logs into the 
  const original=globalThis.fetch;try{globalThis.fetch=async()=>Response.json({error:'weak_password'},{status:422});const r=await authApi(req('reset-password',{password:'password'},'__Host-trainer-recovery=reset'));assert.equal(r.status,400);assert.equal(r.headers.get('set-cookie'),null)}finally{globalThis.fetch=original}
 });
 test('registration carries a valid invitation into the confirmation redirect',async()=>{
- const original=globalThis.fetch,token='a'.repeat(72),calls=[];try{globalThis.fetch=async url=>{calls.push(url);if(url.includes('/rest/v1/rpc/public_invitation_preview'))return Response.json({role:'trainer'});assert.equal(new URL(url).searchParams.get('redirect_to'),'https://taktelio.app/?invite='+token);return Response.json({})};assert.equal((await authApi(req('register',{email:'test@example.com',password:'test-password',invite:token}))).status,200);assert.ok(calls.some(u=>u.includes('/auth/v1/signup')))}finally{globalThis.fetch=original}
+ const original=globalThis.fetch,token='a'.repeat(72);try{globalThis.fetch=async url=>{assert.equal(new URL(url).searchParams.get('redirect_to'),'https://taktelio.app/?invite='+token);return Response.json({})};assert.equal((await authApi(req('register',{email:'test@example.com',password:'test-password',invite:token}))).status,200)}finally{globalThis.fetch=original}
 });
 test('startup routes recovery links to reset only, strips tokens and survives reload',async()=>{
  const original=globalThis.fetch;const saved=Object.fromEntries(['location','history','sessionStorage','localStorage'].map(k=>[k,globalThis[k]]));

@@ -1,6 +1,6 @@
 // Regressionstests für die bestehenden Anmeldewege.
-// Sie sichern den Bestand ab, während Spieler den Magic Link bekommen:
-// Passwort-Login für Trainer/Admins, Registrierung, Bestätigung, Passwort-Reset,
+// Sie sichern den Bestand ab: Passwort-Login für alle Rollen, Registrierung,
+// Bestätigung, Passwort-Reset,
 // Sitzungs-Cookies und die Trennung von Recovery- und App-Sitzung.
 // Kein Test verlässt den Prozess: fetch wird an der Supabase-Grenze ersetzt.
 import test from 'node:test';

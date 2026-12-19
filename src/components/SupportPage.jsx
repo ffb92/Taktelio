@@ -86,23 +86,18 @@ export default function SupportPage(){
    <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1fr)_16rem] xl:items-start xl:gap-10">
     <div className="min-w-0 space-y-6">
 
-     <FaqSection id="anmeldung" icon={LogIn} title="Anmeldung und Einladung" intro="Der Weg hängt davon ab, ob du als Trainer oder als Spieler dabei bist.">
+     <FaqSection id="anmeldung" icon={LogIn} title="Anmeldung und Einladung" intro="So meldest du dich an und trittst über eine Einladung bei.">
       <Faq question="Wie melde ich mich an?">
-       <p>Trainer, Administratoren und Vereinsinhaber melden sich mit E-Mail-Adresse und Passwort an. Spieler melden sich mit einem Anmeldelink per E-Mail an; ein Passwort brauchen sie nicht. Auf der Anmeldeseite wechselst du zwischen beiden Wegen.</p>
-      </Faq>
-      <Faq question="Ich bekomme keinen Anmeldelink.">
-       <p>Prüfe die Schreibweise deiner E-Mail-Adresse und schau in den Spam-Ordner. Der Absender ist <span className="whitespace-nowrap">noreply@taktelio.app</span>. Der Link gilt 15 Minuten und lässt sich nur einmal verwenden. Ist er abgelaufen, fordere auf der Anmeldeseite einen neuen Link an.</p>
-       <p>Wer in kurzer Zeit mehrere Links anfordert, wird für einige Minuten gesperrt. Warte dann kurz und versuche es erneut. Zu welcher Adresse es ein Spieler-Konto gibt, hängt an der Einladung deines Trainers.</p>
+       <p>Trainer, Administratoren, Vereinsinhaber und Spieler melden sich mit E-Mail-Adresse und Passwort an. Nach der Registrierung bestätigst du einmal deine E-Mail-Adresse.</p>
       </Faq>
       <Faq question="Ich habe mein Passwort vergessen.">
-       <p>Wähle auf der Anmeldeseite „Mit Passwort anmelden“ und darunter „Passwort vergessen“. Wir schicken eine E-Mail an deine hinterlegte Adresse. Der Link ist nur begrenzt gültig und lässt sich einmal verwenden. Nach dem Setzen eines neuen Passworts wirst du abgemeldet und meldest dich einmal neu an.</p>
-       <p>Spielerkonten haben kein Passwort. Sie fordern einfach einen neuen Anmeldelink an.</p>
+       <p>Wähle auf der Anmeldeseite unter dem Anmeldeformular „Passwort vergessen“. Wir schicken eine E-Mail an deine hinterlegte Adresse. Der Link ist nur begrenzt gültig und lässt sich einmal verwenden. Nach dem Setzen eines neuen Passworts wirst du abgemeldet und meldest dich einmal neu an.</p>
       </Faq>
       <Faq question="Ich bekomme die Bestätigungsmail nicht.">
        <p>Nach der Registrierung erhältst du eine Bestätigungsmail. Prüfe den Spam-Ordner und die Schreibweise deiner Adresse. Direkt nach der Registrierung erscheint auf der Anmeldeseite „Bestätigungsmail erneut senden“.</p>
       </Faq>
       <Faq question="Ich habe eine Einladung meines Vereins bekommen.">
-       <p>Öffne den Einladungslink und melde dich mit der eingeladenen E-Mail-Adresse an. Eine Einladung gilt sieben Tage. Trainer und Administratoren treten mit Passwort bei, Spieler mit Anmeldelink. Passt deine Adresse nicht zur Einladung, stammt der Link von einem anderen Konto oder ist abgelaufen, bitte deinen Trainer um eine neue Einladung.</p>
+       <p>Öffne den Einladungslink und melde dich mit der eingeladenen E-Mail-Adresse an oder erstelle damit ein Konto. Eine Einladung gilt sieben Tage. Passt deine Adresse nicht zur Einladung, stammt der Link von einem anderen Konto oder ist abgelaufen, bitte deinen Trainer um eine neue Einladung.</p>
       </Faq>
       <Faq question="Wie wechsle ich den Verein oder meine Rolle?">
        <p>Bist du in mehreren Vereinen, wechselst du sie im Profil unter „Vereinswechsel“. Deine Rolle im Verein legt der Verein fest; sie folgt aus deiner Mitgliedschaft und wird nicht von dir selbst geändert.</p>

@@ -29,7 +29,7 @@ test('fresh-install assembly accounts for every existing migration',async()=>{
  }
 });
 
-for(const file of ['club-invitations.sql','ai-limits.sql','tenant-isolation.sql','events.sql','profile-visibility.sql','account-lifecycle.sql','club-member-admin.sql','plan-sharing.sql','exercise-edit.sql','mail-log.sql','plan-duplicate-search.sql','notification-preferences.sql','exercise-reports.sql','exercise-review.sql','player-login.sql','user-data-export.sql','account-purge.sql','scouting.sql']){
+for(const file of ['club-invitations.sql','ai-limits.sql','tenant-isolation.sql','events.sql','profile-visibility.sql','account-lifecycle.sql','club-member-admin.sql','plan-sharing.sql','exercise-edit.sql','mail-log.sql','plan-duplicate-search.sql','notification-preferences.sql','exercise-reports.sql','exercise-review.sql','user-data-export.sql','account-purge.sql','scouting.sql']){
  test('Postgres security regression: '+file,async()=>{
   const db=await testDatabase();
   try{await db.exec(await readFile(new URL(file,import.meta.url),'utf8'))}

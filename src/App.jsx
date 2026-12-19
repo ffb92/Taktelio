@@ -76,13 +76,13 @@ function ComingSoon({module}){
 }
 
 function TaktelioApp(){
-  const [user,setUser]=useState(null),[starting,setStarting]=useState(true),[loadingClubs,setLoadingClubs]=useState(false),[workspaces,setWorkspaces]=useState([]),[workspaceId,setWorkspaceId]=useState(null),[invite,setInvite]=useState(null),[page,setPage]=useState('training'),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[recovery,setRecovery]=useState(false),[openPlanId,setOpenPlanId]=useState(null);
-  const reset=useCallback(()=>{setUser(null);setWorkspaces([]);setWorkspaceId(null);setBusy(false);setPage('training');setMessage('Deine Sitzung ist abgelaufen. Bitte erneut anmelden.')},[]);
+  const [user,setUser]=useState(null),[starting,setStarting]=useState(true),[loadingClubs,setLoadingClubs]=useState(false),[clubsLoaded,setClubsLoaded]=useState(false),[workspaces,setWorkspaces]=useState([]),[workspaceId,setWorkspaceId]=useState(null),[invite,setInvite]=useState(null),[page,setPage]=useState('training'),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[recovery,setRecovery]=useState(false),[openPlanId,setOpenPlanId]=useState(null);
+  const reset=useCallback(()=>{setUser(null);setWorkspaces([]);setWorkspaceId(null);setClubsLoaded(false);setBusy(false);setPage('training');setMessage('Deine Sitzung ist abgelaufen. Bitte erneut anmelden.')},[]);
   useEffect(()=>{let active=true;startSession().then(d=>{if(!active)return;setUser(d.user);setRecovery(d.recovery);setMessage(d.error||'');/* startSession läuft nur einmal je Modul; den gespeicherten Einladungstoken hier zusätzlich frisch lesen. */setInvite(d.invite||storage.get('trainer-club-invite',true)||null);setStarting(false)});window.addEventListener('taktelio:session-expired',reset);return()=>{active=false;window.removeEventListener('taktelio:session-expired',reset)}},[reset]);
   const choose=useCallback((list,preferred)=>{const remembered=storage.get('trainer-workspace-'+user.id);const selected=list.find(w=>w.id===(preferred||remembered))||list[0];setWorkspaces(list);setWorkspaceId(selected?.id||null);setPage(current=>selected?.role==='player'?(PLAYER_PAGES.includes(current)?current:'events'):(ALL_PAGES.includes(current)?current:'training'));if(selected)storage.set('trainer-workspace-'+user.id,selected.id)},[user?.id]);
   // Die Vereinsliste wird nur beim ersten Anmelden geladen. Später lädt
   // complete() sie gezielt nach; sonst würde sie das Onboarding überschreiben.
-  useEffect(()=>{if(!user||workspaces.length)return;const controller=new AbortController();setLoadingClubs(true);apiFetch('/api/workspaces',{signal:controller.signal}).then(d=>choose(d.workspaces)).catch(e=>{if(e.name!=='AbortError')setMessage(e.message)}).finally(()=>{if(!controller.signal.aborted)setLoadingClubs(false)});return()=>controller.abort()},[user?.id,choose]);
+  useEffect(()=>{if(!user||clubsLoaded)return;const controller=new AbortController();setLoadingClubs(true);apiFetch('/api/workspaces',{signal:controller.signal}).then(d=>choose(d.workspaces)).catch(e=>{if(e.name!=='AbortError')setMessage(e.message)}).finally(()=>{if(!controller.signal.aborted){setLoadingClubs(false);setClubsLoaded(true)}});return()=>controller.abort()},[user?.id,clubsLoaded,choose]);
 
   async function login(){const d=await apiFetch('/api/auth/me');setMessage('');setUser(d.user);setPage('training');
    // Die Einladung aus dem Link lebt nur im sessionStorage. Nach der Anmeldung
@@ -107,20 +107,24 @@ function TaktelioApp(){
   else if(recovery)content=<ResetPassword onComplete={()=>{setRecovery(false);reset();history.replaceState(null,'','/');setMessage('Dein Passwort wurde geändert. Bitte melde dich mit deinem neuen Passwort an.')}} onCancel={async()=>{await logout();history.replaceState(null,'','/')}}/>;
   else if(!user)content=<Auth onLogin={login} initialMessage={message} invite={invite}/>;
   else{
-  const needsOnboarding=!workspaceId||!!invite;
+  // Solange die Vereinsliste nicht da ist, steht noch nicht fest, ob das
+  // Onboarding nötig ist. Ohne diese Sperre blitzt fuer bestehende Konten
+  // kurz „Wie heißt du?“ auf, weil workspaceId anfangs leer ist.
+  const loadingWorkspaces=!clubsLoaded&&!invite;
+  const needsOnboarding=!loadingWorkspaces&&(!workspaceId||!!invite);
   // Das Profil ist vor dem ersten Verein einzufüllen. Ohne Verein ist das
   // Onboarding die einzige Ansicht, auch wenn schon eine Sitzung besteht.
-  const profileIncomplete=!loadingClubs&&!invite&&!user.profile?.firstName;
+  const profileIncomplete=clubsLoaded&&!invite&&!user.profile?.firstName;
   const onboarding=needsOnboarding||profileIncomplete;
   // Während des Onboardings bleibt die App ruhig: Kein Training im Hintergrund,
   // das sonst weiterlädt, während der Vereinsschritt noch offen ist.
-  const navigation=!loadingClubs&&!onboarding;
+  const navigation=clubsLoaded&&!onboarding;
   const role=workspaces.find(w=>w.id===workspaceId)?.role||'trainer';
   const currentPage=role==='player'&&!PLAYER_PAGES.includes(page)?'events':page;
 
   content=<AppShell page={currentPage} onNavigate={setPage} onLogout={logout} role={role} user={user} workspaces={workspaces} workspaceId={workspaceId} navigation={navigation}>
     {message&&<Notice>{message}</Notice>}
-    {loadingClubs&&!onboarding
+    {loadingWorkspaces||(loadingClubs&&!onboarding)
       ? <Card className="items-center py-16"><div className="flex items-center gap-3 text-sm text-muted-foreground" role="status"><LoaderCircle className="size-4 animate-spin"/>Verein wird geladen …</div></Card>
       : onboarding
         ? <Onboarding key={String(!!invite)} user={user} onLogout={logout} invite={invite} onComplete={complete} onProfileSaved={profile=>setUser(old=>old?{...old,profile:{...old.profile,...profile}}:old)} onDismiss={()=>{storage.remove('trainer-club-invite',true);setInvite(null)}}/>

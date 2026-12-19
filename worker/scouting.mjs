@@ -13,6 +13,10 @@ const NO_ACCESS='Scouting ist Trainern der Mannschaft und der Vereinsadministrat
 const NOT_FOUND='Beobachtung nicht gefunden oder abgelaufen.';
 const TEAM_FORBIDDEN='Keine Berechtigung für diese Mannschaft.';
 const SAVE_FAILED='Beobachtungen konnten nicht geladen oder gespeichert werden. Bitte erneut versuchen.';
+// Solange die Scouting-Migration nicht eingespielt ist, fehlt Tabelle oder Funktion.
+// Das ist kein Verbindungsfehler, sondern der bewusst noch dunkle Prototyp.
+const NOT_RELEASED='Scouting ist noch nicht freigeschaltet.';
+const missingSchema=error=>['PGRST202','PGRST205','42P01','42883'].includes(error?.upstream?.code);
 const OBSERVATION_FIELDS='id,team_id,observed_on,opponent,note,created_by,created_at,updated_at,delete_after';
 
 async function body(request,limit=8000){
@@ -50,6 +54,7 @@ function toObservation(row,teamName){
 // Prüfung und Schreiben) oder eine verletzte Datumsgrenze wird verständlich
 // abgebildet; alles andere landet im allgemeinen Ladefehler.
 function writeFailure(error){
+ if(missingSchema(error))return json({error:NOT_RELEASED,code:'unavailable'},503);
  if(error?.upstream?.code==='42501')return json({error:NO_ACCESS},403);
  if(error?.upstream?.code==='23514')return json({error:SCOUTING_DATE_MESSAGE},400);
  throw error;
@@ -197,6 +202,7 @@ export async function scoutingApi(request){
   catch(error){return writeFailure(error)}
   return json({ok:true});
  }catch(error){
+  if(missingSchema(error))return json({error:NOT_RELEASED,code:'unavailable'},503);
   if(error?.upstream)console.error('scouting_api_failed',JSON.stringify({status:error.upstream.status,code:error.upstream.code,table:error.upstream.table}));
   return json({error:SAVE_FAILED+upstreamDetail(error)},503);
  }

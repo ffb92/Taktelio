@@ -380,3 +380,25 @@ test('database refusals map to clear messages and logs never contain note or opp
   assert.ok(!joined.includes('Geheimer Gegner'));
  }finally{console.error=originalLog}
 });
+
+test('a missing scouting schema reads as not yet enabled and never exposes database codes',async()=>{
+ const logged=[];const originalLog=console.error;console.error=(...args)=>logged.push(args.map(String).join(' '));
+ try{
+  await withStub({role:'trainer',coached:[teamA],searchError:'PGRST202'},async()=>{
+   const response=await scoutingApi(req('/api/scouting/observations',undefined,{method:'GET'}));
+   assert.equal(response.status,503);
+   const data=await response.json();
+   assert.equal(data.error,'Scouting ist noch nicht freigeschaltet.');
+   assert.equal(data.code,'unavailable');
+   assert.ok(!JSON.stringify(data).includes('PGRST'));
+  });
+  await withStub({role:'trainer',coached:[teamA],insertError:{code:'PGRST202',status:404}},async()=>{
+   const response=await scoutingApi(req('/api/scouting/observations',{action:'create',date:'2026-12-01'}));
+   assert.equal(response.status,503);
+   const data=await response.json();
+   assert.equal(data.error,'Scouting ist noch nicht freigeschaltet.');
+   assert.equal(data.code,'unavailable');
+  });
+  assert.equal(logged.length,0);
+ }finally{console.error=originalLog}
+});

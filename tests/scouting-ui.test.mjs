@@ -259,3 +259,14 @@ test('more than one team adds a team select only in the form and sends the chose
   assert.equal(state.posts[0].teamId,teamB);
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
+
+test('an unreleased scouting module shows a calm notice instead of database codes',async()=>{
+ try{
+  globalThis.fetch=async()=>Response.json({error:'Scouting ist noch nicht freigeschaltet.',code:'unavailable'},{status:503});
+  mount();
+  await screen.findByText('Scouting ist noch nicht freigeschaltet.');
+  assert.ok(screen.getByText('Sobald das Modul freigegeben ist, erscheinen hier die Beobachtungen.'));
+  assert.equal(screen.queryByRole('button',{name:'Erneut versuchen'}),null);
+  assert.equal(screen.queryByText(/Die Beobachtungen konnten nicht geladen werden/),null);
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});

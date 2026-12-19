@@ -27,7 +27,7 @@ Prototyp des Scouting-Moduls: Spielbeobachtungen mit Datum, Gegner und Freitext.
 
 Lokal starten:
 
-1. Migration `supabase/migrations/20261219090000_scouting_observations.sql` in das Supabase-Projekt einspielen, auf das `.env.local` zeigt (Supabase CLI oder SQL-Editor). In Produktion erst nach Freigabe; ohne die Migration antworten die Scouting-Endpunkte mit 503.
+1. Migration `supabase/migrations/20261219090000_scouting_observations.sql` in das Supabase-Projekt einspielen, auf das `.env.local` zeigt (Supabase CLI oder SQL-Editor). In Produktion erst nach Freigabe; ohne die Migration antworten die Scouting-Endpunkte mit 503 und dem Hinweis, dass das Modul noch nicht freigeschaltet ist.
 2. `.env.local` mit `SUPABASE_URL` und `SUPABASE_PUBLISHABLE_KEY` dieses Projekts füllen (siehe `.env.example`).
 3. `npm ci`, dann `npm run dev` und `http://localhost:5173` öffnen.
 4. Als Trainer mit `coach`-Zeile für eine Mannschaft oder als `owner`/`admin` anmelden und in der Navigation „Scouting“ öffnen. Andere Rollen sehen die Meldung, dass Scouting Trainern der Mannschaft und der Vereinsadministration vorbehalten ist.

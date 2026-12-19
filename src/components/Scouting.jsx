@@ -383,7 +383,7 @@ export default function Scouting({workspaceId}){
     setForbidden(failure.message||'Scouting ist Trainern der Mannschaft und der Vereinsadministration vorbehalten.');
     setData({role:null,teams:[],observations:[],limit:50,offset:0,nextOffset:null});
    }else{
-    setError({message:failure?.message||'Die Beobachtungen konnten nicht geladen werden.'});
+    setError({message:failure?.message||'Die Beobachtungen konnten nicht geladen werden.',unavailable:failure?.code==='unavailable'});
    }
   }finally{
    if(ticket===seq.current){setLoading(false);setLoadingMore(false)}
@@ -463,11 +463,16 @@ export default function Scouting({workspaceId}){
   {!forbidden&&<>
    {status&&<p role="status" className="flex items-center gap-2 rounded-lg border border-[#b7d98a] bg-[#eef7dd] px-3 py-2 text-[13px] font-semibold text-[#1f3810]"><Check className="size-4 shrink-0" aria-hidden="true"/>{status}</p>}
 
-   {error&&<Card className="border-[#e0b3ac] bg-[#fbece9] px-5 py-5">
-    <p className="text-[13.5px] font-semibold text-[#7d1c13]">Die Beobachtungen konnten nicht geladen werden.</p>
-    <p className="mt-1 text-[12.5px] leading-relaxed text-[#6e2a22]">{error.message} Prüfe die Verbindung und versuche es erneut. Deine gespeicherten Einträge bleiben erhalten.</p>
-    <Button type="button" variant="outline" className="mt-3 min-h-11" onClick={reload}>Erneut versuchen</Button>
-   </Card>}
+   {error&&(error.unavailable
+    ?<Card className="items-center border-dashed border-input bg-card/60 px-6 py-10 text-center">
+      <p className="text-sm font-medium">{error.message||'Scouting ist noch nicht freigeschaltet.'}</p>
+      <p className="mt-1 text-xs text-muted-foreground">Sobald das Modul freigegeben ist, erscheinen hier die Beobachtungen.</p>
+     </Card>
+    :<Card className="border-[#e0b3ac] bg-[#fbece9] px-5 py-5">
+      <p className="text-[13.5px] font-semibold text-[#7d1c13]">Die Beobachtungen konnten nicht geladen werden.</p>
+      <p className="mt-1 text-[12.5px] leading-relaxed text-[#6e2a22]">{error.message} Prüfe die Verbindung und versuche es erneut. Deine gespeicherten Einträge bleiben erhalten.</p>
+      <Button type="button" variant="outline" className="mt-3 min-h-11" onClick={reload}>Erneut versuchen</Button>
+     </Card>)}
 
    {!error&&loading&&data.observations.length===0&&<div role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><LoaderCircle className="size-4 animate-spin" aria-hidden="true"/>Beobachtungen werden geladen …</div>}
 

@@ -40,8 +40,9 @@ test('status exposes quota and reset; database outage fails closed',async()=>{
 });
 test('successful and invalid results settle measured cost; settlement failure is retryable',async()=>{
  const old=fetch;let invalid=false,settlementFails=false,details;
- const block={sourceExerciseId:'',title:'Spiel',phase:'Hauptteil',minutes:30,groups:[6,6],organization:'Zwei Felder',materials:'Bälle',fieldSize:'20 x 20',steps:['Spielen'],coaching:['Anbieten'],easier:'Mehr Raum',harder:'Weniger Raum',intensity:'mittel',workRest:'3 × 4 Min., 90 Sek. Pause',netPlayingMinutes:12,diagram:{caption:'Gruppe',objects:[],arrows:[]}};
- const game={...block,phase:'Spielform'};
+ // Vollständiger Block nach dem Datenvertrag, damit der Entwurf die Qualitätsprüfung besteht.
+ const block={sourceExerciseId:'',title:'Spiel',phase:'Hauptteil',minutes:30,groups:[6,6],organization:'Zwei Felder',materials:'Bälle',fieldSize:'20 x 20',steps:['Spielen'],coaching:['Anbieten'],easier:'Mehr Raum',harder:'Weniger Raum',intensity:'mittel',workRest:'3 × 4 Min., 90 Sek. Pause',netPlayingMinutes:12,learningGoal:'Passspiel unter Gegnerdruck sicher ausführen',successCriteria:'8 von 10 Pässen kommen in 4 Minuten zum Mitspieler',progressionType:'isoliert',progressionNote:'Steigert das Passspiel gegenüber dem Einstieg durch Gegnerdruck.',goalkeeperRole:'eigene_torwartuebung',goalkeeperNote:'Torwart übt parallel Fangtechnik mit dem Co-Trainer.',bufferMinutes:4,diagram:{caption:'Gruppe',objects:[],arrows:[]}};
+ const game={...block,phase:'Spielform',progressionType:'spielform',progressionNote:'Überträgt das Passspiel in die Spielform 4 gegen 4 plus Torwart.',goalkeeperRole:'integriert_aktiv',goalkeeperNote:'Torwart spielt aktiv mit und wird angespielt.',netPlayingMinutes:20};
  globalThis.fetch=async(url,init)=>{
   if(url.includes('/auth/v1/user'))return Response.json({id:'user-a',email_confirmed_at:'2026-01-01'});
   if(url.includes('/memberships'))return Response.json([{role:'owner'}]);

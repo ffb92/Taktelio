@@ -12,6 +12,8 @@ import Training from './components/Training.jsx';
 import Events from './components/Events.jsx';
 import Scouting from './components/Scouting.jsx';
 import AppShell from './components/AppShell.jsx';
+import InfoPage from './components/InfoPage.jsx';
+import {publicPage} from './lib/support.js';
 import {Badge} from '@/components/ui/badge';
 import {Card} from '@/components/ui/card';
 
@@ -73,7 +75,7 @@ function ComingSoon({module}){
   </Card>;
 }
 
-export default function App(){
+function TaktelioApp(){
   const [user,setUser]=useState(null),[starting,setStarting]=useState(true),[loadingClubs,setLoadingClubs]=useState(false),[workspaces,setWorkspaces]=useState([]),[workspaceId,setWorkspaceId]=useState(null),[invite,setInvite]=useState(null),[page,setPage]=useState('training'),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[recovery,setRecovery]=useState(false),[openPlanId,setOpenPlanId]=useState(null);
   const reset=useCallback(()=>{setUser(null);setWorkspaces([]);setWorkspaceId(null);setBusy(false);setPage('training');setMessage('Deine Sitzung ist abgelaufen. Bitte erneut anmelden.')},[]);
   useEffect(()=>{let active=true;startSession().then(d=>{if(!active)return;setUser(d.user);setRecovery(d.recovery);setMessage(d.error||'');/* startSession läuft nur einmal je Modul; den gespeicherten Einladungstoken hier zusätzlich frisch lesen. */setInvite(d.invite||storage.get('trainer-club-invite',true)||null);setStarting(false)});window.addEventListener('taktelio:session-expired',reset);return()=>{active=false;window.removeEventListener('taktelio:session-expired',reset)}},[reset]);
@@ -136,4 +138,13 @@ export default function App(){
   </AppShell>;
   }
   return <><Toaster/>{content}</>;
+}
+
+// Öffentliche Routen (/hilfe, /support, /datenschutz) werden vor der
+// Anmeldung aufgelöst: Sie funktionieren ohne Konto und ohne API-Aufruf.
+export default function App(){
+  const [infoPage,setInfoPage]=useState(()=>publicPage(location.pathname));
+  useEffect(()=>{const sync=()=>setInfoPage(publicPage(location.pathname));window.addEventListener('popstate',sync);return()=>window.removeEventListener('popstate',sync)},[]);
+  if(infoPage)return <><Toaster/><InfoPage page={infoPage}/></>;
+  return <TaktelioApp/>;
 }

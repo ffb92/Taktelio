@@ -5,7 +5,10 @@ import {planIssues,api} from '../worker/api.mjs';
 import {matches,schema} from '../shared/training-plan.mjs';
 import {catalog} from '../worker/catalog.mjs';
 
-const block=(overrides={})=>({sourceExerciseId:'',title:'Spiel',phase:'Hauptteil',minutes:30,groups:[6,6],organization:'Zwei Felder',materials:'Bälle',fieldSize:'20 × 20 m',steps:['Spielen'],coaching:['Anbieten'],easier:'Mehr Raum',harder:'Weniger Raum',intensity:'mittel',workRest:'3 × 4 Min., 90 Sek. Pause',netPlayingMinutes:12,diagram:{caption:'Gruppe',objects:[],arrows:[]},...overrides});
+const block=(overrides={})=>{
+ const phase=overrides.phase??'Hauptteil';
+ return {sourceExerciseId:'',title:'Spiel',phase,minutes:30,groups:[6,6],organization:'Zwei Felder',materials:'Bälle',fieldSize:'20 × 20 m',steps:['Spielen'],coaching:['Anbieten'],easier:'Mehr Raum',harder:'Weniger Raum',intensity:'mittel',workRest:'3 × 4 Min., 90 Sek. Pause',netPlayingMinutes:12,learningGoal:'Passspiel unter Gegnerdruck sicher ausführen',successCriteria:'8 von 10 Pässen kommen in 4 Minuten zum Mitspieler',progressionType:phase==='Spielform'?'spielform':'isoliert',progressionNote:'Steigert das Passspiel gegenüber dem vorherigen Block.',goalkeeperRole:phase==='Spielform'?'integriert_aktiv':'eigene_torwartuebung',goalkeeperNote:'Torwart spielt aktiv mit und wird angespielt.',bufferMinutes:phase==='Pause'?0:3,diagram:{caption:'Gruppe',objects:[],arrows:[]},...overrides};
+};
 const plan=(age,blocks)=>({title:'Training',summary:'Passspiel',blocks});
 const criteria=age=>({age,players:12,minutes:60,goal:'Passen',material:'Bälle',space:'Platz',notes:''});
 

@@ -49,6 +49,8 @@ Aufräumjob für abgelaufene Beobachtungen: `node scripts/purge-scouting.mjs --v
 
 Die Benutzeroberfläche wird vollständig von React gerendert. Gestaltung und Komponenten basieren auf Tailwind CSS und shadcn/ui. Auf dem Handy führt eine feste untere Navigation durch Training, Social Media und Scouting, das Profil erreichst du oben rechts; auf dem Desktop liegt die Navigation in einer linken Sidebar mit dem Profil unten links. Der Server prüft Identität und Vereinsmitgliedschaft; Datenzugriffe unterliegen den Datenbank-Zugriffsregeln. Ein Vereinswechsel oder eine Abmeldung verwirft den zugehörigen Trainingszustand.
 
+Ohne Anmeldung erreichbar sind die öffentlichen Seiten `/hilfe` (FAQ, Export, Kontolöschung, Kontakt) und `/datenschutz` (Entwurf, rechtliche Prüfung ausstehend); `/support` ist ein Alias auf `/hilfe`. Sie werden aus der Fußzeile der Anmeldung, dem Konto-Menü und dem Profil verlinkt. Aufbau, Textquellen und offene Punkte stehen in [docs/support-und-datenschutz.md](docs/support-und-datenschutz.md).
+
 ## Übungskatalog
 
 `data/exercises.json` ist die Quelle des gemeinsamen Übungsgrundstocks. Der Server liest den Katalog zur Laufzeit aus der Datenbank; das JSON wird beim Frischaufbau einer leeren Datenbank eingespielt und über den Sync in eine bestehende Datenbank übernommen.
@@ -68,6 +70,20 @@ npm run catalog:sync -- --apply --prune   # zusätzlich entfernte Einträge lös
 ```
 
 Neue Übungen übernehmen dieselbe Struktur wie der bestehende Grundstock. `npm test` prüft den Katalog mit; eine ungültige oder doppelte Übung lässt die Prüfung fehlschlagen.
+
+### Kennzeichnung „fachlich geprüft“
+
+Einzelne Übungen lassen sich redaktionell als „fachlich geprüft“ markieren. Die Markierung steht in den Spalten `reviewed`, `reviewed_at` und `reviewed_by` von `public.exercises` (Default: nicht geprüft, der Bestand bleibt ungeprüft) und erscheint in der Bibliothek als Abzeichen an Kachel und Detailansicht. Ungeprüfte Übungen bleiben normal nutzbar.
+
+```sh
+npm run exercise:review -- --list                                              # markierte Übungen anzeigen
+npm run exercise:review -- --ids sc27-001,sc27-007 --by "Trainerteam"          # Probelauf, schreibt nichts
+npm run exercise:review -- --ids sc27-001,sc27-007 --by "Trainerteam" --apply  # markieren
+npm run exercise:review -- --file pruef-ids.txt --by "Trainerteam" --apply     # Stapel aus Datei (eine ID pro Zeile, # Kommentar)
+npm run exercise:review -- --ids sc27-001,sc27-007 --undo --apply              # Markierung entfernen
+```
+
+`--at JJJJ-MM-TT` setzt das Prüfdatum (Standard: heutiger Berliner Kalendertag). Ohne `--apply` bleibt es bei einem Probelauf. Der Service-Role-Key wird wie beim Katalog-Sync über `SUPABASE_SERVICE_ROLE_KEY` gesetzt; unbekannte IDs brechen den Lauf ab, bevor geschrieben wird. Wird der Inhalt einer markierten Übung später geändert, entfernt die Datenbank die Markierung automatisch.
 
 ## Deployment
 
@@ -90,6 +106,8 @@ Migrationen deshalb additiv halten: neue Tabellen, Spalten mit Default und neue 
 Servervariablen werden ausschließlich in den Vercel-Projekteinstellungen gesetzt, siehe `.env.example`. Keine API-Schlüssel in Git eintragen. Die KI bleibt ohne vollständige Serverkonfiguration deaktiviert. E-Mail-Bestätigung und Passwort-Wiederherstellung benötigen passende Auth-Redirects und funktionierenden Mailversand.
 
 Historische Datenbankdateien bleiben unverändert. Für eine leere Supabase-Testdatenbank lässt sich ein vollständiges Schema einschließlich Übungsgrundstock erzeugen; siehe [Datenbankentwicklung](docs/database-development.md). Das Schema verweigert die Ausführung, sobald im öffentlichen Schema Tabellen existieren. Bereits angewandte Migrationen nicht erneut ausführen.
+
+Der Datenexport des eigenen Kontos liegt unter `GET /api/account/export`; Route, Format, Berechtigung und Grenzen stehen in [Datenexport](docs/datenexport.md).
 
 ## Prüfungen
 

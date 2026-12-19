@@ -100,6 +100,16 @@
     @apply border-border outline-ring/50;
   }
 
+  /* FAQ-Antworten sind native details-Elemente; der Marker wird durch das
+     Chevron im summary ersetzt. */
+  summary {
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
   html {
     -webkit-text-size-adjust: 100%;
     scroll-padding-top: 5rem;
@@ -266,5 +276,126 @@
 @media print {
   .plan-block-body[data-collapsed="true"] {
     display: block;
+  }
+}
+
+/* Wochenansicht: gestapelt < 640 px, Scroll-Raster 640–1199 px, 7 Spalten ab
+   1200 px. Eine DOM-Struktur, nur das Raster wechselt. */
+.week-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .week-grid {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(232px, 1fr);
+    gap: 10px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 8px;
+  }
+
+  .week-grid > .week-day {
+    scroll-snap-align: start;
+  }
+
+  /* Überlauf nur im Spalten-Layout einklappen: ab dem vierten Termin. */
+  .week-day[data-expanded="false"] > .week-day__body > .event-card:nth-child(n + 4) {
+    display: none;
+  }
+}
+
+@media (min-width: 1200px) {
+  .week-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    overflow: visible;
+    padding-bottom: 0;
+  }
+}
+
+@media (max-width: 639.98px) {
+  .week-more {
+    display: none;
+  }
+}
+
+/* Knopf als Fortschritt: während einer laufenden KI-Anfrage füllt sich der
+   Knopf langsam von links, ohne Prozentwert. Der Spinner bleibt als
+   Statusanzeige sichtbar. */
+@keyframes btn-progress-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(0.92);
+  }
+}
+
+@keyframes btn-progress-shine {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.btn-progress {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.btn-progress::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(255, 255, 255, 0.22);
+  transform-origin: left center;
+  animation: btn-progress-fill 28s cubic-bezier(0.1, 0.7, 0.2, 1) both;
+}
+
+.btn-progress::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  animation: btn-progress-shine 1.8s linear infinite;
+}
+
+/* Ladezustand zum Inhalt: der Inhalt blendet an der Stelle des Skeletts ein. */
+@keyframes handoff-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.handoff-in {
+  animation: handoff-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-progress::before,
+  .btn-progress::after,
+  .handoff-in {
+    animation: none;
+  }
+
+  .btn-progress::after {
+    display: none;
   }
 }

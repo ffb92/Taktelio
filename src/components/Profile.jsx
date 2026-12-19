@@ -2,13 +2,14 @@ import {useEffect,useState} from 'react';
 import {apiFetch} from '../lib/api.js';
 import {notify} from '../lib/toast.js';
 import ImageUpload from './ImageUpload.jsx';
-import {UserRound,LockKeyhole,ShieldCheck,Building2,LoaderCircle,Eye,Trash2} from 'lucide-react';
+import {UserRound,LockKeyhole,ShieldCheck,Building2,LoaderCircle,Eye,Trash2,Bell,Download,LifeBuoy,ArrowRight} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {Card} from '@/components/ui/card';
 import {Input} from '@/components/ui/input';
 import {Label} from '@/components/ui/label';
 import {Badge} from '@/components/ui/badge';
 import {NativeSelect} from '@/components/ui/native-select';
+import {Switch} from '@/components/ui/switch';
 
 const roles={owner:'Vereinsinhaber',admin:'Administrator',trainer:'Trainer',player:'Spieler'};
 
@@ -20,7 +21,12 @@ export default function Profile({user,workspaceId,workspaces,onSwitch,onUserUpda
  const [password,setPassword]=useState(''),[busy,setBusy]=useState(false);
  const [profile,setProfile]=useState(()=>({firstName:'',lastName:'',displayName:'',team:'',qualification:'',phone:'',...user.profile}));
  const [visibility,setVisibility]=useState(()=>({phone:'coaches',...user.visibility}));
+ // Fehlt das Feld (ältere Antwort), gilt der Serverdefault: Termin-Mails sind an.
+ const [emailNotifications,setEmailNotifications]=useState(user.emailNotificationsEnabled!==false);
+ const [savingNotifications,setSavingNotifications]=useState(false);
  const [ownedClubs,setOwnedClubs]=useState(null);
+ const [deleteConfirmation,setDeleteConfirmation]=useState('');
+ const [exporting,setExporting]=useState(false);
  const [teams,setTeams]=useState([]);
  const profileInput=(key,value)=>setProfile(old=>({...old,[key]:value}));
  const role=workspaces.find(w=>w.id===workspaceId)?.role;
@@ -37,8 +43,45 @@ export default function Profile({user,workspaceId,workspaces,onSwitch,onUserUpda
  }
  async function deleteAccount(){
   setBusy(true);
-  try{await apiFetch('/api/account/delete',{body:{confirm:true}});await onLogout?.()}
+  try{await apiFetch('/api/account/delete',{body:{confirm:true,confirmation:deleteConfirmation}});await onLogout?.()}
   catch(error){notify.error(error.message);setBusy(false)}
+ }
+ // Datenexport: eigener Download als JSON. Fehler kommen als JSON ohne Datei;
+ // deshalb erst prüfen und dann den Blob speichern, statt direkt zu verlinken.
+ async function exportData(){
+  setExporting(true);
+  try{
+   const response=await fetch('/api/account/export',{credentials:'same-origin',headers:{Accept:'application/json'}});
+   if(!response.ok){
+    let text='Der Export konnte nicht erstellt werden. Bitte später erneut versuchen.';
+    try{const body=await response.json();if(body?.error)text=body.error}catch{}
+    throw Error(text);
+   }
+   const blob=await response.blob();
+   const match=/filename="([^"]+)"/.exec(response.headers.get('Content-Disposition')||'');
+   const filename=match?match[1]:'taktelio-datenexport.json';
+   const url=URL.createObjectURL(blob);
+   const link=document.createElement('a');link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),2000);
+   notify.success('Datenexport heruntergeladen: '+filename);
+  }catch(error){notify.error(error.message||'Der Export konnte nicht erstellt werden.')}
+  finally{setExporting(false)}
+ }
+ // Optimistisch umschalten: Der Schalter springt sofort, bei einem Fehler
+ // kehrt er in den zuletzt gespeicherten Zustand zurück.
+ async function toggleEmailNotifications(next){
+  const previous=emailNotifications;
+  setEmailNotifications(next);
+  setSavingNotifications(true);
+  try{
+   const d=await apiFetch('/api/auth/profile',{body:{profile:user.profile,visibility:user.visibility,emailNotificationsEnabled:next}});
+   setEmailNotifications(d.user.emailNotificationsEnabled!==false);
+   onUserUpdate(d.user);
+   notify.success(next?'Termin-Mails eingeschaltet.':'Termin-Mails ausgeschaltet.');
+  }catch(error){
+   setEmailNotifications(previous);
+   notify.error(error.message);
+  }finally{setSavingNotifications(false)}
  }
 
  return <section className="space-y-5">
@@ -58,7 +101,7 @@ export default function Profile({user,workspaceId,workspaces,onSwitch,onUserUpda
     <div className="border-b border-border bg-background/35 px-5 py-3.5">
      <h3 className="flex items-center gap-2 text-sm font-semibold"><UserRound className="size-4 text-primary"/>Persönliche Angaben</h3>
     </div>
-    <form onSubmit={e=>{e.preventDefault();run(async()=>{const d=await apiFetch('/api/auth/profile',{body:{profile,visibility}});setProfile(d.user.profile);setVisibility(d.user.visibility);onUserUpdate(d.user);notify.success('Profil gespeichert.')})}}>
+    <form onSubmit={e=>{e.preventDefault();run(async()=>{const d=await apiFetch('/api/auth/profile',{body:{profile,visibility,emailNotificationsEnabled:emailNotifications}});setProfile(d.user.profile);setVisibility(d.user.visibility);setEmailNotifications(d.user.emailNotificationsEnabled!==false);onUserUpdate(d.user);notify.success('Profil gespeichert.')})}}>
      <div className="grid gap-4 px-5 py-5 sm:grid-cols-2">
       <Field label="Vorname" htmlFor="profile-first-name"><Input id="profile-first-name" autoComplete="given-name" maxLength={80} required value={profile.firstName} onChange={e=>profileInput('firstName',e.target.value)}/></Field>
       <Field label="Nachname" htmlFor="profile-last-name"><Input id="profile-last-name" autoComplete="family-name" maxLength={80} required value={profile.lastName} onChange={e=>profileInput('lastName',e.target.value)}/></Field>
@@ -86,6 +129,17 @@ export default function Profile({user,workspaceId,workspaces,onSwitch,onUserUpda
     </Card>
 
     <Card className="gap-0 overflow-hidden py-0">
+     <div className="border-b border-border bg-background/35 px-5 py-3.5"><h3 className="flex items-center gap-2 text-sm font-semibold"><Bell className="size-4 text-primary"/>Benachrichtigungen</h3></div>
+     <div className="flex items-start justify-between gap-4 px-5 py-5">
+      <div className="min-w-0 space-y-1.5">
+       <Label htmlFor="profile-event-emails" className="items-start text-sm leading-snug font-medium">E-Mail-Benachrichtigungen zu Terminen</Label>
+       <p id="profile-event-emails-hint" className="text-xs leading-relaxed text-muted-foreground">Du bekommst eine Mail an {user.email}, wenn in deinen Mannschaften ein Termin neu angelegt, geändert oder abgesagt wird. Jede Mail enthält einen Link zum Zu- oder Absagen. Ist der Schalter aus, senden wir dir keine Termin-Mails mehr.</p>
+      </div>
+      <Switch id="profile-event-emails" className="mt-0.5 shrink-0" checked={emailNotifications} disabled={savingNotifications} onCheckedChange={toggleEmailNotifications} aria-describedby="profile-event-emails-hint"/>
+     </div>
+    </Card>
+
+    <Card className="gap-0 overflow-hidden py-0">
      <div className="border-b border-border bg-background/35 px-5 py-3.5"><h3 className="flex items-center gap-2 text-sm font-semibold"><LockKeyhole className="size-4 text-primary"/>Passwort ändern</h3></div>
      <form onSubmit={e=>{e.preventDefault();run(async()=>{await apiFetch('/api/auth/password',{body:{password}});setPassword('');notify.success('Passwort geändert.')})}}>
       <div className="px-5 py-5"><Field label="Neues Passwort" htmlFor="new-password"><Input id="new-password" type="password" autoComplete="new-password" minLength={8} maxLength={200} required value={password} onChange={e=>setPassword(e.target.value)}/></Field></div>
@@ -98,19 +152,36 @@ export default function Profile({user,workspaceId,workspaces,onSwitch,onUserUpda
      <div className="px-5 py-5"><Field label="Verein wechseln" htmlFor="club-switcher"><NativeSelect id="club-switcher" value={workspaceId} disabled={busy||aiBusy} onChange={e=>onSwitch(e.target.value)}>{workspaces.map(w=><option key={w.id} value={w.id}>{w.name}</option>)}</NativeSelect></Field></div>
     </Card>}
 
+    <Card className="gap-0 overflow-hidden py-0">
+     <div className="border-b border-border bg-background/35 px-5 py-3.5"><h3 className="flex items-center gap-2 text-sm font-semibold"><Download className="size-4 text-primary"/>Datenexport</h3></div>
+     <div className="space-y-3 px-5 py-5">
+      <p className="text-xs leading-relaxed text-muted-foreground">Lade deine personenbezogenen Daten als JSON-Datei herunter: Konto, Profil, Vereine, Termine, Trainingseinheiten und Übungsmeldungen. Der Export ist auf 10 MB begrenzt.</p>
+      <Button variant="outline" className="min-h-10" disabled={exporting} onClick={exportData}>{exporting?<LoaderCircle className="animate-spin"/>:<Download/>}Datenexport herunterladen</Button>
+     </div>
+    </Card>
+
+    <Card className="gap-0 overflow-hidden py-0">
+     <div className="border-b border-border bg-background/35 px-5 py-3.5"><h3 className="flex items-center gap-2 text-sm font-semibold"><LifeBuoy className="size-4 text-primary"/>Hilfe und Rechtliches</h3></div>
+     <nav aria-label="Hilfe und Rechtliches" className="divide-y divide-border">
+      <a href="/hilfe" className="flex min-h-12 items-center justify-between gap-3 px-5 py-3 text-sm font-medium transition-colors hover:bg-secondary/60 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50"><span><span className="block">Hilfe und Support</span><span className="block text-xs font-normal text-muted-foreground">Anmeldung, Export, Kontolöschung, Kontakt</span></span><ArrowRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true"/></a>
+      <a href="/datenschutz" className="flex min-h-12 items-center justify-between gap-3 px-5 py-3 text-sm font-medium transition-colors hover:bg-secondary/60 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50"><span><span className="block">Datenschutz</span><span className="block text-xs font-normal text-muted-foreground">Welche Daten wir verarbeiten und warum</span></span><ArrowRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true"/></a>
+     </nav>
+    </Card>
+
     <Card className="gap-0 overflow-hidden border-destructive/30 py-0">
      <div className="border-b border-destructive/20 bg-destructive/[0.05] px-5 py-3.5"><h3 className="flex items-center gap-2 text-sm font-semibold text-destructive"><Trash2 className="size-4"/>Konto löschen</h3></div>
      <div className="space-y-3 px-5 py-5">
       {ownedClubs===null?<>
-       <p className="text-xs leading-relaxed text-muted-foreground">Dein Profil, dein Name und deine Telefonnummer werden entfernt und alle Sitzungen beendet. Für Mitspieler erscheinst du danach als „Gelöschtes Mitglied“. Termine und Rückmeldungen bleiben erhalten.</p>
+       <p className="text-xs leading-relaxed text-muted-foreground">Dein Konto und alle personenbezogenen Daten werden endgültig gelöscht: Profil, Profilbild, Mitgliedschaften, Mannschaftszuordnungen, Rückmeldungen und persönliche Trainingseinheiten. Termine, Mannschaften und Vereinsübungen des Vereins bleiben ohne deinen Namen erhalten. Danach wirst du abgemeldet. <a href="/hilfe#konto-loeschen" className="font-medium text-primary underline underline-offset-2">Was genau gelöscht wird</a>.</p>
        <Button variant="outline" className="min-h-10 text-destructive hover:text-destructive" disabled={busy} onClick={loadDeletion}><Trash2/>Konto löschen</Button>
       </>:ownedClubs.length>0?<>
        <p className="text-xs leading-relaxed text-muted-foreground">Du bist Inhaber von {ownedClubs.map(c=>`„${c.name}“`).join(', ')}. Übergib diese Vereine zuerst unter „Verein“ an eine andere Person. Erst danach kannst du dein Konto löschen.</p>
       </>:<>
-       <p className="text-xs leading-relaxed text-muted-foreground">Bitte bestätige: Dein Konto wird gelöscht und du wirst abgemeldet. Das lässt sich nicht rückgängig machen.</p>
+       <p className="text-xs leading-relaxed text-muted-foreground">Bitte bestätige: Dein Konto wird endgültig gelöscht und du wirst abgemeldet. Das lässt sich nicht rückgängig machen.</p>
+       <Field label="Zur Bestätigung „LÖSCHEN“ eintippen" htmlFor="delete-confirmation"><Input id="delete-confirmation" autoComplete="off" maxLength={20} value={deleteConfirmation} onChange={e=>setDeleteConfirmation(e.target.value)}/></Field>
        <div className="flex flex-wrap gap-2">
-        <Button variant="destructive" className="min-h-10" disabled={busy} onClick={()=>{if(confirm('Konto endgültig löschen?'))deleteAccount()}}>{busy&&<LoaderCircle className="animate-spin"/>}Endgültig löschen</Button>
-        <Button variant="ghost" className="min-h-10" disabled={busy} onClick={()=>setOwnedClubs(null)}>Abbrechen</Button>
+        <Button variant="destructive" className="min-h-10" disabled={busy||deleteConfirmation!=='LÖSCHEN'} onClick={deleteAccount}>{busy&&<LoaderCircle className="animate-spin"/>}Endgültig löschen</Button>
+        <Button variant="ghost" className="min-h-10" disabled={busy} onClick={()=>{setOwnedClubs(null);setDeleteConfirmation('')}}>Abbrechen</Button>
        </div>
       </>}
      </div>

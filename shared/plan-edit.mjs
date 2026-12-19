@@ -5,6 +5,7 @@
 // Server dieselben Maßstäbe haben.
 import {matches,schema,validCriteria} from './training-plan.mjs';
 import {ageRule,blockRuleIssues,netPlayTarget} from './age-rules.mjs';
+import {bufferForBlock,planQualityIssues} from './plan-quality.mjs';
 
 export const MAX_BLOCK_MINUTES=120;
 
@@ -75,48 +76,71 @@ export function rebalanceGroups(groups,index,value,total){
  return list;
 }
 
-function emptyBlock(phase,minutes,players,criteria){
+function emptyBlock(phase,minutes,players,criteria,progressionType,intensity){
  return {
   sourceExerciseId:'',title:phase,phase,minutes,groups:[players],
   organization:'',materials:criteria.material||'',fieldSize:criteria.space||'',
   steps:[''],coaching:[''],easier:'',harder:'',
-  intensity:'mittel',workRest:'',netPlayingMinutes:0,
+  intensity:intensity,workRest:'',netPlayingMinutes:0,
+  progressionType,bufferMinutes:bufferForBlock(minutes),
   diagram:{caption:'',objects:[],arrows:[]},
  };
 }
 
-// Leere Einheit mit drei Blöcken. Die Summen stimmen bereits, die Inhalte sind
-// leer und müssen im Editor ergänzt werden; Speichern bleibt bis dahin gesperrt.
+// Verteilt die Minuten nach Gewichten, ganzzahlig, Summe exakt `minutes`,
+// jeder Block mindestens eine Minute. Größte Reste bekommen die Extra-Minute.
+function shareMinutes(minutes,weights){
+ const total=weights.reduce((sum,weight)=>sum+weight,0);
+ const remaining=minutes-weights.length;
+ const shares=weights.map(weight=>remaining*weight/total);
+ const parts=shares.map(share=>1+Math.floor(share));
+ const order=shares.map((share,index)=>({index,remainder:share-Math.floor(share)})).sort((a,b)=>b.remainder-a.remainder||a.index-b.index);
+ let left=minutes-parts.reduce((sum,part)=>sum+part,0);
+ for(let k=0;left>0;k++,left--)parts[order[k%order.length].index]++;
+ return parts;
+}
+
+const BLANK_BLOCKS=[['Einstieg',15,'einstieg','niedrig'],['Hauptteil',35,'isoliert','mittel'],['Spielform',30,'spielform','hoch'],['Abschluss',10,'abschluss','mittel']];
+
+// Leere Einheit mit vier Blöcken. Die Summen stimmen bereits, die Inhalte sind
+// leer und werden im Editor ergänzt.
 export function blankPlan(criteria){
- const first=Math.floor(criteria.minutes/3);
- const second=Math.floor(criteria.minutes/3);
- const parts=[first,second,criteria.minutes-first-second];
+ const parts=shareMinutes(criteria.minutes,BLANK_BLOCKS.map(entry=>entry[1]));
  return {
   criteria:{...criteria},
   mode:'new',
   mine:true,
-  plan:{title:'Neue Einheit',summary:'Selbst geplant.',blocks:['Einstieg','Hauptteil','Abschluss'].map((phase,i)=>emptyBlock(phase,parts[i],criteria.players,criteria))},
+  plan:{title:'Neue Einheit',summary:'Selbst geplant.',blocks:BLANK_BLOCKS.map(([phase,,progressionType,intensity],i)=>emptyBlock(phase,parts[i],criteria.players,criteria,progressionType,intensity))},
  };
 }
 
-// Fehlende Pflichtfelder eines Blocks, deutsch benannt.
+// Blockierende Pflichtangaben eines Blocks, deutsch benannt. Material, Fläche,
+// Coaching, Varianten, Bildunterschrift und Gruppen blockieren nicht.
 export function missingBlockFields(block){
  if(!block||typeof block!=='object')return ['Block'];
  const missing=[];
  const text=(value)=>typeof value==='string'&&value.trim().length>0;
  if(!text(block.title))missing.push('Titel');
  if(!text(block.organization))missing.push('Aufbau');
- if(!text(block.materials))missing.push('Material');
- if(!text(block.fieldSize))missing.push('Fläche');
- if(!text(block.easier))missing.push('Leichter');
- if(!text(block.harder))missing.push('Schwerer');
- if(!Array.isArray(block.steps)||!block.steps.length||block.steps.some(step=>!text(step)))missing.push('Ablauf');
- if(!Array.isArray(block.coaching)||!block.coaching.length||block.coaching.some(point=>!text(point)))missing.push('Coaching');
- if(!text(block.diagram?.caption))missing.push('Bildunterschrift');
+ if(!Array.isArray(block.steps)||!block.steps.some(step=>text(step)))missing.push('Ablauf');
  return missing;
 }
 
-// Struktur blockiert das Speichern, Altersregeln erscheinen nur als Hinweis.
+// Ein Block gilt als begonnen, sobald einer seiner Inhalte gefüllt ist.
+// Pausen zählen wie bisher separat und gelten nicht als Inhaltsblöcke.
+export function blockHasContent(block){
+ if(!block||typeof block!=='object'||block.phase==='Pause')return false;
+ const text=(value)=>typeof value==='string'&&value.trim().length>0;
+ return text(block.organization)
+  ||(Array.isArray(block.steps)&&block.steps.some(text))
+  ||(Array.isArray(block.coaching)&&block.coaching.some(text))
+  ||text(block.learningGoal)
+  ||text(block.successCriteria)
+  ||text(block.diagram?.caption);
+}
+
+// Struktur blockiert das Speichern, Altersregeln und Qualität erscheinen nur als
+// Hinweis. Blöcke ohne Inhalt und halb begonnene Einheiten bleiben ohne Warnliste.
 export function planProblems(record){
  const result={structural:[],warnings:[]};
  if(!record||!record.plan||!record.criteria)return result;
@@ -126,7 +150,10 @@ export function planProblems(record){
  if(plan.blocks.reduce((sum,block)=>sum+block.minutes,0)!==criteria.minutes)result.structural.push('duration');
  plan.blocks.forEach((block,i)=>{if(block.groups.reduce((sum,n)=>sum+n,0)!==criteria.players)result.structural.push(`block_${i+1}:players`)});
  const rule=ageRule(criteria.age);
+ const checked=block=>block.phase==='Pause'||blockHasContent(block);
+ const complete=plan.blocks.filter(block=>block.phase!=='Pause').every(blockHasContent);
  plan.blocks.forEach((block,i)=>{
+  if(!checked(block))return;
   for(const code of blockRuleIssues(block,rule))result.warnings.push(`block_${i+1}:${code}`);
   if(block.phase!=='Pause'){
    if(!block.intensity)result.warnings.push(`block_${i+1}:intensity`);
@@ -134,9 +161,19 @@ export function planProblems(record){
    if(!Number.isInteger(block.netPlayingMinutes)||block.netPlayingMinutes<0||block.netPlayingMinutes>block.minutes)result.warnings.push(`block_${i+1}:net_play`);
   }
  });
- const totalNet=plan.blocks.reduce((sum,block)=>sum+(Number.isInteger(block.netPlayingMinutes)?block.netPlayingMinutes:0),0);
- if(totalNet<netPlayTarget(criteria.age,criteria.minutes))result.warnings.push('net_play_time');
- if(!plan.blocks.some(block=>block.phase==='Spielform'&&Number.isInteger(block.netPlayingMinutes)&&block.netPlayingMinutes>0))result.warnings.push('game_block');
+ if(complete){
+  const totalNet=plan.blocks.reduce((sum,block)=>sum+(Number.isInteger(block.netPlayingMinutes)?block.netPlayingMinutes:0),0);
+  if(totalNet<netPlayTarget(criteria.age,criteria.minutes))result.warnings.push('net_play_time');
+  if(!plan.blocks.some(block=>block.phase==='Spielform'&&Number.isInteger(block.netPlayingMinutes)&&block.netPlayingMinutes>0))result.warnings.push('game_block');
+ }
+ // Lernziel, Erfolgskriterium, Progression, Torwartrolle und Puffer warnen nur;
+ // Altpläne ohne diese Felder bleiben speicherbar und werden nicht hart abgelehnt.
+ for(const code of planQualityIssues(plan,criteria)){
+  const match=/^block_(\d+):/.exec(code);
+  if(match){if(checked(plan.blocks[Number(match[1])-1]))result.warnings.push(code)}
+  else if(complete)result.warnings.push(code);
+ }
+ result.warnings=[...new Set(result.warnings)];
  return result;
 }
 

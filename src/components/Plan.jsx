@@ -1,9 +1,10 @@
 import {useId,useState} from 'react';
-import {ClipboardPlus,LayoutTemplate,Lightbulb,ListChecks,Users,Clock,MapPinned,Wrench,Gauge,Repeat,Pencil,ArrowUp,ArrowDown,Copy,Trash2,ChevronDown} from 'lucide-react';
+import {ClipboardPlus,LayoutTemplate,Lightbulb,ListChecks,Users,Clock,MapPinned,Wrench,Gauge,Repeat,Pencil,ArrowUp,ArrowDown,Copy,Trash2,ChevronDown,Target} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {Badge} from '@/components/ui/badge';
 import {Card} from '@/components/ui/card';
 import {netPlayTarget} from '../../shared/age-rules.mjs';
+import {PROGRESSION_LABELS,GOALKEEPER_LABELS} from '../../shared/plan-quality.mjs';
 import {cn} from '@/lib/utils';
 import EmptyPitch from './EmptyPitch.jsx';
 
@@ -36,6 +37,9 @@ export function Diagram({diagram:d}){
 }
 
 export function ExerciseContent({exercise:e}){
+ const progressionLabel=PROGRESSION_LABELS[e.progressionType]||'';
+ const goalkeeperLabel=GOALKEEPER_LABELS[e.goalkeeperRole]||'';
+ const hasSteering=Boolean(e.learningGoal||e.successCriteria||progressionLabel||e.progressionNote||goalkeeperLabel||e.goalkeeperNote||Number.isInteger(e.bufferMinutes));
  return <div className="space-y-6">
   <div className="grid overflow-hidden rounded-lg border border-border bg-background/45 text-sm sm:grid-cols-2 sm:divide-x sm:divide-border">
    <div className="flex items-start gap-2.5 px-3.5 py-3">
@@ -59,6 +63,25 @@ export function ExerciseContent({exercise:e}){
    <h4 className="mb-2.5 flex items-center gap-2 text-sm font-semibold"><ListChecks className="size-4 text-primary"/>Ablauf</h4>
    <ol className="space-y-2.5">{e.steps?.map((s,i)=><li key={i} className="flex gap-3 text-sm leading-relaxed text-foreground/80"><span className="mt-px grid size-5 shrink-0 place-items-center rounded-md bg-secondary font-display text-[0.8rem] font-semibold leading-none text-primary" aria-hidden="true">{i+1}</span><span>{s}</span></li>)}</ol>
   </section>
+
+  {hasSteering&&<section>
+   <h4 className="mb-2.5 flex items-center gap-2 text-sm font-semibold"><Target className="size-4 text-primary"/>Lernziel und Steuerung</h4>
+   <div className="grid gap-2.5 sm:grid-cols-2">
+    {e.learningGoal&&<div className="rounded-lg border border-border bg-background/45 px-4 py-3 text-sm sm:col-span-2"><p className="text-[11px] font-medium text-muted-foreground">Lernziel</p><p className="mt-0.5 leading-relaxed text-foreground/90">{e.learningGoal}</p></div>}
+    {e.successCriteria&&<div className="rounded-lg border border-border bg-background/45 px-4 py-3 text-sm sm:col-span-2"><p className="text-[11px] font-medium text-muted-foreground">Erfolgskriterium</p><p className="mt-0.5 leading-relaxed text-foreground/90">{e.successCriteria}</p></div>}
+    {(progressionLabel||e.progressionNote)&&<div className="rounded-lg border border-border bg-background/45 px-4 py-3 text-sm">
+     <p className="text-[11px] font-medium text-muted-foreground">Progression</p>
+     {progressionLabel&&<p className="mt-0.5 font-medium">{progressionLabel}</p>}
+     {e.progressionNote&&<p className="mt-0.5 leading-relaxed text-foreground/85">{e.progressionNote}</p>}
+    </div>}
+    {(goalkeeperLabel||e.goalkeeperNote)&&<div className="rounded-lg border border-border bg-background/45 px-4 py-3 text-sm">
+     <p className="text-[11px] font-medium text-muted-foreground">Torwart</p>
+     {goalkeeperLabel&&<p className="mt-0.5 font-medium">{goalkeeperLabel}</p>}
+     {e.goalkeeperNote&&<p className="mt-0.5 leading-relaxed text-foreground/85">{e.goalkeeperNote}</p>}
+    </div>}
+    {Number.isInteger(e.bufferMinutes)&&<div className="rounded-lg border border-border bg-background/45 px-4 py-3 text-sm"><p className="text-[11px] font-medium text-muted-foreground">Puffer</p><p className="mt-0.5 font-medium">{e.bufferMinutes} Minuten</p></div>}
+   </div>
+  </section>}
 
   <section>
    <h4 className="mb-2.5 flex items-center gap-2 text-sm font-semibold"><Lightbulb className="size-4 text-primary"/>Coachingpunkte</h4>
@@ -107,6 +130,9 @@ function PlanBlock({block,index,total,record,busy,editable,onAdopt,onEdit,onMove
    <Badge variant="secondary">{block.phase}</Badge>
    <span className="inline-flex items-center gap-1.5 tabular-nums"><Clock className="size-3.5"/>{block.minutes} Minuten</span>
    <span className="inline-flex items-center gap-1.5 tabular-nums"><Users className="size-3.5"/>{block.groups.join(' + ')} Personen</span>
+   {block.intensity&&<span className="inline-flex items-center gap-1.5"><Gauge className="size-3.5"/>{block.intensity}</span>}
+   {PROGRESSION_LABELS[block.progressionType]&&<span>{PROGRESSION_LABELS[block.progressionType]}</span>}
+   {Number.isInteger(block.bufferMinutes)&&<span className="tabular-nums">{block.bufferMinutes} Min. Puffer</span>}
   </div>
   <div id={bodyId} data-collapsed={open?'false':'true'} className="plan-block-body">
    <div className="space-y-5 px-4 py-5 sm:px-5">
@@ -140,6 +166,14 @@ export default function Plan({record,onAdopt,busy,editable=false,onEdit,onMove,o
  const phases=[];
  for(const block of blocks){const entry=phases.find(p=>p.name===block.phase);if(entry)entry.minutes+=block.minutes;else phases.push({name:block.phase,minutes:block.minutes})}
  const totalMinutes=blocks.reduce((sum,block)=>sum+block.minutes,0);
+ // Progressionsstufen in Blockreihenfolge, direkt aufeinanderfolgende Doppelungen zusammengefasst.
+ const progressionChain=[];
+ for(const block of blocks){
+  const label=PROGRESSION_LABELS[block.progressionType];
+  if(label&&progressionChain.at(-1)!==label)progressionChain.push(label);
+ }
+ const bufferMinutes=blocks.reduce((sum,block)=>sum+(Number.isInteger(block.bufferMinutes)?block.bufferMinutes:0),0);
+ const hasBuffer=blocks.some(block=>Number.isInteger(block.bufferMinutes));
 
  return <div className="space-y-4">
   <Card className="print-avoid-break gap-0 overflow-hidden py-0">
@@ -167,6 +201,10 @@ export default function Plan({record,onAdopt,busy,editable=false,onEdit,onMove,o
     <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] text-muted-foreground">
      {phases.map(phase=><span key={phase.name} className="inline-flex items-center gap-1.5"><span className={cn('size-2 rounded-full',PHASE_COLORS[phase.name]||'bg-primary/60')} aria-hidden="true"/>{phase.name} <span className="tabular-nums text-foreground/60">{phase.minutes} Min.</span></span>)}
     </div>
+    {(progressionChain.length>0||hasBuffer)&&<div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
+     {progressionChain.length>0&&<span>Progression: {progressionChain.join(' → ')}</span>}
+     {hasBuffer&&<span className="tabular-nums">Puffer: {bufferMinutes} Min.</span>}
+    </div>}
    </div>
 
    <div role="group" aria-label="Eckdaten" className={cn('grid divide-x divide-border border-y border-border text-left',hasNet?'grid-cols-2 sm:grid-cols-4':'grid-cols-3')}>

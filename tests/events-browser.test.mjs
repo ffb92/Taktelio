@@ -29,6 +29,14 @@ function backend({role='trainer',events=[],plans=[]}={}){
    if(target)target.myResponse={status:body.status,note:body.note,updatedAt:new Date().toISOString()};
    return Response.json({ok:true,response:{status:body.status,note:body.note}});
   }
+  if(path.startsWith('/api/events/open')){
+   const eventId=new URL(path,'https://example.com').searchParams.get('eventId');
+   const target=state.events.find(e=>e.id===eventId);
+   if(!target)return Response.json({error:'Termin nicht gefunden.'},{status:404});
+   const answered=new Set((target.responses||[]).map(r=>r.userId));
+   const openPlayers=(target.roster||[]).filter(p=>p.teamRole==='player'&&!answered.has(p.userId)).map(p=>({userId:p.userId,name:p.name,email:null}));
+   return Response.json({eventId,openPlayers});
+  }
   if(path.startsWith('/api/events')){
    if(method==='GET')return Response.json({role:state.role,canManage:state.role!=='player',events:state.events});
    const body=JSON.parse(options.body);state.writes.push(body);

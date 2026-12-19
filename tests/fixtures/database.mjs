@@ -9,7 +9,10 @@ export async function testDatabase(){
   await db.exec(`
    create role anon nologin;
    create role authenticated nologin;
-   grant usage on schema public to anon,authenticated;
+   -- Supabase service_role: kein Login, umgeht RLS. Wird nur für die
+   -- serverseitigen Funktionen (Purge, Katalogpflege) verwendet.
+   create role service_role nologin bypassrls;
+   grant usage on schema public to anon,authenticated,service_role;
    create schema auth;
    create table auth.users (
     id uuid primary key, email text, email_confirmed_at timestamptz,

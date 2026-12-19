@@ -20,11 +20,13 @@ test('local HTTP adapter serves the real API, preserves auth cookies and rejects
   const me=await send('/api/auth/me');assert.equal(me.status,401);assert.deepEqual(JSON.parse(me.text),{user:null});
   const credentials={email:'test@example.invalid',password:'test-password'};
   const rejected=await send('/api/auth/login',credentials,'https://other.example');assert.equal(rejected.status,403);assert.equal(externalCalls,0);
-  const login=await send('/api/auth/login',credentials);assert.equal(login.status,200);assert.equal(externalCalls,1);
+  const login=await send('/api/auth/login',credentials);assert.equal(login.status,200);
+  // Erst der Passwort-Tausch bei Supabase, dann die Rollenabfrage für reine Spielerkonten.
+  assert.equal(externalCalls,2);
   assert.equal(login.headers['set-cookie'].length,3);
   assert.ok(login.headers['set-cookie'].some(cookie=>cookie.startsWith('__Host-trainer-access=')&&cookie.includes('HttpOnly')&&cookie.includes('Secure')));
   assert.equal(login.headers['cache-control'],'no-store');
   assert.equal((await send('/other')).text,'not-api');
-  const oversized=await send('/api/auth/login',{value:'x'.repeat(111000)});assert.equal(oversized.status,413);assert.equal(externalCalls,1);
+  const oversized=await send('/api/auth/login',{value:'x'.repeat(111000)});assert.equal(oversized.status,413);assert.equal(externalCalls,2);
  }finally{globalThis.fetch=original;await new Promise(resolve=>server.close(resolve))}
 });

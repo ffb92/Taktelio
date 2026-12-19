@@ -32,12 +32,12 @@ function mockBackend(clubs){
   throw Error('Unexpected request: '+path);
  };return calls;
 }
-async function login(){await screen.findByRole('button',{name:'Anmelden',exact:true});fireEvent.change(screen.getByLabelText('E-Mail'),{target:{value:'trainer@example.com'}});fireEvent.change(screen.getByLabelText('Passwort'),{target:{value:'test-password'}});fireEvent.submit(screen.getByLabelText('Passwort').closest('form'));await waitFor(()=>assert.equal(screen.queryByRole('button',{name:'Anmelden',exact:true}),null));const choice=screen.queryByRole('button',{name:/Mit KI planen/});if(choice)fireEvent.click(choice)}
+async function login(){await screen.findByLabelText('E-Mail');const toPassword=screen.queryByRole('button',{name:'Mit Passwort anmelden'});if(toPassword)fireEvent.click(toPassword);await screen.findByRole('button',{name:'Anmelden',exact:true});fireEvent.change(screen.getByLabelText('E-Mail'),{target:{value:'trainer@example.com'}});fireEvent.change(screen.getByLabelText('Passwort'),{target:{value:'test-password'}});fireEvent.submit(screen.getByLabelText('Passwort').closest('form'));await waitFor(()=>assert.equal(screen.queryByRole('button',{name:'Anmelden',exact:true}),null));const choice=screen.queryByRole('button',{name:/Mit KI planen/});if(choice)fireEvent.click(choice)}
 // Die App lädt nach der Anmeldung zuerst den Verein. Tests warten, bis dieser
 // Zwischenzustand vorbei ist, damit Elemente nicht an einer Ladeansicht scheitern.
 async function settled(){await waitFor(()=>assert.equal(Boolean(screen.queryByText('Verein wird geladen …')),false));await waitFor(()=>assert.ok(screen.queryByRole('button',{name:/Mit KI planen/})||screen.queryByRole('button',{name:'KI-Training erstellen'})||screen.queryByRole('heading',{name:'Termine und Anwesenheit'})||screen.queryByRole('heading',{name:'Wie heißt du?'})||screen.queryByRole('heading',{name:/Du wurdest eingeladen/})||screen.queryByRole('heading',{name:'Dein Verein'})));const choice=screen.queryByRole('button',{name:/Mit KI planen/});if(choice){fireEvent.click(choice);await waitFor(()=>assert.ok(screen.queryByRole('button',{name:'KI-Training erstellen'})))}}
 test('React login reports server errors without entering the app',async()=>{
- try{globalThis.fetch=async()=>Response.json({error:'Anmeldung fehlgeschlagen.'},{status:400});let entered=false;render(React.createElement(Auth,{onLogin:()=>{entered=true}}));fireEvent.change(screen.getByLabelText('E-Mail'),{target:{value:'trainer@example.com'}});fireEvent.change(screen.getByLabelText('Passwort'),{target:{value:'test-password'}});fireEvent.submit(screen.getByLabelText('Passwort').closest('form'));await screen.findByText('Anmeldung fehlgeschlagen.');assert.equal(entered,false)}finally{cleanup();globalThis.fetch=realFetch}
+ try{globalThis.fetch=async()=>Response.json({error:'Anmeldung fehlgeschlagen.'},{status:400});let entered=false;render(React.createElement(Auth,{onLogin:()=>{entered=true}}));fireEvent.click(screen.getByRole('button',{name:'Mit Passwort anmelden'}));fireEvent.change(screen.getByLabelText('E-Mail'),{target:{value:'trainer@example.com'}});fireEvent.change(screen.getByLabelText('Passwort'),{target:{value:'test-password'}});fireEvent.submit(screen.getByLabelText('Passwort').closest('form'));await screen.findByText('Anmeldung fehlgeschlagen.');assert.equal(entered,false)}finally{cleanup();globalThis.fetch=realFetch}
 });
 test('a registered trainer can request the confirmation mail again',async()=>{
  const calls=[];
@@ -49,6 +49,7 @@ test('a registered trainer can request the confirmation mail again',async()=>{
    throw Error('Unexpected request: '+path);
   };
   render(React.createElement(Auth,{onLogin:()=>{throw Error('must not enter the app')}}));
+  fireEvent.click(screen.getByRole('button',{name:'Mit Passwort anmelden'}));
   fireEvent.click(screen.getByRole('button',{name:'Konto erstellen'}));
   // Im Registrieren-Modus steht der Hinweis am Passwortfeld, der Link zum Zurücksetzen fehlt.
   assert.ok(screen.getByText('Mindestens 8 Zeichen.'));
@@ -95,6 +96,8 @@ test('logout clears the local session even when the server cannot be reached',as
   await screen.findByRole('button',{name:'KI-Training erstellen'});
   fireEvent.pointerDown(screen.getByRole('button',{name:'Konto-Menü'}),{button:0,ctrlKey:false,pointerType:'mouse'});
   fireEvent.click(await screen.findByRole('menuitem',{name:'Abmelden'}));
+  await screen.findByLabelText('E-Mail');
+  fireEvent.click(screen.getByRole('button',{name:'Mit Passwort anmelden'}));
   await screen.findByRole('button',{name:'Anmelden',exact:true});
   assert.equal(screen.queryByRole('button',{name:'KI-Training erstellen'}),null);
   assert.equal(screen.queryByRole('button',{name:'Konto-Menü'}),null);
@@ -125,6 +128,8 @@ test('club switching scopes requests and logout clears all club UI',async()=>{
   await screen.findByRole('heading',{name:'Persönliche Angaben'});
   assert.equal(screen.queryByRole('button',{name:'Abmelden'}),null);
   await openMenu();fireEvent.click(screen.getByRole('menuitem',{name:'Abmelden'}));
+  await screen.findByLabelText('E-Mail');
+  fireEvent.click(screen.getByRole('button',{name:'Mit Passwort anmelden'}));
   await screen.findByRole('button',{name:'Anmelden',exact:true});
   assert.equal(screen.queryByRole('button',{name:'Konto-Menü'}),null);assert.equal(screen.queryByRole('button',{name:'KI-Training erstellen'}),null);
  }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
@@ -587,5 +592,202 @@ test('the AI can draft a single exercise that is reviewed and saved from the lib
   await waitFor(()=>assert.ok(saved));
   assert.equal(saved.action,'saveExercise');
   assert.equal(saved.exercise.title,'Passdreieck');
+ }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
+});
+
+// Vollständiger Plan mit allen Qualitätsfeldern und gültigen Summen (U13, 60 Minuten).
+const fullCriteria={age:'U13',players:12,minutes:60,goal:'Passen',material:'Bälle',space:'Halber Platz',notes:''};
+const fullFirstBlock={sourceExerciseId:'',title:'Passen in der Bewegung',phase:'Einstieg',minutes:30,groups:[12],organization:'Zwei Felder 20 × 20 m',materials:'Bälle',fieldSize:'20 × 20 m',steps:['Passen über 8 m'],coaching:['Erster Kontakt in Laufrichtung'],easier:'Distanz verkürzen',harder:'Nur zwei Kontakte',intensity:'niedrig',workRest:'3 × 3 Min. Passen, 1 Min. Lockerung',netPlayingMinutes:12,learningGoal:'Freilaufen und auf kurzer Distanz sicher passen',successCriteria:'6 von 8 Pässen über 8 m in 3 Minuten',progressionType:'einstieg',progressionNote:'Einstieg ohne Gegnerdruck, bereitet das Passen vor.',goalkeeperRole:'eigene_torwartuebung',goalkeeperNote:'Torwart übt parallel Fangtechnik mit dem Co-Trainer.',bufferMinutes:4,diagram:{caption:'Gruppe',objects:[],arrows:[]}};
+const fullSecondBlock={...fullFirstBlock,title:'Abschlussspiel mit Torwart',phase:'Spielform',organization:'Ein Feld 40 × 30 m',fieldSize:'40 × 30 m',steps:['Spielen 7 gegen 7'],intensity:'hoch',workRest:'4 × 4 Min. Spiel, 1 Min. Trinken',netPlayingMinutes:16,learningGoal:'Nach Ballgewinn sofort auf die freie Seite verlagern',successCriteria:'6 von 8 Verlagerungen über 20 m in 5 Minuten',progressionType:'spielform',progressionNote:'Überträgt das Passspiel in die Spielform 4 gegen 4 plus Torwart.',goalkeeperRole:'integriert_aktiv',goalkeeperNote:'Torwart spielt aktiv mit und startet die Verlagerung.'};
+const fullRecord=()=>({criteria:fullCriteria,mode:'hybrid',plan:{title:'Qualität prüfen',summary:'Vollständige Angaben',blocks:[{...fullFirstBlock},{...fullSecondBlock}]}});
+function recordBackend(records){
+ let saved=null;
+ globalThis.fetch=async(path,options={})=>{
+  if(path.startsWith('/api/storage?id='))return Response.json({records,nextOffset:null});
+  if(path==='/api/storage'&&(options.method||'GET')==='POST'){saved=JSON.parse(options.body);return Response.json({record:{id:records[0]?.id||'saved'}})}
+  if(path==='/api/status')return Response.json({ready:false,message:'KI deaktiviert'});
+  if(path==='/api/exercises')return Response.json({exercises:[]});
+  if(path==='/api/teams')return Response.json({role:'trainer',canManage:true,teams:[]});
+  throw Error('Unexpected request: '+path);
+ };
+ return ()=>saved;
+}
+async function renderLoadedTraining(record){
+ const {default:Training}=await import('../src/components/Training.jsx');
+ sessionStorage.clear();localStorage.clear();
+ const getSaved=recordBackend([{id:clubA.id,payload:record,mine:true}]);
+ render(React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(Training,{workspaceId:clubA.id,userId:'test-user',openPlanId:clubA.id,onPlanOpened:()=>{},onBusy:()=>{}})));
+ await screen.findByRole('heading',{name:record.plan.title});
+ return getSaved;
+}
+
+test('a block with quality fields shows them in the plan view, a legacy block does not',async()=>{
+ const {default:Plan}=await import('../src/components/Plan.jsx');
+ const record=fullRecord();
+ try{
+  render(React.createElement(Plan,{record,onAdopt:()=>{}}));
+  await screen.findAllByText('Lernziel und Steuerung');
+  assert.ok(screen.getAllByText('Freilaufen und auf kurzer Distanz sicher passen').length>0);
+  assert.ok(screen.getAllByText('6 von 8 Pässen über 8 m in 3 Minuten').length>0);
+  assert.equal(screen.queryAllByText('Isoliert').length,0);
+  assert.ok(screen.getAllByText('Einstieg').length>=1);
+  assert.ok(screen.getAllByText('Einstieg ohne Gegnerdruck, bereitet das Passen vor.').length>0);
+  assert.ok(screen.getAllByText('Eigene Torwartübung').length>0);
+  assert.ok(screen.getAllByText('Integriert, aktiv').length>0);
+  assert.ok(screen.getAllByText('Torwart spielt aktiv mit und startet die Verlagerung.').length>0);
+  assert.ok(screen.getAllByText('4 Minuten').length>0);
+  // Kopfzeile je Block und Plan-Kopf ergänzen Intensität, Progression und Puffer.
+  assert.equal(screen.getAllByText('4 Min. Puffer').length,2);
+  assert.ok(screen.getByText('Progression: Einstieg → Spielform'));
+  assert.ok(screen.getByText('Puffer: 8 Min.'));
+ }finally{cleanup()}
+ try{
+  const {trainingRecord}=await import('./fixtures/training-plan.mjs');
+  render(React.createElement(Plan,{record:trainingRecord(),onAdopt:()=>{}}));
+  await screen.findAllByText('Passspiel');
+  assert.equal(screen.queryByText('Lernziel und Steuerung'),null);
+ }finally{cleanup()}
+});
+
+test('the block editor edits quality fields and removes their warnings',async()=>{
+ const record=fullRecord();
+ delete record.plan.blocks[0].learningGoal;
+ delete record.plan.blocks[0].progressionType;
+ delete record.plan.blocks[0].goalkeeperRole;
+ try{
+  const getSaved=await renderLoadedTraining(record);
+  fireEvent.click(screen.getAllByRole('button',{name:'Bearbeiten'})[0]);
+  await screen.findByRole('heading',{name:/Block 1/});
+  assert.ok(screen.queryAllByText(/Block 1 hat kein Lernziel/).length>0);
+  assert.ok(screen.queryAllByText(/keinen gültigen Progressionstyp/).length>0);
+  assert.ok(screen.queryAllByText(/keine gültige Torwartrolle/).length>0);
+  assert.equal(screen.getByLabelText('Progression').value,'');
+  assert.equal(screen.getByLabelText('Torwartrolle').value,'');
+  assert.ok(screen.getByText('Beobachtbar mit Zahl, zum Beispiel 8 von 10 Pässen über 15 m in 4 Minuten.'));
+  fireEvent.change(screen.getByLabelText('Lernziel'),{target:{value:'Freilaufen und auf kurzer Distanz sicher passen'}});
+  assert.equal(screen.queryAllByText(/Block 1 hat kein Lernziel/).length,0);
+  assert.ok(screen.queryAllByText(/Block 1 hat keine gültige Torwartrolle/).length>0,'andere Warnungen bleiben');
+  fireEvent.change(screen.getByLabelText('Progression'),{target:{value:'isoliert'}});
+  fireEvent.change(screen.getByLabelText('Progressionsnotiz'),{target:{value:'Steigert die Distanz gegenüber dem Einstieg.'}});
+  fireEvent.change(screen.getByLabelText('Torwartrolle'),{target:{value:'integriert_passiv'}});
+  fireEvent.change(screen.getByLabelText('Torwartaufgabe'),{target:{value:'Torwart ist Anspielstation im Passdreieck.'}});
+  fireEvent.change(screen.getByLabelText('Erfolgskriterium'),{target:{value:'6 von 8 Pässen über 8 m in 3 Minuten'}});
+  fireEvent.change(screen.getByLabelText('Puffer'),{target:{value:'5'}});
+  assert.equal(screen.queryAllByText(/keinen gültigen Progressionstyp/).length,0);
+  assert.equal(screen.queryAllByText(/keine gültige Torwartrolle/).length,0);
+  fireEvent.click(screen.getByRole('button',{name:'Fertig'}));
+  await waitFor(()=>assert.equal(screen.queryByRole('button',{name:'Fertig'}),null));
+  fireEvent.click(screen.getByRole('button',{name:'Einheit speichern'}));
+  await waitFor(()=>assert.ok(getSaved()));
+  const block=getSaved().payload.plan.blocks[0];
+  assert.equal(block.learningGoal,'Freilaufen und auf kurzer Distanz sicher passen');
+  assert.equal(block.progressionType,'isoliert');
+  assert.equal(block.progressionNote,'Steigert die Distanz gegenüber dem Einstieg.');
+  assert.equal(block.goalkeeperRole,'integriert_passiv');
+  assert.equal(block.goalkeeperNote,'Torwart ist Anspielstation im Passdreieck.');
+  assert.equal(block.bufferMinutes,5);
+ }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
+});
+
+test('the review status lists eight ok checks, detailed hints and keeps the plan age',async()=>{
+ const record=fullRecord();
+ try{
+  await renderLoadedTraining(record);
+  await screen.findByText('Prüfstatus für U13');
+  for(const check of ['Zeiten ok','Personen ok','Altersregeln ok','Nettospielzeit ok','Progression ok','Torwart ok','Puffer ok','Qualität ok'])assert.ok(screen.getByText(check),check);
+  assert.equal(screen.queryByText(/hat kein Lernziel/),null);
+  // Alter der Überschrift stammt aus dem gespeicherten Plan, nicht aus dem Formular.
+  fireEvent.click(screen.getByRole('button',{name:'Vorgaben ändern'}));
+  fireEvent.change(screen.getByLabelText('Altersgruppe'),{target:{value:'U9'}});
+  assert.ok(screen.getByText('Prüfstatus für U13'));
+  assert.equal(screen.queryByText('Prüfstatus für U9'),null);
+ }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
+});
+
+test('a plan without a learning goal shows a quality hint with the detailed message',async()=>{
+ const record=fullRecord();
+ delete record.plan.blocks[0].learningGoal;
+ try{
+  await renderLoadedTraining(record);
+  await screen.findByText('Prüfstatus für U13');
+  assert.ok(screen.getByText('Qualität: Hinweis'));
+  assert.ok(screen.getByText('Zeiten ok'));
+  assert.ok(screen.getByText(/Block 1 hat kein Lernziel\. Beschreibe in einem Satz, was die Spieler nach dem Block können sollen\./));
+ }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
+});
+
+test('an empty manual plan shows no warning list and becomes savable with title, setup and one step per block',async()=>{
+ const {default:Training}=await import('../src/components/Training.jsx');
+ let saved=null;
+ globalThis.fetch=async(path,options={})=>{
+  if(path==='/api/status')return Response.json({ready:true,message:'0 von 10'});
+  if(path==='/api/exercises')return Response.json({exercises:[]});
+  if(path==='/api/teams')return Response.json({role:'trainer',canManage:true,teams:[]});
+  if(path==='/api/storage'){saved=JSON.parse(options.body);return Response.json({record:{id:'saved'}})};
+  throw Error('Unexpected request: '+path);
+ };
+ try{
+  sessionStorage.clear();localStorage.clear();
+  render(React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(Training,{workspaceId:clubA.id,userId:'test-user',onBusy:()=>{}})));
+  fireEvent.click(screen.getByRole('button',{name:/Selbst erstellen/}));
+  await screen.findByRole('button',{name:'Einheit anlegen'});
+  fireEvent.click(screen.getByRole('button',{name:'Einheit anlegen'}));
+  await screen.findByRole('heading',{name:/Block 1/});
+  fireEvent.click(screen.getByRole('button',{name:'Fertig'}));
+  await waitFor(()=>assert.equal(screen.queryByRole('button',{name:'Fertig'}),null));
+  assert.ok(screen.getByText('Noch nicht vollständig'));
+  assert.equal(screen.queryByText('Hinweise für U11'),null);
+  assert.equal(screen.queryByText(/Lernziel fehlt/),null);
+  assert.equal(screen.getByRole('button',{name:'Einheit speichern'}).disabled,true);
+  const fill=async index=>{
+   fireEvent.click(screen.getAllByRole('button',{name:'Bearbeiten'})[index]);
+   await screen.findByRole('heading',{name:new RegExp('Block '+(index+1))});
+   fireEvent.change(screen.getByLabelText('Aufbau'),{target:{value:`Aufbau ${index+1}`}});
+   fireEvent.change(screen.getByLabelText('Ablauf 1'),{target:{value:`Schritt ${index+1}`}});
+   fireEvent.click(screen.getByRole('button',{name:'Fertig'}));
+   await waitFor(()=>assert.equal(screen.queryByRole('button',{name:'Fertig'}),null));
+  };
+  for(let index=0;index<4;index++)await fill(index);
+  await waitFor(()=>assert.equal(screen.getByRole('button',{name:'Einheit speichern'}).disabled,false));
+  assert.equal(screen.queryByText('Noch nicht vollständig'),null);
+  assert.ok(screen.getByText('Prüfstatus für U11'));
+  fireEvent.click(screen.getByRole('button',{name:'Einheit speichern'}));
+  await waitFor(()=>assert.ok(saved));
+  assert.equal(saved.action,'save');
+  assert.equal(saved.payload.plan.blocks.length,4);
+  assert.equal(saved.payload.plan.blocks[0].title,'Einstieg');
+  assert.equal(saved.payload.plan.blocks[0].organization,'Aufbau 1');
+  assert.deepEqual(saved.payload.plan.blocks[0].steps,['Schritt 1']);
+ }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear();sessionStorage.clear()}
+});
+
+test('the unit list searches by term and duplicates a unit',async()=>{
+ const {default:SavedPlans}=await import('../src/components/SavedPlans.jsx');
+ const calls=[];let posted=null;
+ const row={id:'11111111-1111-4111-8111-111111111111',payload:{plan:{title:'Passspiel am Dienstag'},criteria:{minutes:60,age:'U13',goal:'Passspiel'}},mine:true};
+ const copy={id:'22222222-2222-4222-8222-222222222222',payload:{plan:{title:'Passspiel am Dienstag (Kopie)'},criteria:{minutes:60,age:'U13',goal:'Passspiel'}},mine:true};
+ let rows=[row];
+ globalThis.fetch=async(path,options={})=>{
+  calls.push({path,body:options.body?JSON.parse(options.body):null});
+  if(path==='/api/storage'&&(options.method||'GET')==='GET')return Response.json({records:rows,nextOffset:null});
+  if(path==='/api/storage'&&options.method==='POST'){posted=JSON.parse(options.body);rows=[copy,row];return Response.json({record:copy})}
+  if(path==='/api/storage?q=dribbling')return Response.json({records:[],nextOffset:null});
+  throw Error('Unexpected request: '+path);
+ };
+ try{
+  render(React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(SavedPlans,{workspaceId:clubA.id,onOpen:()=>{}})));
+  await screen.findByText('Passspiel am Dienstag');
+  assert.ok(screen.getByText('· U13'));
+  assert.ok(screen.getByText('· Passspiel'));
+  fireEvent.click(screen.getByRole('button',{name:'Kopieren'}));
+  await screen.findByText('Einheit kopiert.');
+  assert.deepEqual(posted,{action:'duplicate',id:row.id});
+  await screen.findByText('Passspiel am Dienstag (Kopie)');
+  fireEvent.change(screen.getByLabelText('Einheiten durchsuchen'),{target:{value:'dribbling'}});
+  await screen.findByText('Keine passende Einheit gefunden.');
+  assert.ok(calls.some(call=>call.path==='/api/storage?q=dribbling'));
+  // Leere Suche zeigt wieder alle Einheiten.
+  fireEvent.change(screen.getByLabelText('Einheiten durchsuchen'),{target:{value:''}});
+  await screen.findByText('Passspiel am Dienstag');
  }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
 });

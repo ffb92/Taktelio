@@ -2,13 +2,13 @@
 
 **Status:** entschieden, Thema zurückgestellt
 **Stand:** 18.12.2026
-**Grundlage:** Aufwandsmemo `memo-block-tausch.md` (Aufgabe t_ae97c959), Bedarfserhebung t_5eec2f3e (blockiert, Erhebungsbogen `erhebungsbogen-block-tausch.md`), `Taktelio-plan-2026-12-18.md` (kein neues Produktfeature vor der Pilotentscheidung)
+**Grundlage:** Aufwandsmemo `memo-block-tausch.md` (Aufgabe t_ae97c959), Bedarfserhebung t_5eec2f3e (blockiert, Erhebungsbogen `erhebungsbogen-block-tausch.md`), `Taktelio-plan-2026-12-19.md`
 
 ## 0. Entscheidung
 
 **Zurückstellen.** Kein Bau vor dem Vereinstest SC 27.
 
-Ein Satz für Planer und Board: „Direkter Block-Tausch im Planer bleibt zurückgestellt: Der Bedarf ist im Verein nicht belegt, der Aufwand liegt bei M (0,75 bis 1,25 Personentage). Neu bewertet wird nach dem Vereinstest SC 27 anhand des ausgefüllten Erhebungsbogens, spätestens mit der Pilotentscheidung.“
+Ein Satz für Planer und Board: „Direkter Block-Tausch im Planer bleibt zurückgestellt: Der Bedarf ist im Verein nicht belegt, der Aufwand liegt bei M (0,75 bis 1,25 Personentage). Neu bewertet wird nach dem Vereinstest SC 27 anhand des ausgefüllten Erhebungsbogens.“
 
 ## 1. Gegenüberstellung Bedarf und Aufwand
 
@@ -21,11 +21,11 @@ Ein Satz für Planer und Board: „Direkter Block-Tausch im Planer bleibt zurüc
 
 ## 2. Begründung
 
-Der Tausch ist technisch billig, aber niemand hat ihn bisher verlangt. Bisher ist nur die Lücke im Code bekannt, nicht der Bedarf in der Praxis. Der Workaround kostet wenige Sekunden bis eine Minute und ist allen Nutzern bekannt. Dazu hält der Plan fest: vor der Pilotentscheidung kein neues Produktfeature. Ein M-Paket mit drei bekannten Nebenwirkungen ohne Anlass zu bauen wäre Aufwand an der falschen Stelle.
+Der Tausch ist technisch billig, aber niemand hat ihn bisher verlangt. Bisher ist nur die Lücke im Code bekannt, nicht der Bedarf in der Praxis. Der Workaround kostet wenige Sekunden bis eine Minute und ist allen Nutzern bekannt. Ein M-Paket mit drei bekannten Nebenwirkungen ohne Anlass zu bauen wäre Aufwand an der falschen Stelle.
 
 ## 3. Wiederaufnahme: Auslöser
 
-Neu bewertet wird, sobald der Erhebungsbogen aus dem Vereinstest SC 27 ausgefüllt vorliegt, spätestens im Rahmen der Pilotentscheidung (Gate 3).
+Neu bewertet wird, sobald der Erhebungsbogen aus dem Vereinstest SC 27 ausgefüllt vorliegt.
 
 - **Umsetzen**, wenn die Auswertung des Bogens Priorität **mittel** oder **hoch** ergibt: mindestens eine Person nennt „regelmäßig“ oder „blockierend“, oder mindestens zwei Personen nennen den Tausch unaufgefordert und der Workaround kostet spürbar Zeit (über einer Minute).
 - **Verwerfen**, wenn die Auswertung **kein Bedarf** oder **niedrig** ergibt. Dann wird das Thema ohne weitere Runde geschlossen.

@@ -3,6 +3,7 @@ import {LoaderCircle,Sparkles} from 'lucide-react';
 import {apiFetch} from '../lib/api.js';
 import {notify} from '../lib/toast.js';
 import {Button} from '@/components/ui/button';
+import {cn} from '@/lib/utils';
 import {Input} from '@/components/ui/input';
 import {Label} from '@/components/ui/label';
 import {NativeSelect} from '@/components/ui/native-select';
@@ -42,7 +43,7 @@ export default function AiExerciseDialog({workspaceId,onReady,onClose}){
    </div>
    <DialogFooter className="sticky bottom-0 border-t border-border bg-card/95 pt-3 sm:justify-between">
     <Button type="button" variant="ghost" disabled={busy} onClick={onClose}>Abbrechen</Button>
-    <Button type="button" className="min-h-11" disabled={!canSend} onClick={generate}>{busy?<LoaderCircle className="animate-spin"/>:<Sparkles/>}Übung entwerfen</Button>
+    <Button type="button" className={cn('min-h-11',busy&&'btn-progress disabled:opacity-100')} disabled={!canSend} onClick={generate}>{busy?<LoaderCircle className="animate-spin"/>:<Sparkles/>}Übung entwerfen</Button>
    </DialogFooter>
   </DialogContent>
  </Dialog>;

@@ -24,6 +24,7 @@ function mockBackend(state){
   if(path==='/api/status'){state.statusCalls++;return Response.json({ready:true,message:'8 von 10 KI-Generierungen verwendet'})}
   if(path==='/api/exercises')return Response.json({exercises:[]});
   if(path==='/api/plan'){const body=JSON.parse(options.body);state.planCalls.push(body);if(state.failNext){state.failNext=false;return Response.json({error:'Vorübergehend nicht erreichbar'},{status:503})}if(state.failNetwork){state.failNetwork=false;throw new TypeError('Failed to fetch')}return Response.json({plan,mode:body.mode,source:'ai'})}
+  if(path.startsWith('/api/storage?id='))return Response.json({records:state.listing.filter(r=>r.id===path.slice('/api/storage?id='.length)),nextOffset:null});
   if(path==='/api/storage')return Response.json({records:state.listing,nextOffset:null});
   throw Error('Unexpected request: '+path);
  };

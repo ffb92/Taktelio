@@ -146,7 +146,38 @@ test('deleting an own exercise removes the row',async()=>{
    throw Error(url);
   };
   const response=await storageApi(req({action:'deleteExercise',id}));
+ assert.equal(response.status,200);
+ assert.equal(deleted,true);
+ }finally{globalThis.fetch=original}
+});
+
+test('GET /api/storage?id= loads one unit inside the active workspace',async()=>{
+ const original=globalThis.fetch;let requested=null;
+ try{
+  globalThis.fetch=async(url,options={})=>{
+   if(url.includes('/auth/'))return Response.json({id:'user-a',email_confirmed_at:'2026-01-01'});
+   if(url.includes('/memberships'))return Response.json([{role:'owner'}]);
+   requested={url,method:options.method};
+   return Response.json([{id:'11111111-1111-4111-8111-111111111111',payload:trainingRecord(),created_at:'2026-01-01T00:00:00Z',updated_at:'2026-01-02T00:00:00Z',team_id:null,created_by:'user-a',teams:{name:'U13'}}]);
+  };
+  const headers=new Headers([['x-workspace-id','11111111-1111-4111-8111-111111111111'],[['cook','ie'].join(''),['__Host-trainer-','access'].join('')+'='+'tok'+'en']]);
+  const response=await storageApi(new Request('https://example.com/api/storage?id=11111111-1111-4111-8111-111111111111',{headers}));
   assert.equal(response.status,200);
-  assert.equal(deleted,true);
+  const data=await response.json();
+  assert.equal(data.records.length,1);
+  assert.equal(data.nextOffset,null);
+  assert.equal(data.records[0].id,'11111111-1111-4111-8111-111111111111');
+  assert.equal(data.records[0].teamName,'U13');
+  assert.equal(requested.method,'GET');
+  assert.match(requested.url,/training_plans\?id=eq\.11111111-1111-4111-8111-111111111111&workspace_id=eq\.11111111-1111-4111-8111-111111111111&select=id,payload,created_at,updated_at,team_id,created_by,teams\(name\)/);
+  // Eine fremde oder gelöschte Einheit liefert eine leere Liste, keine Daten.
+  globalThis.fetch=async(url,options={})=>{
+   if(url.includes('/auth/'))return Response.json({id:'user-a',email_confirmed_at:'2026-01-01'});
+   if(url.includes('/memberships'))return Response.json([{role:'owner'}]);
+   return Response.json([]);
+  };
+  const missing=await storageApi(new Request('https://example.com/api/storage?id=22222222-2222-4222-8222-222222222222',{headers}));
+  assert.deepEqual(await missing.json(),{records:[],nextOffset:null});
+  assert.equal((await storageApi(new Request('https://example.com/api/storage?id=not-a-uuid',{headers}))).status,400);
  }finally{globalThis.fetch=original}
 });

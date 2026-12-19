@@ -1,6 +1,9 @@
 import {cloudContext,cloudQuery,upstreamDetail} from './storage.mjs';
-import {isUuid,isoInstant,validEventInput,validResponse} from '../shared/events.mjs';
+import {isUuid,isoInstant,validEventInput,validResponse,DEFAULT_TIME_ZONE,validTimeZone,weekRange,groupEventsByDay} from '../shared/events.mjs';
 import {userImageUrls} from './images.mjs';
+import {notifyEventCreated,notifyEventUpdated,notifyEventCancelled} from './event-mail.mjs';
+import {openPlayersForEvent} from './open-responses.mjs';
+import {remindOpenPlayers} from './event-reminders.mjs';
 
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
 const sameOrigin=request=>request.headers.get('origin')===new URL(request.url).origin;
@@ -132,9 +135,39 @@ export async function eventsApi(request){
     if(!events.length)return json({error:'Termin nicht gefunden.'},404);
     return json({event:events[0]});
    }
+   if(path==='/api/events/open'){
+    const eventId=url.searchParams.get('eventId');
+    try{
+     const result=await openPlayersForEvent(ctx,eventId);
+     return json({eventId:result.eventId,openPlayers:result.players});
+    }catch(e){
+     if(e.status===400||e.status===404)return json({error:e.message},e.status);
+     throw e;
+    }
+   }
+   if(path==='/api/events/week'){
+    // Wochenansicht: Termine von Montag 00:00 bis Sonntag 23:59 der angefragten
+    // Zeitzone (Standard Europe/Berlin), nach Tagen gruppiert. load() liefert
+    // dieselben Termine, Zusammenfassungen und Rechte wie die Liste – die
+    // Abfragezahl hängt nur an der Terminanzahl (Chunks zu 40), nicht je Termin.
+    const timeZone=url.searchParams.get('tz')||DEFAULT_TIME_ZONE;
+    if(!validTimeZone(timeZone))return json({error:'Ungültige Zeitzone.'},400);
+    const week=weekRange(url.searchParams.get('week'),{timeZone});
+    if(!week)return json({error:'Ungültige Woche. Bitte Startdatum (JJJJ-MM-TT) oder ISO-Woche (JJJJ-Www) angeben.'},400);
+    // Anlegen dürfen Administratoren und Trainer mit mindestens einer eigenen Mannschaft.
+    const coached=ctx.role==='player'?[]:await cloudQuery(ctx,'team_members?user_id=eq.'+ctx.user.id+'&role=eq.coach&select=team_id');
+    const canManage=['owner','admin'].includes(ctx.role)||coached.length>0;
+    // Trainer sind die Coaches der Mannschaft; die Termine selbst führen keine Trainerperson.
+    const events=(await load(ctx,{from:week.from,to:week.to})).map(event=>({
+     ...event,
+     trainers:event.roster.filter(person=>person.teamRole==='coach').map(person=>({userId:person.userId,name:person.name})),
+    }));
+    return json({role:ctx.role,canManage,week,eventCount:events.length,days:groupEventsByDay(events,week)});
+   }
    return json({error:'Nicht gefunden.'},404);
   }
   if(request.method!=='POST')return json({error:'Methode nicht erlaubt.'},405);
+  if(path==='/api/events/week')return json({error:'Methode nicht erlaubt.'},405);
   if(!sameOrigin(request))return json({error:'Anfrage nicht erlaubt.'},403);
 
   if(path==='/api/events/respond'){
@@ -161,6 +194,18 @@ export async function eventsApi(request){
   }
 
   if(ctx.role==='player')return json({error:'Nur Trainer können Termine verwalten.'},403);
+  // Ein-Klick-Erinnerung an offene Spieler. Tages-Deduplizierung und Fehler je
+  // Empfänger liegen im Modul; hier bleibt nur die HTTP-Abbildung.
+  if(path==='/api/events/remind'){
+   const b=await body(request,2000);
+   try{
+    const result=await remindOpenPlayers(ctx,b.eventId,{origin:url.origin});
+    return json({ok:true,...result});
+   }catch(e){
+    if([400,403,404,409].includes(e?.status))return json({error:e.message},e.status);
+    throw e;
+   }
+  }
   const b=await body(request);
   if(b.action==='create'){
    const input=validEventInput(b);
@@ -176,7 +221,11 @@ export async function eventsApi(request){
     starts_at:input.startsAt,ends_at:input.endsAt,meet_at:input.meetAt,location:input.location,notes:input.notes,
     response_deadline:input.responseDeadline,...(planId?{training_plan_id:planId}:{}),...(requestId?{client_request_id:requestId}:{}),
    },requestId?'resolution=ignore-duplicates,return=representation':undefined);
-   if(rows.length)return json({event:{id:rows[0].id}});
+   if(rows.length){
+    // Mail an die Mannschaft; Fehler werden im Modul abgefangen und ändern die Antwort nicht.
+    await notifyEventCreated(ctx,rows[0],new URL(request.url).origin);
+    return json({event:{id:rows[0].id}});
+   }
    // Kein Ergebnis trotz Schreibversuch: die Kennung ist bereits vergeben. Der
    // vorhandene Termin wird zurückgegeben, damit ein Wiederholungsversuch
    // dieselbe Antwort erhält.
@@ -194,20 +243,29 @@ export async function eventsApi(request){
    if(planId===undefined)return json({error:'Trainingsplan nicht gefunden. Bitte eigene Einheit wählen.'},400);
    // Ein Client ohne dieses Feld lässt den bestehenden Bezug unverändert.
    const planField=b.trainingPlanId===undefined?{}:{training_plan_id:planId};
+   // Vorheriger Stand für den Vergleich der relevanten Felder. Fehlt er, bleibt
+   // der Write unverändert und es wird keine Mail ausgelöst.
+   const beforeRows=await cloudQuery(ctx,'events?id=eq.'+b.id+'&workspace_id=eq.'+ctx.workspaceId+'&select='+EVENT_FIELDS).catch(()=>[]);
+   const before=beforeRows?.[0]||null;
    const rows=await cloudQuery(ctx,'events?id=eq.'+b.id+'&workspace_id=eq.'+ctx.workspaceId,'PATCH',{
     team_id:input.teamId,kind:input.kind,title:input.title,starts_at:input.startsAt,ends_at:input.endsAt,
     meet_at:input.meetAt,location:input.location,notes:input.notes,response_deadline:input.responseDeadline,
     ...planField,updated_at:new Date().toISOString(),
    });
    if(!rows.length)return json({error:'Termin nicht gefunden.'},404);
+   if(before)await notifyEventUpdated(ctx,rows[0],before,new URL(request.url).origin);
    return json({event:{id:rows[0].id}});
   }
   if(b.action==='cancel'){
    if(!isUuid(b.id)||typeof b.cancelled!=='boolean')return json({error:'Ungültige Absage.'},400);
+   const beforeRows=await cloudQuery(ctx,'events?id=eq.'+b.id+'&workspace_id=eq.'+ctx.workspaceId+'&select='+EVENT_FIELDS).catch(()=>[]);
+   const before=beforeRows?.[0]||null;
    const rows=await cloudQuery(ctx,'events?id=eq.'+b.id+'&workspace_id=eq.'+ctx.workspaceId,'PATCH',{
     cancelled_at:b.cancelled?new Date().toISOString():null,updated_at:new Date().toISOString(),
    });
    if(!rows.length)return json({error:'Termin nicht gefunden.'},404);
+   // Absage wird immer gemeldet; ein bereits abgesagter Termin löst keine zweite Mail aus.
+   if(b.cancelled&&before&&!before.cancelled_at)await notifyEventCancelled(ctx,rows[0],new URL(request.url).origin);
    return json({ok:true});
   }
   if(b.action==='delete'){

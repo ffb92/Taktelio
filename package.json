@@ -14,6 +14,7 @@
     "catalog:audit": "node scripts/catalog-audit.mjs",
     "catalog:coverage": "node scripts/catalog-coverage.mjs",
     "catalog:sync": "node scripts/catalog-sync.mjs",
+    "exercise:review": "node scripts/exercise-review.mjs",
     "test:db": "node --test tests/database.test.mjs",
     "images:generate": "node scripts/generate-images.mjs"
   },

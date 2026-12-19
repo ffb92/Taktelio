@@ -2,6 +2,7 @@ import {supabaseConfig} from './config.mjs';
 import {normalizeRecord} from '../shared/training-plan.mjs';
 import {profileName} from './profile.mjs';
 import {verifiedUser,authToken} from './auth.mjs';
+import {notifyClubInvitation} from './event-mail.mjs';
 const dbJson=(x,status=200)=>new Response(JSON.stringify(x),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
 export async function cloudContext(request,requireWorkspace=true){const user=await verifiedUser(request);if(!user)throw Error('Bitte anmelden.');const ctx={user,headers:{apikey:supabaseConfig().key,Authorization:'Bearer '+authToken(request),'Content-Type':'application/json'}};if(!requireWorkspace)return ctx;const wid=request.headers.get('x-workspace-id');if(!/^[a-f0-9-]{36}$/.test(wid||''))throw Error('Bitte zuerst deinen Verein einrichten.');const rows=await cloudQuery(ctx,'memberships?workspace_id=eq.'+wid+'&user_id=eq.'+user.id+'&select=role');if(!rows.length)throw Error('Kein Zugriff auf diesen Verein.');ctx.workspaceId=wid;ctx.role=rows[0].role;return ctx}
 export async function cloudQuery(ctx,path,method='GET',payload,prefer='return=representation'){const r=await fetch(supabaseConfig().url+'/rest/v1/'+path,{method,headers:{...ctx.headers,Prefer:prefer},body:payload===undefined?undefined:JSON.stringify(payload),signal:AbortSignal.timeout(15000)});if(!r.ok){let reason={};try{const body=await r.json();reason={code:typeof body?.code==='string'?body.code:undefined,reason:typeof body?.message==='string'?body.message.slice(0,120):undefined}}catch{}const error=Object.assign(Error('Daten konnten nicht geladen oder gespeichert werden.'),{upstream:{status:r.status,table:path.split('?')[0].replace(/^rpc\//,'rpc '),...reason}});throw error}return r.status===204?null:await r.json()}
@@ -13,10 +14,51 @@ export function upstreamDetail(error){
  const {status,code}=error.upstream;
  return ` (${status}${code?' '+code:''})`;
 }
-export async function cloudCatalog(request){const ctx=await cloudContext(request);let result=[];for(let offset=0;offset<10000;offset+=500){const rows=await cloudQuery(ctx,'exercises?select=id,payload,workspace_id,created_by&or=(workspace_id.is.null,workspace_id.eq.'+ctx.workspaceId+')&order=id&limit=500&offset='+offset);result.push(...rows.map(x=>({...x.payload,id:x.id,scope:x.workspace_id?'workspace':'global',mine:Boolean(x.workspace_id)&&x.created_by===ctx.user.id})));if(rows.length<500)break}return result}
+// Die Prüfspalten sind maßgeblich für „fachlich geprüft“; payload.status bleibt
+// der Katalogstatus. Nach außen trägt das Übungsobjekt beides zusammen.
+const reviewFields=row=>({reviewed:row?.reviewed===true,reviewedAt:row?.reviewed_at||null,reviewedBy:row?.reviewed_by||null});
+export async function cloudCatalog(request){const ctx=await cloudContext(request);let result=[];for(let offset=0;offset<10000;offset+=500){const rows=await cloudQuery(ctx,'exercises?select=id,payload,workspace_id,created_by,reviewed,reviewed_at,reviewed_by&or=(workspace_id.is.null,workspace_id.eq.'+ctx.workspaceId+')&order=id&limit=500&offset='+offset);result.push(...rows.map(x=>({...x.payload,...reviewFields(x),id:x.id,scope:x.workspace_id?'workspace':'global',mine:Boolean(x.workspace_id)&&x.created_by===ctx.user.id,status:x.reviewed===true?'reviewed':x.payload.status})));if(rows.length<500)break}return result}
 export async function workspaceApi(request){try{const ctx=await cloudContext(request,false);if(request.method==='GET'){const [clubs,memberships]=await Promise.all([cloudQuery(ctx,'workspaces?select=id,name,tier,owner_id&order=created_at'),cloudQuery(ctx,'memberships?user_id=eq.'+ctx.user.id+'&select=workspace_id,role')]);const roles=Object.fromEntries((memberships||[]).map(m=>[m.workspace_id,m.role]));return dbJson({workspaces:clubs.map(w=>({...w,role:roles[w.id]||null}))})}if(request.method!=='POST')return dbJson({error:'Methode nicht erlaubt'},405);if(request.headers.get('origin')!==new URL(request.url).origin)return dbJson({error:'Anfrage nicht erlaubt'},403);const raw=await request.text();if(raw.length>1000)return dbJson({error:'Anfrage zu groß'},413);const b=JSON.parse(raw);if(typeof b.name!=='string'||b.name.trim().length<2||b.name.length>100)return dbJson({error:'Name: 2 bis 100 Zeichen'},400);const id=await cloudQuery(ctx,'rpc/create_workspace','POST',{workspace_name:b.name});return dbJson({id})}catch(e){return dbJson({error:e.message},403)}}
 export function validExercise(e){return e&&typeof e.title==='string'&&e.title.length>0&&e.title.length<=200&&typeof e.topic==='string'&&typeof e.organization==='string'&&['Einstieg','Hauptteil','Spielform','Abschluss'].includes(e.phase)&&Number.isInteger(e.ageMin)&&e.ageMin>=5&&Number.isInteger(e.ageMax)&&e.ageMax>=e.ageMin&&e.ageMax<=18&&Number.isInteger(e.playersMin)&&e.playersMin>=1&&Number.isInteger(e.playersMax)&&e.playersMax>=e.playersMin&&e.playersMax<=40&&Number.isInteger(e.duration)&&e.duration>0&&e.duration<=120&&['fieldSize','materials','easier','harder'].every(k=>typeof e[k]==='string'&&e[k].length<=2000)&&['steps','coaching'].every(k=>Array.isArray(e[k])&&e[k].length>0&&e[k].length<=20&&e[k].every(s=>typeof s==='string'&&s.length<=2000))}
-export async function storageApi(request){try{const ctx=await cloudContext(request);if(request.method==='GET'){const url=new URL(request.url),offset=Math.max(0,Math.min(100000,Number(url.searchParams.get('offset'))||0));const rows=await cloudQuery(ctx,'training_plans?workspace_id=eq.'+ctx.workspaceId+'&select=id,payload,created_at,updated_at,team_id,created_by,teams(name)&order=updated_at.desc&limit=50&offset='+offset);const records=(rows||[]).map(row=>({...row,teamName:row.teams?.name||null,mine:row.created_by===ctx.user.id}));return dbJson({records,nextOffset:records.length===50?offset+50:null})}if(request.method!=='POST')return dbJson({error:'Methode nicht erlaubt'},405);if(request.headers.get('origin')!==new URL(request.url).origin)return dbJson({error:'Anfrage nicht erlaubt'},403);const raw=await request.text();if(raw.length>100000)return dbJson({error:'Einheit zu groß'},413);const b=JSON.parse(raw);if(b.action==='save'){const payload=normalizeRecord(b.payload);if(!payload)return dbJson({error:'Ungültige Einheit. Bitte Trainingsvorgaben und vollständige Übungen prüfen.'},400);delete payload.id;delete payload.created_at;delete payload.updated_at;
+const PLAN_PAGE_SIZE=50;
+const planRecord=(ctx,row)=>({id:row.id,payload:row.payload,created_at:row.created_at,updated_at:row.updated_at,team_id:row.team_id??null,created_by:row.created_by,teamName:row.team_name||row.teams?.name||null,mine:row.created_by===ctx.user.id});
+// GET /api/storage?q=...&offset=... listet sichtbare Einheiten. ?q= filtert
+// serverseitig case-insensitiv über Titel, Zusammenfassung, Trainingsziel,
+// Altersgruppe und Mannschaft (rpc/search_training_plans); leer oder fehlend
+// bedeutet: alle. Filter, Sortierung (updated_at absteigend) und Seitenfenster
+// liegen in derselben Datenbankfunktion, damit nextOffset auch bei aktiver
+// Suche zur nächsten Seite passt.
+async function listTrainingPlans(ctx,url){
+ // GET /api/storage?id=<uuid> lädt genau eine sichtbare Einheit, etwa beim
+ // Öffnen aus einem Termin. Die Rechte prüfen die RLS-Policies wie beim Listen.
+ const id=url.searchParams.get('id');
+ if(id!==null){
+  if(!/^[a-f0-9-]{36}$/.test(id))return dbJson({error:'Ungültige ID'},400);
+  const rows=await cloudQuery(ctx,'training_plans?id=eq.'+id+'&workspace_id=eq.'+ctx.workspaceId+'&select=id,payload,created_at,updated_at,team_id,created_by,teams(name)');
+  return dbJson({records:(rows||[]).map(row=>planRecord(ctx,row)),nextOffset:null});
+ }
+ const offset=Math.max(0,Math.min(100000,Number(url.searchParams.get('offset'))||0));
+ const search=url.searchParams.get('q')||'';
+ const rows=await cloudQuery(ctx,'rpc/search_training_plans','POST',{wid:ctx.workspaceId,search,page_offset:offset,page_limit:PLAN_PAGE_SIZE});
+ const records=(rows||[]).map(row=>planRecord(ctx,row));
+ return dbJson({records,nextOffset:records.length===PLAN_PAGE_SIZE?offset+PLAN_PAGE_SIZE:null});
+}
+// POST /api/storage {action:'duplicate',id} kopiert eine sichtbare Einheit.
+// Die Kopie gehört dem angemeldeten Nutzer, ist privat (keine Mannschafts-
+// freigabe) und erhält einen neuen Namen ("Name (Kopie)", "Name (Kopie 2)" …).
+// rpc/duplicate_training_plan liest und schreibt in einer Transaktion; alle
+// Blöcke stecken im selben payload, daher gibt es keine halbe Kopie. Die
+// Blockinhalte bleiben unverändert, das Original wird nicht angefasst. Kein
+// KI-Aufruf und kein Kontingent: dieser Pfad spricht nur die Datenbank an.
+async function duplicateTrainingPlan(ctx,b){
+ if(!/^[a-f0-9-]{36}$/.test(b.id||''))return dbJson({error:'Ungültige ID'},400);
+ let rows;
+ try{rows=await cloudQuery(ctx,'rpc/duplicate_training_plan','POST',{plan_id:b.id})}
+ catch(e){if(e.upstream?.code==='P0002')return dbJson({error:'Diese Einheit ist nicht mehr vorhanden.'},404);throw e}
+ if(!rows?.length)return dbJson({error:'Diese Einheit ist nicht mehr vorhanden.'},404);
+ return dbJson({record:planRecord(ctx,rows[0])});
+}
+export async function storageApi(request){try{const ctx=await cloudContext(request);if(request.method==='GET')return listTrainingPlans(ctx,new URL(request.url));if(request.method!=='POST')return dbJson({error:'Methode nicht erlaubt'},405);if(request.headers.get('origin')!==new URL(request.url).origin)return dbJson({error:'Anfrage nicht erlaubt'},403);const raw=await request.text();if(raw.length>100000)return dbJson({error:'Einheit zu groß'},413);const b=JSON.parse(raw);if(b.action==='save'){const payload=normalizeRecord(b.payload);if(!payload)return dbJson({error:'Ungültige Einheit. Bitte Trainingsvorgaben und vollständige Übungen prüfen.'},400);delete payload.id;delete payload.created_at;delete payload.updated_at;
  // Mannschaftsfreigabe: Nur wer die Mannschaft betreut (oder Administrator ist)
  // darf die Einheit dort sichtbar machen. Ohne Mannschaft bleibt sie privat.
  let teamId=null;
@@ -30,7 +72,7 @@ export async function storageApi(request){try{const ctx=await cloudContext(reque
   }
   teamId=b.teamId;
  }
- if(b.id!==undefined&&b.id!==null){if(!/^[a-f0-9-]{36}$/.test(b.id||''))return dbJson({error:'Ungültige ID'},400);const rows=await cloudQuery(ctx,'training_plans?id=eq.'+b.id+'&workspace_id=eq.'+ctx.workspaceId,'PATCH',{payload,team_id:teamId});if(!rows.length)return dbJson({error:'Diese Einheit ist nicht mehr vorhanden. Bitte erneut speichern.'},404);return dbJson({record:rows[0]})}const rows=await cloudQuery(ctx,'training_plans','POST',{workspace_id:ctx.workspaceId,created_by:ctx.user.id,payload,team_id:teamId});return dbJson({record:rows[0]})}if(b.action==='delete'){if(!/^[a-f0-9-]{36}$/.test(b.id||''))return dbJson({error:'Ungültige ID'},400);await cloudQuery(ctx,'training_plans?id=eq.'+b.id+'&workspace_id=eq.'+ctx.workspaceId,'DELETE');return dbJson({ok:true})}if(b.action==='saveExercise'){const e=b.exercise;if(!validExercise(e))return dbJson({error:'Bitte Titel, Schwerpunkt, Aufbau und Ablauf vollständig prüfen.'},400);
+ if(b.id!==undefined&&b.id!==null){if(!/^[a-f0-9-]{36}$/.test(b.id||''))return dbJson({error:'Ungültige ID'},400);const rows=await cloudQuery(ctx,'training_plans?id=eq.'+b.id+'&workspace_id=eq.'+ctx.workspaceId,'PATCH',{payload,team_id:teamId});if(!rows.length)return dbJson({error:'Diese Einheit ist nicht mehr vorhanden. Bitte erneut speichern.'},404);return dbJson({record:rows[0]})}const rows=await cloudQuery(ctx,'training_plans','POST',{workspace_id:ctx.workspaceId,created_by:ctx.user.id,payload,team_id:teamId});return dbJson({record:rows[0]})}if(b.action==='delete'){if(!/^[a-f0-9-]{36}$/.test(b.id||''))return dbJson({error:'Ungültige ID'},400);await cloudQuery(ctx,'training_plans?id=eq.'+b.id+'&workspace_id=eq.'+ctx.workspaceId,'DELETE');return dbJson({ok:true})}if(b.action==='duplicate')return duplicateTrainingPlan(ctx,b);if(b.action==='saveExercise'){const e=b.exercise;if(!validExercise(e))return dbJson({error:'Bitte Titel, Schwerpunkt, Aufbau und Ablauf vollständig prüfen.'},400);
  if(b.id!==undefined&&b.id!==null){
   // Bearbeiten: nur eigene Vereinsübungen. Status und Herkunft bleiben erhalten.
   if(!/^ex-[a-f0-9]{24}$/.test(b.id||''))return dbJson({error:'Ungültige Übung.'},400);
@@ -101,7 +143,19 @@ export async function clubApi(request){
    if(role==='player'&&!/^[a-f0-9-]{36}$/.test(b.teamId||''))return dbJson({error:'Bitte eine Mannschaft auswählen.'},400);
    if(!profileName(ctx.user))return dbJson({error:'Bitte zuerst deinen Namen im Profil speichern, damit eingeladene Personen wissen, von wem die Einladung stammt.'},400);
    const data=await cloudQuery(ctx,'rpc/create_club_invitation','POST',{wid:ctx.workspaceId,invite_email:b.email,invite_role:role,invite_team:role==='player'?b.teamId:null});
-   return dbJson({id:data.id,email:data.email,role:data.role,teamId:data.teamId,url:new URL(request.url).origin+'/?invite='+encodeURIComponent(data.token)});
+   const url=new URL(request.url).origin+'/?invite='+encodeURIComponent(data.token);
+   // Modus mit Mailversand: Die Einladung geht zusätzlich per Mail raus, der
+   // Link bleibt der Rückgabewert. Ein Mailfehler lässt die Einladung bestehen.
+   if(b.sendMail===true){
+    try{
+     const [clubs,teams]=await Promise.all([
+      cloudQuery(ctx,'workspaces?id=eq.'+ctx.workspaceId+'&select=name'),
+      role==='player'?cloudQuery(ctx,'teams?id=eq.'+b.teamId+'&workspace_id=eq.'+ctx.workspaceId+'&select=name'):Promise.resolve([]),
+     ]);
+     await notifyClubInvitation(ctx,{id:data.id,email:data.email,url,role,teamName:teams?.[0]?.name||null,clubName:clubs?.[0]?.name||'',inviterName:profileName(ctx.user)});
+    }catch(e){console.error('invite_mail_failed',JSON.stringify({invitationId:data.id,reason:String(e?.message||e).slice(0,200)}));}
+   }
+   return dbJson({id:data.id,email:data.email,role:data.role,teamId:data.teamId,url});
   }
   // Trainer dürfen selbst erstellte Einladungen widerrufen; die Datenbank
   // prüft Ersteller oder Administrator.

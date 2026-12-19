@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="de">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="color-scheme" content="light">
+ <title>Erinnerung</title>
+</head>
+<body style="margin:0;padding:0;background:#eef2ee;">
+ <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">Erinnerung: {{title}}</div>
+ <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#eef2ee;">
+  <tr><td align="center" style="padding:32px 12px;">
+   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;background:#ffffff;border:1px solid #dbe4dc;border-radius:14px;overflow:hidden;">
+    <tr><td style="height:5px;background:#b0f800;font-size:0;line-height:0;">&nbsp;</td></tr>
+    <tr><td style="padding:30px 32px 0;font-family:Arial,Helvetica,sans-serif;color:#16211a;">
+     <img src="https://www.taktelio.app/images/mail-logo.png" width="120" height="120" alt="Taktelio" style="display:block;width:120px;height:120px;border:0;outline:none;text-decoration:none;">
+    </td></tr>
+    <tr><td style="padding:26px 32px 0;font-family:Arial,Helvetica,sans-serif;color:#16211a;">
+     <h1 style="margin:0 0 12px;font-size:26px;line-height:1.25;font-weight:bold;">Erinnerung: Termin offen</h1>
+     <p style="margin:0 0 16px;font-size:16px;line-height:1.65;">{{greeting}} für {{teamPhrase}} steht ein Termin an und deine Rückmeldung fehlt noch. Sag bitte kurz zu oder ab, damit die Planung steht.</p>
+     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 24px;background:#f4f8f4;border:1px solid #dbe4dc;border-radius:10px;">
+      <tr><td style="padding:16px 18px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#33443a;">
+       <div style="margin:0 0 8px;"><span style="display:block;font-size:12px;letter-spacing:0.04em;text-transform:uppercase;color:#5b6b60;">Termin</span><strong style="color:#16211a;">{{title}}</strong></div>
+       <div style="margin:0 0 8px;"><span style="display:block;font-size:12px;letter-spacing:0.04em;text-transform:uppercase;color:#5b6b60;">Wann</span>{{when}}</div>
+       <div><span style="display:block;font-size:12px;letter-spacing:0.04em;text-transform:uppercase;color:#5b6b60;">Ort</span>{{location}}</div>
+      </td></tr>
+     </table>
+     <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 26px;">
+      <tr><td style="border-radius:8px;background:#005800;">
+       <a href="{{responseUrl}}" style="display:inline-block;padding:15px 26px;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:8px;">Jetzt zu- oder absagen</a>
+      </td></tr>
+     </table>
+     <p style="margin:0 0 24px;font-size:13px;line-height:1.6;color:#5b6b60;">Falls der Knopf nicht funktioniert, kopiere diese Adresse in deinen Browser:<br><a href="{{responseUrl}}" style="color:#005800;word-break:break-all;">{{responseUrl}}</a></p>
+     <hr style="border:0;border-top:1px solid #e3ebe4;margin:0 0 20px;">
+     <p style="margin:0;font-size:13px;line-height:1.6;color:#5b6b60;">Du erhältst diese E-Mail, weil du bei Taktelio für {{teamPhrase}} Terminbenachrichtigungen aktiviert hast. Abschalten kannst du sie in deinem Profil.</p>
+    </td></tr>
+    <tr><td style="padding:24px 32px 30px;font-family:Arial,Helvetica,sans-serif;color:#6b7a70;font-size:12px;line-height:1.6;">
+     <p style="margin:0;">Taktelio · <a href="https://www.taktelio.app" style="color:#005800;text-decoration:none;">www.taktelio.app</a></p>
+     <p style="margin:4px 0 0;">Auf diese E-Mail kannst du nicht antworten. Sie wird automatisch verschickt.</p>
+    </td></tr>
+   </table>
+  </td></tr>
+ </table>
+</body>
+</html>

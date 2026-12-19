@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {CalendarDays,ClipboardList,ChevronsUpDown,Megaphone,Search,Users,UserRound,Building2,LogOut,PenTool} from 'lucide-react';
+import {CalendarDays,ClipboardList,ChevronsUpDown,Megaphone,Search,Users,UserRound,Building2,LogOut,PenTool,LifeBuoy,ShieldCheck} from 'lucide-react';
 import {cachedImage,loadImages} from '@/lib/avatar.js';
 import {cn} from '@/lib/utils';
 import {DropdownMenu,DropdownMenuContent,DropdownMenuItem,DropdownMenuLabel,DropdownMenuSeparator,DropdownMenuTrigger} from '@/components/ui/dropdown-menu';
@@ -114,6 +114,9 @@ export default function AppShell({page,onNavigate,onLogout,role='trainer',user,w
      <DropdownMenuItem onSelect={()=>onNavigate('profil')}><UserRound/>Profil</DropdownMenuItem>
      <DropdownMenuItem onSelect={()=>onNavigate('verein')}><Building2/>Verein</DropdownMenuItem>
      {role!=='player'&&<DropdownMenuItem onSelect={()=>onNavigate('mannschaft')}><Users/>Mannschaft</DropdownMenuItem>}
+     <DropdownMenuSeparator/>
+     <DropdownMenuItem asChild><a href="/hilfe"><LifeBuoy/>Hilfe und Support</a></DropdownMenuItem>
+     <DropdownMenuItem asChild><a href="/datenschutz"><ShieldCheck/>Datenschutz</a></DropdownMenuItem>
      {onLogout&&<>
       <DropdownMenuSeparator/>
       <DropdownMenuItem variant="destructive" onSelect={()=>onLogout()}><LogOut/>Abmelden</DropdownMenuItem>

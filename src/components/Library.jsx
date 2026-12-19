@@ -1,5 +1,6 @@
 import {useState} from 'react';
-import {Search,BookOpen,Sparkles,Filter,Plus,Pencil,Trash2} from 'lucide-react';
+import {Search,BookOpen,Sparkles,Filter,Plus,Pencil,Trash2,Flag,BadgeCheck} from 'lucide-react';
+import {cn} from '@/lib/utils';
 import {ExerciseContent} from './Plan.jsx';
 import EmptyPitch from './EmptyPitch.jsx';
 import {Button} from '@/components/ui/button';
@@ -13,27 +14,53 @@ import {apiFetch} from '../lib/api.js';
 import {notify} from '../lib/toast.js';
 import ExerciseForm from './ExerciseForm.jsx';
 import AiExerciseDialog from './AiExerciseDialog.jsx';
+import ExerciseReportForm from './ExerciseReportForm.jsx';
 import SectionHeader from './SectionHeader.jsx';
 
-function Detail({exercise,onClose,onEdit,onDelete}){
+function reviewDay(value){const match=/^(\d{4})-(\d{2})-(\d{2})/.exec(value||'');return match?`${match[3]}.${match[2]}.${match[1]}`:''}
+function reviewedNote(exercise){
+ const day=reviewDay(exercise.reviewedAt);
+ if(exercise.reviewedBy&&day)return `Geprüft von ${exercise.reviewedBy} am ${day}`;
+ if(exercise.reviewedBy)return `Geprüft von ${exercise.reviewedBy}`;
+ if(day)return `Geprüft am ${day}`;
+ return '';
+}
+// Abzeichen nur für geprüfte Übungen; ungeprüfte bleiben ohne Sperre nutzbar
+// und tragen weiter den dezenten Hinweis.
+function ReviewMark({exercise,className}){
+ return exercise.reviewed
+  ?<span className={cn('inline-flex items-center gap-1 font-semibold text-primary',className)}><BadgeCheck className="size-3.5 shrink-0" aria-hidden="true"/>Fachlich geprüft</span>
+  :<span className={cn('inline-flex items-center gap-1.5',className)}><span className="size-1.5 rounded-full bg-amber-500/80" aria-hidden="true"/>fachlich ungeprüft</span>;
+}
+
+function Detail({exercise,workspaceId,onClose,onEdit,onDelete}){
+ const [reporting,setReporting]=useState(false);
+ const note=reviewedNote(exercise);
  return <Dialog open onOpenChange={open=>{if(!open)onClose()}}>
   <DialogContent className="max-h-[88dvh] overflow-y-auto sm:max-w-3xl">
    <DialogHeader className="gap-2">
-    <Badge variant="secondary" className="w-fit">Übungsentwurf · ungeprüft</Badge>
+    {exercise.reviewed
+     ?<div className="flex flex-wrap items-center gap-x-2.5 gap-y-1"><Badge className="w-fit"><BadgeCheck/>Fachlich geprüft</Badge>{note&&<span className="text-xs text-muted-foreground">{note}</span>}</div>
+     :<Badge variant="secondary" className="w-fit">Übungsentwurf · ungeprüft</Badge>}
     <DialogTitle className="text-[2rem] font-semibold leading-[1.02]">{exercise.title}</DialogTitle>
     <DialogDescription className="text-sm">{exercise.topic} · {exercise.ageMin}–{exercise.ageMax} Jahre · {exercise.playersMin}–{exercise.playersMax} Personen pro Feld</DialogDescription>
    </DialogHeader>
-   <ExerciseContent exercise={exercise}/>
-   <p className="rounded-lg border border-border bg-background/50 px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground">{exercise.notes}<br/>{exercise.origin} · Version {exercise.version}</p>
-   <DialogFooter className="flex-wrap sm:justify-between">
-    <div className="flex flex-wrap gap-2">
-     {exercise.mine&&<>
-      <Button variant="outline" onClick={()=>onEdit?.(exercise)}><Pencil/>Bearbeiten</Button>
-      <Button variant="ghost" className="text-destructive hover:text-destructive" onClick={()=>onDelete?.(exercise)}><Trash2/>Löschen</Button>
+   {reporting
+    ? <ExerciseReportForm exercise={exercise} workspaceId={workspaceId} onClose={()=>setReporting(false)}/>
+    : <>
+      <ExerciseContent exercise={exercise}/>
+      <p className="rounded-lg border border-border bg-background/50 px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground">{exercise.notes}<br/>{exercise.origin} · Version {exercise.version}</p>
+      <DialogFooter className="flex-wrap sm:justify-between">
+       <div className="flex flex-wrap gap-2">
+        <Button variant="outline" onClick={()=>setReporting(true)}><Flag/>Problem melden</Button>
+        {exercise.mine&&<>
+         <Button variant="outline" onClick={()=>onEdit?.(exercise)}><Pencil/>Bearbeiten</Button>
+         <Button variant="ghost" className="text-destructive hover:text-destructive" onClick={()=>onDelete?.(exercise)}><Trash2/>Löschen</Button>
+        </>}
+       </div>
+       <Button variant="outline" onClick={onClose}>Schließen</Button>
+      </DialogFooter>
      </>}
-    </div>
-    <Button variant="outline" onClick={onClose}>Schließen</Button>
-   </DialogFooter>
   </DialogContent>
  </Dialog>;
 }
@@ -42,7 +69,7 @@ export default function Library({catalog,onPlan,message,workspaceId,onCreated}){
  const [query,setQuery]=useState(''),[topic,setTopic]=useState(''),[age,setAge]=useState(''),[detail,setDetail]=useState(null),[creating,setCreating]=useState(false),[editing,setEditing]=useState(null),[aiOpen,setAiOpen]=useState(false),[aiDraft,setAiDraft]=useState(null);
  const found=catalog.filter(e=>(!query||(e.title+' '+e.topic+' '+e.organization).toLowerCase().includes(query.toLowerCase()))&&(!topic||e.topic===topic)&&(!age||(+age>=e.ageMin&&+age<=e.ageMax)));
  return <section>
-  <SectionHeader title="Übungsbibliothek" description="Übungsentwürfe als Grundstock für eure Planung. Alle Inhalte sind fachlich ungeprüft." actions={<>
+  <SectionHeader title="Übungsbibliothek" description="Übungsentwürfe als Grundstock für eure Planung. Fachlich geprüfte Übungen sind mit einem Abzeichen gekennzeichnet." actions={<>
     <Button variant="outline" className="min-h-11" onClick={()=>{setAiDraft(null);setCreating(true)}}><Plus/>Übung anlegen</Button>
     <Button className="min-h-11" onClick={()=>setAiOpen(true)}><Sparkles/>Mit KI entwerfen</Button>
    </>}/>
@@ -90,7 +117,7 @@ export default function Library({catalog,onPlan,message,workspaceId,onCreated}){
     </div>
     <div className="flex items-center justify-between gap-2 border-t border-border bg-background/45 px-5 py-2.5 text-[11px] text-muted-foreground">
      <span>{e.scope==='global'?'Gemeinsamer Grundstock':'Eigener Verein'}</span>
-     <span className="inline-flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-amber-500/80" aria-hidden="true"/>fachlich ungeprüft</span>
+     <ReviewMark exercise={e} className="text-[11px]"/>
     </div>
    </Card>)}
   </div>
@@ -98,7 +125,7 @@ export default function Library({catalog,onPlan,message,workspaceId,onCreated}){
    <EmptyPitch className="max-w-[11rem]"/>
    <p className="mt-4 text-sm text-muted-foreground">Keine passende Übung gefunden.</p>
   </Card>}
-  {detail&&<Detail exercise={detail} onClose={()=>setDetail(null)} onEdit={exercise=>{setDetail(null);setEditing(exercise)}} onDelete={async exercise=>{if(!confirm('Diese Übung löschen?'))return;try{await apiFetch('/api/storage',{workspaceId,body:{action:'deleteExercise',id:exercise.id}});notify.success('Übung gelöscht.');setDetail(null);await onCreated?.()}catch(error){notify.error(error.message)}}}/>}
+  {detail&&<Detail exercise={detail} workspaceId={workspaceId} onClose={()=>setDetail(null)} onEdit={exercise=>{setDetail(null);setEditing(exercise)}} onDelete={async exercise=>{if(!confirm('Diese Übung löschen?'))return;try{await apiFetch('/api/storage',{workspaceId,body:{action:'deleteExercise',id:exercise.id}});notify.success('Übung gelöscht.');setDetail(null);await onCreated?.()}catch(error){notify.error(error.message)}}}/>}
   {aiOpen&&workspaceId&&<AiExerciseDialog workspaceId={workspaceId} onReady={exercise=>{setAiOpen(false);setAiDraft(exercise)}} onClose={()=>setAiOpen(false)}/>}
   {(creating||editing||aiDraft)&&workspaceId&&<ExerciseForm workspaceId={workspaceId} exercise={editing||undefined} initial={aiDraft||undefined} topics={[...new Set(catalog.map(e=>e.topic))]} onSaved={async()=>{setCreating(false);setEditing(null);setAiDraft(null);await onCreated?.()}} onClose={()=>{setCreating(false);setEditing(null);setAiDraft(null)}}/>}
  </section>;

@@ -69,6 +69,10 @@ Der Service-Role-Key wird ausschließlich über die Umgebung gesetzt und nicht i
 
 Das ist ein Schema-Bootstrap, kein Import produktiver Benutzer, Daten oder Migrationshistorie. Er setzt keine Supabase-Migrationshistorie. Vor späterem Einsatz von CLI-Migrationsbefehlen auf dieser Testdatenbank muss deren Historie separat mit dem Bootstrap abgeglichen werden. Keine Änderungen an der Historie einer bestehenden Produktionsdatenbank aus dieser Anleitung ableiten.
 
+## Kennzeichnung „fachlich geprüft“ je Übung
+
+Die Migration `20261218223000_exercise_review.sql` ergänzt `public.exercises` um `reviewed` (boolean, `not null default false`), `reviewed_at` (date) und `reviewed_by` (text). Bestehende Zeilen bleiben ungeprüft; der Constraint `exercises_review_state` verlangt Datum und Quelle, sobald `reviewed` gesetzt ist, und verbietet Prüfwerte bei `reviewed=false`. `authenticated` darf die Spalten weder einfügen noch ändern (Insert-Grant nur für `id,payload,workspace_id,created_by`); gesetzt werden sie ausschließlich mit Service-Role über `scripts/exercise-review.mjs`. Ein Trigger (`exercises_reset_review`) entfernt die Markierung, sobald sich `payload` einer markierten Übung ändert, damit kein Abzeichen an geändertem Inhalt stehen bleibt.
+
 > `supabase/config.toml` enthält lokale Standardwerte. `supabase config push` würde diese gegen das verlinkte Projekt schreiben und dabei unter anderem E-Mail-Bestätigung, OTP-Länge, MFA und Redirect-Allowlist der Produktion überschreiben. Nicht gegen das Produktionsprojekt ausführen; Live-Einstellungen ausschließlich im Dashboard oder gezielt über die Management-API ändern.
 
 Die neun vor der CLI-Einführung manuell angewendeten Migrationen wurden aus `supabase_migrations.schema_migrations` rekonstruiert und mit `-- taktelio:pre-cli` markiert. Der Test zur Fresh-Install-Zusammenstellung überspringt markierte Dateien, weil `db/*.sql` diese Änderungen abbildet; neue Migrationen dürfen die Markierung nicht tragen. Zwei markierte Dateien sind absichtliche No-Op-Duplikate älterer Versionen. `supabase db push --dry-run` meldet damit „Remote database is up to date".

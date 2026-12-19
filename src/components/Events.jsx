@@ -1,10 +1,11 @@
-import {useCallback,useEffect,useMemo,useState} from 'react';
-import {apiFetch} from '../lib/api.js';
+import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
+import {apiFetch,storage} from '../lib/api.js';
 import {notify} from '../lib/toast.js';
 import {loadImages} from '../lib/avatar.js';
 import {Button} from '@/components/ui/button';
 import {Card} from '@/components/ui/card';
 import EmptyPitch from './EmptyPitch.jsx';
+import EventsWeek from './EventsWeek.jsx';
 import {Badge} from '@/components/ui/badge';
 import {Input} from '@/components/ui/input';
 import {Label} from '@/components/ui/label';
@@ -12,8 +13,9 @@ import {Textarea} from '@/components/ui/textarea';
 import {NativeSelect} from '@/components/ui/native-select';
 import {Dialog,DialogContent,DialogDescription,DialogFooter,DialogHeader,DialogTitle} from '@/components/ui/dialog';
 import {cn} from '@/lib/utils';
+import {useSlidingPill} from '../lib/sliding-pill.js';
 import {EVENT_KIND_LABELS,RESPONSE_LABELS} from '../../shared/events.mjs';
-import {CalendarDays,CalendarPlus,Check,Clock3,HelpCircle,LoaderCircle,MapPin,Pencil,Trash2,Users,X,Ban,ClipboardList} from 'lucide-react';
+import {Bell,CalendarDays,CalendarPlus,Check,Clock3,HelpCircle,LoaderCircle,MapPin,Pencil,Trash2,Users,X,Ban,ClipboardList} from 'lucide-react';
 
 const dateFmt=new Intl.DateTimeFormat('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'});
 const dayFmt=new Intl.DateTimeFormat('de-DE',{day:'2-digit'});
@@ -123,6 +125,101 @@ function EventForm({workspaceId,teams,event,plans,onSaved,onClose}){
  </Dialog>;
 }
 
+function openPlayersLabel(count){return count===1?'1 offener Spieler':`${count} offene Spieler`}
+// Antwort von POST /api/events/remind: {sent, skipped, failed, unreachable}.
+// skipped heißt heute bereits erinnert, failed ist ein Versandfehler je Person,
+// unreachable sind Spieler ohne nutzbare Adresse oder mit ausgeschalteten
+// Benachrichtigungen.
+function reminderFeedback(result){
+ const sent=Number.isInteger(result?.sent)?result.sent:0;
+ const skipped=Array.isArray(result?.skipped)?result.skipped.length:0;
+ const failed=Array.isArray(result?.failed)?result.failed.length:0;
+ const unreachable=Array.isArray(result?.unreachable)?result.unreachable.length:0;
+ const parts=[sent===1?'1 Erinnerung versendet.':`${sent} Erinnerungen versendet.`];
+ if(skipped)parts.push(skipped===1?'1 Spieler wurde heute bereits erinnert.':`${skipped} Spieler wurden heute bereits erinnert.`);
+ if(failed)parts.push(failed===1?'1 Erinnerung konnte nicht versendet werden.':`${failed} Erinnerungen konnten nicht versendet werden.`);
+ if(unreachable)parts.push(unreachable===1?'1 Spieler nicht erreichbar (keine E-Mail-Adresse oder Benachrichtigungen ausgeschaltet).':`${unreachable} Spieler nicht erreichbar (keine E-Mail-Adresse oder Benachrichtigungen ausgeschaltet).`);
+ if(!sent&&!skipped&&!failed&&!unreachable)parts.push('Inzwischen haben vermutlich alle geantwortet.');
+ return parts.join(' ');
+}
+
+// Offene Spieler kommen aus derselben Backend-Quelle, die auch der
+// Erinnerungsversand nutzt. Der Abschnitt lädt unabhängig von der Terminliste,
+// damit ein Fehler hier den Rest des Dialogs nicht blockiert.
+function OpenReminder({workspaceId,event}){
+ const [open,setOpen]=useState({status:'loading',players:[],error:''});
+ const [confirming,setConfirming]=useState(false);
+ const [sending,setSending]=useState(false);
+ const [confirmError,setConfirmError]=useState('');
+ const [feedback,setFeedback]=useState('');
+ // Ein zweiter Klick in derselben Renderphase sieht sending noch nicht; der
+ // Ref sperrt den Versand sofort, damit keine zweite Anfrage entsteht.
+ const sendingRef=useRef(false);
+ const path='/api/events/open?eventId='+encodeURIComponent(event.id);
+ const apply=data=>{
+  if(!data||!Array.isArray(data.openPlayers))throw Error('Die offenen Spieler konnten nicht geladen werden.');
+  setOpen({status:'ready',players:data.openPlayers,error:''});
+ };
+ const load=useCallback(async(signal)=>{
+  setOpen({status:'loading',players:[],error:''});
+  try{apply(await apiFetch(path,{workspaceId,signal}))}
+  catch(error){
+   if(error.name==='AbortError')return;
+   setOpen({status:'error',players:[],error:error.message||'Die offenen Spieler konnten nicht geladen werden.'});
+  }
+ },[path,workspaceId]);
+ useEffect(()=>{const controller=new AbortController();load(controller.signal);return()=>controller.abort()},[load]);
+ async function refresh(){
+  try{apply(await apiFetch(path,{workspaceId}))}catch{/* Die bisherige Liste bleibt stehen. */}
+ }
+ async function remind(){
+  if(sendingRef.current)return;
+  sendingRef.current=true;setSending(true);setConfirmError('');
+  try{
+   const data=await apiFetch('/api/events/remind',{workspaceId,body:{eventId:event.id}});
+   if(!Number.isInteger(data?.sent))throw Error('Die Erinnerung konnte nicht bestätigt werden. Bitte erneut versuchen.');
+   setFeedback(reminderFeedback(data));
+   setConfirming(false);
+   await refresh();
+  }catch(error){setConfirmError(error.message||'Die Erinnerung konnte nicht versendet werden. Bitte erneut versuchen.')}
+  finally{sendingRef.current=false;setSending(false)}
+ }
+ const count=open.players.length;
+ return <div className="rounded-lg border border-border bg-background/35 px-4 py-4">
+  <div className="flex flex-wrap items-start justify-between gap-2">
+   <div className="min-w-0">
+    <h3 className="text-sm font-semibold">Noch offen</h3>
+    {open.status==='ready'&&<p className="mt-0.5 text-xs tabular-nums text-muted-foreground">{openPlayersLabel(count)}</p>}
+   </div>
+   {event.canManage&&!event.cancelledAt&&<Button variant="outline" className="min-h-11 shrink-0" disabled={open.status!=='ready'||!count||sending} onClick={()=>{setConfirmError('');setConfirming(true)}}><Bell/>Erinnern</Button>}
+  </div>
+  {open.status==='loading'&&<p role="status" className="mt-2 flex items-center gap-2 text-sm text-muted-foreground"><LoaderCircle className="size-4 animate-spin"/>Offene Spieler werden geladen …</p>}
+  {open.status==='error'&&<div role="alert" className="mt-2 space-y-2">
+   <p className="text-sm text-destructive">{open.error}</p>
+   <Button type="button" variant="outline" disabled={sending} onClick={()=>load()}>Erneut versuchen</Button>
+  </div>}
+  {open.status==='ready'&&(count
+   ?<ul className="mt-2.5 flex flex-wrap gap-1.5" aria-label="Offene Spieler">
+    {open.players.map(player=><li key={player.userId}><Badge variant="secondary" className="max-w-full truncate">{player.name}</Badge></li>)}
+   </ul>
+   :<p className="mt-2 text-sm text-muted-foreground">Alle Spieler haben geantwortet.</p>)}
+  {feedback&&<p role="status" className="mt-3 rounded-lg border border-primary/20 border-l-[3px] border-l-primary bg-primary/[0.04] px-3 py-2 text-sm">{feedback}</p>}
+  {confirming&&<Dialog open onOpenChange={next=>{if(!next&&!sending)setConfirming(false)}}>
+   <DialogContent className="sm:max-w-md">
+    <DialogHeader>
+     <DialogTitle className="text-xl">{count===1?'Erinnerung an 1 offenen Spieler senden?':`Erinnerung an ${count} offene Spieler senden?`}</DialogTitle>
+     <DialogDescription>{open.players.map(player=>player.name).join(', ')}. Per E-Mail, pro Spieler höchstens eine Erinnerung am Tag.</DialogDescription>
+    </DialogHeader>
+    {confirmError&&<p role="alert" className="text-sm text-destructive">{confirmError}</p>}
+    <DialogFooter>
+     <Button type="button" variant="outline" disabled={sending} onClick={()=>setConfirming(false)}>Abbrechen</Button>
+     <Button type="button" disabled={sending||!count} onClick={remind}>{sending?<LoaderCircle className="animate-spin"/>:<Bell/>}Erinnerung senden</Button>
+    </DialogFooter>
+   </DialogContent>
+  </Dialog>}
+ </div>;
+}
+
 function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onClose}){
  const [note,setNote]=useState(event.myResponse?.note||''),[busy,setBusy]=useState('');
  const [teamImage,setTeamImage]=useState(null);
@@ -181,6 +278,8 @@ function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onClose}){
     <p className="text-xs text-muted-foreground">{Date.now()>=deadline?'Die Rückmeldefrist ist abgelaufen.':event.responseDeadline?`Rückmeldung bis ${dateFmt.format(new Date(event.responseDeadline))} um ${timeFmt.format(new Date(event.responseDeadline))} Uhr.`:'Rückmeldung bis zum Beginn möglich.'} Der Hinweis wird mit deiner Rückmeldung gespeichert.</p>
    </div>:(event.myTeamRole==='coach'?<p className="rounded-lg border border-border bg-background/45 px-4 py-3 text-sm leading-relaxed text-muted-foreground">Du betreust {event.teamName}. Die Rückmeldungen der Spieler siehst du unten.</p>:<p className="rounded-lg border border-border bg-background/45 px-4 py-3 text-sm leading-relaxed text-muted-foreground">Du gehörst nicht zur Mannschaft {event.teamName}. Nur Teilnehmende können zu- oder absagen; die Antworten siehst du unten.</p>))}
 
+   <OpenReminder workspaceId={workspaceId} event={event}/>
+
    <div>
     <div className="flex items-center justify-between gap-2">
      <h3 className="text-sm font-semibold">Anwesenheit</h3>
@@ -211,6 +310,16 @@ function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onClose}){
 
 export default function Events({workspaceId,onOpenPlan}){
  const [events,setEvents]=useState([]),[teams,setTeams]=useState([]),[plans,setPlans]=useState([]),[loading,setLoading]=useState(true),[filter,setFilter]=useState('all'),[selectedId,setSelectedId]=useState(null),[formOpen,setFormOpen]=useState(false),[editing,setEditing]=useState(null),[canManage,setCanManage]=useState(false);
+ // Ansicht „Liste“ oder „Woche“; die Wahl bleibt auf diesem Gerät gespeichert.
+ const [view,setView]=useState(()=>storage.get('taktelio.events.view')==='week'?'week':'list');
+ // Anzahl der Termine in der angezeigten Woche (nach Filter) für die Pill.
+ const viewPill=useSlidingPill(view==='week'?1:0);
+ const [weekCount,setWeekCount]=useState(null);
+ // Zähler, der die Wochenansicht nach Anlegen, Rückmeldung oder Absage neu lädt.
+ const [weekReload,setWeekReload]=useState(0);
+ // Terminobjekt aus der Wochenantwort, damit der Detail-Dialog auch ohne
+ // Treffer in der Liste alle Felder hat.
+ const [weekEvent,setWeekEvent]=useState(null);
  const load=useCallback(async(signal)=>{
   const [eventData,teamData]=await Promise.all([
    apiFetch('/api/events',{workspaceId,signal}),
@@ -227,7 +336,17 @@ export default function Events({workspaceId,onOpenPlan}){
  const filtered=useMemo(()=>filter==='all'?events:events.filter(e=>e.teamId===filter),[events,filter]);
  const upcoming=filtered.filter(event=>!isPast(event)).sort((a,b)=>Date.parse(a.startsAt)-Date.parse(b.startsAt));
  const past=filtered.filter(isPast).sort((a,b)=>Date.parse(b.startsAt)-Date.parse(a.startsAt));
- const selected=events.find(e=>e.id===selectedId)||null;
+ const selected=events.find(e=>e.id===selectedId)||(weekEvent&&weekEvent.id===selectedId?weekEvent:null)||null;
+ // Ohne Mannschaft zeigen beide Ansichten die bestehenden Hinweiskarten
+ // anstelle von Raster und Navigation.
+ const hasTeams=canManage?teams.length>0:visibleTeams.length>0;
+
+ function changeView(next){
+  setView(next);
+  storage.set('taktelio.events.view',next);
+  if(next==='list')setWeekCount(null);
+ }
+ function openWeekEvent(event){setWeekEvent(event);setSelectedId(event.id)}
 
  async function respond(event,status){
   try{await apiFetch('/api/events/respond',{workspaceId,body:{eventId:event.id,status,note:event.myResponse?.note||''}});await load()}
@@ -235,6 +354,8 @@ export default function Events({workspaceId,onOpenPlan}){
  }
  async function refresh(close){
   await load();
+  // Der Detail-Dialog kann aus der Wochenansicht stammen: dort ebenfalls neu laden.
+  setWeekReload(value=>value+1);
   if(close==='delete')setSelectedId(null);
  }
  function openCreate(){setEditing(null);setFormOpen(true)}
@@ -249,18 +370,29 @@ export default function Events({workspaceId,onOpenPlan}){
    {canManage&&<Button size="lg" className="min-h-11 sm:shrink-0" disabled={!teams.length} onClick={openCreate}><CalendarPlus/>Termin anlegen</Button>}
   </div>
 
-  <div className="flex flex-wrap items-center justify-between gap-3">
-   <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-none">
-    <Label htmlFor="event-filter" className="sr-only">Mannschaft filtern</Label>
-    <NativeSelect id="event-filter" className="min-w-0 bg-card sm:min-w-56" value={filter} onChange={e=>setFilter(e.target.value)}>
-     <option value="all">Alle Mannschaften</option>
-     {visibleTeams.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}
-    </NativeSelect>
+  <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
+   <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
+    <div ref={viewPill.ref} role="group" aria-label="Darstellung der Termine" className="relative grid grid-cols-2 gap-1 rounded-[0.7rem] bg-secondary p-1 sm:inline-grid">
+     {viewPill.rect&&<span aria-hidden="true" className="pointer-events-none absolute left-0 top-0 rounded-[0.55rem] bg-card shadow-[0_1px_2px_rgba(8,38,26,0.12)] transition-[transform,width,height] duration-200 ease-out motion-reduce:transition-none" style={{transform:`translate(${viewPill.rect.x}px,${viewPill.rect.y}px)`,width:viewPill.rect.w,height:viewPill.rect.h}}/>}
+     {[['list','Liste'],['week','Woche']].map(([value,label])=>
+      <button key={value} type="button" data-pill="" aria-pressed={view===value} onClick={()=>changeView(value)} className={cn('relative inline-flex min-h-11 items-center justify-center rounded-[0.55rem] px-3.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:min-h-9',view===value?'text-foreground':'text-muted-foreground hover:text-foreground')}>{label}</button>)}
+    </div>
+    <div className="flex min-w-0 items-center gap-2">
+     <Label htmlFor="event-filter" className="sr-only">Mannschaft filtern</Label>
+     <NativeSelect id="event-filter" className="min-w-0 bg-card sm:min-w-56" value={filter} onChange={e=>setFilter(e.target.value)}>
+      <option value="all">Alle Mannschaften</option>
+      {visibleTeams.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}
+     </NativeSelect>
+    </div>
    </div>
-   <Badge variant="secondary" className="w-fit tabular-nums">{upcoming.length} anstehend</Badge>
+   {view==='week'
+    ?(weekCount?<Badge variant="secondary" className="w-fit tabular-nums">{weekCount===1?'1 Termin in dieser Woche':`${weekCount} Termine in dieser Woche`}</Badge>:null)
+    :<Badge variant="secondary" className="w-fit tabular-nums">{upcoming.length} anstehend</Badge>}
   </div>
 
-  {loading&&<p role="status" className="flex min-h-5 items-center gap-2 text-sm text-muted-foreground"><LoaderCircle className="size-4 animate-spin"/>Termine werden geladen …</p>}
+  {view==='week'&&(loading||hasTeams)&&<EventsWeek workspaceId={workspaceId} teamFilter={filter} canManage={canManage} reloadKey={weekReload} onCountChange={setWeekCount} onOpenEvent={openWeekEvent} onCreate={openCreate} onShowList={()=>changeView('list')}/>}
+
+  {view==='list'&&loading&&<p role="status" className="flex min-h-5 items-center gap-2 text-sm text-muted-foreground"><LoaderCircle className="size-4 animate-spin"/>Termine werden geladen …</p>}
 
   {!loading&&canManage&&!teams.length&&<Card className="border-dashed px-6 py-8 text-center">
    <Users className="mx-auto size-8 text-primary"/>
@@ -274,6 +406,7 @@ export default function Events({workspaceId,onOpenPlan}){
    <p className="mt-1 text-xs text-muted-foreground">Sobald dein Trainer dich zu einer Mannschaft hinzufügt, erscheinen hier die Termine.</p>
   </Card>}
 
+  {view==='list'&&<>
   <div className="space-y-3">
    {upcoming.map(event=><Card key={event.id} className={cn('gap-0 overflow-hidden py-0 transition-colors hover:border-primary/40',event.cancelledAt&&'opacity-70')}>
     <div className="px-4 py-4 sm:px-5">
@@ -318,8 +451,9 @@ export default function Events({workspaceId,onOpenPlan}){
     </button>)}
    </div>
   </details>}
+  </>}
 
   {selected&&<EventDetail key={selected.id} workspaceId={workspaceId} event={selected} onChanged={refresh} onEdit={()=>openEdit(selected)} onOpenPlan={id=>{setSelectedId(null);onOpenPlan?.(id)}} onClose={()=>setSelectedId(null)}/>}
-  {formOpen&&<EventForm workspaceId={workspaceId} teams={teams} event={editing} plans={plans} onSaved={async()=>{setFormOpen(false);setEditing(null);await load()}} onClose={()=>{setFormOpen(false);setEditing(null)}}/>}
+  {formOpen&&<EventForm workspaceId={workspaceId} teams={teams} event={editing} plans={plans} onSaved={async()=>{setFormOpen(false);setEditing(null);await load();setWeekReload(value=>value+1)}} onClose={()=>{setFormOpen(false);setEditing(null)}}/>}
  </section>;
 }

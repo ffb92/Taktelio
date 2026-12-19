@@ -233,11 +233,12 @@ secure_password_change = false
 # they signed in with a one-time password, magic link, or recovery link.
 # require_current_password = true
 # Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
-max_frequency = "1s"
+max_frequency = "60s"
 # Number of characters used in the email OTP.
 otp_length = 6
-# Number of seconds before the email OTP expires (defaults to 1 hour).
-otp_expiry = 3600
+# Number of seconds before the email OTP and the sign-in link (Magic Link) expire (defaults to 1 hour).
+# Kurz halten: Der Link ist einmalig und in Produktion 15 Minuten gültig.
+otp_expiry = 900
 
 # Use a production-ready SMTP server
 # [auth.email.smtp]
@@ -253,6 +254,13 @@ otp_expiry = 3600
 # [auth.email.template.invite]
 # subject = "You have been invited"
 # content_path = "./supabase/templates/invite.html"
+
+# Anmeldelink (Magic Link) für Spielerkonten. In Produktion im Dashboard
+# gepflegt; hier als lokale Quelle für supabase start. Vorlagen werden nicht
+# per config push ausgerollt (siehe docs/domain-and-email-setup.md).
+[auth.email.template.magic_link]
+subject = "Dein Anmeldelink für Taktelio"
+content_path = "./emails/magic-link.html"
 
 # Uncomment to customize notification email template
 # [auth.email.notification.password_changed]

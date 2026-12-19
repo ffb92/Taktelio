@@ -28,8 +28,8 @@ Die Vorschläge in Abschnitt 2 stammen von SC27 und sind aus dem belegten Ist-St
 | Der Mannschaftskader liefert Name, E-Mail, Teamrolle und Telefonsichtbarkeit. Keine Trikotnummer, keine Spielposition. | `supabase/migrations/20261205190000_profile_visibility.sql` (Funktion `workspace_roster`) |
 | PDF entsteht heute über Browserdruck. Druck-CSS ist vorhanden (`print-hidden`, `print-avoid-break`). | `src/components/AppShell.jsx` Z. 64, 126; `src/components/Plan.jsx` Z. 95, 103 |
 | Kein Bild-Export, kein `navigator.share`, keine Canvas-Bibliothek im Projekt. Canvas wird nur für die Avatar-Verkleinerung genutzt. | `package.json`; `src/lib/avatar.js` Z. 47–53 |
-| Pilotgrenze: kein Elternkonto, nur Trainer und volljährige Spieler. Jugendmannschaften mit Einwilligungsbedarf sind nicht Testgegenstand. | `docs/produktfragen.md`, Abschnitt E1 (5.12.2026) |
-| Roadmap verlangt vor dem Bau eine eigene Produktentscheidung zu Bedienung, Datenmodell und Weitergabe. | `docs/roadmap.md`, Abschnitt „Nach dem Pilot“, Punkt Taktik |
+| Kontogrenze: kein Elternkonto, nur Trainer und volljährige Spieler. Jugendmannschaften mit Einwilligungsbedarf sind nicht Gegenstand. | `docs/produktfragen.md`, Abschnitt E1 (5.12.2026) |
+| Roadmap verlangt vor dem Bau eine eigene Produktentscheidung zu Bedienung, Datenmodell und Weitergabe. | `docs/roadmap.md`, Abschnitt „Ausbau (offen)“, Punkt Taktik |
 
 ## 2. Die vier Fragen
 

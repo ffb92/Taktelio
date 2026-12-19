@@ -1,6 +1,6 @@
 # Taktelio – Projekt und Produktrichtung
 
-Stand: 18. Dezember 2026. Dieses Dokument beschreibt Produktziel, bestehenden Umfang und nächste Schritte. Es wird bei Produktentscheidungen und abgeschlossenen Arbeitspaketen aktualisiert. Technische Einrichtung steht im [README](README.md), Prüfnachweise im [technischen Bericht](docs/technical-readiness.md).
+Stand: 19. Dezember 2026. Dieses Dokument beschreibt Produktziel, bestehenden Umfang und nächste Schritte. Es wird bei Produktentscheidungen und abgeschlossenen Arbeitspaketen aktualisiert. Technische Einrichtung steht im [README](README.md), Prüfnachweise im [technischen Bericht](docs/technical-readiness.md).
 
 ## 1. Ziel
 
@@ -51,15 +51,15 @@ Für die erste Version ist dieser vollständige Ablauf wichtiger als zusätzlich
 | KI-Planung | Altersgruppe, 6–24 Teilnehmende, 30–120 Minuten, Schwerpunkt, Material, Fläche und Wünsche | Grenzen des aktuellen Produkts, nicht zwingend endgültige Zielgrenzen |
 | Altersregeln | Spielform, Ballgröße, Kopfball, Feldgröße und Nettospielzeit je Altersgruppe als gemeinsame Tabelle (`shared/age-rules.mjs`), im Modellauftrag und in der Prüfung verbindlich; ein Verstoß löst eine Korrekturrunde aus und wird sonst verständlich abgelehnt | Grundlage sind die DFB-Wettbewerbsformen 2024/25 und DFB-Hinweise zu Kopfball und Trainingsphilosophie; Landesverbände können abweichen, fachliche Freigabe fehlt |
 | Planungsmodi | Grundstock + neue Ideen, nur Grundstock, neue Übungen | Bedienung und verständliche Auswahl auf dem Handy noch zu verbessern |
-| Trainingsplan | KI-Entwurf oder leere Einheit; Blöcke manuell bearbeiten, sortieren, duplizieren und entfernen mit automatischem Zeitausgleich; Phasen, Minuten, Gruppen, Aufbau, Material, Ablauf, Coachingpunkte, Varianten, Intensität, Belastung mit Erholung und Nettospielzeit je Block sowie grafisch bearbeitbare Feldskizzen (Spieler, Hütchen, Tor, Ball, Pässe, Laufwege) | Keine Skizzenvorlagen und kein Undo-Verlauf; Altersregeln warnen nur; fachliche Qualität mit Trainern prüfen |
+| Trainingsplan | KI-Entwurf oder leere Einheit; Blöcke manuell bearbeiten, sortieren, duplizieren und entfernen mit automatischem Zeitausgleich; Phasen, Minuten, Gruppen, Aufbau, Material, Ablauf, Coachingpunkte, Varianten, Intensität, Belastung mit Erholung, Nettospielzeit sowie Lernziel, Erfolgskriterium, Progression, Torwartrolle und Zeitpuffer je Block; Prüfstatus mit acht Prüfpunkten über dem Plan; grafisch bearbeitbare Feldskizzen (Spieler, Hütchen, Tor, Ball, Pässe, Laufwege) | Keine Skizzenvorlagen und kein Undo-Verlauf; Altersregeln und Qualitätsangaben warnen nur; fachliche Qualität mit Trainern prüfen |
 | Anpassung | Überarbeitung per Texteingabe und Rückkehr zur vorherigen Version | Kein vollständiger Versionsverlauf und keine manuelle Blockbearbeitung |
 | Bibliothek | 300 gemeinsame Übungsentwürfe (20 Übungsfamilien, altersgerechte Varianten aus `scripts/catalog-generate.mjs`), Suche, Filter, Detailansicht, Übernahme eigener Entwürfe; eigene Übungen anlegen, bearbeiten und löschen (nur die erstellende Person, Status bleibt ungeprüft) sowie eine einzelne Übung mit KI entwerfen und vor dem Speichern prüfen | Alle Übungen fachlich ungeprüft; kein redaktioneller Freigabeprozess |
-| Gespeicherte Einheiten | Speichern, Liste, Öffnen, Löschen und eigene lokale Entwürfe; wahlweise Freigabe für eine Mannschaft, dann für alle ihre Trainer sichtbar; beim Öffnen geteilter Einheiten nur Lesen und Drucken | Kein Kalender, keine Datumszuordnung, keine Suche und keine Duplizierfunktion; Prototyp-Entwürfe aus der SC27-Version unter dem alten Browserschlüssel werden nicht mehr übernommen |
+| Gespeicherte Einheiten | Speichern, Liste, Suche über Titel, Ziel, Altersgruppe und Mannschaft, Kopieren, Öffnen (auch einzeln aus einem Termin), Löschen und eigene lokale Entwürfe; wahlweise Freigabe für eine Mannschaft, dann für alle ihre Trainer sichtbar; beim Öffnen geteilter Einheiten nur Lesen und Drucken | Kein Kalender und keine Datumszuordnung; Prototyp-Entwürfe aus der SC27-Version unter dem alten Browserschlüssel werden nicht mehr übernommen |
 | Ausgabe | Druckansicht über den Browser, dadurch PDF über den Druckdialog möglich | Kein eigener PDF-Export und kein Freigabelink |
 | Mannschaften und Termine | Mannschaften mit Trainerzuordnung (`team_members` mit `coach`/`player`); Termine (Training, Spiel, sonstiges) mit Datum, Ort, Zu- und Absage, Vielleicht, Rückmeldefrist, Absage und optionalem Bezug auf eine persönliche Einheit; Einladung per Link mit Mannschaftsbindung | Keine Wiederholungen, Erinnerungen oder Nominierung; Elternzugang zurückgestellt (E1) |
-| KI-Schutz | Serverprüfung, Kontingente, Budget, Begrenzung laufender Anfragen und idempotente Wiederholung | Pilotkonfiguration; noch kein beschlossenes Geschäftsmodell |
+| KI-Schutz | Serverprüfung, Kontingente, Budget, Begrenzung laufender Anfragen und idempotente Wiederholung | Betriebskonfiguration; noch kein beschlossenes Geschäftsmodell |
 | Technik | React/Vite, Tailwind CSS und shadcn/ui, serverseitige API, Supabase, Vercel-Konfiguration und getrennt konfigurierbares Testprojekt | Deployment, Domain, API und Datenbankanbindung geprüft; Anmeldung, Passwort-Reset, Einladung und KI-Planung am 14. November 2026 manuell bestätigt |
-| Qualität | Gemeinsamer Datenvertrag, 195 bestandene Tests, Datenbanktests, ESLint und Typecheck (`shared`, `worker`, `api`), Node-22-Build und lokale Browserprüfung | CI läuft bei Push und Pull Request mit Lint, Typecheck, Tests und Build; kein Typecheck über `src` und kein vollständiger Browser-Abnahmetest |
+| Qualität | Gemeinsamer Datenvertrag, 422 bestandene Tests, Datenbanktests, ESLint und Typecheck (`shared`, `worker`, `api`), Node-22-Build und lokale Browserprüfung | CI läuft bei Push und Pull Request mit Lint, Typecheck, Tests und Build; kein Typecheck über `src` und kein vollständiger Browser-Abnahmetest |
 | Weitere Module | Navigationsplatzhalter für Social Media, Scouting sowie Taktik mit Taktikboard und Aufstellung | Keine fertigen Funktionen |
 
 ## 5. Anforderungen an die erste nutzbare Version
@@ -117,13 +117,13 @@ Für die erste Version ist dieser vollständige Ablauf wichtiger als zusätzlich
 | P1 | Mobile Oberfläche für den Kernablauf | Formular, Planübersicht, Übungsblöcke und gespeicherte Einheiten auf den Zielgrößen gut bedienbar sind |
 | P1 | Orientierung und Zustände | Training klar im Vordergrund steht und Lade-, Fehler-, Leer- und Erfolgszustände konsistent funktionieren |
 | P1 | Nutzertest am Platz | Trainer eine Einheit selbstständig erstellen und später am Handy durchführen können; Probleme dokumentiert und priorisiert sind |
-| P1 | Pilotbetrieb vorbereiten | Zugriff, Budget, Support, Nutzerinformationen, Datensicherung und Veröffentlichung bewusst festgelegt sind |
-| P2 | Komfortfunktionen | Nach Pilotfeedback ausgewählte Verbesserungen umgesetzt sind, etwa Favoriten, Suche, Duplizieren oder bessere Druckausgabe |
-| P2 | PWA und Lesen ohne Netz | Installierbarkeit und gezielt offline verfügbare Einheiten umgesetzt sind, falls der Pilot diesen Bedarf bestätigt |
+| P1 | Betrieb vorbereiten | Zugriff, Budget, Support, Nutzerinformationen, Datensicherung und Veröffentlichung bewusst festgelegt sind |
+| P2 | Komfortfunktionen | Ausgewählte Verbesserungen umgesetzt sind, etwa Favoriten oder bessere Druckausgabe |
+| P2 | PWA und Lesen ohne Netz | Installierbarkeit und gezielt offline verfügbare Einheiten umgesetzt sind, falls Trainer den Bedarf bestätigen |
 
-Die UI-Konzeption kann parallel zu den offenen P0-Nachweisen beginnen. Eine Freigabe für den Pilot setzt die P0-Punkte und den nutzbaren mobilen Kernablauf voraus. Der technische Prüfbericht dokumentiert den jeweiligen Nachweis.
+Die UI-Konzeption kann parallel zu den offenen P0-Nachweisen beginnen. Der technische Prüfbericht dokumentiert den jeweiligen Nachweis.
 
-Grundlage der obigen Trainingspakete ist die Durchsicht des bestehenden Plans: Er ordnet Übungen, Zeiten, Gruppen und Material, enthält aber noch keine Trainingslehre. Nettospielzeit, Lernziele, methodische Progression, Torwartrolle und Zeitpuffer fehlen. Die Altersregeln sind der erste Schritt, weil ein Verstoß ein objektiver, prüfbarer Fehler ist. Wochenplanung, Trainingshistorie und Kader- oder Anwesenheitsdaten brauchen ein erweitertes Datenmodell und bleiben in Abschnitt 7.
+Grundlage der obigen Trainingspakete ist die Durchsicht des bestehenden Plans: Er ordnet Übungen, Zeiten, Gruppen und Material. Nettospielzeit, Lernziele, methodische Progression, Torwartrolle und Zeitpuffer sind inzwischen umgesetzt und im Editor bearbeitbar; die Altersregeln warnen nur. Wochenplanung, Trainingshistorie und Kader- oder Anwesenheitsdaten brauchen ein erweitertes Datenmodell und bleiben in Abschnitt 7.
 
 ## 7. Bewusst später entscheiden
 
@@ -142,7 +142,7 @@ Diese Punkte sind mögliche Erweiterungen, keine bereits beauftragten Features. 
 
 | Frage | Vorläufige Richtung bis zur Entscheidung |
 |---|---|
-| Wer testet zuerst? | Kleine Gruppe realer Fußballtrainer; konkrete Pilotgruppe noch festlegen |
+| Wer testet zuerst? | Reale Fußballtrainer, sobald das Projekt fertig ist; wer zuerst, entscheidet Benni |
 | Welche Altersgruppe hat Vorrang? | Aktuelle Bereiche erhalten; Schwerpunkt für Abnahmetests und Ansprache noch festlegen |
 | Muss jeder Trainer sofort einen Verein einrichten? | Bestehenden Ablauf vorerst erhalten; Reibung im Onboarding testen |
 | Sind Pläne privat oder gemeinsam? | Bestehende persönliche Sichtbarkeit beibehalten; Teilen braucht eine ausdrückliche Freigabeentscheidung |

@@ -1,7 +1,16 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {api,validatePlan} from '../worker/api.mjs';import {catalog} from '../worker/catalog.mjs';
 const c={age:'U11',players:12,minutes:60,goal:'Passen',material:'Bälle',space:'Platz',notes:''};
-const block={sourceExerciseId:'',title:'Spiel',phase:'Hauptteil',minutes:30,groups:[6,6],organization:'Zwei Felder',materials:'Bälle',fieldSize:'20 x 20',steps:['Spielen'],coaching:['Anbieten'],easier:'Mehr Raum',harder:'Weniger Raum',intensity:'mittel',workRest:'3 × 4 Min., 90 Sek. Pause',netPlayingMinutes:12,diagram:{caption:'Gruppe',objects:[],arrows:[]}};
-const game={...block,phase:'Spielform',title:'Abschlussspiel'};
+const block={sourceExerciseId:'',title:'Spiel',phase:'Hauptteil',minutes:30,groups:[6,6],organization:'Zwei Felder',materials:'Bälle',fieldSize:'20 x 20',steps:['Spielen'],coaching:['Anbieten'],easier:'Mehr Raum',harder:'Weniger Raum',intensity:'mittel',workRest:'3 × 4 Min., 90 Sek. Pause',netPlayingMinutes:12,learningGoal:'Passspiel unter Gegnerdruck sicher ausführen',successCriteria:'8 von 10 Pässen kommen in 4 Minuten zum Mitspieler',progressionType:'isoliert',progressionNote:'Steigert das Passspiel gegenüber dem Einstieg durch Gegnerdruck.',goalkeeperRole:'eigene_torwartuebung',goalkeeperNote:'Torwart übt parallel Fangtechnik mit dem Co-Trainer.',bufferMinutes:2,diagram:{caption:'Gruppe',objects:[],arrows:[]}};
+const game={...block,phase:'Spielform',title:'Abschlussspiel',progressionType:'spielform',progressionNote:'Überträgt das Passspiel in die Spielform 4 gegen 4 plus Torwart.',goalkeeperRole:'integriert_aktiv',goalkeeperNote:'Torwart spielt aktiv mit und wird angespielt.',bufferMinutes:3};
+const stages=[['Einstieg','einstieg','eigene_torwartuebung'],['Hauptteil','isoliert','eigene_torwartuebung'],['Spielform','spielform','integriert_aktiv'],['Hauptteil','spiel','integriert_passiv']];
+// Qualitätsfelder je Slot: aufsteigende Progression, Puffer ≤ Viertel, netto + Puffer ≤ minutes.
+const slotBlock=(slot,index,allocationId)=>{
+ const minutes=slot.properties.minutes.enum[0];
+ const [phase,progressionType,goalkeeperRole]=stages[index%stages.length];
+ const buffer=Math.min(3,Math.floor(minutes/4));
+ const {groups:_groups,sourceExerciseId:_sourceExerciseId,...rest}=game;
+ return {...rest,phase,progressionType,goalkeeperRole,minutes,netPlayingMinutes:minutes-buffer,bufferMinutes:buffer,...(allocationId?{allocationId}:{})};
+};
 const plan={title:'Training',summary:'Passspiel',blocks:[block,game]};
 const req=(body,extra={})=>new Request('https://example.com/api/plan',{method:'POST',headers:{origin:'https://example.com',cookie:'__Host-trainer-access=token','x-workspace-id':'11111111-1111-4111-8111-111111111111',...extra},body:JSON.stringify({requestId:crypto.randomUUID(),...body})});
 test('validates duration and group totals',()=>{assert.ok(validatePlan(plan,c));assert.ok(!validatePlan(plan,{...c,minutes:75}));assert.ok(!validatePlan(plan,{...c,players:13}))});
@@ -52,7 +61,7 @@ test('server fixes exact slot durations for every supported total and preserves 
    const durations=Object.values(slots).map(s=>s.properties.minutes.enum[0]);
    assert.equal(durations.reduce((a,b)=>a+b,0),minutes);
    assert.ok(durations.every(n=>Number.isInteger(n)&&n>0));
-   assert.equal(durations.length,previous?2:4);
+   assert.equal(durations.length,previous?2:minutes<50?3:minutes<80?4:5);
    const wire={title:plan.title,summary:plan.summary,blocks:Object.fromEntries(Object.keys(slots).map((key,i)=>[key,{...block,minutes:durations[i],netPlayingMinutes:durations[i]}]))};
    assert.ok(validatePlan(unpackTimedPlan(wire,timed),{...c,minutes}));
    wire.blocks.block_1.minutes++;
@@ -70,7 +79,7 @@ test('API accepts schema-bound slots with an odd training duration',async()=>{
    if(url.includes('/exercises'))return Response.json([]);
    if(url.includes('/rpc/ai_gate'))return Response.json({code:JSON.parse(init.body).action==='reserve'?'reserved':'settled'});
    calls++;const slots=JSON.parse(init.body).text.format.schema.properties.blocks.properties;
-   return Response.json({status:'completed',usage:{input_tokens:1000,output_tokens:1000},output:[{content:[{type:'output_text',text:JSON.stringify({...plan,blocks:Object.fromEntries(Object.entries(slots).map(([key,s])=>[key,{...Object.fromEntries(Object.entries(game).filter(([k])=>!['groups','sourceExerciseId'].includes(k))),minutes:s.properties.minutes.enum[0],netPlayingMinutes:s.properties.minutes.enum[0],allocationId:s.properties.allocationId.enum[0]}]))})}]}]});
+   return Response.json({status:'completed',usage:{input_tokens:1000,output_tokens:1000},output:[{content:[{type:'output_text',text:JSON.stringify({...plan,blocks:Object.fromEntries(Object.entries(slots).map(([key,s],i)=>[key,slotBlock(s,i,s.properties.allocationId.enum[0])]))})}]}]});
   };
   const response=await api(req({criteria:{...c,minutes:47},change:'',mode:'new'}),{OPENAI_API_KEY:'mock',AI_MODEL:'gpt-4.1-mini',AI_LIMIT_SECRET:'mock'});
   assert.equal(response.status,200);assert.equal(calls,1);assert.ok(validatePlan((await response.json()).plan,{...c,minutes:47}));
@@ -90,10 +99,9 @@ test('every offered allocation covers all players and respects its source exerci
    if(mode==='library')assert.ok(choice.sourceExerciseId);
    if(choice.sourceExerciseId){const e=candidates.find(e=>e.id===choice.sourceExerciseId);assert.ok(e);assert.ok(choice.groups.every(n=>n>=e.playersMin&&n<=e.playersMax))}
    const timed=timedPlanSchema(47,null,choices);
-   const wire={title:plan.title,summary:plan.summary,blocks:Object.fromEntries(Object.entries(timed.properties.blocks.properties).map(([key,s])=>{
+   const wire={title:plan.title,summary:plan.summary,blocks:Object.fromEntries(Object.entries(timed.properties.blocks.properties).map(([key,s],i)=>{
     assert.ok(s.properties.allocationId.enum.includes(choice.id));assert.ok(!s.properties.groups);assert.ok(!s.properties.sourceExerciseId);
-    const {groups:_groups,sourceExerciseId:_sourceExerciseId,...rest}=game;
-    return [key,{...rest,minutes:s.properties.minutes.enum[0],netPlayingMinutes:s.properties.minutes.enum[0],allocationId:choice.id}];
+    return [key,slotBlock(s,i,choice.id)];
    }))};
    const unpacked=unpackTimedPlan(wire,timed,choices);
    assert.deepEqual(planIssues(unpacked,criteria,candidates,mode),[]);
@@ -101,4 +109,40 @@ test('every offered allocation covers all players and respects its source exerci
    assert.ok(!validatePlan(unpackTimedPlan(wire,timed,choices),criteria));
   }
  }
+});
+
+test('block count follows the duration and adjustments keep the previous block count',async()=>{
+ const {timedPlanSchema}=await import('../worker/api.mjs');
+ const count=minutes=>Object.keys(timedPlanSchema(minutes).properties.blocks.properties).length;
+ assert.equal(count(30),3);assert.equal(count(45),3);assert.equal(count(49),3);
+ assert.equal(count(50),4);assert.equal(count(60),4);assert.equal(count(79),4);
+ assert.equal(count(80),5);assert.equal(count(90),5);assert.equal(count(120),5);
+ const slots=Object.values(timedPlanSchema(75,plan).properties.blocks.properties);
+ assert.equal(slots.length,2);
+ assert.deepEqual(slots.map(slot=>slot.properties.minutes.enum[0]),[38,37]);
+});
+
+test('slot buffers are fixed before generation and stay inside the session bounds',async()=>{
+ const {timedPlanSchema,unpackTimedPlan}=await import('../worker/api.mjs');
+ const {bufferForBlock,bufferSessionBounds}=await import('../shared/plan-quality.mjs');
+ for(const minutes of [30,45,60,75,90,120]){
+  const slots=Object.values(timedPlanSchema(minutes).properties.blocks.properties);
+  const durations=slots.map(slot=>slot.properties.minutes.enum[0]);
+  const buffers=slots.map(slot=>slot.properties.bufferMinutes.enum[0]);
+  assert.equal(durations.reduce((a,b)=>a+b,0),minutes);
+  buffers.forEach((value,index)=>{assert.equal(value,bufferForBlock(durations[index]));assert.ok(value<=Math.floor(0.25*durations[index]))});
+  const total=buffers.reduce((a,b)=>a+b,0),{min,max}=bufferSessionBounds(minutes);
+  assert.ok(total>=min&&total<=max,`${minutes}: ${total} nicht in ${min}-${max}`);
+ }
+ // Ein abweichender Modellwert wird durch den festgelegten Puffer ersetzt.
+ const timed=timedPlanSchema(60),keys=Object.keys(timed.properties.blocks.properties);
+ const durations=keys.map(key=>timed.properties.blocks.properties[key].properties.minutes.enum[0]);
+ const buffers=keys.map(key=>timed.properties.blocks.properties[key].properties.bufferMinutes.enum[0]);
+ const wire={title:plan.title,summary:plan.summary,blocks:Object.fromEntries(keys.map((key,index)=>[key,{...block,minutes:durations[index],netPlayingMinutes:durations[index]-buffers[index],bufferMinutes:99}]))};
+ const unpacked=unpackTimedPlan(wire,timed);
+ assert.deepEqual(unpacked.blocks.map(b=>b.bufferMinutes),buffers);
+ assert.deepEqual(unpacked.blocks.map(b=>b.minutes),durations);
+ // Eine Pause hat keinen Puffer, auch wenn der Slot einen festen Pufferwert vorsieht.
+ const paused=unpackTimedPlan({...wire,blocks:{...wire.blocks,block_1:{...wire.blocks.block_1,phase:'Pause',netPlayingMinutes:0}}},timed);
+ assert.equal(paused.blocks[0].bufferMinutes,0);
 });

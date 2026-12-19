@@ -35,6 +35,15 @@ export async function freshDatabaseSql(){
   'supabase/migrations/20261206160000_plan_team_sharing.sql',
   'supabase/migrations/20261206170000_exercise_edit_delete.sql',
   'supabase/migrations/20261218120000_lint_policy_cleanup.sql',
+  'supabase/migrations/20261218130000_plan_duplicate_search.sql',
+  'supabase/migrations/20261218210000_event_series.sql',
+  'supabase/migrations/20261218211500_mail_log.sql',
+  'supabase/migrations/20261218213000_email_notification_optout.sql',
+  'supabase/migrations/20261218220000_exercise_reports.sql',
+  'supabase/migrations/20261218223000_exercise_review.sql',
+  'supabase/migrations/20261218230000_player_login_gate.sql',
+  'supabase/migrations/20261218233000_user_data_export.sql',
+  'supabase/migrations/20261219000000_account_hard_delete.sql',
   'supabase/migrations/20261219090000_scouting_observations.sql',
 ];
  const fragments=await Promise.all(files.map(async file=>'-- '+file+'\n'+await readFile(new URL(file,root),'utf8')));

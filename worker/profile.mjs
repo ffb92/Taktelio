@@ -60,5 +60,31 @@ export function validateVisibility(input){
  return visibility;
 }
 
-export function publicUser(user){return {id:user.id,email:user.email,profile:readProfile(user.user_metadata),visibility:readVisibility(user.user_metadata)}}
+// E-Mail-Benachrichtigungen zu Terminen. Der Schalter liegt als eigener
+// Schluessel taktelio_notifications im Auth-Profil, weil das Profilformular
+// sonst nur Textfelder enthaelt. Fehlt er oder ist er ungueltig, gilt true:
+// Abbestellen muss ausdruecklich mit false erfolgen.
+export function readEmailNotifications(metadata){
+ const value=[metadata?.taktelio_notifications?.emailNotificationsEnabled,metadata?.taktelio_profile?.emailNotificationsEnabled].find(x=>typeof x==='boolean');
+ return value!==false;
+}
+
+export function validateEmailNotifications(input){
+ if(typeof input!=='boolean')throw Error('Bitte E-Mail-Benachrichtigungen ein- oder ausschalten.');
+ return input;
+}
+
+// Opt-out-Filter fuer Empfaengerlisten. Akzeptiert Profilobjekte
+// (emailNotificationsEnabled an der Person oder in profile) und
+// Roster-Zeilen aus workspace_roster (email_notifications_enabled).
+// Unbekannt oder fehlend bedeutet benachrichtigen.
+export function shouldNotify(person){
+ if(!person||typeof person!=='object')return true;
+ const value=[person.emailNotificationsEnabled,person.email_notifications_enabled,person.profile?.emailNotificationsEnabled,person.user_metadata?readEmailNotifications(person.user_metadata):undefined].find(x=>typeof x==='boolean');
+ return value!==false;
+}
+
+export function notifyRecipients(people){return (people||[]).filter(shouldNotify)}
+
+export function publicUser(user){return {id:user.id,email:user.email,profile:readProfile(user.user_metadata),visibility:readVisibility(user.user_metadata),emailNotificationsEnabled:readEmailNotifications(user.user_metadata)}}
 export function profileName(user){const p=readProfile(user.user_metadata);return p.displayName||[p.firstName,p.lastName].filter(Boolean).join(' ')}

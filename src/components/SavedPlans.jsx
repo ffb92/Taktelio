@@ -28,7 +28,7 @@ export default function SavedPlans({workspaceId,onOpen}){
  function removeLocal(index){if(!confirm('Gespeicherten lokalen Entwurf löschen?'))return;try{const updated=local.filter((_,i)=>i!==index);localStorage.setItem(LOCAL_DRAFTS_KEY,JSON.stringify(updated));setLocal(updated)}catch{setMessage('Lokaler Speicher nicht verfügbar. Der Entwurf bleibt erhalten.')}}
 
  return <section>
-  <SectionHeader title="Einheiten" description="Deine Einheiten und die deiner Mannschaft." actions={<Badge variant="secondary" className="w-fit">{rows.length} gespeichert</Badge>}/>
+  <SectionHeader title="Einheiten" description="Deine Einheiten und die deiner Mannschaft." actions={<Badge variant="secondary" className="w-fit">{term?`${rows.length} Treffer`:`${rows.length} gespeichert`}</Badge>}/>
 
   <div className="mb-4">
    <Label htmlFor="saved-search" className="mb-1.5">Einheiten durchsuchen</Label>

@@ -533,6 +533,52 @@ test('a coach can create an own exercise in the library',async()=>{
   assert.deepEqual({title:saved.exercise.title,topic:saved.exercise.topic,phase:saved.exercise.phase},{title:'Passdreieck',topic:'Passen',phase:'Hauptteil'});
  }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
 });
+test('the exercise form blocks impossible ranges before sending',async()=>{
+ const {default:Training}=await import('../src/components/Training.jsx');
+ let writes=0;
+ try{
+  globalThis.fetch=async(path,options={})=>{
+   if(path==='/api/status')return Response.json({ready:true,message:'0 von 10 KI-Generierungen verwendet'});
+   if(path==='/api/exercises')return Response.json({exercises:[]});
+   if(path==='/api/teams')return Response.json({role:'trainer',canManage:true,teams:[]});
+   if(path==='/api/storage'){writes++;return Response.json({records:[],nextOffset:null})}
+   throw Error(path);
+  };
+  render(React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(Training,{workspaceId:clubA.id,onBusy:()=>{}})));
+  fireEvent.click(screen.getByRole('button',{name:'Übungen'}));
+  fireEvent.click(await screen.findByRole('button',{name:'Übung anlegen'}));
+  await screen.findByRole('heading',{name:'Übung anlegen'});
+  fireEvent.change(document.getElementById('ex-title'),{target:{value:'Passdreieck'}});
+  fireEvent.change(document.getElementById('ex-topic'),{target:{value:'Passen'}});
+  fireEvent.change(document.getElementById('ex-organization'),{target:{value:'Dreieck aufbauen'}});
+  fireEvent.change(screen.getByLabelText('Ablauf 1'),{target:{value:'Passen und freilaufen'}});
+  const saveButton=()=>screen.getByRole('button',{name:'Übung speichern'});
+  assert.equal(saveButton().disabled,false);
+  // Alter: von 15, bis 9 ist unmöglich und wird am Feld benannt.
+  fireEvent.change(document.getElementById('ex-age-min'),{target:{value:'15'}});
+  fireEvent.change(document.getElementById('ex-age-max'),{target:{value:'9'}});
+  assert.equal(saveButton().disabled,true);
+  assert.equal(document.getElementById('ex-age-error').textContent,'„bis“ muss größer oder gleich „von“ sein.');
+  assert.equal(document.getElementById('ex-age-min').getAttribute('aria-invalid'),'true');
+  fireEvent.change(document.getElementById('ex-age-max'),{target:{value:'15'}});
+  assert.equal(saveButton().disabled,false);
+  assert.equal(document.getElementById('ex-age-error'),null);
+  // Personen: von 12, bis 6 ebenso.
+  fireEvent.change(document.getElementById('ex-players-min'),{target:{value:'12'}});
+  fireEvent.change(document.getElementById('ex-players-max'),{target:{value:'6'}});
+  assert.equal(saveButton().disabled,true);
+  assert.equal(document.getElementById('ex-players-error').textContent,'„bis“ muss größer oder gleich „von“ sein.');
+  fireEvent.change(document.getElementById('ex-players-max'),{target:{value:'12'}});
+  assert.equal(saveButton().disabled,false);
+  // Dauer 0 wird benannt.
+  fireEvent.change(document.getElementById('ex-duration'),{target:{value:'0'}});
+  assert.equal(saveButton().disabled,true);
+  assert.equal(document.getElementById('ex-duration-error').textContent,'Dauer muss zwischen 1 und 120 Minuten liegen.');
+  fireEvent.change(document.getElementById('ex-duration'),{target:{value:'15'}});
+  assert.equal(saveButton().disabled,false);
+  assert.equal(writes,0);
+ }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
+});
 const ownLibraryExercise={id:'ex-'+'a'.repeat(24),mine:true,scope:'workspace',title:'Passdreieck',topic:'Passen',phase:'Hauptteil',ageMin:9,ageMax:13,playersMin:6,playersMax:12,duration:15,fieldSize:'20 x 20 m',materials:'Bälle',organization:'Dreieck aufbauen',steps:['Passen und freilaufen'],coaching:['Anbieten'],easier:'Mehr Raum',harder:'Weniger Kontakte',version:1,status:'unreviewed',origin:'Eigener Übungsentwurf'};
 function libraryBackend(catalog,onWrite){
  return async(path,options={})=>{
@@ -793,6 +839,7 @@ test('the unit list searches by term and duplicates a unit',async()=>{
  try{
   render(React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(SavedPlans,{workspaceId:clubA.id,onOpen:()=>{}})));
   await screen.findByText('Passspiel am Dienstag');
+  assert.ok(screen.getByText('1 gespeichert'));
   assert.ok(screen.getByText('· U13'));
   assert.ok(screen.getByText('· Passspiel'));
   fireEvent.click(screen.getByRole('button',{name:'Kopieren'}));
@@ -801,9 +848,13 @@ test('the unit list searches by term and duplicates a unit',async()=>{
   await screen.findByText('Passspiel am Dienstag (Kopie)');
   fireEvent.change(screen.getByLabelText('Einheiten durchsuchen'),{target:{value:'dribbling'}});
   await screen.findByText('Keine passende Einheit gefunden.');
+  // Bei aktiver Suche zählt das Abzeichen Treffer, nicht den Bestand.
+  assert.ok(screen.getByText('0 Treffer'));
+  assert.equal(screen.queryByText('0 gespeichert'),null);
   assert.ok(calls.some(call=>call.path==='/api/storage?q=dribbling'));
   // Leere Suche zeigt wieder alle Einheiten.
   fireEvent.change(screen.getByLabelText('Einheiten durchsuchen'),{target:{value:''}});
   await screen.findByText('Passspiel am Dienstag');
+  assert.ok(screen.getByText('2 gespeichert'));
  }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
 });

@@ -96,6 +96,31 @@ test('an incomplete custom exercise never reaches the database',async()=>{
  }finally{globalThis.fetch=original}
 });
 
+test('range errors name the affected field instead of asking for title and steps',async()=>{
+ const original=globalThis.fetch;let writes=0;
+ const base={title:'Passdreieck',topic:'Passen',phase:'Hauptteil',ageMin:15,ageMax:9,playersMin:12,playersMax:6,duration:15,fieldSize:'',materials:'',organization:'Dreieck',steps:['Passen'],coaching:[''],easier:'',harder:''};
+ try{
+  globalThis.fetch=async(url,options={})=>{
+   if(url.includes('/auth/'))return Response.json({id:'user-a',email_confirmed_at:'2026-01-01'});
+   if(url.includes('/memberships'))return Response.json([{role:'trainer'}]);
+   writes++;return Response.json([]);
+  };
+  const age=await storageApi(req({action:'saveExercise',exercise:base}));
+  assert.equal(age.status,400);
+  assert.match((await age.json()).error,/Alter: „von“ darf nicht größer als „bis“ sein/);
+  const players=await storageApi(req({action:'saveExercise',exercise:{...base,ageMin:9,ageMax:13}}));
+  assert.equal(players.status,400);
+  assert.match((await players.json()).error,/Personen pro Feld: „von“ darf nicht größer als „bis“ sein/);
+  const duration=await storageApi(req({action:'saveExercise',exercise:{...base,ageMin:9,ageMax:13,playersMin:6,playersMax:12,duration:0}}));
+  assert.equal(duration.status,400);
+  assert.match((await duration.json()).error,/Dauer muss zwischen 1 und 120 Minuten liegen/);
+  const steps=await storageApi(req({action:'saveExercise',exercise:{...base,ageMin:9,ageMax:13,playersMin:6,playersMax:12,steps:['  ']}}));
+  assert.equal(steps.status,400);
+  assert.match((await steps.json()).error,/mindestens einen Schritt/);
+  assert.equal(writes,0);
+ }finally{globalThis.fetch=original}
+});
+
 const ownExercise={title:'Passdreieck neu',topic:'Passen',phase:'Hauptteil',ageMin:9,ageMax:13,playersMin:6,playersMax:12,duration:15,fieldSize:'20 x 20 m',materials:'Bälle',organization:'Dreieck',steps:['Passen'],coaching:['Anbieten'],easier:'Mehr Raum',harder:'Weniger Kontakte'};
 
 test('editing an own exercise keeps its id, status and origin',async()=>{

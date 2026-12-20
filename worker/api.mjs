@@ -48,18 +48,36 @@ function planBuffers(durations,previous,minutes){
  while(sum>bounds.max){let changed=false;for(const i of bySize){if(sum<=bounds.max)break;if(buffers[i]>min(i)){buffers[i]--;sum--;changed=true}}if(!changed)break}
  return buffers;
 }
+// Nettospielzeit-Budget je Slot: summiert höchstens die Obergrenze (1,5-faches
+// Altersziel, höchstens 70 % der Dauer) und wird anteilig auf die Slotkapazitäten
+// (minutes - bufferMinutes) verteilt. Das Modellschema deckelt netPlayingMinutes
+// je Slot auf diesen Wert, damit die Grenze nicht rechnerisch verfehlt wird.
+function planNetBudgets(durations,buffers,pauseFlags,criteria){
+ const caps=durations.map((duration,index)=>pauseFlags[index]?0:Math.max(0,duration-buffers[index]));
+ const total=caps.reduce((a,b)=>a+b,0);
+ const bounds=criteria?netPlayBounds(criteria):null;
+ const budget=bounds?Math.min(total,bounds.max):total;
+ const nets=caps.map(cap=>total?Math.floor(budget*cap/total):0);
+ let remaining=budget-nets.reduce((a,b)=>a+b,0);
+ const order=caps.map((cap,index)=>({index,frac:cap?budget*cap/total-nets[index]:-1})).sort((a,b)=>b.frac-a.frac||a.index-b.index);
+ for(const item of order){if(remaining<=0)break;if(caps[item.index]&&nets[item.index]<caps[item.index]){nets[item.index]++;remaining--}}
+ for(let index=0;remaining>0&&index<caps.length;index++){const slack=caps[index]-nets[index];if(slack>0){const add=Math.min(slack,remaining);nets[index]+=add;remaining-=add}}
+ return nets;
+}
 // Assign exact durations before generation, including arbitrary totals such as 47 minutes.
-export function timedPlanSchema(minutes,previous=null,allocations=null){
+export function timedPlanSchema(minutes,previous=null,allocations=null,criteria=null){
  const weights=planWeights(minutes,previous);
  const remaining=minutes-weights.length,total=weights.reduce((a,b)=>a+b,0);
  const durations=weights.map(w=>1+Math.floor(remaining*w/total));
  const ranked=weights.map((w,i)=>({i,remainder:remaining*w/total-Math.floor(remaining*w/total)})).sort((a,b)=>b.remainder-a.remainder||a.i-b.i);
  for(let n=minutes-durations.reduce((a,b)=>a+b,0),i=0;i<n;i++)durations[ranked[i].i]++;
  const buffers=planBuffers(durations,previous,minutes);
+ const pauseFlags=durations.map((_,index)=>previous?.blocks?.[index]?.phase==='Pause');
+ const nets=planNetBudgets(durations,buffers,pauseFlags,criteria);
  const blockProperties={...strictSchema.properties.blocks.items.properties};
  if(allocations){delete blockProperties.sourceExerciseId;delete blockProperties.groups;blockProperties.allocationId={type:'string',enum:allocations.map(a=>a.id)};}
  return object({title:string,summary:string,blocks:object(Object.fromEntries(durations.map((duration,i)=>[
-  `block_${i+1}`,object({...blockProperties,minutes:{type:'integer',enum:[duration]},bufferMinutes:{type:'integer',enum:[buffers[i]]}})
+  `block_${i+1}`,object({...blockProperties,minutes:{type:'integer',enum:[duration]},bufferMinutes:{type:'integer',enum:[buffers[i]]},netPlayingMinutes:{type:'integer',minimum:0,maximum:nets[i]}})
  ])))});
 }
 export function unpackTimedPlan(plan,timedSchema,allocations=null){
@@ -77,27 +95,14 @@ export function unpackTimedPlan(plan,timedSchema,allocations=null){
  }
  return {...plan,blocks:slots.map(k=>({...blocks[k],bufferMinutes:buffer(k,blocks[k])}))};
 }
-// Nettospielzeit-Budget je Slot. Die Summe der Slots ist auf die Obergrenze
-// (1,5-faches Altersziel, hoechstens 70 % der Dauer) begrenzt und anteilig auf
-// die körperlichen Slotkapazitaeten (minutes - bufferMinutes) verteilt. So fuehrt
-// das Auffuellen aller Slots nicht ueber die Obergrenze hinaus.
-export function planSlots(timedSchema,criteria,previous=null){
+// Nettospielzeit-Budget je Slot, wie es das Modellschema deckelt. Das Modell
+// liest die Werte im Input; die Durchsetzung übernimmt das Maximum im Schema.
+export function planSlots(timedSchema,previous=null){
  const keys=timedSchema?.properties?.blocks?.required||[];
- const rows=keys.map((block,index)=>{
+ return keys.map((block,index)=>{
   const props=timedSchema.properties.blocks.properties[block].properties;
-  const minutes=props.minutes.enum[0],bufferMinutes=props.bufferMinutes.enum[0];
-  const pause=previous?.blocks?.[index]?.phase==='Pause';
-  return {block,minutes,bufferMinutes,capacity:pause?0:minutes-bufferMinutes,pause};
+  return {block,minutes:props.minutes.enum[0],bufferMinutes:props.bufferMinutes.enum[0],maxNetPlayingMinutes:props.netPlayingMinutes.maximum,pause:previous?.blocks?.[index]?.phase==='Pause'};
  });
- const totalCap=rows.reduce((sum,row)=>sum+row.capacity,0);
- const bounds=netPlayBounds(criteria);
- const budget=bounds?Math.min(totalCap,bounds.max):totalCap;
- const nets=rows.map(row=>row.capacity?Math.floor(budget*row.capacity/Math.max(1,totalCap)):0);
- let remaining=budget-nets.reduce((a,b)=>a+b,0);
- const order=rows.map((row,index)=>({index,frac:row.capacity?budget*row.capacity/Math.max(1,totalCap)-nets[index]:-1})).sort((a,b)=>b.frac-a.frac||a.index-b.index);
- for(const item of order){if(remaining<=0)break;if(rows[item.index].capacity&&nets[item.index]<rows[item.index].capacity){nets[item.index]++;remaining--}}
- for(let index=0;remaining>0&&index<rows.length;index++){const cap=rows[index].capacity-nets[index];if(cap>0){const add=Math.min(cap,remaining);nets[index]+=add;remaining-=add}}
- return rows.map((row,index)=>({block:row.block,minutes:row.minutes,bufferMinutes:row.bufferMinutes,maxNetPlayingMinutes:nets[index],pause:row.pause}));
 }
 export function planIssues(plan,c,candidates,mode){
  if(!matches(plan,strictSchema))return ['schema'];
@@ -154,7 +159,7 @@ export function planPrompt(c){
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
 export async function api(request,env){const url=new URL(request.url);if(url.pathname.startsWith('/api/auth/'))return authApi(request,env);if(url.pathname.startsWith('/api/account/'))return accountApi(request,env);if(url.pathname==='/api/images')return imagesApi(request);if(url.pathname==='/api/exercise')return exerciseApi(request,env);if(url.pathname==='/api/exercise-report')return exerciseReportsApi(request,env);if(url.pathname==='/api/invitation')return invitationPreviewApi(request);if(!await verifiedUser(request))return json({error:'Bitte anmelden.'},401);if(url.pathname==='/api/teams'||url.pathname.startsWith('/api/teams/'))return teamsApi(request);if(url.pathname==='/api/events'||url.pathname.startsWith('/api/events/'))return eventsApi(request);if(url.pathname==='/api/scouting'||url.pathname.startsWith('/api/scouting/'))return scoutingApi(request);if(['/api/plan','/api/storage','/api/exercises','/api/status'].includes(url.pathname)){try{const ctx=await cloudContext(request);if(ctx.role==='player')return json({error:'Dieser Bereich ist Trainern vorbehalten.'},403)}catch(e){return json({error:e.message},403)}}if(url.pathname==='/api/club'||url.pathname.startsWith('/api/club/'))return clubApi(request);if(url.pathname==='/api/workspaces')return workspaceApi(request);if(url.pathname==='/api/storage')return storageApi(request);if(url.pathname==='/api/exercises'){try{const cloud=await cloudCatalog(request);return json({exercises:cloud,storage:'supabase'})}catch(e){return json({error:e.message},403)}}if(url.pathname==='/api/status')return json(await aiStatus(request,env));if(url.pathname!=='/api/plan')return json({error:'Nicht gefunden.'},404);if(request.method!=='POST')return json({error:'POST erforderlich.'},405);if(request.headers.get('origin')!==url.origin)return json({error:'Anfrage nicht erlaubt.'},403);let body;try{const text=await request.text();if(text.length>70000)return json({error:'Anfrage zu groß.'},413);body=JSON.parse(text)}catch{return json({error:'Ungültige Anfrage.'},400)}if(!body||typeof body!=='object'||Array.isArray(body))return json({error:'Ungültige Anfrage.'},400);const c=body.criteria;const mode=body.mode||'hybrid';if(!['hybrid','library','new'].includes(mode))return json({error:'Ungültiger Planungsmodus.'},400);if(Array.isArray(body.previous?.blocks))body.previous={...body.previous,blocks:body.previous.blocks.map(b=>({...b,sourceExerciseId:b.sourceExerciseId||''}))};if(!validCriteria(c)||typeof body.change!=='string'||body.change.length>1000||(body.previous&&!matches(body.previous,schema)))return json({error:'Bitte gültige Trainingsvorgaben eingeben.'},400);if(!env.OPENAI_API_KEY||!env.AI_MODEL)return json({error:'Der Modellzugang ist noch nicht eingerichtet. Es wurde keine KI-Anfrage ausgeführt.'},503);
 if(env.AI_MODEL!=='gpt-4.1-mini')return json({error:'Für dieses Modell ist keine Kostenregel freigegeben.'},503);if(!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(body.requestId||''))return json({error:'Gültige Anfragekennung erforderlich.'},400);
-let available;try{available=await cloudCatalog(request)}catch(e){return json({error:e.message},403)}const candidates=mode==='new'?[]:selectExercises(c,available);if(mode==='library'&&!candidates.length)return json({error:'Keine passenden Übungen für diese Alters- und Gruppengröße. Bitte den Modus Grundstock + neue Ideen wählen.'},422);const allocations=planAllocations(c.players,candidates,mode);const timedSchema=timedPlanSchema(c.minutes,body.previous,allocations);const rule=ageRule(c.age);const slots=planSlots(timedSchema,c,body.previous);const slotText=' Die Slotliste slots im Input nennt für jeden Block minutes, bufferMinutes und maxNetPlayingMinutes. netPlayingMinutes darf maxNetPlayingMinutes nie überschreiten; die Summe der maxNetPlayingMinutes ist zugleich die Obergrenze der Nettospielzeit. Pausenblöcke haben 0.';const payload={model:env.AI_MODEL,service_tier:'default',store:false,max_output_tokens:11000,instructions:planPrompt(c)+slotText,input:JSON.stringify({criteria:c,ageRules:rule,mode,catalog:candidates,allocations,slots,change:body.change,previous:body.previous||null}),text:{format:{type:'json_schema',name:'training_plan',strict:true,schema:timedSchema}}};
+let available;try{available=await cloudCatalog(request)}catch(e){return json({error:e.message},403)}const candidates=mode==='new'?[]:selectExercises(c,available);if(mode==='library'&&!candidates.length)return json({error:'Keine passenden Übungen für diese Alters- und Gruppengröße. Bitte den Modus Grundstock + neue Ideen wählen.'},422);const allocations=planAllocations(c.players,candidates,mode);const timedSchema=timedPlanSchema(c.minutes,body.previous,allocations,c);const rule=ageRule(c.age);const slots=planSlots(timedSchema,body.previous);const slotText=' Die Slotliste slots im Input nennt für jeden Block minutes, bufferMinutes und maxNetPlayingMinutes. netPlayingMinutes darf maxNetPlayingMinutes nie überschreiten; die Summe der maxNetPlayingMinutes ist zugleich die Obergrenze der Nettospielzeit. Pausenblöcke haben 0.';const payload={model:env.AI_MODEL,service_tier:'default',store:false,max_output_tokens:11000,instructions:planPrompt(c)+slotText,input:JSON.stringify({criteria:c,ageRules:rule,mode,catalog:candidates,allocations,slots,change:body.change,previous:body.previous||null}),text:{format:{type:'json_schema',name:'training_plan',strict:true,schema:timedSchema}}};
 if(new TextEncoder().encode(JSON.stringify(payload)).length>100000)return json({error:'Trainingsvorgaben zu umfangreich. Bitte kürzen.'},413);
 let reservation;try{reservation=await limitGate(request,env,'reserve',body.requestId,await requestFingerprint({criteria:c,mode,change:body.change,previous:body.previous||null}));}catch{return json({error:LIMIT_MESSAGES.unavailable},503)}
 if(reservation.code==='replay')return json(reservation.result);

@@ -20,15 +20,18 @@ export default function SavedPlans({workspaceId,onOpen}){
  const [rows,setRows]=useState([]),[next,setNext]=useState(null),[total,setTotal]=useState(null),[local,setLocal]=useState(loadLocalDrafts),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
  const [query,setQuery]=useState(''),[reload,setReload]=useState(0);
  const term=query.trim();
+ // 250 ms warten, bevor die Suche abgeschickt wird; sonst feuert jeder Tastendruck eine Anfrage.
+ const [debounced,setDebounced]=useState(term);
+ useEffect(()=>{const id=setTimeout(()=>setDebounced(term),250);return()=>clearTimeout(id)},[term]);
  // Suche und Liste laufen über denselben Endpunkt; eine leere Eingabe zeigt alle Einheiten.
- useEffect(()=>{const controller=new AbortController();setBusy(true);apiFetch('/api/storage'+(term?'?q='+encodeURIComponent(term):''),{workspaceId,signal:controller.signal}).then(d=>{setRows(d.records);setNext(d.nextOffset);setTotal(typeof d.total==='number'?d.total:null);setMessage('')}).catch(e=>{if(e.name!=='AbortError')setMessage(e.message)}).finally(()=>{if(!controller.signal.aborted)setBusy(false)});return()=>controller.abort()},[workspaceId,term,reload]);
- async function more(){setBusy(true);try{const d=await apiFetch('/api/storage?offset='+next+(term?'&q='+encodeURIComponent(term):''),{workspaceId});setRows(old=>[...old,...d.records]);setNext(d.nextOffset);if(typeof d.total==='number')setTotal(d.total)}catch(e){setMessage(e.message)}finally{setBusy(false)}}
+ useEffect(()=>{const controller=new AbortController();setBusy(true);apiFetch('/api/storage'+(debounced?'?q='+encodeURIComponent(debounced):''),{workspaceId,signal:controller.signal}).then(d=>{setRows(d.records);setNext(d.nextOffset);setTotal(typeof d.total==='number'?d.total:null);setMessage('')}).catch(e=>{if(e.name!=='AbortError')setMessage(e.message)}).finally(()=>{if(!controller.signal.aborted)setBusy(false)});return()=>controller.abort()},[workspaceId,debounced,reload]);
+ async function more(){setBusy(true);try{const d=await apiFetch('/api/storage?offset='+next+(debounced?'&q='+encodeURIComponent(debounced):''),{workspaceId});setRows(old=>[...old,...d.records]);setNext(d.nextOffset);if(typeof d.total==='number')setTotal(d.total)}catch(e){setMessage(e.message)}finally{setBusy(false)}}
  async function copy(row){setBusy(true);try{await apiFetch('/api/storage',{workspaceId,body:{action:'duplicate',id:row.id}});notify.success('Einheit kopiert.');setReload(value=>value+1)}catch(e){notify.error(e.message);setBusy(false)}}
  async function remove(id){if(!confirm('Diese Einheit löschen?'))return;setBusy(true);try{await apiFetch('/api/storage',{workspaceId,body:{action:'delete',id}});setRows(old=>old.filter(r=>r.id!==id));setTotal(old=>typeof old==='number'?Math.max(0,old-1):old);setNext(old=>old===null?null:Math.max(0,old-1));notify.success('Einheit gelöscht.')}catch(e){setMessage(e.message)}finally{setBusy(false)}}
  function removeLocal(index){if(!confirm('Gespeicherten lokalen Entwurf löschen?'))return;try{const updated=local.filter((_,i)=>i!==index);localStorage.setItem(LOCAL_DRAFTS_KEY,JSON.stringify(updated));setLocal(updated)}catch{setMessage('Lokaler Speicher nicht verfügbar. Der Entwurf bleibt erhalten.')}}
 
  return <section>
-  <SectionHeader title="Einheiten" description="Deine Einheiten und die deiner Mannschaft." actions={<Badge variant="secondary" className="w-fit">{term?`${total??rows.length} Treffer`:`${total??rows.length} gespeichert`}</Badge>}/>
+  <SectionHeader title="Einheiten" description="Deine Einheiten und die deiner Mannschaft." actions={<Badge variant="secondary" className="w-fit">{debounced?`${total??rows.length} Treffer`:`${total??rows.length} gespeichert`}</Badge>}/>
 
   <div className="mb-4">
    <Label htmlFor="saved-search" className="mb-1.5">Einheiten durchsuchen</Label>
@@ -48,7 +51,7 @@ export default function SavedPlans({workspaceId,onOpen}){
     </div>
     <div className="flex flex-wrap gap-2 sm:shrink-0">
      <Button variant="outline" size="sm" className="min-h-11" disabled={busy} onClick={()=>copy(r)}><Copy/>Kopieren</Button>
-     <Button variant="outline" size="sm" className="min-h-11" onClick={()=>open(r)}><FolderOpen/>Öffnen</Button>
+     <Button variant="outline" size="sm" className="min-h-11" disabled={busy} onClick={()=>open(r)}><FolderOpen/>Öffnen</Button>
      {r.mine!==false&&<Button variant="ghost" size="sm" className="min-h-11 text-destructive hover:text-destructive" disabled={busy} onClick={()=>remove(r.id)}><Trash2/>Löschen</Button>}
     </div>
    </div>)}
@@ -70,15 +73,17 @@ export default function SavedPlans({workspaceId,onOpen}){
     Frühere lokale Entwürfe auf diesem Gerät
    </summary>
    <p className="mt-3 text-xs leading-relaxed text-muted-foreground">Zum Übernehmen öffnen und anschließend im Verein speichern. Lokale Entwürfe sind nur auf dieser Domain verfügbar.</p>
-   <div className="mt-3 space-y-2">
-    {local.map((r,i)=><div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-background/40 px-3 py-2" key={i}>
-     <span className="text-sm">{typeof r?.plan?.title==='string'?r.plan.title:'Unvollständiger Entwurf'}</span>
-     <div className="flex gap-2">
-      <Button variant="outline" size="xs" className="min-h-11" disabled={!normalizeRecord(r)} onClick={()=>open(r)}>Öffnen</Button>
-      <Button variant="ghost" size="xs" className="min-h-11" onClick={()=>removeLocal(i)}>Löschen</Button>
-     </div>
-    </div>)}
-   </div>
+   {local.length
+   ? <div className="mt-3 space-y-2">
+     {local.map((r,i)=><div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-background/40 px-3 py-2" key={i}>
+      <span className="text-sm">{typeof r?.plan?.title==='string'?r.plan.title:'Unvollständiger Entwurf'}</span>
+      <div className="flex gap-2">
+       <Button variant="outline" size="xs" className="min-h-11" disabled={!normalizeRecord(r)} onClick={()=>open(r)}>Öffnen</Button>
+       <Button variant="ghost" size="xs" className="min-h-11" onClick={()=>removeLocal(i)}>Löschen</Button>
+      </div>
+     </div>)}
+    </div>
+   : <p className="mt-3 text-xs text-muted-foreground">Keine lokalen Entwürfe auf diesem Gerät.</p>}
   </details>
  </section>;
 }

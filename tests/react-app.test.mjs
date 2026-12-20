@@ -947,3 +947,28 @@ test('a legacy saved plan shows one bundled notice instead of dozens of individu
   assert.equal(screen.queryByText(/weitere Hinweise/),null);
  }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
 });
+
+test('the unit search waits for a typing pause and the local drafts section has an empty sentence',async()=>{
+ const {default:SavedPlans}=await import('../src/components/SavedPlans.jsx');
+ const calls=[];
+ globalThis.fetch=async(path,options={})=>{
+  calls.push({path,method:options.method||'GET'});
+  if(path.startsWith('/api/storage'))return Response.json({records:[],nextOffset:null,total:0});
+  throw Error('Unexpected request: '+path);
+ };
+ try{
+  localStorage.clear();
+  render(React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(SavedPlans,{workspaceId:clubA.id,onOpen:()=>{}})));
+  await screen.findByText('Noch keine Einheit gespeichert.');
+  // Drei Tastendruecke in schneller Folge ergeben nur eine Anfrage mit dem letzten Begriff.
+  const input=screen.getByLabelText('Einheiten durchsuchen');
+  fireEvent.change(input,{target:{value:'d'}});
+  fireEvent.change(input,{target:{value:'dr'}});
+  fireEvent.change(input,{target:{value:'drib'}});
+  await waitFor(()=>assert.ok(calls.some(call=>call.path==='/api/storage?q=drib')));
+  assert.equal(calls.filter(call=>call.path.includes('?q=')).length,1);
+  await screen.findByText('Keine passende Einheit gefunden.');
+  fireEvent.click(screen.getByText('Frühere lokale Entwürfe auf diesem Gerät'));
+  await screen.findByText('Keine lokalen Entwürfe auf diesem Gerät.');
+ }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
+});

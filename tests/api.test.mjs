@@ -26,7 +26,7 @@ test('repairs invalid duration once and settles both provider costs in one reser
    if(url.includes('/exercises'))return Response.json(catalog.map(e=>({id:e.id,payload:e,workspace_id:null})));
    if(url.includes('/rpc/ai_gate')){const b=JSON.parse(init.body);if(b.action==='reserve')reserves++;else details=b.details;return Response.json({code:b.action==='reserve'?'reserved':'settled'})}
    calls++;const payload=JSON.parse(init.body);
-   if(calls===2)assert.deepEqual(JSON.parse(payload.input).validationErrors,['duration']);
+   if(calls===2){assert.deepEqual(JSON.parse(payload.input).validationErrors,['duration']);assert.match(payload.instructions,/net_play: netPlayingMinutes \+ bufferMinutes darf minutes nicht überschreiten/)}
    return Response.json({status:'completed',usage:{input_tokens:1000,output_tokens:1000},output:[{content:[{type:'output_text',text:JSON.stringify(calls===1?{...plan,blocks:[{...block,minutes:20},game]}:plan)}]}]});
   };
   const response=await api(req({criteria:c,change:''}),{OPENAI_API_KEY:'mock',AI_MODEL:'gpt-4.1-mini',AI_LIMIT_SECRET:'mock'});

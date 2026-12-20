@@ -182,3 +182,21 @@ test('the input names the maximum net playing time for every slot',async()=>{
  assert.equal(paused[1].pause,false);
  assert.ok(paused[1].maxNetPlayingMinutes>0);
 });
+
+test('the schema windows for progressionType make a falling rank and a single type impossible',async()=>{
+ const {timedPlanSchema,planSlots}=await import('../worker/api.mjs');
+ const {progressionTypes}=await import('../shared/training-plan.mjs');
+ const c={age:'U11',players:12,minutes:60,goal:'Passen',material:'Bälle',space:'Platz',notes:''};
+ const combos=arrays=>arrays.reduce((acc,values)=>acc.flatMap(prefix=>values.map(value=>[...prefix,value])),[[]]);
+ for(const minutes of [30,60,90]){
+  const slots=planSlots(timedPlanSchema(minutes,null,null,{...c,minutes}));
+  assert.equal(slots.length,minutes===30?3:minutes===60?4:5);
+  assert.ok(slots.every(slot=>Array.isArray(slot.progressionTypes)&&slot.progressionTypes.length>0));
+  for(const combo of combos(slots.map(slot=>slot.progressionTypes))){
+   const ranks=combo.map(type=>progressionTypes.indexOf(type));
+   assert.ok(ranks.every((rank,index)=>index===0||rank>=ranks[index-1]),`${minutes}: ${combo.join(' → ')} fällt zurück`);
+   assert.ok(new Set(combo).size>=2,`${minutes}: ${combo.join(' → ')} hat nur einen Typ`);
+  }
+ }
+ assert.deepEqual(planSlots(timedPlanSchema(30,null,null,{...c,minutes:30})).map(slot=>slot.progressionTypes),[['einstieg','isoliert'],['isoliert','spielform'],['spielform','spiel','abschluss']]);
+});

@@ -11,7 +11,7 @@ import {exerciseReportsApi} from './exercise-reports.mjs';
 import {selectExercises,groupSizes,catalogVersion} from './catalog.mjs';
 import {schema,strictSchema,string,object,matches,validCriteria} from '../shared/training-plan.mjs';
 import {ageRule,blockRuleIssues,ruleSummary,netPlayTarget} from '../shared/age-rules.mjs';
-import {planQualityIssues,planQualityMessages,bufferForBlock,bufferSessionBounds,netPlayBounds,BUFFER_BLOCK_RATIO,BUFFER_MIN_BLOCK_MINUTES} from '../shared/plan-quality.mjs';
+import {planQualityIssues,planQualityMessages,bufferForBlock,bufferSessionBounds,netPlayBounds,netPlayTotal,BUFFER_BLOCK_RATIO,BUFFER_MIN_BLOCK_MINUTES} from '../shared/plan-quality.mjs';
 export {schema,matches,validatePlan} from '../shared/training-plan.mjs';
 export function planAllocations(players,candidates,mode){
  const allocations=[];
@@ -138,7 +138,7 @@ const validationMessage=(issues,plan,c)=>{
  if(issues.some(x=>x.endsWith(':game_format')))return 'Die Spielform im Entwurf ist für diese Altersgruppe zu groß.';
  if(issues.includes('net_play_time'))return 'Der Entwurf enthält zu wenig Nettospielzeit für diese Altersgruppe.';
  if(issues.includes('game_block'))return 'Der Entwurf enthielt keinen Spielform-Block mit echter Spielzeit.';
- if(issues.includes('net_play_max'))return 'Der Entwurf enthält zu viel Nettospielzeit für die Gesamtdauer.';
+ if(issues.includes('net_play_max')){const bounds=netPlayBounds(c);return `Der Entwurf enthält zu viel Nettospielzeit (${netPlayTotal(plan)} statt höchstens ${bounds?.max??'?'} Minuten).`;}
  if(issues.some(x=>x.endsWith(':net_play')))return 'Die angegebene Spielzeit passt nicht zur Dauer der Blöcke.';
  if(issues.some(x=>x.endsWith(':recovery')))return 'Der Entwurf enthielt keine geplante Erholung für die Belastungsblöcke.';
  if(issues.some(x=>x.endsWith(':intensity')))return 'Der Entwurf enthielt keine Angabe zur Intensität.';

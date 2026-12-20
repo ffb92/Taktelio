@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {apiFetch} from '../src/lib/api.js';
+import {apiFetch,REQUEST_TIMEOUT_MS,AI_REQUEST_TIMEOUT_MS} from '../src/lib/api.js';
 
 const originalFetch=globalThis.fetch;
 
@@ -45,4 +45,19 @@ test('a normal server error keeps its message and status',async()=>{
    return true;
   });
  }finally{globalThis.fetch=originalFetch}
+});
+
+test('the plan request waits for the server deadline instead of the short database limit',async()=>{
+ assert.equal(REQUEST_TIMEOUT_MS,25000);
+ assert.ok(AI_REQUEST_TIMEOUT_MS>=110000,'KI-Zeitlimit muss ueber dem Serverlimit von 105 Sekunden liegen');
+ let seenMs=null;const original=AbortSignal.timeout;
+ try{
+  AbortSignal.timeout=ms=>{seenMs=ms;return original.call(AbortSignal,ms)};
+  globalThis.fetch=async()=>Response.json({ok:true});
+  assert.deepEqual(await apiFetch('/api/plan',{workspaceId:'w',body:{},timeoutMs:AI_REQUEST_TIMEOUT_MS}),{ok:true});
+  assert.equal(seenMs,AI_REQUEST_TIMEOUT_MS);
+  seenMs=null;
+  await apiFetch('/api/teams',{workspaceId:'w'});
+  assert.equal(seenMs,REQUEST_TIMEOUT_MS);
+ }finally{AbortSignal.timeout=original;globalThis.fetch=originalFetch}
 });

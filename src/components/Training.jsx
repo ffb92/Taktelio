@@ -5,7 +5,7 @@ import {useSlidingPill} from '../lib/sliding-pill.js';
 import {BLOCK_QUALITY_LABELS,PLAN_QUALITY_LABELS,PROGRESSION_LABELS,GOALKEEPER_LABELS,blockQualityMessages,planQualityMessages} from '../../shared/plan-quality.mjs';
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {Sparkles,LibraryBig,ClipboardList,LoaderCircle,Save,Printer,Undo2,WandSparkles,CircleAlert,CheckCircle2,Info,Pencil,ArrowLeft,Plus,ArrowRight,ShieldCheck} from 'lucide-react';
-import {apiFetch} from '../lib/api.js';
+import {apiFetch,AI_REQUEST_TIMEOUT_MS} from '../lib/api.js';
 import {notify} from '../lib/toast.js';
 import {loadTrainingCriteria,saveTrainingCriteria,loadTrainingSession,saveTrainingSession} from '../lib/training-session.js';
 import Plan from './Plan.jsx';
@@ -149,7 +149,7 @@ export default function Training({workspaceId,userId,openPlanId,onPlanOpened,onB
   if(!pending.current||pending.current.fingerprint!==fingerprint)pending.current={fingerprint,id:crypto.randomUUID()};
   saveTrainingSession(userId,workspaceId,{draft:record,pending:pending.current});
   try{
-   const d=await apiFetch('/api/plan',{workspaceId,body:{...payload,requestId:pending.current.id}});
+   const d=await apiFetch('/api/plan',{workspaceId,body:{...payload,requestId:pending.current.id},timeoutMs:AI_REQUEST_TIMEOUT_MS});
    pending.current=null;if(!alive.current)return;
    // Eine überarbeitete, bereits gespeicherte Einheit behält ihre Zeile; sonst
    // entstünde beim Speichern eine zweite Kopie derselben Einheit.

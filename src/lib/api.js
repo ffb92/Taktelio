@@ -4,9 +4,14 @@ let refreshFlight;
 // Ladezustand. 25 Sekunden liegen über dem Serverlimit von 15 Sekunden für
 // Datenbankaufrufe, sodass echte Antworten nicht abgeschnitten werden.
 export const REQUEST_TIMEOUT_MS=25000;
+// Die KI-Planung darf auf dem Server bis zu 105 Sekunden dauern (Vercel-Grenze
+// 120 s). Mit dem kurzen Limit für Datenbankaufrufe wäre jede langsame
+// Generierung clientseitig abgebrochen. Einzelne Aufrufe können das per
+// timeoutMs überschreiben.
+export const AI_REQUEST_TIMEOUT_MS=120000;
 
-function requestSignal(callerSignal){
- const timeout=AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+function requestSignal(callerSignal,timeoutMs=REQUEST_TIMEOUT_MS){
+ const timeout=AbortSignal.timeout(timeoutMs);
  if(!callerSignal)return timeout;
  if(AbortSignal.any)return AbortSignal.any([callerSignal,timeout]);
  // Ältere Browser ohne AbortSignal.any: Das Zeitlimit greift dann nur, wenn
@@ -20,9 +25,9 @@ function timeoutError(){
  return error;
 }
 
-async function request(url,options,callerSignal){
+async function request(url,options,callerSignal,timeoutMs){
  try{
-  return await fetch(url,{...options,signal:requestSignal(callerSignal)});
+  return await fetch(url,{...options,signal:requestSignal(callerSignal,timeoutMs)});
  }catch(error){
   // Ein Abbruch durch die aufrufende Stelle (etwa beim Verlassen der Seite)
   // ist kein Fehler und wird unverändert weitergereicht.
@@ -32,8 +37,8 @@ async function request(url,options,callerSignal){
  }
 }
 
-export async function apiFetch(path,{workspaceId,body,method,signal}={}){
-  const send=()=>request(path,{method:method||(body===undefined?'GET':'POST'),credentials:'same-origin',headers:{'Content-Type':'application/json',...(workspaceId?{'x-workspace-id':workspaceId}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})},signal);
+export async function apiFetch(path,{workspaceId,body,method,signal,timeoutMs}={}){
+  const send=()=>request(path,{method:method||(body===undefined?'GET':'POST'),credentials:'same-origin',headers:{'Content-Type':'application/json',...(workspaceId?{'x-workspace-id':workspaceId}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})},signal,timeoutMs);
   let response=await send();
   if(response.status===401&&!path.startsWith('/api/auth/')){
     // Die Erneuerung gehört keiner einzelnen Ansicht; sie bekommt ein eigenes

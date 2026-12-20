@@ -858,3 +858,92 @@ test('the unit list searches by term and duplicates a unit',async()=>{
   assert.ok(screen.getByText('2 gespeichert'));
  }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
 });
+
+test('the unit list shows the server total, reports a deletion and keeps later pages aligned',async()=>{
+ const {default:SavedPlans}=await import('../src/components/SavedPlans.jsx');
+ const calls=[];const realConfirm=globalThis.confirm;globalThis.confirm=()=>true;
+ const make=(id,title)=>({id,payload:{plan:{title},criteria:{minutes:60,age:'U13',goal:'Passspiel'}},mine:true});
+ const rowA=make('11111111-1111-4111-8111-111111111111','Passspiel A'),rowB=make('22222222-2222-4222-8222-222222222222','Passspiel B'),rowC=make('33333333-3333-4333-8333-333333333333','Passspiel C');
+ globalThis.fetch=async(path,options={})=>{
+  calls.push({path,method:options.method||'GET',body:options.body?JSON.parse(options.body):null});
+  if(path==='/api/storage'&&(options.method||'GET')==='GET')return Response.json({records:[rowA,rowB],nextOffset:2,total:120});
+  if(path==='/api/storage?offset=1')return Response.json({records:[rowC],nextOffset:null,total:null});
+  if(path==='/api/storage'&&options.method==='POST')return Response.json({ok:true});
+  throw Error('Unexpected request: '+path);
+ };
+ try{
+  render(React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(SavedPlans,{workspaceId:clubA.id,onOpen:()=>{}})));
+  await screen.findByText('Passspiel A');
+  assert.ok(screen.getByText('120 gespeichert'));
+  fireEvent.click(screen.getAllByRole('button',{name:'Löschen'})[0]);
+  await screen.findByText('Einheit gelöscht.');
+  assert.deepEqual(calls.at(-1).body,{action:'delete',id:rowA.id});
+  await waitFor(()=>assert.equal(screen.queryByText('Passspiel A'),null));
+  assert.ok(screen.getByText('119 gespeichert'));
+  // Nach dem Löschen rückt der nächste Versatz um eins nach vorn, sonst würde ein Eintrag übersprungen.
+  fireEvent.click(screen.getByRole('button',{name:'Weitere laden'}));
+  await screen.findByText('Passspiel C');
+  assert.ok(calls.some(call=>call.path==='/api/storage?offset=1'&&call.method==='GET'));
+ }finally{cleanup();globalThis.fetch=realFetch;globalThis.confirm=realConfirm;localStorage.clear()}
+});
+
+test('opening another unit asks before an unsaved draft is discarded',async()=>{
+ const {default:Training}=await import('../src/components/Training.jsx');
+ const {trainingRecord}=await import('./fixtures/training-plan.mjs');
+ const record=trainingRecord();record.plan.title='Gespeicherte Einheit';
+ const second=trainingRecord();second.plan.title='Zweite Einheit';
+ const realConfirm=globalThis.confirm;let answer=false,asks=0;globalThis.confirm=()=>{asks++;return answer};
+ try{
+  globalThis.fetch=async path=>{
+   if(path==='/api/status')return Response.json({ready:false,message:'KI deaktiviert'});
+   if(path==='/api/exercises')return Response.json({exercises:[]});
+   if(path==='/api/teams')return Response.json({role:'trainer',canManage:true,teams:[]});
+   if(path==='/api/storage')return Response.json({records:[{id:'plan-a',payload:record,mine:true},{id:'plan-b',payload:second,mine:true}],nextOffset:null,total:2});
+   throw Error(path);
+  };
+  render(React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(Training,{workspaceId:clubA.id,onBusy:()=>{}})));
+  fireEvent.click(screen.getByRole('button',{name:'Einheiten',exact:true}));
+  await screen.findByRole('heading',{name:'Gespeicherte Einheit'});
+  fireEvent.click(screen.getAllByRole('button',{name:'Öffnen',exact:true})[0]);
+  await screen.findByRole('button',{name:'Einheit speichern'});
+  assert.equal(asks,0);
+  // Block bearbeiten, damit der Entwurf ungespeicherte Änderungen hat.
+  fireEvent.click(screen.getAllByRole('button',{name:'Bearbeiten'})[0]);
+  fireEvent.change(screen.getByLabelText('Übung'),{target:{value:'Geänderte Übung'}});
+  fireEvent.click(screen.getByRole('button',{name:'Fertig'}));
+  fireEvent.click(screen.getByRole('button',{name:'Einheiten',exact:true}));
+  await screen.findByRole('heading',{name:'Zweite Einheit'});
+  // Abgelehnt: nichts wird geöffnet, Rückfrage kam genau einmal.
+  fireEvent.click(screen.getAllByRole('button',{name:'Öffnen',exact:true})[1]);
+  await waitFor(()=>assert.equal(asks,1));
+  assert.ok(screen.getByRole('heading',{name:'Zweite Einheit'}));
+  // Zustimmen: die zweite Einheit wird geladen.
+  answer=true;
+  fireEvent.click(screen.getAllByRole('button',{name:'Öffnen',exact:true})[1]);
+  await screen.findByText('Zweite Einheit');
+ }finally{cleanup();globalThis.fetch=realFetch;globalThis.confirm=realConfirm;localStorage.clear()}
+});
+
+test('a legacy saved plan shows one bundled notice instead of dozens of individual hints',async()=>{
+ const {default:Training}=await import('../src/components/Training.jsx');
+ const {trainingRecord}=await import('./fixtures/training-plan.mjs');
+ const legacy=trainingRecord();legacy.plan.title='Alter Plan';
+ for(const block of legacy.plan.blocks){for(const key of ['learningGoal','successCriteria','progressionType','progressionNote','goalkeeperRole','goalkeeperNote','bufferMinutes'])delete block[key]}
+ try{
+  globalThis.fetch=async path=>{
+   if(path==='/api/status')return Response.json({ready:false,message:'KI deaktiviert'});
+   if(path==='/api/exercises')return Response.json({exercises:[]});
+   if(path==='/api/teams')return Response.json({role:'trainer',canManage:true,teams:[]});
+   if(path==='/api/storage')return Response.json({records:[{id:'legacy-plan',payload:legacy,mine:true}],nextOffset:null,total:1});
+   throw Error(path);
+  };
+  render(React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(Training,{workspaceId:clubA.id,onBusy:()=>{}})));
+  fireEvent.click(screen.getByRole('button',{name:'Einheiten',exact:true}));
+  await screen.findByRole('heading',{name:'Alter Plan'});
+  fireEvent.click(screen.getByRole('button',{name:'Öffnen',exact:true}));
+  await screen.findByRole('button',{name:'Einheit speichern'});
+  await screen.findByText(/Dieser Plan stammt aus einer früheren Version/);
+  assert.ok(screen.getByText(/Alle \d+ Hinweise anzeigen/));
+  assert.equal(screen.queryByText(/weitere Hinweise/),null);
+ }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
+});

@@ -17,18 +17,18 @@ const edited=r=>{const value=r.updated_at||r.created_at;const date=value?new Dat
 
 export default function SavedPlans({workspaceId,onOpen}){
  function open(row){const source=row&&row.payload&&row.payload.plan?row.payload:row;const valid=normalizeRecord(source);if(valid)onOpen({...valid,id:row.id||valid.id,teamId:row.team_id||valid.teamId||null,mine:row.mine!==false});else setMessage('Diese Einheit ist unvollständig und kann nicht geöffnet werden. Die gespeicherten Daten bleiben erhalten.')}
- const [rows,setRows]=useState([]),[next,setNext]=useState(null),[local,setLocal]=useState(loadLocalDrafts),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
+ const [rows,setRows]=useState([]),[next,setNext]=useState(null),[total,setTotal]=useState(null),[local,setLocal]=useState(loadLocalDrafts),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
  const [query,setQuery]=useState(''),[reload,setReload]=useState(0);
  const term=query.trim();
  // Suche und Liste laufen über denselben Endpunkt; eine leere Eingabe zeigt alle Einheiten.
- useEffect(()=>{const controller=new AbortController();setBusy(true);apiFetch('/api/storage'+(term?'?q='+encodeURIComponent(term):''),{workspaceId,signal:controller.signal}).then(d=>{setRows(d.records);setNext(d.nextOffset);setMessage('')}).catch(e=>{if(e.name!=='AbortError')setMessage(e.message)}).finally(()=>{if(!controller.signal.aborted)setBusy(false)});return()=>controller.abort()},[workspaceId,term,reload]);
- async function more(){setBusy(true);try{const d=await apiFetch('/api/storage?offset='+next+(term?'&q='+encodeURIComponent(term):''),{workspaceId});setRows(old=>[...old,...d.records]);setNext(d.nextOffset)}catch(e){setMessage(e.message)}finally{setBusy(false)}}
+ useEffect(()=>{const controller=new AbortController();setBusy(true);apiFetch('/api/storage'+(term?'?q='+encodeURIComponent(term):''),{workspaceId,signal:controller.signal}).then(d=>{setRows(d.records);setNext(d.nextOffset);setTotal(typeof d.total==='number'?d.total:null);setMessage('')}).catch(e=>{if(e.name!=='AbortError')setMessage(e.message)}).finally(()=>{if(!controller.signal.aborted)setBusy(false)});return()=>controller.abort()},[workspaceId,term,reload]);
+ async function more(){setBusy(true);try{const d=await apiFetch('/api/storage?offset='+next+(term?'&q='+encodeURIComponent(term):''),{workspaceId});setRows(old=>[...old,...d.records]);setNext(d.nextOffset);if(typeof d.total==='number')setTotal(d.total)}catch(e){setMessage(e.message)}finally{setBusy(false)}}
  async function copy(row){setBusy(true);try{await apiFetch('/api/storage',{workspaceId,body:{action:'duplicate',id:row.id}});notify.success('Einheit kopiert.');setReload(value=>value+1)}catch(e){notify.error(e.message);setBusy(false)}}
- async function remove(id){if(!confirm('Diese Einheit löschen?'))return;setBusy(true);try{await apiFetch('/api/storage',{workspaceId,body:{action:'delete',id}});setRows(old=>old.filter(r=>r.id!==id))}catch(e){setMessage(e.message)}finally{setBusy(false)}}
+ async function remove(id){if(!confirm('Diese Einheit löschen?'))return;setBusy(true);try{await apiFetch('/api/storage',{workspaceId,body:{action:'delete',id}});setRows(old=>old.filter(r=>r.id!==id));setTotal(old=>typeof old==='number'?Math.max(0,old-1):old);setNext(old=>old===null?null:Math.max(0,old-1));notify.success('Einheit gelöscht.')}catch(e){setMessage(e.message)}finally{setBusy(false)}}
  function removeLocal(index){if(!confirm('Gespeicherten lokalen Entwurf löschen?'))return;try{const updated=local.filter((_,i)=>i!==index);localStorage.setItem(LOCAL_DRAFTS_KEY,JSON.stringify(updated));setLocal(updated)}catch{setMessage('Lokaler Speicher nicht verfügbar. Der Entwurf bleibt erhalten.')}}
 
  return <section>
-  <SectionHeader title="Einheiten" description="Deine Einheiten und die deiner Mannschaft." actions={<Badge variant="secondary" className="w-fit">{term?`${rows.length} Treffer`:`${rows.length} gespeichert`}</Badge>}/>
+  <SectionHeader title="Einheiten" description="Deine Einheiten und die deiner Mannschaft." actions={<Badge variant="secondary" className="w-fit">{term?`${total??rows.length} Treffer`:`${total??rows.length} gespeichert`}</Badge>}/>
 
   <div className="mb-4">
    <Label htmlFor="saved-search" className="mb-1.5">Einheiten durchsuchen</Label>

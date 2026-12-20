@@ -122,6 +122,14 @@ do $$ declare ids uuid[]; begin
  if ids is not null then raise exception 'TEST: filtered page past end returned rows'; end if;
 end $$;
 
+do $$ declare total bigint; begin
+ -- Gesamtzahl der Treffer fuer das Zaehler-Abzeichen: unabhaengig von der Seitengroesse.
+ select total_count into total from public.search_training_plans(current_setting('test.club')::uuid,'',0,2) limit 1;
+ if total<>5 then raise exception 'TEST: total_count empty search expected 5, got %',total; end if;
+ select total_count into total from public.search_training_plans(current_setting('test.club')::uuid,'spiel',0,1) limit 1;
+ if total<>2 then raise exception 'TEST: total_count filtered expected 2, got %',total; end if;
+end $$;
+
 -- Duplizieren als Trainer: neue ID, neuer Name, Blöcke unverändert, Original unangetastet.
 select set_config('request.jwt.claims','{"sub":"91000000-0000-4000-8000-000000000002","role":"authenticated"}',false);
 do $$ declare orig public.training_plans; dup public.training_plans; kept jsonb; begin

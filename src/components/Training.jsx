@@ -1,6 +1,6 @@
 import {normalizeRecord,validCriteria,progressionTypes,goalkeeperRoles} from '../../shared/training-plan.mjs';
 import {ageRule,blockRuleIssues,netPlayTarget} from '../../shared/age-rules.mjs';
-import {blankPlan,blockHasContent,duplicateBlock,missingBlockFields,planProblems,rebalanceGroups,rebalanceMinutes,removeBlock} from '../../shared/plan-edit.mjs';
+import {blankPlan,blockHasContent,duplicateBlock,legacyQualityPlan,missingBlockFields,planProblems,rebalanceGroups,rebalanceMinutes,removeBlock} from '../../shared/plan-edit.mjs';
 import {useSlidingPill} from '../lib/sliding-pill.js';
 import {BLOCK_QUALITY_LABELS,PLAN_QUALITY_LABELS,PROGRESSION_LABELS,GOALKEEPER_LABELS,blockQualityMessages,planQualityMessages} from '../../shared/plan-quality.mjs';
 import {useCallback,useEffect,useRef,useState} from 'react';
@@ -72,7 +72,7 @@ export default function Training({workspaceId,userId,openPlanId,onPlanOpened,onB
  const [startMode,setStartMode]=useState(()=>(restored?.draft||restored?.pending)?'ai':null);
  const [formOpen,setFormOpen]=useState(true);
  const [online,setOnline]=useState(()=>navigator.onLine!==false);
- const pending=useRef(restored?.pending||null),flight=useRef(false),alive=useRef(true),form=useRef(null);
+ const pending=useRef(restored?.pending||null),flight=useRef(false),alive=useRef(true),form=useRef(null),savedRef=useRef(null);
  const offlineMessage='Keine Verbindung. Dein bisheriger Entwurf und gespeicherte Einheiten bleiben nutzbar. Speichern und neue Generierungen brauchen eine Verbindung.';
  const refreshStatus=useCallback(async()=>{try{const d=await apiFetch('/api/status',{workspaceId});if(alive.current)setStatus(d)}catch(e){if(alive.current)setStatus({ready:false,message:navigator.onLine===false?offlineMessage:e.message})}},[workspaceId]);
  const reloadCatalog=useCallback(async()=>{try{const d=await apiFetch('/api/exercises',{workspaceId});if(alive.current){setCatalog(d.exercises);setCatalogMessage('')}}catch(e){if(alive.current)setCatalogMessage(navigator.onLine===false?offlineMessage:e.message)}},[workspaceId]);
@@ -94,7 +94,9 @@ export default function Training({workspaceId,userId,openPlanId,onPlanOpened,onB
  // Gültige Trainingsvorgaben bleiben je Konto und Verein für die nächste Einheit gemerkt.
  useEffect(()=>{saveTrainingCriteria(userId,workspaceId,criteria)},[userId,workspaceId,criteria]);
  const field=(name,value)=>setCriteria(old=>({...old,[name]:value}));
- const load=input=>{const r=normalizeRecord(input);if(!r){notify.error('Diese Einheit ist unvollständig und kann nicht geöffnet werden.');return}setPrevious(record);setRecord(r);setCriteria(r.criteria);setMode(r.mode||'hybrid');setTeamId(r.teamId||'');setStartMode(current=>current||'ai');setFormOpen(false);setView('ai');setMessage('')};
+ // Ein Entwurf gilt als ungesichert, wenn er vom zuletzt geoeffneten oder gespeicherten Stand abweicht (savedRef).
+ const confirmDiscard=()=>{if(!record)return true;if(savedRef.current===JSON.stringify(record))return true;if(!record.id&&!record.plan.blocks.some(blockHasContent))return true;return confirm('Dein ungespeicherter Entwurf geht verloren. Trotzdem fortfahren?')};
+ const load=input=>{const r=normalizeRecord(input);if(!r){notify.error('Diese Einheit ist unvollständig und kann nicht geöffnet werden.');return}savedRef.current=JSON.stringify(r);setPrevious(record);setRecord(r);setCriteria(r.criteria);setMode(r.mode||'hybrid');setTeamId(r.teamId||'');setStartMode(current=>current||'ai');setFormOpen(false);setView('ai');setMessage('')};
  const snapshot=()=>record?record.plan.blocks.map(block=>structuredClone(block)):null;
  const openEditor=index=>{if(!record)return;setEditing({index,snapshot:snapshot()})};
  const closeEditor=()=>setEditing(null);
@@ -110,9 +112,10 @@ export default function Training({workspaceId,userId,openPlanId,onPlanOpened,onB
  const editList=(index,key,listIndex,value)=>setRecord(old=>{if(!old)return old;const blocks=old.plan.blocks.map((block,i)=>i===index?{...block,[key]:block[key].map((entry,n)=>n===listIndex?value:entry)}:block);return {...old,plan:{...old.plan,blocks}}});
  const addList=(index,key)=>{const max=key==='steps'?8:5;const block=record?.plan.blocks[index];if(!block||block[key].length>=max)return;updateBlock(index,{[key]:[...block[key],'']})};
  const dropList=(index,key,listIndex)=>{const block=record?.plan.blocks[index];if(!block||block[key].length<=1)return;updateBlock(index,{[key]:block[key].filter((_,n)=>n!==listIndex)})};
- function newPlan(){setRecord(null);setPrevious(null);setMessage('');setStartMode(null);setFormOpen(false);setEditing(null);setCriteria(loadTrainingCriteria(userId,workspaceId)||initial)}
+ function newPlan(){if(!confirmDiscard())return;setRecord(null);setPrevious(null);setMessage('');setStartMode(null);setFormOpen(false);setEditing(null);setCriteria(loadTrainingCriteria(userId,workspaceId)||initial)}
  function startBlank(){
   if(!validCriteria(criteria)||!criteria.goal.trim())return notify.error('Bitte zuerst Altersgruppe, Teilnehmende, Dauer und Schwerpunkt angeben.');
+  if(!confirmDiscard())return;
   const next=blankPlan(criteria);
   setPrevious(null);setRecord(next);setMessage('');setView('ai');setStartMode('manual');setFormOpen(false);
   setEditing({index:0,snapshot:next.plan.blocks.map(block=>structuredClone(block))});
@@ -162,7 +165,7 @@ export default function Training({workspaceId,userId,openPlanId,onPlanOpened,onB
   }
   finally{flight.current=false;if(alive.current){setBusy(false);onBusy(false);await refreshStatus()}}
  }
- async function save(){setSaving(true);const updating=!!record.id;try{const d=await apiFetch('/api/storage',{workspaceId,body:{action:'save',id:record.id||null,payload:record,teamId:teamId||null}});if(alive.current){if(d.record?.id)setRecord(old=>old?{...old,id:d.record.id}:old);notify.success(updating?'Einheit aktualisiert.':'Einheit für deinen Verein gespeichert.')}}catch(e){if(alive.current){if(e.status===404&&updating){setRecord(old=>old?{...old,id:null}:old);notify.error('Diese Einheit ist nicht mehr vorhanden. Erneutes Speichern legt eine neue Einheit an.')}else notify.error(e.message)}}finally{if(alive.current)setSaving(false)}}
+ async function save(){setSaving(true);const updating=!!record.id;try{const d=await apiFetch('/api/storage',{workspaceId,body:{action:'save',id:record.id||null,payload:record,teamId:teamId||null}});if(alive.current){savedRef.current=JSON.stringify({...record,...(d.record?.id?{id:d.record.id}:{})});if(d.record?.id)setRecord(old=>old?{...old,id:d.record.id}:old);notify.success(updating?'Einheit aktualisiert.':'Einheit für deinen Verein gespeichert.')}}catch(e){if(alive.current){if(e.status===404&&updating){setRecord(old=>old?{...old,id:null}:old);notify.error('Diese Einheit ist nicht mehr vorhanden. Erneutes Speichern legt eine neue Einheit an.')}else notify.error(e.message)}}finally{if(alive.current)setSaving(false)}}
  async function adopt(block){setSaving(true);try{const age={'U9':9,'U11':11,'U13':13,'U15':15,'U17 / U19':17,'Senioren':18}[record.criteria.age];const payload={title:block.title,topic:record.criteria.goal,phase:block.phase,ageMin:age,ageMax:age,playersMin:Math.min(...block.groups),playersMax:Math.max(...block.groups),duration:block.minutes,fieldSize:block.fieldSize,materials:block.materials,organization:block.organization,steps:block.steps,coaching:block.coaching,easier:block.easier,harder:block.harder,diagram:block.diagram,notes:'Aus einer KI-Einheit übernommen. Fachlich ungeprüft.'};const d=await apiFetch('/api/storage',{workspaceId,body:{action:'adopt',payload}});if(alive.current)notify.success(d.existing?'Dieser Entwurf ist bereits vorhanden.':'Übung im Verein gespeichert.');await reloadCatalog()}catch(e){if(alive.current)notify.error(e.message)}finally{if(alive.current)setSaving(false)}}
 
  const blocks=record&&Array.isArray(record.plan?.blocks)?record.plan.blocks:[];
@@ -179,6 +182,7 @@ export default function Training({workspaceId,userId,openPlanId,onPlanOpened,onB
   ...planQualityMessages(record.plan,record.criteria),
   ...problems.warnings.filter(code=>!QUALITY_CODES.includes(baseCode(code))).map(warningLabel).filter(Boolean),
  ])]:[];
+ const legacyPlan=Boolean(record&&legacyQualityPlan(record.plan));
  const formVisible=startMode!==null&&formOpen;
 
  return <section>
@@ -192,7 +196,7 @@ export default function Training({workspaceId,userId,openPlanId,onPlanOpened,onB
    </>:null}/>}
 
   {view==='library'&&<Library catalog={catalog} message={catalogMessage} workspaceId={workspaceId} onCreated={reloadCatalog} onPlan={e=>{setCriteria(old=>({...old,goal:e.topic,notes:`Bitte die Übung „${e.title}“ (${e.id}) als einen Baustein verwenden, sofern Alter, Gruppengröße und Material passen.`}));setMode('hybrid');setView('ai')}}/>}
-  {view==='saved'&&<SavedPlans workspaceId={workspaceId} onOpen={load}/>}
+  {view==='saved'&&<SavedPlans workspaceId={workspaceId} onOpen={input=>{if(confirmDiscard())load(input)}}/>}
 
   <div hidden={view!=='ai'} id="ai">
    {!record&&startMode===null
@@ -370,10 +374,17 @@ export default function Training({workspaceId,userId,openPlanId,onPlanOpened,onB
        {check.open?<CircleAlert className="size-3.5 shrink-0 text-amber-700"/>:<CheckCircle2 className="size-3.5 shrink-0 text-primary"/>}{check.label}{check.open?': Hinweis':' ok'}
       </li>)}
      </ul>
-     {hintMessages.length>0&&<ul className="mt-2 list-disc space-y-0.5 pl-5 text-xs text-foreground/75">
-      {hintMessages.slice(0,6).map((text,i)=><li key={i}>{text}</li>)}
-      {hintMessages.length>6&&<li>und {hintMessages.length-6} weitere Hinweise</li>}
-     </ul>}
+     {hintMessages.length>0&&(legacyPlan
+      ? <div className="mt-2 text-xs leading-relaxed text-foreground/75">
+        <p>Dieser Plan stammt aus einer früheren Version. Lernziele, Erfolgskriterien, Progression, Torwartrollen und Puffer fehlen noch; ergänze sie beim nächsten Bearbeiten.</p>
+        <details className="mt-1.5"><summary className="cursor-pointer font-medium">Alle {hintMessages.length} Hinweise anzeigen</summary>
+         <ul className="mt-1 list-disc space-y-0.5 pl-5">{hintMessages.map((text,i)=><li key={i}>{text}</li>)}</ul>
+        </details>
+       </div>
+      : <ul className="mt-2 list-disc space-y-0.5 pl-5 text-xs text-foreground/75">
+        {hintMessages.slice(0,6).map((text,i)=><li key={i}>{text}</li>)}
+        {hintMessages.length>6&&<li>und {hintMessages.length-6} weitere Hinweise</li>}
+       </ul>)}
     </div>}
 
     {record&&!checkReady&&<div role="status" className="print-hidden rounded-xl border border-destructive/25 bg-destructive/5 px-4 py-3 text-sm leading-relaxed">

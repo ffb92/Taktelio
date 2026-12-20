@@ -139,6 +139,17 @@ export function blockHasContent(block){
   ||text(block.diagram?.caption);
 }
 
+// Altplan: Kein Arbeitsblock hat eines der später eingeführten Qualitätsfelder
+// (Lernziel, Erfolgskriterium, Progression, Torwartrolle, Puffer). Der Editor
+// zeigt dann einen Sammelhinweis statt jeder Einzelwarnung; die Einzelcodes
+// bleiben in planProblems erhalten, damit der Prüfstatus die Punkte markiert.
+export function legacyQualityPlan(plan){
+ const blocks=(Array.isArray(plan?.blocks)?plan.blocks:[]).filter(block=>block&&block.phase!=='Pause');
+ if(!blocks.length)return false;
+ const hasQuality=block=>['learningGoal','successCriteria','progressionType','goalkeeperRole','bufferMinutes'].some(key=>Object.hasOwn(block,key));
+ return blocks.every(block=>!hasQuality(block));
+}
+
 // Struktur blockiert das Speichern, Altersregeln und Qualität erscheinen nur als
 // Hinweis. Blöcke ohne Inhalt und halb begonnene Einheiten bleiben ohne Warnliste.
 export function planProblems(record){

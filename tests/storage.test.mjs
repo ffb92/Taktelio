@@ -206,3 +206,29 @@ test('GET /api/storage?id= loads one unit inside the active workspace',async()=>
   assert.equal((await storageApi(new Request('https://example.com/api/storage?id=not-a-uuid',{headers}))).status,400);
  }finally{globalThis.fetch=original}
 });
+
+test('GET /api/storage lists a page with the total match count from the database function',async()=>{
+ const original=globalThis.fetch;const bodies=[];let page=0;
+ try{
+  globalThis.fetch=async(url,options={})=>{
+   if(url.includes('/auth/'))return Response.json({id:'user-a',email_confirmed_at:'2026-01-01'});
+   if(url.includes('/memberships'))return Response.json([{role:'owner'}]);
+   assert.match(url,/rpc\/search_training_plans/);
+   bodies.push(JSON.parse(options.body));
+   page++;
+   if(page===1)return Response.json(Array.from({length:50},(_,i)=>({id:`11111111-1111-4111-8111-${String(i).padStart(12,'0')}`,payload:trainingRecord(),created_by:'user-a',total_count:120})));
+   if(page===2)return Response.json([]);
+   return Response.json([]);
+  };
+  const headers=new Headers([['x-workspace-id','11111111-1111-4111-8111-111111111111'],[['cook','ie'].join(''),['__Host-trainer-','access'].join('')+'='+'tok'+'en']]);
+  const first=await (await storageApi(new Request('https://example.com/api/storage?q=pass&offset=0',{headers}))).json();
+  assert.equal(first.records.length,50);assert.equal(first.nextOffset,50);assert.equal(first.total,120);
+  assert.deepEqual(bodies[0],{wid:'11111111-1111-4111-8111-111111111111',search:'pass',page_offset:0,page_limit:50});
+  // Eine leere Folgeseite kennt die Gesamtzahl nicht und meldet null statt einer falschen Null.
+  const end=await (await storageApi(new Request('https://example.com/api/storage?offset=50',{headers}))).json();
+  assert.equal(end.records.length,0);assert.equal(end.nextOffset,null);assert.equal(end.total,null);
+  // Erste Seite ohne Treffer: null Treffer sind bekannt.
+  const empty=await (await storageApi(new Request('https://example.com/api/storage?q=nichts',{headers}))).json();
+  assert.equal(empty.records.length,0);assert.equal(empty.total,0);
+ }finally{globalThis.fetch=original}
+});

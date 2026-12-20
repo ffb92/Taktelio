@@ -57,7 +57,10 @@ async function listTrainingPlans(ctx,url){
  const search=url.searchParams.get('q')||'';
  const rows=await cloudQuery(ctx,'rpc/search_training_plans','POST',{wid:ctx.workspaceId,search,page_offset:offset,page_limit:PLAN_PAGE_SIZE});
  const records=(rows||[]).map(row=>planRecord(ctx,row));
- return dbJson({records,nextOffset:records.length===PLAN_PAGE_SIZE?offset+PLAN_PAGE_SIZE:null});
+ // total_count kommt aus der Fensterfunktion der Datenbankfunktion; nur eine
+ // Seite mit Treffern kennt die Gesamtzahl, die leere Folgeseite nicht.
+ const total=records.length?Number(rows[0].total_count??records.length):offset===0?0:null;
+ return dbJson({records,nextOffset:records.length===PLAN_PAGE_SIZE?offset+PLAN_PAGE_SIZE:null,total});
 }
 // POST /api/storage {action:'duplicate',id} kopiert eine sichtbare Einheit.
 // Die Kopie gehört dem angemeldeten Nutzer, ist privat (keine Mannschafts-

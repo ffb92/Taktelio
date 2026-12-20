@@ -26,7 +26,7 @@ test('repairs invalid duration once and settles both provider costs in one reser
    if(url.includes('/exercises'))return Response.json(catalog.map(e=>({id:e.id,payload:e,workspace_id:null})));
    if(url.includes('/rpc/ai_gate')){const b=JSON.parse(init.body);if(b.action==='reserve')reserves++;else details=b.details;return Response.json({code:b.action==='reserve'?'reserved':'settled'})}
    calls++;const payload=JSON.parse(init.body);
-   if(calls===2){assert.deepEqual(JSON.parse(payload.input).validationErrors,['duration']);assert.match(payload.instructions,/net_play: netPlayingMinutes \+ bufferMinutes darf minutes nicht überschreiten/)}
+   if(calls===2){assert.deepEqual(JSON.parse(payload.input).validationErrors,['duration']);assert.match(payload.instructions,/net_play: netPlayingMinutes \+ bufferMinutes darf minutes nicht überschreiten/);assert.match(payload.instructions,/maxNetPlayingMinutes/);assert.equal(JSON.parse(payload.input).slots.length,4)}
    return Response.json({status:'completed',usage:{input_tokens:1000,output_tokens:1000},output:[{content:[{type:'output_text',text:JSON.stringify(calls===1?{...plan,blocks:[{...block,minutes:20},game]}:plan)}]}]});
   };
   const response=await api(req({criteria:c,change:''}),{OPENAI_API_KEY:'mock',AI_MODEL:'gpt-4.1-mini',AI_LIMIT_SECRET:'mock'});
@@ -145,4 +145,22 @@ test('slot buffers are fixed before generation and stay inside the session bound
  // Eine Pause hat keinen Puffer, auch wenn der Slot einen festen Pufferwert vorsieht.
  const paused=unpackTimedPlan({...wire,blocks:{...wire.blocks,block_1:{...wire.blocks.block_1,phase:'Pause',netPlayingMinutes:0}}},timed);
  assert.equal(paused.blocks[0].bufferMinutes,0);
+});
+
+test('the input names the maximum net playing time for every slot',async()=>{
+ const {timedPlanSchema,planSlots}=await import('../worker/api.mjs');
+ const slots30=planSlots(timedPlanSchema(30));
+ assert.deepEqual(slots30.map(slot=>[slot.minutes,slot.bufferMinutes,slot.maxNetPlayingMinutes]),[[5,1,4],[13,2,11],[12,2,10]]);
+ for(const minutes of [45,60,75,90]){
+  const slots=planSlots(timedPlanSchema(minutes));
+  assert.ok(slots.every(slot=>slot.maxNetPlayingMinutes===slot.minutes-slot.bufferMinutes&&slot.maxNetPlayingMinutes>=0),`${minutes}: maxNet passt nicht`);
+ }
+ assert.equal(planSlots(timedPlanSchema(90)).length,5);
+ // Mit Vorlage: ein Pausenblock dort erlaubt gar keine Nettospielzeit.
+ const timed=timedPlanSchema(60),keys=timed.properties.blocks.required;
+ const paused=planSlots(timed,{blocks:keys.map((_,index)=>({phase:index===0?'Pause':'Hauptteil',minutes:10}))});
+ assert.equal(paused[0].maxNetPlayingMinutes,0);
+ assert.equal(paused[0].pause,true);
+ assert.equal(paused[1].pause,false);
+ assert.ok(paused[1].maxNetPlayingMinutes>0);
 });

@@ -158,16 +158,23 @@ test('slot buffers are fixed before generation and stay inside the session bound
 
 test('the input names the maximum net playing time for every slot',async()=>{
  const {timedPlanSchema,planSlots}=await import('../worker/api.mjs');
- const slots30=planSlots(timedPlanSchema(30));
- assert.deepEqual(slots30.map(slot=>[slot.minutes,slot.bufferMinutes,slot.maxNetPlayingMinutes]),[[5,1,4],[13,2,11],[12,2,10]]);
- for(const minutes of [45,60,75,90]){
-  const slots=planSlots(timedPlanSchema(minutes));
-  assert.ok(slots.every(slot=>slot.maxNetPlayingMinutes===slot.minutes-slot.bufferMinutes&&slot.maxNetPlayingMinutes>=0),`${minutes}: maxNet passt nicht`);
+ const c30={age:'U11',players:12,minutes:30,goal:'Passen',material:'Bälle',space:'Platz',notes:''};
+ const slots30=planSlots(timedPlanSchema(30),c30);
+ // Summe der Slots entspricht der Obergrenze (1,5-faches Ziel von 15 = 22,5, gedeckelt auf 70 % von 30 = 21).
+ assert.deepEqual(slots30.map(slot=>[slot.minutes,slot.bufferMinutes,slot.maxNetPlayingMinutes]),[[5,1,3],[13,2,9],[12,2,9]]);
+ assert.equal(slots30.reduce((sum,slot)=>sum+slot.maxNetPlayingMinutes,0),21);
+ for(const minutes of [45,60,75,90,120]){
+  const criteria={...c30,minutes},bounds=netPlayBounds(criteria);
+  const slots=planSlots(timedPlanSchema(minutes),criteria);
+  const total=slots.reduce((sum,slot)=>sum+slot.maxNetPlayingMinutes,0);
+  assert.ok(total<=bounds.max,`${minutes}: Summe ${total} über Obergrenze ${bounds.max}`);
+  assert.ok(total>=bounds.min,`${minutes}: Summe ${total} unter Mindestziel ${bounds.min}`);
+  assert.ok(slots.every(slot=>slot.maxNetPlayingMinutes<=slot.minutes-slot.bufferMinutes&&slot.maxNetPlayingMinutes>=0),`${minutes}: maxNet über Slotkapazität`);
  }
- assert.equal(planSlots(timedPlanSchema(90)).length,5);
+ assert.equal(planSlots(timedPlanSchema(90),{...c30,minutes:90}).length,5);
  // Mit Vorlage: ein Pausenblock dort erlaubt gar keine Nettospielzeit.
  const timed=timedPlanSchema(60),keys=timed.properties.blocks.required;
- const paused=planSlots(timed,{blocks:keys.map((_,index)=>({phase:index===0?'Pause':'Hauptteil',minutes:10}))});
+ const paused=planSlots(timed,{...c30,minutes:60},{blocks:keys.map((_,index)=>({phase:index===0?'Pause':'Hauptteil',minutes:10}))});
  assert.equal(paused[0].maxNetPlayingMinutes,0);
  assert.equal(paused[0].pause,true);
  assert.equal(paused[1].pause,false);

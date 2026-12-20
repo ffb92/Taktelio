@@ -89,7 +89,7 @@ test('the model receives the age rules and a repeated violation ends without a s
   assert.match(instructions,/Ballgröße 3/);assert.match(instructions,/Kein Kopfballtraining/);
   assert.match(instructions,/Nettospielzeit-Ziel dieser Einheit: mindestens 24 Minuten netto/);
   assert.match(instructions,/Prüfe vor der Ausgabe und korrigiere den Entwurf noch im selben Lauf/);
-  assert.match(instructions,/höchstens das 1,5-Fache des Ziels und nie mehr als 70 Prozent der Gesamtdauer/);
+  assert.match(instructions,/muss das Nettospielzeit-Ziel erreichen \(24 Minuten\), darf aber höchstens 36 Minuten betragen/);
   assert.match(instructions,/Bevorzuge Übungen mit gleichem Feldaufbau/);
   assert.equal(rules.ballSize,3);assert.equal(rules.heading,'');
  }finally{globalThis.fetch=old}

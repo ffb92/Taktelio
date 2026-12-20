@@ -4,6 +4,7 @@
 // frische KI-Ausgaben) und Editor (planProblems, nur Warnungen für gespeicherte
 // Pläne inklusive Altplänen) dieselben Maßstäbe nutzen.
 import {progressionTypes,goalkeeperRoles} from './training-plan.mjs';
+import {netPlayTarget} from './age-rules.mjs';
 
 export const MIN_LEARNING_GOAL=5;
 export const MIN_SUCCESS_CRITERIA=12;
@@ -144,6 +145,25 @@ export function bufferSessionBounds(totalMinutes){
 export function bufferTotal(plan){
  return (Array.isArray(plan?.blocks)?plan.blocks:[]).reduce((sum,block)=>sum+(Number.isInteger(block?.bufferMinutes)?block.bufferMinutes:0),0);
 }
+// Nettospielzeit: mindestens das Altersziel, höchstens das 1,5-Fache des Ziels
+// und nie mehr als 70 % der Gesamtdauer. Die übrige Zeit ist für Ansage,
+// Demonstration und Umbau gedacht, nicht zum Auffüllen mit Spielzeit.
+export const NET_PLAY_UPPER_FACTOR=1.5;
+export const NET_PLAY_MAX_RATIO=0.7;
+export function netPlayBounds(criteria){
+ if(!criteria||typeof criteria!=='object'||!Number.isInteger(criteria.minutes)||criteria.minutes<=0)return null;
+ const target=netPlayTarget(criteria.age,criteria.minutes);
+ if(!target)return null;
+ return {min:target,max:Math.max(target,Math.min(Math.ceil(target*NET_PLAY_UPPER_FACTOR),Math.floor(NET_PLAY_MAX_RATIO*criteria.minutes)))};
+}
+export function netPlayTotal(plan){
+ return (Array.isArray(plan?.blocks)?plan.blocks:[]).reduce((sum,block)=>sum+(Number.isInteger(block?.netPlayingMinutes)?block.netPlayingMinutes:0),0);
+}
+export function netPlayCeilingIssue(plan,criteria){
+ const bounds=netPlayBounds(criteria);
+ return bounds&&netPlayTotal(plan)>bounds.max?'net_play_max':null;
+}
+
 export function bufferSessionIssue(plan,criteria){
  if(!criteria||!Number.isInteger(criteria.minutes)||criteria.minutes<=0)return null;
  const total=bufferTotal(plan),{min,max}=bufferSessionBounds(criteria.minutes);
@@ -183,6 +203,7 @@ export function planQualityIssues(plan,criteria){
   progressionOrderIssue(plan),
   goalkeeperSessionIssue(plan),
   bufferSessionIssue(plan,criteria),
+  netPlayCeilingIssue(plan,criteria),
  ])if(code)issues.push(code);
  return issues;
 }
@@ -241,6 +262,10 @@ export function planQualityMessages(plan,criteria){
   const total=bufferTotal(plan),{min,max}=bufferSessionBounds(criteria.minutes);
   messages.push(`Der Zeitpuffer im Plan beträgt ${total} Minuten; vorgesehen sind ${min} bis ${max} Minuten (8–25 % von ${criteria.minutes} Minuten). ${total<min?`Plane mindestens ${min} Minuten Puffer ein (Richtwert 15 %).`:`Plane höchstens ${max} Minuten Puffer ein.`}`);
  }
+ if(criteria&&netPlayCeilingIssue(plan,criteria)){
+  const bounds=netPlayBounds(criteria),total=netPlayTotal(plan);
+  messages.push(`Nettospielzeit im Plan: ${total} Minuten. Vorgesehen sind ${bounds.min} bis ${bounds.max} Minuten (mindestens das Altersziel, höchstens das 1,5-Fache und nie mehr als 70 % der Gesamtdauer). Kürze die netPlayingMinutes; die freie Zeit ist für Ansage, Demonstration und Umbau gedacht.`);
+ }
  return messages;
 }
 
@@ -261,4 +286,5 @@ export const PLAN_QUALITY_LABELS={
  progression_order:'Methodische Rangfolge fällt zurück',
  goalkeeper_session:'Kein Block bezieht den Torwart ein',
  buffer_session:'Gesamtpuffer außerhalb von 8–25 % der Trainingszeit',
+ net_play_max:'Nettospielzeit zu hoch (mehr als das 1,5-Fache des Ziels)',
 };

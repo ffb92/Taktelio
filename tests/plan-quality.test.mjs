@@ -5,7 +5,7 @@ import {matches,schema,validatePlan,normalizeRecord} from '../shared/training-pl
 import {
  FLAKOES,bufferForBlock,bufferIssue,bufferProblem,bufferSessionBounds,bufferSessionIssue,blockQualityIssues,blockQualityMessages,
  goalkeeperGameIssue,goalkeeperNoteIssue,goalkeeperRoleIssue,goalkeeperSessionIssue,learningGoalIssue,
- netPlayBufferIssue,placeholderPhrase,planQualityIssues,planQualityMessages,progressionNoteIssue,
+ netPlayBufferIssue,netPlayBounds,netPlayCeilingIssue,netPlayTotal,placeholderPhrase,planQualityIssues,planQualityMessages,progressionNoteIssue,
  progressionOrderIssue,progressionTypeIssue,progressionVarietyIssue,successCriteriaIssue,successCriteriaProblem,
 } from '../shared/plan-quality.mjs';
 import {planProblems} from '../shared/plan-edit.mjs';
@@ -205,4 +205,24 @@ test('the deterministic buffer follows 15 percent inside the quarter and minimum
   assert.ok(value<=Math.floor(0.25*minutes));
   if(minutes>=10)assert.ok(value>=1);
  }
+});
+
+test('net playing time is capped at 1.5 times the target and 70 percent of the session',()=>{
+ assert.deepEqual(netPlayBounds({age:'U15',minutes:90}),{min:24,max:36});
+ assert.deepEqual(netPlayBounds({age:'U17 / U19',minutes:90}),{min:16,max:24});
+ assert.deepEqual(netPlayBounds({age:'U11',minutes:30}),{min:15,max:21});
+ const game=goodBlock({phase:'Spielform',netPlayingMinutes:20,progressionType:'spielform',progressionNote:'Überträgt das Passspiel in die Spielform 4 gegen 4 plus Torwart.',goalkeeperRole:'integriert_aktiv',goalkeeperNote:'Torwart spielt aktiv mit und wird angespielt.'});
+ const over=goodPlan([goodBlock({netPlayingMinutes:20}),game]);
+ assert.equal(netPlayTotal(over),40);
+ assert.equal(netPlayCeilingIssue(over,criteria),'net_play_max');
+ assert.ok(planQualityIssues(over,criteria).includes('net_play_max'));
+ const messages=planQualityMessages(over,criteria);
+ assert.ok(messages.some(m=>/Nettospielzeit im Plan: 40 Minuten\. Vorgesehen sind 24 bis 36 Minuten/.test(m)),messages.join(' | '));
+ // Unterhalb der Obergrenze bleibt die Regel still.
+ const within=goodPlan([goodBlock({netPlayingMinutes:16}),{...game,netPlayingMinutes:16}]);
+ assert.equal(netPlayCeilingIssue(within,criteria),null);
+ assert.ok(!planQualityIssues(within,criteria).includes('net_play_max'));
+ // 30 Minuten U11: 15 ist Pflicht, mehr als 21 wird angemahnt.
+ const short=goodPlan([goodBlock({netPlayingMinutes:22})]);
+ assert.equal(netPlayCeilingIssue(short,{age:'U11',minutes:30}),'net_play_max');
 });

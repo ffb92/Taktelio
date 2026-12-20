@@ -38,13 +38,13 @@ const STATUS_CHECKS=[
  ['Zeiten',code=>code==='duration'],
  ['Personen',code=>baseCode(code)==='players'],
  ['Altersregeln',code=>['heading','ball','field','game_format'].includes(baseCode(code))],
- ['Nettospielzeit',code=>['net_play_time','game_block'].includes(baseCode(code))],
+ ['Nettospielzeit',code=>['net_play_time','game_block','net_play_max'].includes(baseCode(code))],
  ['Progression',code=>['progression_variety','progression_order','progression_type','progression_note'].includes(baseCode(code))],
  ['Torwart',code=>baseCode(code).startsWith('goalkeeper_')],
  ['Puffer',code=>['buffer','buffer_session','net_play'].includes(baseCode(code))],
  ['Qualität',code=>['learning_goal','success_criteria'].includes(baseCode(code))],
 ];
-const QUALITY_CODES=['learning_goal','success_criteria','progression_type','progression_note','goalkeeper_role','goalkeeper_note','goalkeeper_game','buffer','net_play','progression_variety','progression_order','goalkeeper_session','buffer_session'];
+const QUALITY_CODES=['learning_goal','success_criteria','progression_type','progression_note','goalkeeper_role','goalkeeper_note','goalkeeper_game','buffer','net_play','progression_variety','progression_order','goalkeeper_session','buffer_session','net_play_max'];
 
 function AgeRuleHint({age,minutes}){
  const rule=ageRule(age);
@@ -469,7 +469,7 @@ export default function Training({workspaceId,userId,openPlanId,onPlanOpened,onB
         </div>
        </div>
        <div>
-        <Label htmlFor="edit-buffer" className="mb-1.5">Puffer</Label>
+        <Label htmlFor="edit-buffer" className="mb-1.5">Puffer für Umbau, Erklärung, Trinken</Label>
         <Input id="edit-buffer" type="number" min={0} max={120} value={block.bufferMinutes??0} onChange={e=>updateBlock(editing.index,{bufferMinutes:Math.max(0,Math.min(120,Math.round(Number(e.target.value)||0)))})}/>
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Minuten für Umbau und Erklärung, innerhalb der Blockzeit.</p>
        </div>

@@ -79,7 +79,7 @@ export function ExerciseContent({exercise:e}){
      {goalkeeperLabel&&<p className="mt-0.5 font-medium">{goalkeeperLabel}</p>}
      {e.goalkeeperNote&&<p className="mt-0.5 leading-relaxed text-foreground/85">{e.goalkeeperNote}</p>}
     </div>}
-    {Number.isInteger(e.bufferMinutes)&&<div className="rounded-lg border border-border bg-background/45 px-4 py-3 text-sm"><p className="text-[11px] font-medium text-muted-foreground">Puffer</p><p className="mt-0.5 font-medium">{e.bufferMinutes} Minuten</p></div>}
+    {Number.isInteger(e.bufferMinutes)&&<div className="rounded-lg border border-border bg-background/45 px-4 py-3 text-sm"><p className="text-[11px] font-medium text-muted-foreground">Puffer für Umbau, Erklärung, Trinken</p><p className="mt-0.5 font-medium">{e.bufferMinutes} Minuten</p></div>}
    </div>
   </section>}
 
@@ -132,7 +132,7 @@ function PlanBlock({block,index,total,record,busy,editable,onAdopt,onEdit,onMove
    <span className="inline-flex items-center gap-1.5 tabular-nums"><Users className="size-3.5"/>{block.groups.join(' + ')} Personen</span>
    {block.intensity&&<span className="inline-flex items-center gap-1.5"><Gauge className="size-3.5"/>{block.intensity}</span>}
    {PROGRESSION_LABELS[block.progressionType]&&<span>{PROGRESSION_LABELS[block.progressionType]}</span>}
-   {Number.isInteger(block.bufferMinutes)&&<span className="tabular-nums">{block.bufferMinutes} Min. Puffer</span>}
+   {Number.isInteger(block.bufferMinutes)&&<span className="tabular-nums" title="Umbau, Erklärung und Trinken">{block.bufferMinutes} Min. Puffer</span>}
   </div>
   <div id={bodyId} data-collapsed={open?'false':'true'} className="plan-block-body">
    <div className="space-y-5 px-4 py-5 sm:px-5">
@@ -203,7 +203,7 @@ export default function Plan({record,onAdopt,busy,editable=false,onEdit,onMove,o
     </div>
     {(progressionChain.length>0||hasBuffer)&&<div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
      {progressionChain.length>0&&<span>Progression: {progressionChain.join(' → ')}</span>}
-     {hasBuffer&&<span className="tabular-nums">Puffer: {bufferMinutes} Min.</span>}
+     {hasBuffer&&<span className="tabular-nums" title="Puffer für Umbau, Erklärung und Trinken">Puffer: {bufferMinutes} Min.</span>}
     </div>}
    </div>
 

@@ -734,7 +734,7 @@ test('the block editor edits quality fields and removes their warnings',async()=
   fireEvent.change(screen.getByLabelText('Torwartrolle'),{target:{value:'integriert_passiv'}});
   fireEvent.change(screen.getByLabelText('Torwartaufgabe'),{target:{value:'Torwart ist Anspielstation im Passdreieck.'}});
   fireEvent.change(screen.getByLabelText('Erfolgskriterium'),{target:{value:'6 von 8 Pässen über 8 m in 3 Minuten'}});
-  fireEvent.change(screen.getByLabelText('Puffer'),{target:{value:'5'}});
+  fireEvent.change(screen.getByLabelText(/Puffer für Umbau/),{target:{value:'5'}});
   assert.equal(screen.queryAllByText(/keinen gültigen Progressionstyp/).length,0);
   assert.equal(screen.queryAllByText(/keine gültige Torwartrolle/).length,0);
   fireEvent.click(screen.getByRole('button',{name:'Fertig'}));

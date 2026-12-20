@@ -1,4 +1,4 @@
-import {test} from 'node:test';import assert from 'node:assert/strict';import {api,validatePlan} from '../worker/api.mjs';import {catalog} from '../worker/catalog.mjs';
+import {test} from 'node:test';import assert from 'node:assert/strict';import {api,validatePlan} from '../worker/api.mjs';import {catalog} from '../worker/catalog.mjs';import {netPlayBounds} from '../shared/plan-quality.mjs';
 const c={age:'U11',players:12,minutes:60,goal:'Passen',material:'Bälle',space:'Platz',notes:''};
 const block={sourceExerciseId:'',title:'Spiel',phase:'Hauptteil',minutes:30,groups:[6,6],organization:'Zwei Felder',materials:'Bälle',fieldSize:'20 x 20',steps:['Spielen'],coaching:['Anbieten'],easier:'Mehr Raum',harder:'Weniger Raum',intensity:'mittel',workRest:'3 × 4 Min., 90 Sek. Pause',netPlayingMinutes:12,learningGoal:'Passspiel unter Gegnerdruck sicher ausführen',successCriteria:'8 von 10 Pässen kommen in 4 Minuten zum Mitspieler',progressionType:'isoliert',progressionNote:'Steigert das Passspiel gegenüber dem Einstieg durch Gegnerdruck.',goalkeeperRole:'eigene_torwartuebung',goalkeeperNote:'Torwart übt parallel Fangtechnik mit dem Co-Trainer.',bufferMinutes:2,diagram:{caption:'Gruppe',objects:[],arrows:[]}};
 const game={...block,phase:'Spielform',title:'Abschlussspiel',progressionType:'spielform',progressionNote:'Überträgt das Passspiel in die Spielform 4 gegen 4 plus Torwart.',goalkeeperRole:'integriert_aktiv',goalkeeperNote:'Torwart spielt aktiv mit und wird angespielt.',bufferMinutes:3};
@@ -12,6 +12,13 @@ const slotBlock=(slot,index,allocationId)=>{
  return {...rest,phase,progressionType,goalkeeperRole,minutes,netPlayingMinutes:minutes-buffer,bufferMinutes:buffer,...(allocationId?{allocationId}:{})};
 };
 const plan={title:'Training',summary:'Passspiel',blocks:[block,game]};
+// Verteilt die Nettospielzeit auf höchstens die Obergrenze des Altersziels; die
+// Fixtures dürfen die Qualitätsregel nicht durch pauschales Maximum verletzen.
+const fitNet=(keyed,criteria)=>{
+ const entries=Object.entries(keyed),cap=netPlayBounds(criteria).max;
+ const caps=entries.map(([,b])=>b.minutes-b.bufferMinutes),total=caps.reduce((a,b)=>a+b,0);
+ return Object.fromEntries(entries.map(([key,block],index)=>[key,{...block,netPlayingMinutes:Math.min(caps[index],Math.floor(cap*caps[index]/total))}]));
+};
 const req=(body,extra={})=>new Request('https://example.com/api/plan',{method:'POST',headers:{origin:'https://example.com',cookie:'__Host-trainer-access=token','x-workspace-id':'11111111-1111-4111-8111-111111111111',...extra},body:JSON.stringify({requestId:crypto.randomUUID(),...body})});
 test('validates duration and group totals',()=>{assert.ok(validatePlan(plan,c));assert.ok(!validatePlan(plan,{...c,minutes:75}));assert.ok(!validatePlan(plan,{...c,players:13}))});
 test('requires real account even with platform header',async()=>assert.equal((await api(new Request('https://example.com/api/exercises',{headers:{'oai-authenticated-user-id':'test'}}),{})).status,401));
@@ -26,7 +33,7 @@ test('repairs invalid duration once and settles both provider costs in one reser
    if(url.includes('/exercises'))return Response.json(catalog.map(e=>({id:e.id,payload:e,workspace_id:null})));
    if(url.includes('/rpc/ai_gate')){const b=JSON.parse(init.body);if(b.action==='reserve')reserves++;else details=b.details;return Response.json({code:b.action==='reserve'?'reserved':'settled'})}
    calls++;const payload=JSON.parse(init.body);
-   if(calls===2){assert.deepEqual(JSON.parse(payload.input).validationErrors,['duration']);assert.match(payload.instructions,/net_play: netPlayingMinutes \+ bufferMinutes darf minutes nicht überschreiten/);assert.match(payload.instructions,/maxNetPlayingMinutes/);assert.equal(JSON.parse(payload.input).slots.length,4)}
+   if(calls===2){assert.deepEqual(JSON.parse(payload.input).validationErrors,['duration']);assert.match(payload.instructions,/net_play: netPlayingMinutes \+ bufferMinutes darf minutes nicht überschreiten/);assert.match(payload.instructions,/maxNetPlayingMinutes/);assert.match(payload.instructions,/net_play_max: Senke die Summe der netPlayingMinutes/);assert.equal(JSON.parse(payload.input).slots.length,4)}
    return Response.json({status:'completed',usage:{input_tokens:1000,output_tokens:1000},output:[{content:[{type:'output_text',text:JSON.stringify(calls===1?{...plan,blocks:[{...block,minutes:20},game]}:plan)}]}]});
   };
   const response=await api(req({criteria:c,change:''}),{OPENAI_API_KEY:'mock',AI_MODEL:'gpt-4.1-mini',AI_LIMIT_SECRET:'mock'});
@@ -79,7 +86,8 @@ test('API accepts schema-bound slots with an odd training duration',async()=>{
    if(url.includes('/exercises'))return Response.json([]);
    if(url.includes('/rpc/ai_gate'))return Response.json({code:JSON.parse(init.body).action==='reserve'?'reserved':'settled'});
    calls++;const slots=JSON.parse(init.body).text.format.schema.properties.blocks.properties;
-   return Response.json({status:'completed',usage:{input_tokens:1000,output_tokens:1000},output:[{content:[{type:'output_text',text:JSON.stringify({...plan,blocks:Object.fromEntries(Object.entries(slots).map(([key,s],i)=>[key,slotBlock(s,i,s.properties.allocationId.enum[0])]))})}]}]});
+   const wireBlocks=Object.fromEntries(Object.entries(slots).map(([key,s],i)=>[key,slotBlock(s,i,s.properties.allocationId.enum[0])]));
+   return Response.json({status:'completed',usage:{input_tokens:1000,output_tokens:1000},output:[{content:[{type:'output_text',text:JSON.stringify({...plan,blocks:fitNet(wireBlocks,{...c,minutes:47})})}]}]});
   };
   const response=await api(req({criteria:{...c,minutes:47},change:'',mode:'new'}),{OPENAI_API_KEY:'mock',AI_MODEL:'gpt-4.1-mini',AI_LIMIT_SECRET:'mock'});
   assert.equal(response.status,200);assert.equal(calls,1);assert.ok(validatePlan((await response.json()).plan,{...c,minutes:47}));
@@ -103,7 +111,8 @@ test('every offered allocation covers all players and respects its source exerci
     assert.ok(s.properties.allocationId.enum.includes(choice.id));assert.ok(!s.properties.groups);assert.ok(!s.properties.sourceExerciseId);
     return [key,slotBlock(s,i,choice.id)];
    }))};
-   const unpacked=unpackTimedPlan(wire,timed,choices);
+   const fitted={...wire,blocks:fitNet(wire.blocks,criteria)};
+   const unpacked=unpackTimedPlan(fitted,timed,choices);
    assert.deepEqual(planIssues(unpacked,criteria,candidates,mode),[]);
    wire.blocks.block_1.allocationId='invented';
    assert.ok(!validatePlan(unpackTimedPlan(wire,timed,choices),criteria));

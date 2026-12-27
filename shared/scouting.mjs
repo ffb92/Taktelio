@@ -148,6 +148,3 @@ export function normalizeNoteInput(input,{mode='create',today=defaultScoutingDat
  return {ok:true,value:{date,opponent,note}};
 }
 
-// Uebergang bis die Seite umgebaut ist
-export const defaultObservationDate=defaultScoutingDate;
-export const validObservationDate=validScoutingDate;

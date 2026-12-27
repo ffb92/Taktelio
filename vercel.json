@@ -6,12 +6,16 @@
   "functions": {"api/index.mjs": {"maxDuration": 120}},
   "rewrites": [
     {"source": "/api/:path*", "destination": "/api/index"},
-    {"source": "/hilfe", "destination": "/index.html"},
-    {"source": "/hilfe/", "destination": "/index.html"},
-    {"source": "/support", "destination": "/index.html"},
-    {"source": "/support/", "destination": "/index.html"},
-    {"source": "/datenschutz", "destination": "/index.html"},
-    {"source": "/datenschutz/", "destination": "/index.html"}
+    {"source": "/app", "destination": "/app.html"},
+    {"source": "/app/", "destination": "/app.html"},
+    {"source": "/hilfe", "destination": "/app.html"},
+    {"source": "/hilfe/", "destination": "/app.html"},
+    {"source": "/support", "destination": "/app.html"},
+    {"source": "/support/", "destination": "/app.html"},
+    {"source": "/datenschutz", "destination": "/app.html"},
+    {"source": "/datenschutz/", "destination": "/app.html"},
+    {"source": "/impressum", "destination": "/impressum.html"},
+    {"source": "/impressum/", "destination": "/impressum.html"}
   ],
   "headers": [{"source": "/(.*)", "headers": [{"key": "X-Content-Type-Options", "value": "nosniff"}, {"key": "Referrer-Policy", "value": "strict-origin-when-cross-origin"}]}]
 }

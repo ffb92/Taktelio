@@ -1,6 +1,6 @@
 # Taktelio – Projekt und Produktrichtung
 
-Stand: 19. Dezember 2026. Dieses Dokument beschreibt Produktziel, bestehenden Umfang und nächste Schritte. Es wird bei Produktentscheidungen und abgeschlossenen Arbeitspaketen aktualisiert. Technische Einrichtung steht im [README](README.md), Prüfnachweise im [technischen Bericht](docs/technical-readiness.md).
+Stand: 27. Dezember 2026. Dieses Dokument beschreibt Produktziel, bestehenden Umfang und nächste Schritte. Es wird bei Produktentscheidungen und abgeschlossenen Arbeitspaketen aktualisiert. Technische Einrichtung steht im [README](README.md), Prüfnachweise im [technischen Bericht](docs/technical-readiness.md).
 
 ## 1. Ziel
 
@@ -57,10 +57,11 @@ Für die erste Version ist dieser vollständige Ablauf wichtiger als zusätzlich
 | Gespeicherte Einheiten | Speichern, Liste, Suche über Titel, Ziel, Altersgruppe und Mannschaft, Kopieren, Öffnen (auch einzeln aus einem Termin), Löschen und eigene lokale Entwürfe; wahlweise Freigabe für eine Mannschaft, dann für alle ihre Trainer sichtbar; beim Öffnen geteilter Einheiten nur Lesen und Drucken | Kein Kalender und keine Datumszuordnung; Prototyp-Entwürfe aus der SC27-Version unter dem alten Browserschlüssel werden nicht mehr übernommen |
 | Ausgabe | Druckansicht über den Browser, dadurch PDF über den Druckdialog möglich | Kein eigener PDF-Export und kein Freigabelink |
 | Mannschaften und Termine | Mannschaften mit Trainerzuordnung (`team_members` mit `coach`/`player`); Termine (Training, Spiel, sonstiges) mit Datum, Ort, Zu- und Absage, Vielleicht, Rückmeldefrist, Absage und optionalem Bezug auf eine persönliche Einheit; Einladung per Link mit Mannschaftsbindung | Keine Wiederholungen, Erinnerungen oder Nominierung; Elternzugang zurückgestellt (E1) |
+| Taktik | Reiter Taktikboard und Aufstellung; Taktikboard mit Spielern, Hütchen, Tor, Ball, Pässen und Laufwegen (Bearbeiten per Pointer, Rückgängig, vier Formationsvorlagen); Aufstellung mit elf Plätzen, Bezeichnung frei oder aus dem Mannschaftskader, dieselben Formationen; je Reiter Liste mit Öffnen, Umbenennen und Löschen mit Rückfrage; geteilte Bretter und Aufstellungen nur lesbar; Teilen als PNG (Handy-Freigabe, sonst Download) und Druckansicht, dadurch PDF über den Druckdialog; Sichtbarkeit wie bei Einheiten (Ersteller schreibt, Trainer der Mannschaft und Vereinsadmins lesen, ohne Mannschaft privat) | Keine Zonen, keine Bank, Trikotnummern, Kapitänsmarkierung oder Gegnerzeile; kein Freigabelink und keine Spieleransicht; Feldobjekte und Aufstellungsplätze nur per Pointer; Browserabnahme mit Trainerkonto steht aus |
 | KI-Schutz | Serverprüfung, Kontingente, Budget, Begrenzung laufender Anfragen und idempotente Wiederholung | Betriebskonfiguration; noch kein beschlossenes Geschäftsmodell |
 | Technik | React/Vite, Tailwind CSS und shadcn/ui, serverseitige API, Supabase, Vercel-Konfiguration und getrennt konfigurierbares Testprojekt | Deployment, Domain, API und Datenbankanbindung geprüft; Anmeldung, Passwort-Reset, Einladung und KI-Planung am 14. November 2026 manuell bestätigt |
-| Qualität | Gemeinsamer Datenvertrag, 422 bestandene Tests, Datenbanktests, ESLint und Typecheck (`shared`, `worker`, `api`), Node-22-Build und lokale Browserprüfung | CI läuft bei Push und Pull Request mit Lint, Typecheck, Tests und Build; kein Typecheck über `src` und kein vollständiger Browser-Abnahmetest |
-| Weitere Module | Navigationsplatzhalter für Social Media, Scouting sowie Taktik mit Taktikboard und Aufstellung | Keine fertigen Funktionen |
+| Qualität | Gemeinsamer Datenvertrag, 458 bestandene Tests, Datenbanktests, ESLint und Typecheck (`shared`, `worker`, `api`), Node-22-Build und lokale Browserprüfung | CI läuft bei Push und Pull Request mit Lint, Typecheck, Tests und Build; kein Typecheck über `src` und kein vollständiger Browser-Abnahmetest |
+| Weitere Module | Navigationsplatzhalter für Social Media und Scouting | Keine fertigen Funktionen |
 
 ## 5. Anforderungen an die erste nutzbare Version
 

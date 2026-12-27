@@ -19,7 +19,7 @@ import {
  SCOUTING_RATING_MIN,SCOUTING_RATING_MAX,SCOUTING_RATING_MESSAGE,
  SCOUTING_STATUSES,SCOUTING_STATUS_LABELS,SCOUTING_STATUS_MESSAGE,
  SCOUTING_FEET,SCOUTING_FOOT_LABELS,SCOUTING_FOOT_MESSAGE,
- SCOUTING_TEAM_MESSAGE,SCOUTING_DATE_MESSAGE,SCOUTING_FUTURE_MESSAGE,
+ SCOUTING_TEAM_MESSAGE,SCOUTING_DATE_MESSAGE,SCOUTING_FUTURE_MESSAGE,SCOUTING_QUERY_MAX,
  defaultScoutingDate,normalizePlayerInput,normalizeNoteInput,
 } from '../../shared/scouting.mjs';
 import {addDays} from '../../shared/events.mjs';
@@ -607,7 +607,7 @@ export default function Scouting({workspaceId}){
 
  useEffect(()=>{const timer=setTimeout(()=>setDebouncedQ(qInput),250);return()=>clearTimeout(timer)},[qInput]);
 
- const appliedQ=useMemo(()=>debouncedQ.trim(),[debouncedQ]);
+ const appliedQ=useMemo(()=>debouncedQ.trim().slice(0,SCOUTING_QUERY_MAX),[debouncedQ]);
  const filtered=!!(appliedQ||statusFilter);
  const reloadList=useCallback(()=>setReloadKey(value=>value+1),[]);
 
@@ -652,13 +652,17 @@ export default function Scouting({workspaceId}){
 
  const resetFilters=()=>{setQInput('');setDebouncedQ('');setStatusFilter('')};
 
+ // Schliessen entwertet jede laufende Detail-Anfrage, damit eine spaete
+ // Antwort den Dialog nicht ungefragt wieder oeffnet.
+ const closeDetail=useCallback(()=>{detailSeq.current++;setDetail(null)},[]);
+
  async function openDetail(entry){
   const ticket=++detailSeq.current;
   setDetail({status:'loading',id:entry.id,name:entry.name});
   try{
    const result=await apiFetch('/api/scouting/players?id='+encodeURIComponent(entry.id),{workspaceId});
    if(ticket!==detailSeq.current)return;
-   if(!result?.player){setDetail(null);notify.error('Spieler nicht gefunden.');return}
+   if(!result?.player){closeDetail();notify.error('Spieler nicht gefunden.');return}
    setDetail({status:'ready',player:result.player});
   }catch(failure){
    if(ticket!==detailSeq.current)return;
@@ -694,7 +698,7 @@ export default function Scouting({workspaceId}){
  async function deletePlayer(player){
   await apiFetch('/api/scouting/players?id='+encodeURIComponent(player.id),{workspaceId,method:'DELETE'});
   setDeleting(null);
-  setDetail(null);
+  closeDetail();
   notify.success('Spieler gelöscht.');
   reloadList();
  }
@@ -768,7 +772,7 @@ export default function Scouting({workspaceId}){
     <div className="space-y-2.5">
      <div className="relative">
       <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#4a5d50]" aria-hidden="true"/>
-      <Input type="search" value={qInput} onChange={event=>setQInput(event.target.value)}
+      <Input type="search" value={qInput} onChange={event=>setQInput(event.target.value)} maxLength={SCOUTING_QUERY_MAX}
        placeholder="Name, Verein, Position durchsuchen" aria-label="Name, Verein, Position durchsuchen"
        enterKeyHint="search" autoComplete="off" className="h-12 pr-3 pl-10 text-base"/>
      </div>
@@ -802,7 +806,7 @@ export default function Scouting({workspaceId}){
    {list.items.length===0&&filtered&&list.status==='loading'&&<div role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><LoaderCircle className="size-4 animate-spin" aria-hidden="true"/>Spieler werden geladen …</div>}
   </>}
 
-  {detail&&!detailPlayer&&<Dialog open onOpenChange={open=>{if(!open)setDetail(null)}}>
+  {detail&&!detailPlayer&&<Dialog open onOpenChange={open=>{if(!open)closeDetail()}}>
    <DialogContent className="bg-card sm:max-w-[640px]">
     <DialogHeader>
      <DialogTitle>Spieler</DialogTitle>
@@ -819,7 +823,7 @@ export default function Scouting({workspaceId}){
    onAddNote={()=>setNoteForm({mode:'create',note:null,player:detailPlayer})}
    onEditNote={note=>setNoteForm({mode:'edit',note,player:detailPlayer})}
    onDeleteNote={note=>setNoteDeleting(note)}
-   onClose={()=>setDetail(null)}/>}
+   onClose={closeDetail}/>}
 
   {form&&<PlayerForm workspaceId={workspaceId} shareTeams={shareTeams} player={form.player}
    onSaved={onPlayerSaved} onClose={()=>setForm(null)}/>}

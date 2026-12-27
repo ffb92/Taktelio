@@ -7,11 +7,11 @@ Object.defineProperty(globalThis,'navigator',{value:dom.window.navigator,configu
 Object.defineProperty(globalThis,'getComputedStyle',{value:dom.window.getComputedStyle.bind(dom.window),configurable:true,writable:true});
 globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 const React=(await import('react')).default;
-const {render,screen,fireEvent,waitFor,cleanup,within}=await import('@testing-library/react');
+const {render,screen,fireEvent,waitFor,cleanup,within,act}=await import('@testing-library/react');
 const {default:Scouting}=await import('../src/components/Scouting.jsx');
 const {default:Toaster}=await import('../src/components/Toaster.jsx');
 const {clearToasts}=await import('../src/lib/toast.js');
-const {defaultScoutingDate,SCOUTING_NOTE_MAX}=await import('../shared/scouting.mjs');
+const {defaultScoutingDate,SCOUTING_NOTE_MAX,SCOUTING_QUERY_MAX}=await import('../shared/scouting.mjs');
 const {addDays}=await import('../shared/events.mjs');
 const originalFetch=globalThis.fetch;
 const workspaceId='11111111-1111-4111-8111-111111111111';
@@ -63,8 +63,8 @@ function seed(){
 
 // Simuliert Spieler- und Notiz-API mit echtem Zustand: Anlegen, Bearbeiten und
 // Löschen wirken auf denselben Bestand, den auch ein erneutes Laden sieht.
-function backend({players=seed(),teams=TEAMS,role='trainer',forbidden=false,listError=false}={}){
- const state={players:players.map(player=>({...player,notes:[...(player.notes||[])]})),teams,role,forbidden,listError,requests:[],writes:[],teamsCalls:0,lastNote:null,noteSeq:1};
+function backend({players=seed(),teams=TEAMS,role='trainer',forbidden=false,listError=false,deferDetail=false}={}){
+ const state={players:players.map(player=>({...player,notes:[...(player.notes||[])]})),teams,role,forbidden,listError,deferDetail,releaseDetail:null,requests:[],writes:[],teamsCalls:0,lastNote:null,noteSeq:1};
  globalThis.fetch=async(path,options={})=>{
   const method=options.method||'GET';
   const url=new URL(String(path),'https://example.com');
@@ -80,9 +80,13 @@ function backend({players=seed(),teams=TEAMS,role='trainer',forbidden=false,list
     state.requests.push({method,path:url.pathname,id,q:url.searchParams.get('q'),status:url.searchParams.get('status')});
     if(id){
      const found=state.players.find(player=>player.id===id);
-     if(!found)return Response.json({error:'Spieler nicht gefunden.'},{status:404});
-     const notes=[...found.notes].sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt.localeCompare(a.createdAt));
-     return Response.json({player:{...found,notes}});
+     const answer=()=>{
+      if(!found)return Response.json({error:'Spieler nicht gefunden.'},{status:404});
+      const notes=[...found.notes].sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt.localeCompare(a.createdAt));
+      return Response.json({player:{...found,notes}});
+     };
+     if(state.deferDetail)return new Promise(resolve=>{state.releaseDetail=()=>{state.releaseDetail=null;resolve(answer())}});
+     return answer();
     }
     if(state.listError)throw new TypeError('Failed to fetch');
     const q=(url.searchParams.get('q')||'').toLocaleLowerCase('de-DE');
@@ -453,5 +457,51 @@ test('buttons and form fields keep the 44 pixel touch target classes',async()=>{
   }
   assert.match(within(form).getByRole('button',{name:'Speichern'}).className,/\b(min-h-11|h-12)\b/);
   assert.match(within(form).getByRole('button',{name:'Abbrechen'}).className,/\b(min-h-11|h-12)\b/);
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('the search field is capped at the query length and a long input never leads to a hidden search bar',async()=>{
+ const state=backend();
+ try{
+  mount();
+  await screen.findByText('3 Spieler');
+  const search=screen.getByLabelText('Name, Verein, Position durchsuchen');
+  assert.equal(SCOUTING_QUERY_MAX,100);
+  assert.equal(search.getAttribute('maxlength'),'100');
+  fireEvent.change(search,{target:{value:'x'.repeat(150)}});
+  await waitFor(()=>assert.equal(listRequests(state).at(-1).q,'x'.repeat(100)));
+  assert.equal(listRequests(state).at(-1).q.length,100);
+  // Kein Fehlerzustand: Suche, Filter und Zuruecksetzen bleiben bedienbar.
+  await screen.findByText('Keine Treffer');
+  assert.ok(screen.getByLabelText('Name, Verein, Position durchsuchen'));
+  assert.ok(screen.getByLabelText('Nach Status filtern'));
+  assert.ok(screen.getAllByRole('button',{name:'Filter zurücksetzen'}).length>=1);
+  assert.equal(screen.queryByText('Die Spieler konnten nicht geladen werden.'),null);
+  fireEvent.click(screen.getAllByRole('button',{name:'Filter zurücksetzen'})[0]);
+  await screen.findByText('3 Spieler');
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('closing the detail while it is still loading does not reopen it when the late answer arrives',async()=>{
+ const state=backend({deferDetail:true});
+ try{
+  mount();
+  await screen.findByText('3 Spieler');
+  fireEvent.click(screen.getByRole('button',{name:/Max Muster/}));
+  const loading=await screen.findByRole('dialog',{name:'Spieler'});
+  await waitFor(()=>assert.equal(typeof state.releaseDetail,'function'));
+  fireEvent.click(within(loading).getByRole('button',{name:'Schließen'}));
+  await waitFor(()=>assert.equal(screen.queryByRole('dialog'),null));
+  await act(async()=>{state.releaseDetail()});
+  assert.equal(screen.queryByRole('dialog'),null);
+  // Die Liste bleibt bedienbar und laesst sich weiter oeffnen.
+  assert.ok(screen.getByRole('button',{name:/Max Muster/}));
+  fireEvent.click(screen.getByRole('button',{name:/Max Muster/}));
+  await screen.findByRole('dialog',{name:'Spieler'});
+  await waitFor(()=>assert.equal(typeof state.releaseDetail,'function'));
+  await act(async()=>{state.releaseDetail()});
+  const loaded=await screen.findByRole('dialog',{name:'Max Muster'});
+  assert.ok(within(loaded).getByText('165 cm'));
+  assert.equal(screen.queryAllByRole('dialog',{name:'Spieler'}).length,0);
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });

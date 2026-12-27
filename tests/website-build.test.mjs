@@ -16,7 +16,7 @@ function fixture(){
  for(const file of ['impressum.html','404.html','style.css','script.js'])write('website/'+file,file+' Inhalt');
  write('website/index.html','<h1>Meine Zeit auf dem Platz.</h1>');
  write('website/fonts/barlow-latin-400-normal.woff2','font');
- write('website/img/app-trainingsplan.webp','bild');
+ write('website/img/app-start.webp','bild');
  return dir;
 }
 
@@ -28,7 +28,7 @@ test('Build legt den Vite-Index als app.html ab und kopiert die Website nach dis
   assert.ok(existsSync(join(out,'app.html')),'app.html existiert');
   assert.ok(readFileSync(join(out,'app.html'),'utf8').includes('<script type="module" src="/assets/index-x.js">'),'Bundle-Tag in app.html');
   assert.match(readFileSync(join(out,'index.html'),'utf8'),/Meine Zeit auf dem Platz/, 'index.html ist die Startseite');
-  for(const file of ['impressum.html','404.html','style.css','script.js','fonts/barlow-latin-400-normal.woff2','img/app-trainingsplan.webp']){
+  for(const file of ['impressum.html','404.html','style.css','script.js','fonts/barlow-latin-400-normal.woff2','img/app-start.webp']){
    assert.ok(existsSync(join(out,file)),`kopiert: ${file}`);
   }
   assert.ok(result.renamed,'renamed gemeldet');

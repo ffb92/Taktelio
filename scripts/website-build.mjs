@@ -4,7 +4,7 @@ import {pathToFileURL} from 'node:url';
 
 const REQUIRED=[
  'index.html','impressum.html','404.html','style.css','script.js',
- 'fonts/barlow-latin-400-normal.woff2','img/app-trainingsplan.webp',
+ 'fonts/barlow-latin-400-normal.woff2','img/app-start.webp',
 ];
 
 // Benennt den Vite-Index in app.html um und legt die statische Website als

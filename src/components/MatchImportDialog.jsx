@@ -53,7 +53,7 @@ export default function MatchImportDialog({workspaceId,teams,events=[],onDone,on
    <div className="space-y-4">
     <div>
      <Label htmlFor="match-import-team" className="mb-1.5">Mannschaft</Label>
-     <NativeSelect id="match-import-team" value={teamId} onChange={e=>setTeamId(e.target.value)}>{teams.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</NativeSelect>
+     <NativeSelect id="match-import-team" className="min-h-11" value={teamId} onChange={e=>setTeamId(e.target.value)}>{teams.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</NativeSelect>
     </div>
     <div>
      <Label htmlFor="match-import-text" className="mb-1.5">Spielplan</Label>
@@ -81,8 +81,8 @@ export default function MatchImportDialog({workspaceId,teams,events=[],onDone,on
     </div>}
    </div>
    <DialogFooter>
-    <Button type="button" variant="outline" disabled={busy} onClick={onClose}>Abbrechen</Button>
-    <Button type="button" disabled={busy||!chosen.length} onClick={submit}>{busy?<LoaderCircle className="animate-spin"/>:<ClipboardPaste/>}{chosen.length===1?'1 Spiel importieren':`${chosen.length} Spiele importieren`}</Button>
+    <Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={onClose}>Abbrechen</Button>
+    <Button type="button" className="min-h-11" disabled={busy||!chosen.length} onClick={submit}>{busy?<LoaderCircle className="animate-spin"/>:<ClipboardPaste/>}{chosen.length===1?'1 Spiel importieren':`${chosen.length} Spiele importieren`}</Button>
    </DialogFooter>
   </DialogContent>
  </Dialog>;

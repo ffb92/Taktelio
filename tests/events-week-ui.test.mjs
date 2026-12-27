@@ -9,6 +9,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 const React=(await import('react')).default;
 const {render,screen,fireEvent,waitFor,cleanup,within}=await import('@testing-library/react');
 const {default:Events}=await import('../src/components/Events.jsx');
+const {default:EventsWeek}=await import('../src/components/EventsWeek.jsx');
 const {default:Toaster}=await import('../src/components/Toaster.jsx');
 const {formatWeekRange,timeLabel,byTime,deviceTimeZone}=await import('../src/components/EventsWeek.jsx');
 const {weekRange,groupEventsByDay,addDays,isoWeekOfDate}=await import('../shared/events.mjs');
@@ -434,4 +435,19 @@ test('Wochenansicht: helper formats week ranges, times and the day order',()=>{
  const ordered=[{title:'B',startsAt:'2026-12-14T17:00:00.000Z',endsAt:null},{title:'A',startsAt:'2026-12-14T17:00:00.000Z',endsAt:'2026-12-14T18:00:00.000Z'},{title:'Lang',startsAt:'2026-12-14T17:00:00.000Z',endsAt:'2026-12-14T19:00:00.000Z'},{title:'Früh',startsAt:'2026-12-14T09:00:00.000Z',endsAt:null},{title:'Ganztags',startsAt:'2026-12-14T08:00:00.000Z',allDay:true}].sort(byTime);
  assert.deepEqual(ordered.map(item=>item.title),['Ganztags','Früh','B','A','Lang']);
  assert.equal(isoWeekOfDate('2026-12-14').isoWeek,51);
+});
+
+test('Wochenansicht: the open event is refreshed after a reload',async()=>{
+ const id='dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+ let revision=0;
+ const state=backend({weekEvents:()=>{revision+=1;return [makeEvent({id,title:`Training R${revision}`,startsAt:at(day(0),17),endsAt:at(day(0),18,30)})]}});
+ const seen=[];
+ try{
+  const props={workspaceId,selectedId:id,onSelectedEvent:event=>seen.push(event)};
+  const view=render(React.createElement(EventsWeek,props));
+  await waitFor(()=>assert.ok(seen.some(event=>event.title==='Training R1')));
+  view.rerender(React.createElement(EventsWeek,{...props,reloadKey:1}));
+  await waitFor(()=>assert.ok(seen.some(event=>event.title==='Training R2')));
+  assert.equal(state.weekCalls.length,2);
+ }finally{cleanup();globalThis.fetch=originalFetch;dom.window.localStorage.clear()}
 });

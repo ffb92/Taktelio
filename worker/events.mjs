@@ -172,11 +172,6 @@ export async function eventsApi(request){
 
   if(path==='/api/events/respond'){
    const b=await body(request,2000);
-   if(b.clear===true){
-    if(!isUuid(b.eventId))return json({error:'Ungültiger Termin.'},400);
-    await cloudQuery(ctx,'event_responses?event_id=eq.'+b.eventId+'&user_id=eq.'+ctx.user.id,'DELETE');
-    return json({ok:true,response:null});
-   }
    const input=validResponse(b);
    if(!input)return json({error:'Bitte gültige Rückmeldung wählen.'},400);
    const rows=await cloudQuery(ctx,'events?id=eq.'+input.eventId+'&workspace_id=eq.'+ctx.workspaceId+'&select=id,team_id,cancelled_at,starts_at,response_deadline');

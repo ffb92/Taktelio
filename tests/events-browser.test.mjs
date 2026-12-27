@@ -304,3 +304,32 @@ test('P6: editing an event without an own plan link leaves a foreign link untouc
   assert.equal('trainingPlanId' in state.writes.at(-1),false);
  }finally{cleanup();globalThis.fetch=originalFetch}
 });
+
+test('P5: all past events are listed, not only the first twenty',async()=>{
+ const day=86400000;
+ const events=Array.from({length:22},(_,index)=>({
+  id:`ffffffff-ffff-4fff-8fff-${String(index+1).padStart(12,'0')}`,
+  teamId:team.id,teamName:'U13',kind:'training',title:`Alt ${index+1}`,
+  startsAt:new Date(Date.now()-(index+2)*day-2*3600000).toISOString(),
+  endsAt:new Date(Date.now()-(index+2)*day-3600000).toISOString(),
+  meetAt:null,location:'',notes:'',responseDeadline:null,cancelledAt:null,canManage:true,myUserId:'coach-1',myTeamRole:'coach',myResponse:null,myTrainingPlan:null,
+  summary:{accepted:0,declined:0,maybe:0,open:1,total:1},roster:[],responses:[],
+ }));
+ backend({events});
+ try{
+  await mount();
+  await screen.findByText('Vergangene Termine (22)');
+  assert.ok(screen.getByText(/Alt 22/));
+ }finally{cleanup();globalThis.fetch=originalFetch}
+});
+
+test('P5: an event without an end stays upcoming until its day is over',async()=>{
+ const start=new Date();start.setHours(10,0,0,0);
+ const event={id:'aeaeaeae-aeae-4eae-8eae-aeaeaeaeaeae',teamId:team.id,teamName:'U13',kind:'training',title:'Training heute ohne Ende',startsAt:start.toISOString(),endsAt:null,meetAt:null,location:'',notes:'',responseDeadline:null,cancelledAt:null,canManage:true,myUserId:'coach-1',myTeamRole:'coach',myResponse:null,myTrainingPlan:null,summary:{accepted:0,declined:0,maybe:0,open:1,total:1},roster:[],responses:[]};
+ backend({events:[event]});
+ try{
+  await mount();
+  await screen.findByText('Training heute ohne Ende');
+  assert.equal(screen.queryByText(/Vergangene Termine/),null);
+ }finally{cleanup();globalThis.fetch=originalFetch}
+});

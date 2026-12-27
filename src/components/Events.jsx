@@ -32,7 +32,16 @@ function localInput(iso){
 function isoFromLocal(value){const d=new Date(value);return value&&Number.isFinite(d.getTime())?d.toISOString():''}
 function defaultStart(){const d=new Date();d.setDate(d.getDate()+1);d.setHours(18,0,0,0);return localInput(d.toISOString())}
 function timeRange(event){const start=timeFmt.format(new Date(event.startsAt));const end=event.endsAt?timeFmt.format(new Date(event.endsAt)):'';return end?`${start}–${end} Uhr`:`${start} Uhr`}
-function isPast(event){return Date.parse(event.endsAt||event.startsAt)<Date.now()}
+// Ohne Ende gilt ein Termin bis zum Ende seines Starttages als anstehend.
+function isPast(event){
+ const end=event.endsAt?Date.parse(event.endsAt):(()=>{
+  const dayEnd=new Date(event.startsAt);
+  if(!Number.isFinite(dayEnd.getTime()))return Date.parse(event.startsAt);
+  dayEnd.setHours(24,0,0,0);
+  return dayEnd.getTime();
+ })();
+ return end<Date.now();
+}
 
 const RESPONSES=[['accepted','Zusage',Check],['maybe','Vielleicht',HelpCircle],['declined','Absage',X]];
 
@@ -351,6 +360,9 @@ export default function Events({workspaceId,onOpenPlan}){
   if(next==='list')setWeekCount(null);
  }
  function openWeekEvent(event){setWeekEvent(event);setSelectedId(event.id)}
+ // Nach einer Antwort oder Absage liefert die Wochenansicht den Termin neu;
+ // so bleibt der offene Detaildialog auch außerhalb des Listenfensters aktuell.
+ const updateWeekEvent=useCallback(event=>setWeekEvent(event),[]);
 
  async function respond(event,status){
   try{await apiFetch('/api/events/respond',{workspaceId,body:{eventId:event.id,status,note:event.myResponse?.note||''}});await load()}
@@ -394,7 +406,7 @@ export default function Events({workspaceId,onOpenPlan}){
     :<Badge variant="secondary" className="w-fit tabular-nums">{upcoming.length} anstehend</Badge>}
   </div>
 
-  {view==='week'&&(loading||hasTeams)&&<EventsWeek workspaceId={workspaceId} teamFilter={filter} canManage={canManage} reloadKey={weekReload} onCountChange={setWeekCount} onOpenEvent={openWeekEvent} onCreate={openCreate} onShowList={()=>changeView('list')}/>}
+  {view==='week'&&(loading||hasTeams)&&<EventsWeek workspaceId={workspaceId} teamFilter={filter} canManage={canManage} reloadKey={weekReload} selectedId={selectedId} onSelectedEvent={updateWeekEvent} onCountChange={setWeekCount} onOpenEvent={openWeekEvent} onCreate={openCreate} onShowList={()=>changeView('list')}/>}
 
   {view==='list'&&loading&&<p role="status" className="flex min-h-5 items-center gap-2 text-sm text-muted-foreground"><LoaderCircle className="size-4 animate-spin"/>Termine werden geladen …</p>}
 
@@ -449,7 +461,7 @@ export default function Events({workspaceId,onOpenPlan}){
   {past.length>0&&<details className="rounded-xl border border-border bg-card px-4 py-3">
    <summary className="cursor-pointer text-sm font-medium">Vergangene Termine ({past.length})</summary>
    <div className="mt-3 space-y-2">
-    {past.slice(0,20).map(event=><button key={event.id} type="button" onClick={()=>setSelectedId(event.id)} className="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-background/40 px-3 py-2 text-left text-sm transition-colors hover:border-primary/30 hover:bg-secondary/60 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+    {past.map(event=><button key={event.id} type="button" onClick={()=>setSelectedId(event.id)} className="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-background/40 px-3 py-2 text-left text-sm transition-colors hover:border-primary/30 hover:bg-secondary/60 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
      <span className="min-w-0 truncate">{event.title} <span className="text-muted-foreground">· {event.teamName}</span></span>
      <span className="text-xs text-muted-foreground">{dateFmt.format(new Date(event.startsAt))}</span>
     </button>)}

@@ -186,7 +186,7 @@ function WeekGrid({days,today,expanded,onToggleMore,onOpenEvent,timeZone}){
  </ol>;
 }
 
-export default function EventsWeek({workspaceId,teamFilter='all',canManage=false,reloadKey=0,onCountChange,onOpenEvent,onCreate,onShowList}){
+export default function EventsWeek({workspaceId,teamFilter='all',canManage=false,reloadKey=0,selectedId=null,onSelectedEvent,onCountChange,onOpenEvent,onCreate,onShowList}){
  const [timeZone]=useState(deviceTimeZone);
  // Tagesgrenze „heute“ in der Zeitzone der Woche; nach Mitternacht wird sie
  // beim nächsten Rendern neu bestimmt.
@@ -233,6 +233,16 @@ export default function EventsWeek({workspaceId,teamFilter='all',canManage=false
   return days;
  },[state,shownWeek,teamFilter]);
  const count=useMemo(()=>filteredDays.reduce((sum,day)=>sum+day.events.length,0),[filteredDays]);
+
+ // Der offene Detaildialog bekommt den frisch geladenen Termin, etwa nach
+ // einer Rückmeldung, auch wenn er nicht in der Listenantwort liegt.
+ useEffect(()=>{
+  if(!selectedId||state.status!=='ready')return;
+  for(const day of filteredDays){
+   const match=day.events.find(event=>event.id===selectedId);
+   if(match){onSelectedEvent?.(match);break}
+  }
+ },[filteredDays,state.status,selectedId,onSelectedEvent]);
 
  useEffect(()=>{
   onCountChange?.(state.status==='ready'?count:null);

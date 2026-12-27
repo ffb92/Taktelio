@@ -12,7 +12,7 @@ Taktelio hilft Trainern, Training vorzubereiten und am Platz durchzuführen. Die
 - Aufstellung: Feld mit 11 Plätzen, Bezeichnung frei (max. 20 Zeichen) oder aus dem Mannschaftskader, Position per Ziehen, Formation als Startbelegung; Speichern, Wiederöffnen, Umbenennen, Löschen eigener Aufstellungen.
 - Teilen ist fester Bestandteil von v1: Bild (PNG) über die Handy-Freigabe mit Fallback Download, PDF über Browserdruck.
 - Sichtbarkeit und Rechte wie bei Trainingseinheiten: Ersteller schreibt; Trainer derselben Mannschaft und Vereinsadmins lesen; ohne Mannschaft privat. Geteilte Einträge sind nur lesbar.
-- Bedienung auf dem Handy zuerst: 360, 390, 768, 1280 Pixel ohne horizontales Scrollen, Berührungsflächen mindestens 44 × 44 Pixel, Tastaturbedienung und sichtbarer Fokus.
+- Bedienung auf dem Handy zuerst: 360, 390, 768, 1280 Pixel ohne horizontales Scrollen, Berührungsflächen mindestens 44 × 44 Pixel, Tastaturbedienung und sichtbarer Fokus. Für das Feld selbst gilt dasselbe wie im bestehenden Planformular: Objekte und Plätze werden per Pointer (Touch/Maus) bewegt, die Trefferfläche wird dabei etwas größer als der sichtbare Kreis gewählt; Tastaturbedienung und 44 Pixel gelten für Werkzeugknöpfe, Eingabefelder und Aktionen.
 
 ## 3. Nicht-Ziele (v1)
 
@@ -51,7 +51,7 @@ Neue Migration `supabase/migrations/20261227120000_tactics.sql` (Zeitstempel bei
 public.tactic_boards
   id uuid primary key default gen_random_uuid()
   workspace_id uuid not null references public.workspaces(id)
-  created_by uuid not null references auth.users(id)
+  created_by uuid not null references auth.users(id) on delete cascade
   name text not null check (char_length(name) between 1 and 80)
   team_id uuid references public.teams(id) on delete set null
   formation text not null check (formation in ('4-4-2','4-3-3','3-5-2','4-2-3-1'))
@@ -62,7 +62,7 @@ public.tactic_boards
 public.lineups
   id uuid primary key default gen_random_uuid()
   workspace_id uuid not null references public.workspaces(id)
-  created_by uuid not null references auth.users(id)
+  created_by uuid not null references auth.users(id) on delete cascade
   name text not null check (char_length(name) between 1 and 80)
   team_id uuid references public.teams(id) on delete set null
   formation text not null check (formation in ('4-4-2','4-3-3','3-5-2','4-2-3-1'))
@@ -76,6 +76,8 @@ Index je Tabelle auf `(team_id, updated_at desc)` und `(workspace_id, created_by
 RLS: Lesen wie `plan_read` (Ersteller im eigenen Verein, Trainer der Mannschaft bei passendem Verein, Vereinsadmin). Anlegen und Ändern wie `plan_create`/`plan_update` (nur Ersteller, `team_id` null oder Mannschaft, in der man Trainer oder Admin ist). Löschen nur Ersteller. `updated_at` setzt der Worker oder ein Trigger; Variante wie bei den bestehenden Tabellen übernehmen.
 
 `scripts/database-schema.mjs`: Migration in die Liste der frischen Installation aufnehmen. `tests/database.test.mjs`: `tests/tactics.sql` in die SQL-Prüfliste aufnehmen.
+
+Kontolöschung und Datenexport folgen dem Muster von `training_plans`: Bretter und Aufstellungen gehören der Person. Die Migration erweitert `purge_account_data` (Funktion aus `20261219000000_account_hard_delete.sql`) um beide Tabellen wie dort `training_plans` (Zeile löschen, Zähler `tactic_boards` und `lineups` im Ergebnis) und `export_user_data` (Funktion aus `20261218233000_user_data_export.sql`) um beide Tabellen an der Stelle der Einheiten. Die vorhandenen SQL- und Worker-Tests zu Kontolöschung und Export werden um Bretter und Aufstellungen erweitert. Löscht ein Konto, verschwinden auch geteilte Bretter und Aufstellungen dieser Person; das ist bei Einheiten schon so.
 
 ### 6.2 Gemeinsame Regeln: `shared/tactics.mjs`
 
@@ -112,14 +114,16 @@ Anbindung in `worker/api.mjs` neben `/api/scouting`: `/api/tactics/boards` und `
 - Formationswechsel fragt nach, wenn schon Objekte auf dem Feld sind, und ersetzt die Zeichnung durch `formationDiagram(formation)`.
 - Feld und Werkzeuge aus `DiagramEditor.jsx`. Dafür den Editor um zwei optionale Eigenschaften erweitern, ohne das Verhalten im Planformular zu ändern: `showCaption` (Standard `true`; im Brett eigener Name statt Bildunterschrift) und ein allgemeines Rückgängig (interner Verlauf der letzten 30 Zustände, Knopf „Zurück“, zusätzlich zur bestehenden „Pfeil zurück“-und-„Leeren“-Aktion). Bestehende Aufrufer bleiben unverändert.
 - Bezeichnung eines Objekts tippen (max. 20 Zeichen, vorhandenes Feld), Art und Mannschaft wie vorhanden.
-- Speichern nur möglich bei eigenem Eintrag oder neuem; geteilte Bretter nur lesen, Teilen und Drucken.
+- Speichern nur möglich bei eigenem Eintrag oder neuem. Geteilte Bretter werden ohne Werkzeuge als statische Zeichnung gezeigt (`boardSvg` aus 6.5, dieselbe Optik ohne Bedienelemente), dazu nur Name, Mannschaft, Formation, Teilen und Drucken. Kein dritter Modus im `DiagramEditor`.
+- Umbenennen in der Liste lädt den vollständigen Eintrag und schickt ihn mit neuem Namen als `PUT` zurück; `PUT` ersetzt immer den ganzen Eintrag (Name, Mannschaft, Formation, Zeichnung bzw. Plätze).
 - Teilen-Knopf und Drucken-Knopf (siehe 6.5).
 
 `src/components/LineupEditor.jsx` (Aufstellung):
 
 - Gleiche Feldgeometrie wie `DiagramEditor` (viewBox 440 × 280, Umrechnung 0–100 wie dort), aber nur die 11 Plätze der Aufstellung: Kreise mit Bezeichnung, per Ziehen verschiebbar, Tippen öffnet ein Feld für die Bezeichnung.
 - Kaderauswahl: wenn eine Mannschaft gewählt ist, Liste der Mannschaftsmitglieder aus dem vorhandenen Mannschaftsaufruf (`/api/teams`, wie in `TeamsPage.jsx`); Auswahl übernimmt den Namen auf 20 Zeichen gekürzt. Ohne Mannschaft nur Freitext.
-- Formation wählen setzt die 11 Plätze zurück; Rückfrage bei geänderten Bezeichnungen.
+- Formation wählen verschiebt die 11 Plätze auf die neue Formation; einmal vergebene Bezeichnungen bleiben erhalten (Platz 1 bleibt Platz 1). Rückfrage, sobald mindestens ein Platz eine Bezeichnung trägt.
+- Geteilte Aufstellungen erscheinen wie geteilte Bretter als statische Zeichnung (`lineupSvg`) ohne Bearbeitung.
 - Name, Mannschaft, Speichern, Teilen, Drucken wie beim Brett.
 
 Zustände: Laden (Spinner + Text), Leer (Satz + Neu-Knopf), Fehler (verständlicher Text + Erneut), Erfolg über `notify` (bestehendes Toast-Modul). Alle Meldungen kurz und in Bennis Ton.

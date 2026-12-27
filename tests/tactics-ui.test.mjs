@@ -9,6 +9,8 @@ globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 const React=(await import('react')).default;
 const {render,screen,fireEvent,waitFor,cleanup}=await import('@testing-library/react');
 const {default:TacticBoardEditor}=await import('../src/components/TacticBoardEditor.jsx');
+const {default:LineupEditor}=await import('../src/components/LineupEditor.jsx');
+const {formationPositions}=await import('../shared/tactics.mjs');
 const {default:Toaster}=await import('../src/components/Toaster.jsx');
 const {clearToasts}=await import('../src/lib/toast.js');
 const originalFetch=globalThis.fetch;
@@ -197,5 +199,189 @@ test('unsaved changes are gone after a successful save so back does not ask',asy
   fireEvent.click(screen.getByRole('button',{name:'Zurück zur Liste'}));
   assert.equal(back,1);
   assert.equal(asks,0);
+ }finally{cleanup();globalThis.confirm=previous;globalThis.fetch=originalFetch;clearToasts()}
+});
+
+// Simuliert die Aufstellungs-API und den Kaderabruf: Speichern antwortet mit
+// der gespeicherten Aufstellung, der Kader liefert die vorgegebenen Mitglieder.
+function lineupBackend(members=[{userId:'u1',name:'Anna'}]){
+ const state={requests:[],saved:[],roster:[]};
+ globalThis.fetch=async(path,options={})=>{
+  const method=options.method||'GET';
+  const url=String(path);
+  if(url.startsWith('/api/teams/roster')){
+   state.roster.push({path:url,method,headers:options.headers||{}});
+   return Response.json({members});
+  }
+  if(!url.startsWith('/api/tactics/lineups'))throw Error('Unexpected request: '+url);
+  const body=options.body?JSON.parse(options.body):{};
+  state.requests.push({path:url,method,body,headers:options.headers||{}});
+  const lineup={id:body.id||'l1',name:body.name,teamId:body.teamId??null,formation:body.formation,slots:body.slots,createdBy:'user-a',updatedAt:'2026-12-27T10:00:00.000Z'};
+  state.saved.push(lineup);
+  return Response.json({lineup});
+ };
+ return state;
+}
+
+function mountLineup(props={}){
+ render(React.createElement(React.Fragment,null,
+  React.createElement(LineupEditor,{workspaceId,...props}),
+  React.createElement(Toaster)));
+}
+
+function lineupWithLabel(index,label,formation='4-4-2'){
+ return formationPositions(formation).map((position,entry)=>({...position,label:entry===index?label:''}));
+}
+
+test('a new lineup shows eleven slots and saves name, formation and eleven slots via POST',async()=>{
+ const state=lineupBackend();
+ const saved=[];
+ try{
+  mountLineup({teams:[{id:teamA,name:'C-Jugend'}],onSaved:entry=>saved.push(entry)});
+  const svg=screen.getByRole('img',{name:'Spielfeld Aufstellung'});
+  assert.equal(svg.querySelectorAll('circle[fill="#ffffff"]').length,11);
+  fireEvent.change(screen.getByLabelText('Name'),{target:{value:'Startelf'}});
+  fireEvent.click(screen.getByRole('button',{name:'Speichern'}));
+  await waitFor(()=>assert.equal(state.requests.length,1));
+  const [request]=state.requests;
+  assert.equal(request.method,'POST');
+  assert.ok(request.path.startsWith('/api/tactics/lineups'));
+  assert.equal(request.headers['x-workspace-id'],workspaceId);
+  assert.equal(request.body.name,'Startelf');
+  assert.equal(request.body.formation,'4-4-2');
+  assert.equal(request.body.teamId,null);
+  assert.equal(request.body.slots.length,11);
+  assert.equal('id' in request.body,false);
+  await waitFor(()=>assert.equal(saved.length,1));
+  assert.equal(saved[0].id,'l1');
+  assert.equal(saved[0].name,'Startelf');
+  await screen.findByText('Aufstellung gespeichert.');
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('choosing a team loads the roster and picking a member labels the selected slot',async()=>{
+ const state=lineupBackend([{userId:'u1',name:'Anna'}]);
+ try{
+  mountLineup({teams:[{id:teamA,name:'C-Jugend'}]});
+  fireEvent.change(screen.getByLabelText('Mannschaft'),{target:{value:teamA}});
+  const svg=screen.getByRole('img',{name:'Spielfeld Aufstellung'});
+  fireEvent.pointerDown(svg.querySelectorAll('circle[fill="#ffffff"]')[0],{pointerId:1,button:0});
+  fireEvent.pointerUp(svg.querySelectorAll('circle[fill="#ffffff"]')[0],{pointerId:1,button:0});
+  const select=await screen.findByLabelText('Aus Kader');
+  fireEvent.change(select,{target:{value:'Anna'}});
+  assert.equal(screen.getByLabelText('Bezeichnung').value,'Anna');
+  assert.ok(svg.textContent.includes('Anna'));
+  assert.equal(state.roster.length,1);
+  assert.ok(state.roster[0].path.includes('teamId='+teamA));
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('changing the formation with a labelled slot asks first, keeps labels and moves slots to the new formation',()=>{
+ lineupBackend();
+ const previous=globalThis.confirm;
+ let answer=false;
+ const asks=[];
+ globalThis.confirm=message=>{asks.push(message);return answer};
+ try{
+  mountLineup({initial:{id:'l1',name:'Startelf',teamId:null,formation:'4-4-2',slots:lineupWithLabel(0,'Tor')}});
+  fireEvent.change(screen.getByLabelText('Formation'),{target:{value:'4-3-3'}});
+  assert.deepEqual(asks,['Namen bleiben erhalten, Plätze werden verschoben?']);
+  assert.equal(screen.getByLabelText('Formation').value,'4-4-2');
+  answer=true;
+  fireEvent.change(screen.getByLabelText('Formation'),{target:{value:'4-3-3'}});
+  assert.equal(asks.length,2);
+  assert.equal(screen.getByLabelText('Formation').value,'4-3-3');
+  const svg=screen.getByRole('img',{name:'Spielfeld Aufstellung'});
+  assert.ok(svg.textContent.includes('Tor'));
+  const circles=[...svg.querySelectorAll('circle[fill="#ffffff"]')];
+  const expected=formationPositions('4-3-3');
+  assert.equal(circles.length,11);
+  circles.forEach((circle,index)=>{
+   assert.ok(Math.abs(Number(circle.getAttribute('cx'))-(20+expected[index].x*4))<0.001,`cx ${index}`);
+   assert.ok(Math.abs(Number(circle.getAttribute('cy'))-(20+expected[index].y*2.4))<0.001,`cy ${index}`);
+  });
+ }finally{cleanup();globalThis.confirm=previous;globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('broken starting slots are normalised to eleven slots without crashing',async()=>{
+ const state=lineupBackend();
+ try{
+  mountLineup({initial:{id:'l1',name:'Kaputt',teamId:null,formation:'unbekannt',slots:[{x:10,y:10,label:'A'},{x:20,y:20,label:'B'},'kaputt']}});
+  const svg=screen.getByRole('img',{name:'Spielfeld Aufstellung'});
+  assert.equal(svg.querySelectorAll('circle[fill="#ffffff"]').length,11);
+  assert.ok(svg.textContent.includes('A'));
+  assert.ok(svg.textContent.includes('B'));
+  assert.equal(screen.getByLabelText('Formation').value,'4-4-2');
+  fireEvent.click(screen.getByRole('button',{name:'Speichern'}));
+  await waitFor(()=>assert.equal(state.requests.length,1));
+  assert.equal(state.requests[0].body.slots.length,11);
+  assert.equal(state.requests[0].body.formation,'4-4-2');
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('an empty lineup name shows the validation message and sends nothing',async()=>{
+ const state=lineupBackend();
+ try{
+  mountLineup();
+  fireEvent.change(screen.getByLabelText('Name'),{target:{value:'   '}});
+  fireEvent.click(screen.getByRole('button',{name:'Speichern'}));
+  await screen.findByText('Bitte einen Namen mit höchstens 80 Zeichen angeben.');
+  assert.equal(state.requests.length,0);
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('slot labels are cut to twenty characters and empty labels are saved as empty',async()=>{
+ const state=lineupBackend();
+ try{
+  mountLineup();
+  fireEvent.change(screen.getByLabelText('Name'),{target:{value:'Startelf'}});
+  const svg=screen.getByRole('img',{name:'Spielfeld Aufstellung'});
+  fireEvent.pointerDown(svg.querySelectorAll('circle[fill="#ffffff"]')[0],{pointerId:1,button:0});
+  fireEvent.change(screen.getByLabelText('Bezeichnung'),{target:{value:'x'.repeat(25)}});
+  assert.equal(screen.getByLabelText('Bezeichnung').value,'x'.repeat(20));
+  fireEvent.click(screen.getByRole('button',{name:'Speichern'}));
+  await waitFor(()=>assert.equal(state.requests.length,1));
+  assert.equal(state.requests[0].body.slots[0].label,'x'.repeat(20));
+  fireEvent.change(screen.getByLabelText('Bezeichnung'),{target:{value:''}});
+  fireEvent.click(screen.getByRole('button',{name:'Speichern'}));
+  await waitFor(()=>assert.equal(state.requests.length,2));
+  assert.equal(state.requests[1].body.slots[0].label,'');
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('printing a lineup calls window.print and appends the lineup SVG with title and labels',()=>{
+ lineupBackend();
+ let printed=0;
+ dom.window.print=()=>{printed++};
+ try{
+  mountLineup({initial:{id:'l1',name:'Startelf',teamId:null,formation:'4-4-2',slots:lineupWithLabel(0,'Tor')}});
+  fireEvent.click(screen.getByRole('button',{name:'Drucken'}));
+  assert.equal(printed,1);
+  const block=document.querySelector('.tactic-print');
+  assert.ok(block);
+  assert.ok(block.innerHTML.includes('<svg'));
+  assert.ok(block.innerHTML.includes('Startelf'));
+  assert.ok(block.innerHTML.includes('Tor'));
+  dom.window.dispatchEvent(new dom.window.Event('afterprint'));
+  assert.equal(document.querySelector('.tactic-print'),null);
+ }finally{cleanup();dom.window.print=originalPrint;globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('leaving a changed lineup asks before discarding and keeps the editor on cancel',()=>{
+ lineupBackend();
+ let back=0;
+ let answer=false;
+ const previous=globalThis.confirm;
+ globalThis.confirm=()=>answer;
+ try{
+  mountLineup({onBack:()=>{back++}});
+  fireEvent.click(screen.getByRole('button',{name:'Zurück zur Liste'}));
+  assert.equal(back,1);
+  fireEvent.change(screen.getByLabelText('Name'),{target:{value:'Angefangen'}});
+  fireEvent.click(screen.getByRole('button',{name:'Zurück zur Liste'}));
+  assert.equal(back,1);
+  answer=true;
+  fireEvent.click(screen.getByRole('button',{name:'Zurück zur Liste'}));
+  assert.equal(back,2);
  }finally{cleanup();globalThis.confirm=previous;globalThis.fetch=originalFetch;clearToasts()}
 });

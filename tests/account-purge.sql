@@ -39,6 +39,15 @@ insert into public.lineups(id,workspace_id,created_by,name,team_id,formation,slo
 ('77000000-0000-4000-8000-000000000001',current_setting('test.wid')::uuid,'70000000-0000-4000-8000-000000000002','Aufstellung Trainer','71000000-0000-4000-8000-000000000001','4-4-2','[{},{},{},{},{},{},{},{},{},{},{}]'::jsonb),
 ('77000000-0000-4000-8000-000000000002',current_setting('test.wid')::uuid,'70000000-0000-4000-8000-000000000001','Aufstellung Inhaber',null,'3-5-2','[{},{},{},{},{},{},{},{},{},{},{}]'::jsonb);
 
+-- Scouting: ein Spieler des Ziels mit Notiz (verschwindet) und ein Spieler des
+-- Inhabers (bleibt).
+insert into public.scouting_players(id,workspace_id,created_by,shared_team_id,name) values
+('78000000-0000-4000-8000-000000000001',current_setting('test.wid')::uuid,'70000000-0000-4000-8000-000000000002','71000000-0000-4000-8000-000000000001','Spieler Purge'),
+('78000000-0000-4000-8000-000000000002',current_setting('test.wid')::uuid,'70000000-0000-4000-8000-000000000001',null,'Spieler Inhaber');
+
+insert into public.scouting_notes(id,workspace_id,player_id,created_by,opponent,note) values
+('78100000-0000-4000-8000-000000000001',current_setting('test.wid')::uuid,'78000000-0000-4000-8000-000000000001','70000000-0000-4000-8000-000000000002','SV Purge','NOTIZ PURGE');
+
 -- Trigger event_plan_ownership prüft auth.uid() gegen den Plan-Ersteller.
 select set_config('request.jwt.claims','{"sub":"70000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
 insert into public.events(id,workspace_id,team_id,created_by,kind,title,starts_at,training_plan_id) values
@@ -131,6 +140,7 @@ do $$ declare r jsonb:=current_setting('test.purge')::jsonb; c jsonb; begin
  if (c->>'event_responses')::int<>1 or (c->>'team_members')::int<>1 or (c->>'memberships')::int<>1
   or (c->>'notification_preferences')::int<>1 or (c->>'training_plans')::int<>1
   or (c->>'tactic_boards')::int<>1 or (c->>'lineups')::int<>1
+  or (c->>'scouting_notes')::int<>1 or (c->>'scouting_players')::int<>1
   or (c->>'exercises')::int<>2 or (c->>'teams')::int<>1 or (c->>'events')::int<>1
   or (c->>'event_series')::int<>1 or (c->>'exercise_reports')::int<>1
   or (c->>'club_invitations_creator')::int<>2 or (c->>'club_invitations_accepted_by')::int<>1
@@ -171,6 +181,14 @@ do $$ declare n int; txt text; begin
  if n<>1 then raise exception 'TEST: owner tactic board lost'; end if;
  select count(*) into n from public.lineups where id='77000000-0000-4000-8000-000000000002' and name='Aufstellung Inhaber';
  if n<>1 then raise exception 'TEST: owner lineup lost'; end if;
+
+ -- Scouting-Spieler und Notizen des Ziels gelöscht, der Spieler des Inhabers bleibt.
+ select count(*) into n from public.scouting_players where created_by='70000000-0000-4000-8000-000000000002';
+ if n<>0 then raise exception 'TEST: target scouting players remain (%)',n; end if;
+ select count(*) into n from public.scouting_notes where created_by='70000000-0000-4000-8000-000000000002';
+ if n<>0 then raise exception 'TEST: target scouting notes remain (%)',n; end if;
+ select count(*) into n from public.scouting_players where id='78000000-0000-4000-8000-000000000002' and name='Spieler Inhaber';
+ if n<>1 then raise exception 'TEST: owner scouting player lost'; end if;
  select count(*) into n from public.events where id='73000000-0000-4000-8000-000000000001' and created_by is null and training_plan_id is null and title='Training Purge';
  if n<>1 then raise exception 'TEST: event not anonymized or plan not unlinked'; end if;
  select count(*) into n from public.event_series where id='74000000-0000-4000-8000-000000000001' and created_by is null;

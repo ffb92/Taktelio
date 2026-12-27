@@ -12,7 +12,6 @@ import {CalendarPlus,Check,ChevronDown,ChevronLeft,ChevronRight,ChevronUp,Circle
 
 const weekdayFmt=new Intl.DateTimeFormat('de-DE',{weekday:'short',timeZone:'UTC'});
 const dayFmt=new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'short',timeZone:'UTC'});
-const monthFmt=new Intl.DateTimeFormat('de-DE',{month:'long',timeZone:'UTC'});
 const timeFormats=new Map();
 function timeFormatter(timeZone){
  let fmt=timeFormats.get(timeZone);
@@ -28,13 +27,17 @@ export function deviceTimeZone(){
  return DEFAULT_TIME_ZONE;
 }
 
-// Titelbereich: gleicher Monat kurz (14.–20. Dezember 2026), sonst mit beiden
-// Monaten und Jahren.
+// Titelbereich in Zahlen, damit die Breite kaum schwankt: 14.–20.12.2026,
+// 30.11.–6.12.2026, über den Jahreswechsel 28.12.2026–3.1.2027.
 export function formatWeekRange(week){
  const start=atNoon(week.startDate),end=atNoon(week.endDate);
  const startYear=start.getUTCFullYear(),endYear=end.getUTCFullYear();
- if(startYear===endYear&&start.getUTCMonth()===end.getUTCMonth())return `${start.getUTCDate()}.–${end.getUTCDate()}. ${monthFmt.format(start)} ${startYear}`;
- return `${start.getUTCDate()}. ${monthFmt.format(start)} ${startYear} – ${end.getUTCDate()}. ${monthFmt.format(end)} ${endYear}`;
+ const pad=value=>String(value).padStart(2,'0');
+ const startMonth=pad(start.getUTCMonth()+1),endMonth=pad(end.getUTCMonth()+1);
+ const startDay=pad(start.getUTCDate()),endDay=pad(end.getUTCDate());
+ if(startYear===endYear&&startMonth===endMonth)return `${startDay}.–${endDay}.${startMonth}.${startYear}`;
+ if(startYear===endYear)return `${startDay}.${startMonth}.–${endDay}.${endMonth}.${startYear}`;
+ return `${startDay}.${startMonth}.${startYear}–${endDay}.${endMonth}.${endYear}`;
 }
 
 // Ganztägige Termine zuerst (reserviert), danach Beginn, Ende und Titel.
@@ -60,7 +63,7 @@ function WeekNav({week,isCurrent,onPrev,onNext,onToday}){
  return <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3">
   <div className="grid grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-2 sm:flex sm:items-center sm:gap-3">
    <Button type="button" variant="outline" size="icon" className={arrow} aria-label="Vorherige Woche" onClick={onPrev}><ChevronLeft/></Button>
-   <div className="min-w-0 text-center sm:text-left">
+   <div className="min-w-0 text-center sm:w-[15.5rem] sm:shrink-0 sm:text-left">
     <p id="week-title" className="flex items-center justify-center gap-1.5 text-[11px] font-semibold uppercase leading-4 tracking-[.09em] text-muted-foreground sm:justify-start">
      <span className="whitespace-nowrap">{`KW ${week.isoWeek}`}</span>
      {isCurrent&&<span className="flex items-center gap-1.5 whitespace-nowrap"><span aria-hidden="true" className="size-1.5 rounded-full bg-primary"/>Diese Woche</span>}

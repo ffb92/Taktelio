@@ -14,7 +14,7 @@ import Scouting from './components/Scouting.jsx';
 import AppShell from './components/AppShell.jsx';
 import Tactics from './components/Tactics.jsx';
 import InfoPage from './components/InfoPage.jsx';
-import {publicPage} from './lib/support.js';
+import {publicPage,APP_BASE} from './lib/support.js';
 import {Badge} from '@/components/ui/badge';
 import {Card} from '@/components/ui/card';
 
@@ -84,7 +84,7 @@ function TaktelioApp(){
   // Wechsel (Anmeldung, Abmeldung, Reset) sie nicht sofort verwirft.
   let content;
   if(starting)content=<LoadingScreen/>;
-  else if(recovery)content=<ResetPassword onComplete={()=>{setRecovery(false);reset();history.replaceState(null,'','/');setMessage('Dein Passwort wurde geändert. Bitte melde dich mit deinem neuen Passwort an.')}} onCancel={async()=>{await logout();history.replaceState(null,'','/')}}/>;
+  else if(recovery)content=<ResetPassword onComplete={()=>{setRecovery(false);reset();history.replaceState(null,'',APP_BASE);setMessage('Dein Passwort wurde geändert. Bitte melde dich mit deinem neuen Passwort an.')}} onCancel={async()=>{await logout();history.replaceState(null,'',APP_BASE)}}/>;
   else if(!user)content=<Auth onLogin={login} initialMessage={message} invite={invite}/>;
   else{
   // Solange die Vereinsliste nicht da ist, steht noch nicht fest, ob das

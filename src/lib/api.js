@@ -1,3 +1,4 @@
+import {APP_BASE} from './support.js';
 let refreshFlight;
 
 // Ohne Zeitlimit bleibt die Oberfläche bei einem hängenden Netz ewig im
@@ -73,7 +74,7 @@ export function startSession(){
     if(recovery)query.set('flow','reset');
     if(hash.has('access_token')||invite||recovery)history.replaceState(null,'',location.pathname+(query.size?'?'+query:'')+(hash.has('access_token')?'':location.hash));
     try{
-      if(hash.has('access_token')){const callback=await apiFetch('/api/auth/callback',{body:{access_token:hash.get('access_token'),refresh_token:hash.get('refresh_token'),type:hash.get('type')}});if(callback.recovery){history.replaceState(null,'','/?flow=reset');return {user:null,recovery:true}}}
+      if(hash.has('access_token')){const callback=await apiFetch('/api/auth/callback',{body:{access_token:hash.get('access_token'),refresh_token:hash.get('refresh_token'),type:hash.get('type')}});if(callback.recovery){history.replaceState(null,'',APP_BASE+'?flow=reset');return {user:null,recovery:true}}}
       if(recovery){await apiFetch('/api/auth/recovery-status');return {user:null,recovery:true}}
       else if(!hash.has('access_token'))try{await apiFetch('/api/auth/refresh',{body:{}})}catch(error){if(error.status!==401)throw error}
       const {user}=await apiFetch('/api/auth/me');return {user,recovery,invite:user?activeInvite:null};

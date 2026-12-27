@@ -73,14 +73,14 @@ test('mailDedupKey is stable per trigger and differs by recipient, template or v
 });
 
 test('all three event templates render the term details and response link',async()=>{
- const shared={greeting:'Hallo Pia,',title:'Abschlusstraining <U13> & Gäste',teamPhrase:'die Mannschaft U13',when:'Di., 01.12.2099, 19:00–20:30 Uhr',location:'Sportplatz "Nord"',responseUrl:'https://www.taktelio.app/?event='+eventId};
+ const shared={greeting:'Hallo Pia,',title:'Abschlusstraining <U13> & Gäste',teamPhrase:'die Mannschaft U13',when:'Di., 01.12.2099, 19:00–20:30 Uhr',location:'Sportplatz "Nord"',responseUrl:'https://www.taktelio.app/app?event='+eventId};
  for(const [template,subject] of [['event_created','Neuer Termin: Abschlusstraining <U13> & Gäste'],['event_updated','Termin geändert: Abschlusstraining <U13> & Gäste'],['event_cancelled','Termin abgesagt: Abschlusstraining <U13> & Gäste']]){
   const mail=await renderMail(template,shared);
   assert.equal(mail.subject,subject);
   assert.ok(mail.html.includes('Abschlusstraining &lt;U13&gt; &amp; Gäste'));
   assert.ok(mail.html.includes('Di., 01.12.2099, 19:00–20:30 Uhr'));
   assert.ok(mail.html.includes('Sportplatz &quot;Nord&quot;'));
-  assert.ok(mail.html.includes('href="https://www.taktelio.app/?event='+eventId+'"'));
+  assert.ok(mail.html.includes('href="https://www.taktelio.app/app?event='+eventId+'"'));
   assert.ok(!mail.html.includes('{{'));
   await assert.rejects(renderMail(template,{...shared,title:undefined}),/Variable fehlt/);
  }
@@ -103,7 +103,7 @@ test('sendMail delivers once and renders all details for each template',async()=
   assert.ok(call.body.html.includes('Abschlusstraining'));
   assert.ok(call.body.html.includes('Sportplatz'));
   assert.ok(call.body.html.includes('Di., 01.12.2099, 19:00–20:30 Uhr'));
-  assert.ok(call.body.html.includes('https://www.taktelio.app/?event='+eventId));
+  assert.ok(call.body.html.includes('https://www.taktelio.app/app?event='+eventId));
   assert.ok(call.body.html.includes('Hallo Pia,'));
  }
  assert.deepEqual(resend.map(call=>call.body.subject),[
@@ -152,7 +152,7 @@ test('caller shape without recipient name or location falls back cleanly and use
  assert.ok(html.includes('für deine Mannschaft'));
  assert.ok(html.includes('Ort wird noch bekannt gegeben'));
  assert.ok(html.includes('Di., 01.12.2099, 19:00 Uhr'));
- assert.ok(html.includes('https://www.taktelio.app/?event='+eventId));
+ assert.ok(html.includes('https://www.taktelio.app/app?event='+eventId));
 }));
 
 test('a failed delivery is logged and retried on the next call with the same key',async()=>withStub({failFirst:true},async stub=>{

@@ -123,6 +123,7 @@ export default function Auth({onLogin,initialMessage='',invite}){
    <footer className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 border-t border-border/70 px-5 py-4 text-xs text-muted-foreground">
     <a href="/hilfe" className="inline-flex min-h-9 items-center font-medium text-foreground/80 underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">Hilfe und Support</a>
     <a href="/datenschutz" className="inline-flex min-h-9 items-center font-medium text-foreground/80 underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">Datenschutz</a>
+    <a href="/impressum" className="inline-flex min-h-9 items-center font-medium text-foreground/80 underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">Impressum</a>
     <span className="w-full text-center sm:w-auto">Taktelio · Raum für dein Team.</span>
    </footer>
   </div>

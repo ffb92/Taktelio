@@ -260,7 +260,7 @@ test('a new lineup shows eleven slots and saves name, formation and eleven slots
 });
 
 test('choosing a team loads the roster and picking a member labels the selected slot',async()=>{
- const state=lineupBackend([{userId:'u1',name:'Anna'}]);
+ const state=lineupBackend([{userId:'u1',name:'Anna'},{userId:'u2',name:'Alt',deleted:true}]);
  try{
   mountLineup({teams:[{id:teamA,name:'C-Jugend'}]});
   fireEvent.change(screen.getByLabelText('Mannschaft'),{target:{value:teamA}});
@@ -268,11 +268,54 @@ test('choosing a team loads the roster and picking a member labels the selected 
   fireEvent.pointerDown(svg.querySelectorAll('circle[fill="#ffffff"]')[0],{pointerId:1,button:0});
   fireEvent.pointerUp(svg.querySelectorAll('circle[fill="#ffffff"]')[0],{pointerId:1,button:0});
   const select=await screen.findByLabelText('Aus Kader');
+  assert.equal(screen.queryByRole('option',{name:'Alt'}),null);
   fireEvent.change(select,{target:{value:'Anna'}});
   assert.equal(screen.getByLabelText('Bezeichnung').value,'Anna');
   assert.ok(svg.textContent.includes('Anna'));
   assert.equal(state.roster.length,1);
   assert.ok(state.roster[0].path.includes('teamId='+teamA));
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('dragging a slot moves it by the pointer delta and opens no label field',()=>{
+ lineupBackend();
+ try{
+  mountLineup();
+  const svg=screen.getByRole('img',{name:'Spielfeld Aufstellung'});
+  svg.getBoundingClientRect=()=>({left:0,top:0,right:440,bottom:280,width:440,height:280,x:0,y:0,toJSON(){}});
+  const hits=[...svg.querySelectorAll('circle[data-slot-hit]')];
+  assert.equal(hits.length,11);
+  hits.forEach(circle=>assert.ok(Number(circle.getAttribute('r'))>=16));
+  const slot=svg.querySelectorAll('circle[fill="#ffffff"]')[0];
+  assert.equal(slot.getAttribute('cx'),'52');
+  fireEvent.pointerDown(slot,{pointerId:1,button:0,clientX:60,clientY:140});
+  fireEvent.pointerMove(slot,{pointerId:1,clientX:63,clientY:140});
+  assert.equal(svg.querySelectorAll('circle[fill="#ffffff"]')[0].getAttribute('cx'),'52');
+  assert.equal(screen.queryByLabelText('Bezeichnung'),null);
+  fireEvent.pointerMove(slot,{pointerId:1,clientX:100,clientY:140});
+  fireEvent.pointerUp(slot,{pointerId:1,clientX:100,clientY:140});
+  const moved=svg.querySelectorAll('circle[fill="#ffffff"]')[0];
+  assert.equal(moved.getAttribute('cx'),'92');
+  assert.equal(moved.getAttribute('cy'),'140');
+  assert.equal(screen.queryByLabelText('Bezeichnung'),null);
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('tapping a slot without movement opens the label field and keeps its position',()=>{
+ lineupBackend();
+ try{
+  mountLineup();
+  const svg=screen.getByRole('img',{name:'Spielfeld Aufstellung'});
+  const slot=svg.querySelectorAll('circle[fill="#ffffff"]')[0];
+  assert.equal(slot.getAttribute('cx'),'52');
+  fireEvent.pointerDown(slot,{pointerId:1,button:0,clientX:60,clientY:140});
+  assert.equal(screen.queryByLabelText('Bezeichnung'),null);
+  fireEvent.pointerUp(slot,{pointerId:1,button:0,clientX:60,clientY:140});
+  assert.equal(screen.getByLabelText('Bezeichnung').value,'');
+  const after=svg.querySelectorAll('circle[fill="#ffffff"]')[0];
+  assert.equal(after.getAttribute('cx'),'52');
+  assert.equal(after.getAttribute('cy'),'140');
+  assert.equal(svg.querySelectorAll('circle[data-slot-hit]')[0].getAttribute('r'),'17');
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
 
@@ -336,7 +379,8 @@ test('slot labels are cut to twenty characters and empty labels are saved as emp
   mountLineup();
   fireEvent.change(screen.getByLabelText('Name'),{target:{value:'Startelf'}});
   const svg=screen.getByRole('img',{name:'Spielfeld Aufstellung'});
-  fireEvent.pointerDown(svg.querySelectorAll('circle[fill="#ffffff"]')[0],{pointerId:1,button:0});
+  fireEvent.pointerDown(svg.querySelectorAll('circle[fill="#ffffff"]')[0],{pointerId:1,button:0,clientX:60,clientY:140});
+  fireEvent.pointerUp(svg.querySelectorAll('circle[fill="#ffffff"]')[0],{pointerId:1,button:0,clientX:60,clientY:140});
   fireEvent.change(screen.getByLabelText('Bezeichnung'),{target:{value:'x'.repeat(25)}});
   assert.equal(screen.getByLabelText('Bezeichnung').value,'x'.repeat(20));
   fireEvent.click(screen.getByRole('button',{name:'Speichern'}));

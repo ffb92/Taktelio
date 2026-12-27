@@ -54,7 +54,7 @@ export default function LineupEditor({workspaceId,teams=[],initial=null,onSaved,
    .then(data=>{
     if(!active)return;
     const list=Array.isArray(data?.members)?data.members:[];
-    setMembers(list.filter(member=>member&&typeof member.name==='string'&&member.name.trim()));
+    setMembers(list.filter(member=>member&&!member.deleted&&typeof member.name==='string'&&member.name.trim()));
    })
    .catch(error=>{
     if(!active)return;
@@ -78,21 +78,42 @@ export default function LineupEditor({workspaceId,teams=[],initial=null,onSaved,
 
  function down(event,index){
   if(event.pointerType==='mouse'&&event.button!==0)return;
-  setSelected(index);
   const element=event.currentTarget;
-  drag.current={index,element};
+  const slot=slots[index];
+  if(!slot)return;
+  drag.current={
+   index,
+   element,
+   startX:Number(event.clientX)||0,
+   startY:Number(event.clientY)||0,
+   startPoint:pointOf(event),
+   startSlot:{x:slot.x,y:slot.y},
+   moved:false,
+  };
   element?.setPointerCapture?.(event.pointerId);
  }
 
  function move(event){
   const active=drag.current;
   if(!active)return;
+  const dx=(Number(event.clientX)||0)-active.startX;
+  const dy=(Number(event.clientY)||0)-active.startY;
+  // Erst ab sechs Bildschirmpixeln gilt die Geste als Ziehen; Fingerzittern
+  // beim Tippen verschiebt keinen Platz.
+  if(!active.moved){
+   if(Math.hypot(dx,dy)<6)return;
+   active.moved=true;
+  }
   const point=pointOf(event);
-  if(!point)return;
+  if(!point||!active.startPoint)return;
+  // Verschiebung als Delta zum Startpunkt, damit der Platz beim Überschreiten
+  // der Schwelle nicht auf den Berührpunkt springt.
+  const x=Math.max(0,Math.min(100,Math.round(active.startSlot.x+(point.x-active.startPoint.x))));
+  const y=Math.max(0,Math.min(100,Math.round(active.startSlot.y+(point.y-active.startPoint.y))));
   setSlots(currentSlots=>{
    const slot=currentSlots[active.index];
-   if(!slot||(slot.x===point.x&&slot.y===point.y))return currentSlots;
-   return currentSlots.map((entry,index)=>index===active.index?{...entry,x:point.x,y:point.y}:entry);
+   if(!slot||(slot.x===x&&slot.y===y))return currentSlots;
+   return currentSlots.map((entry,index)=>index===active.index?{...entry,x,y}:entry);
   });
  }
 
@@ -101,6 +122,12 @@ export default function LineupEditor({workspaceId,teams=[],initial=null,onSaved,
   if(!active)return;
   drag.current=null;
   try{active.element?.releasePointerCapture?.(event.pointerId)}catch{}
+  if(!active.moved)setSelected(active.index);
+ }
+
+ function changeTeam(next){
+  setTeamId(next);
+  setMembers([]);
  }
 
  function changeFormation(next){
@@ -182,7 +209,7 @@ export default function LineupEditor({workspaceId,teams=[],initial=null,onSaved,
    <div className="grid gap-3.5 sm:grid-cols-2">
     <div>
      <Label htmlFor="lineup-team" className="mb-1.5">Mannschaft</Label>
-     <NativeSelect id="lineup-team" className="min-h-11" value={teamId} onChange={e=>setTeamId(e.target.value)}>
+     <NativeSelect id="lineup-team" className="min-h-11" value={teamId} onChange={e=>changeTeam(e.target.value)}>
       <option value="">Keine Mannschaft</option>
       {teamId&&!team&&<option value={teamId}>Unbekannte Mannschaft</option>}
       {teams.map(entry=><option key={entry.id} value={entry.id}>{entry.name}</option>)}
@@ -205,6 +232,7 @@ export default function LineupEditor({workspaceId,teams=[],initial=null,onSaved,
      {slots.map((slot,index)=>{
       const x=20+slot.x*4,y=20+slot.y*2.4,chosen=index===selected;
       return <g key={index} onPointerDown={event=>down(event,index)}>
+       <circle cx={x} cy={y} r="17" fill="transparent" data-slot-hit={index}/>
        {chosen&&<circle cx={x} cy={y} r="17" fill="none" stroke="#c6f24e" strokeWidth="2" strokeDasharray="3 3"/>}
        <circle cx={x} cy={y} r="12" fill="#ffffff"/>
        {slot.label&&<text x={x} y={y-16} fill="white" textAnchor="middle" fontSize="10">{slot.label}</text>}

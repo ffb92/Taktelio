@@ -143,7 +143,7 @@ async function load(ctx,options){
  });
 }
 
-async function importMatches(ctx,{teamId,items}){
+async function importMatches(ctx,{teamId,items,teamName}){
  if(!isUuid(teamId)||!Array.isArray(items)||!items.length||items.length>200)return json({error:'Bitte eine Mannschaft und 1 bis 200 Spiele wählen.'},400);
  if(!['owner','admin'].includes(ctx.role)){
   const coached=await cloudQuery(ctx,`team_members?team_id=eq.${teamId}&user_id=eq.${ctx.user.id}&role=eq.coach&select=team_id`);
@@ -151,6 +151,11 @@ async function importMatches(ctx,{teamId,items}){
  }
  const [team]=await cloudQuery(ctx,`teams?id=eq.${teamId}&workspace_id=eq.${ctx.workspaceId}&select=id,name`);
  if(!team)return json({error:'Mannschaft nicht gefunden.'},404);
+ // Auf fussball.de heißt die Mannschaft oft anders als in Taktelio (z. B.
+ // "SC 27 Bergisch Gladbach" statt "Senioren2"). Der Name aus dem Spielplan
+ // gilt für den Abgleich, der eigene Mannschaftsname bleibt am Termin.
+ const alias=cleanText(teamName??'',120);
+ const ownName=alias||team.name;
 
  const invalid=()=>json({error:'Bitte alle Spiele prüfen. Datum, Uhrzeit und Mannschaften müssen stimmen.'},400);
  const rows=[],numbers=new Set();
@@ -160,15 +165,15 @@ async function importMatches(ctx,{teamId,items}){
   const home=cleanText(item.home,120),away=cleanText(item.away,120);
   const competition=cleanText(item.competition??'',120),location=cleanText(item.venue??'',200);
   if(!home||!away||competition===null||location===null||typeof matchNumber!=='string'||(matchNumber&&!/^\d{6,12}$/.test(matchNumber)))return invalid();
-  const isHome=sameTeam(home,team.name);
-  if(!isHome&&!sameTeam(away,team.name))return json({error:`Die Mannschaft ${team.name} kommt in ${home} – ${away} nicht vor. Bitte die richtige Mannschaft wählen.`},400);
+  const isHome=sameTeam(home,ownName);
+  if(!isHome&&!sameTeam(away,ownName))return json({error:`Die Mannschaft ${ownName} kommt in ${home} – ${away} nicht vor. Bitte die richtige Mannschaft wählen.`},400);
   const opponent=isHome?away:home;
   const startsAt=slotInstant(date,time+':00',DEFAULT_TIME_ZONE);
   // Bei der Umstellung auf Sommerzeit gibt es nicht jede lokale Uhrzeit.
   const {hour,minute}=zonedParts(startsAt,DEFAULT_TIME_ZONE);
   if(hour!==Number(time.slice(0,2))||minute!==Number(time.slice(3)))return invalid();
   if(matchNumber)numbers.add(matchNumber);
-  rows.push({workspace_id:ctx.workspaceId,team_id:teamId,created_by:ctx.user.id,kind:'match',title:matchTitle(team.name,opponent,isHome),
+  rows.push({workspace_id:ctx.workspaceId,team_id:teamId,created_by:ctx.user.id,kind:'match',title:matchTitle(ownName,opponent,isHome),
    opponent,is_home:isHome,competition,match_number:matchNumber,starts_at:startsAt,location,notes:'',ends_at:null,meet_at:null,response_deadline:null});
  }
 

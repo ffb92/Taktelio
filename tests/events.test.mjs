@@ -524,6 +524,21 @@ const importGames=(items,options)=>eventsApi(req('/api/events/import',{teamId,it
 const game={date:'2027-01-24',time:'13:00',home:'sv weiss',away:'Gast',competition:'Pokal',matchNumber:'260007374',venue:'Sportplatz'};
 const teamGet=[{id:teamId,workspace_id:ws,name:'SV Weiß'}];
 
+test('Spielplan: Name aus fussball.de weicht ab, eigene Mannschaft wird gewaehlt',async()=>{
+ await withStub({teamGet,teamMembers:[coach]},async calls=>{
+  // In Taktelio heisst die Mannschaft "SV Weiß", auf fussball.de "SC 27 Bergisch Gladbach".
+  for(const [teamName,status,title] of [['SC 27 Bergisch Gladbach',200,'SV Blau-Weiß Hand e.V. – SC 27 Bergisch Gladbach'],['Anderer Verein',400]]){
+   const response=await eventsApi(req('/api/events/import',{teamId,teamName,items:[{...game,home:'SV Blau-Weiß Hand e.V.',away:'SC 27 Bergisch Gladbach'}]}));
+   assert.equal(response.status,status);
+   if(status===400){assert.match((await response.json()).error,/Anderer Verein kommt in/);continue}
+   const write=calls.find(c=>c.method==='POST'&&c.url.endsWith('/rest/v1/events?select=id'));
+   assert.equal(write.body[0].title,title);
+   assert.equal(write.body[0].opponent,'SV Blau-Weiß Hand e.V.');
+   assert.equal(write.body[0].is_home,false);
+  }
+ });
+});
+
 test('Spielplan: Heim- und Auswärtsspiel in Berliner Zeit, ohne Rundmail',async()=>{
  const eventGet=[];
  await withStub({teamGet,eventGet,teamMembers:[coach,{team_id:teamId,user_id:'user-b',email:'player@example.invalid'}]},async calls=>{

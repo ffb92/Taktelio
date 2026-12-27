@@ -623,6 +623,11 @@ test('Spielplan: erkannte Spiele, Abwählen sendet nur das verbleibende und läd
   const loadsBefore=state.eventLoads;
   fireEvent.change(dialog.getByLabelText('Spielplan'),{target:{value:SAMPLE}});
   dialog.getByText('2 Spiele erkannt');
+  // Auf fussball.de steht der Vereinsname, nicht "U13": erst wählen, dann sind die Häkchen da.
+  assert.equal(dialog.getByRole('button',{name:'0 Spiele importieren'}).disabled,true);
+  const own=dialog.getByLabelText('Eigene Mannschaft im Spielplan');
+  assert.equal(own.value,'');
+  fireEvent.change(own,{target:{value:'SC 27 Bergisch Gladbach'}});
   const boxes=dialog.getAllByRole('checkbox');
   assert.equal(boxes.length,2);
   assert.ok(boxes.every(box=>box.checked&&!box.disabled));
@@ -632,6 +637,7 @@ test('Spielplan: erkannte Spiele, Abwählen sendet nur das verbleibende und läd
   await screen.findByText('1 Spiel importiert.');
   assert.equal(state.imports.length,1);
   assert.equal(state.imports[0].teamId,team.id);
+  assert.equal(state.imports[0].teamName,'SC 27 Bergisch Gladbach');
   assert.deepEqual(state.imports[0].items.map(item=>item.matchNumber),['260007384']);
   await waitFor(()=>assert.ok(state.eventLoads>loadsBefore));
   await waitFor(()=>assert.equal(screen.queryByRole('dialog'),null));
@@ -644,6 +650,7 @@ test('Spielplan: schon vorhandene Spielnummer ist deaktiviert und markiert',asyn
  try{
   const dialog=await openImport();
   fireEvent.change(dialog.getByLabelText('Spielplan'),{target:{value:SAMPLE}});
+  fireEvent.change(dialog.getByLabelText('Eigene Mannschaft im Spielplan'),{target:{value:'SC 27 Bergisch Gladbach'}});
   const blocked=dialog.getByRole('checkbox',{name:'SV Blau-Weiß Hand e.V. – SC 27 Bergisch Gladbach'});
   assert.equal(blocked.disabled,true);
   assert.equal(blocked.checked,false);
@@ -653,6 +660,21 @@ test('Spielplan: schon vorhandene Spielnummer ist deaktiviert und markiert',asyn
   fireEvent.click(dialog.getByRole('button',{name:'1 Spiel importieren'}));
   await screen.findByText('0 Spiele importiert. 1 schon vorhanden.');
   assert.deepEqual(state.imports[0].items.map(item=>item.matchNumber),['260007384']);
+ }finally{cleanup();globalThis.fetch=originalFetch}
+});
+
+test('Spielplan: Paarung ohne eigene Mannschaft bleibt aus',async()=>{
+ backend();
+ try{
+  const dialog=await openImport();
+  const text=['So, 24.01.27 | 15:15\tKreisliga A\tME | 260007374','SC 27 Bergisch Gladbach\t:\tDJK Dürscheid','So, 31.01.27 | 13:00\tKreisliga A\tME | 260007375','SV Blau-Weiß Hand e.V.\t:\tTuS Moitzfeld'].join('\n');
+  fireEvent.change(dialog.getByLabelText('Spielplan'),{target:{value:text}});
+  fireEvent.change(dialog.getByLabelText('Eigene Mannschaft im Spielplan'),{target:{value:'SC 27 Bergisch Gladbach'}});
+  const fremd=dialog.getByRole('checkbox',{name:'SV Blau-Weiß Hand e.V. – TuS Moitzfeld'});
+  assert.equal(fremd.disabled,true);
+  assert.equal(fremd.checked,false);
+  dialog.getByText('andere Mannschaft');
+  dialog.getByRole('button',{name:'1 Spiel importieren'});
  }finally{cleanup();globalThis.fetch=originalFetch}
 });
 

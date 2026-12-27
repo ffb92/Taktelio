@@ -41,6 +41,7 @@ create index scouting_notes_player_date on public.scouting_notes(player_id,obser
 
 alter table public.scouting_players enable row level security;
 alter table public.scouting_notes enable row level security;
+revoke all on public.scouting_players, public.scouting_notes from public,anon,authenticated;
 grant select,insert,delete on public.scouting_players,public.scouting_notes to authenticated;
 grant update(name,birth_year,position,foot,height_cm,current_club,current_team,phone,email,social_media,status,rating,source,shared_team_id,updated_at) on public.scouting_players to authenticated;
 grant update(observed_on,opponent,note,updated_at) on public.scouting_notes to authenticated;

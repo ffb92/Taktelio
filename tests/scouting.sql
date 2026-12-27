@@ -27,6 +27,33 @@ do $$ declare cols text; n int; begin
  if n<>4 then raise exception 'TEST: Policies scouting_players %',n;end if;
  select count(*) into n from pg_policies where schemaname='public' and tablename='scouting_notes';
  if n<>4 then raise exception 'TEST: Policies scouting_notes %',n;end if;
+ -- Tabellenrechte: Standardrechte entzogen, nur die vergebenen Rechte bleiben.
+ if not has_table_privilege('authenticated','public.scouting_players','SELECT')
+  or not has_table_privilege('authenticated','public.scouting_players','INSERT')
+  or not has_table_privilege('authenticated','public.scouting_players','DELETE')
+  or not has_table_privilege('authenticated','public.scouting_notes','SELECT')
+  or not has_table_privilege('authenticated','public.scouting_notes','INSERT')
+  or not has_table_privilege('authenticated','public.scouting_notes','DELETE') then
+  raise exception 'TEST: Tabellenrechte fehlen';
+ end if;
+ if has_table_privilege('authenticated','public.scouting_players','UPDATE')
+  or has_table_privilege('authenticated','public.scouting_players','TRUNCATE')
+  or has_table_privilege('authenticated','public.scouting_players','TRIGGER')
+  or has_table_privilege('authenticated','public.scouting_players','REFERENCES')
+  or has_table_privilege('authenticated','public.scouting_notes','UPDATE')
+  or has_table_privilege('authenticated','public.scouting_notes','TRUNCATE')
+  or has_table_privilege('authenticated','public.scouting_notes','TRIGGER')
+  or has_table_privilege('authenticated','public.scouting_notes','REFERENCES') then
+  raise exception 'TEST: zu weite Tabellenrechte';
+ end if;
+ if has_table_privilege('anon','public.scouting_players','SELECT')
+  or has_table_privilege('anon','public.scouting_players','INSERT')
+  or has_table_privilege('anon','public.scouting_players','DELETE')
+  or has_table_privilege('anon','public.scouting_notes','SELECT')
+  or has_table_privilege('anon','public.scouting_notes','INSERT')
+  or has_table_privilege('anon','public.scouting_notes','DELETE') then
+  raise exception 'TEST: anon hat Tabellenrechte';
+ end if;
 end $$;
 
 insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data) values

@@ -473,13 +473,16 @@ const sharedBoardDetail={...sharedBoardRow,diagram:{caption:'',objects:[{x:20,y:
 const ownLineupRow={id:'lineup-own',name:'Startelf Spieltag 12',teamId:teamA,teamName:'C-Jugend',formation:'4-4-2',updatedAt:'2026-12-25T10:00:00.000Z',createdBy:'user-a',isOwner:true};
 const ownLineupDetail={...ownLineupRow,slots:formationPositions('4-4-2').map(position=>({...position,label:''}))};
 
-test('the tactics page shows both tabs and lists own and shared boards with actions only on own',async()=>{
+test('the tactics page shows Aufstellung first, then Taktikboard, and lists own and shared boards with actions only on own',async()=>{
  const state=pageBackend({boards:[ownBoardRow,sharedBoardRow],details:{[ownBoardRow.id]:ownBoardDetail,[sharedBoardRow.id]:sharedBoardDetail}});
  try{
   mountTactics();
-  const boardTab=await screen.findByRole('button',{name:/Taktikboard/});
-  assert.equal(boardTab.getAttribute('aria-pressed'),'true');
-  assert.ok(screen.getByRole('button',{name:/Aufstellung/}));
+  const lineupTab=await screen.findByRole('button',{name:/Aufstellung/});
+  assert.equal(lineupTab.getAttribute('aria-pressed'),'true');
+  const boardTab=screen.getByRole('button',{name:/Taktikboard/});
+  assert.equal(boardTab.getAttribute('aria-pressed'),'false');
+  assert.equal(lineupTab.compareDocumentPosition(boardTab)&dom.window.Node.DOCUMENT_POSITION_FOLLOWING?true:false,true);
+  fireEvent.click(boardTab);
   await screen.findByText('Außenbahn überladen');
   await screen.findByText('Standard Ecke links');
   assert.ok(screen.getByText('C-Jugend'));
@@ -500,6 +503,7 @@ test('eigene Eintraege lassen sich anheften und stehen danach oben',async()=>{
  const state=pageBackend({boards:[newer,ownBoardRow,sharedBoardRow],details:{[ownBoardRow.id]:ownBoardDetail},lineups:[ownLineupRow]});
  try{
   mountTactics();
+  fireEvent.click(await screen.findByRole('button',{name:/Taktikboard/}));
   await screen.findByText('Außenbahn überladen');
   assert.equal(screen.getAllByRole('button',{name:'Anpinnen'}).length,2);
   assert.equal(screen.queryByRole('button',{name:'Anpinnen lösen'}),null);
@@ -545,6 +549,7 @@ test('the tactics page shows an empty board list and Neu opens a new board',asyn
  pageBackend({boards:[]});
  try{
   mountTactics();
+  fireEvent.click(await screen.findByRole('button',{name:/Taktikboard/}));
   await screen.findByText('Noch kein Brett gespeichert.');
   assert.ok(screen.getByRole('img',{name:'Taktikbrett mit Spielzug'}));
   fireEvent.click(screen.getByRole('button',{name:'Neu'}));
@@ -560,6 +565,7 @@ test('deleting a board asks first, sends DELETE with its id and reloads the list
  globalThis.confirm=message=>{asks.push(message);return true};
  try{
   mountTactics();
+  fireEvent.click(await screen.findByRole('button',{name:/Taktikboard/}));
   await screen.findByText('Außenbahn überladen');
   fireEvent.click(screen.getByRole('button',{name:'Löschen'}));
   await waitFor(()=>assert.deepEqual(asks,['Eintrag wirklich löschen?']));
@@ -577,6 +583,7 @@ test('renaming an own board loads the full entry first and sends PUT with all fi
  const state=pageBackend({boards:[ownBoardRow],details:{[ownBoardRow.id]:ownBoardDetail}});
  try{
   mountTactics();
+  fireEvent.click(await screen.findByRole('button',{name:/Taktikboard/}));
   await screen.findByText('Außenbahn überladen');
   fireEvent.click(screen.getByRole('button',{name:'Umbenennen'}));
   const input=await screen.findByLabelText('Neuer Name');
@@ -601,6 +608,7 @@ test('opening a shared board shows a read-only static drawing with share and pri
  const state=pageBackend({boards:[sharedBoardRow],details:{[sharedBoardRow.id]:sharedBoardDetail}});
  try{
   mountTactics();
+  fireEvent.click(await screen.findByRole('button',{name:/Taktikboard/}));
   await screen.findByText('Standard Ecke links');
   fireEvent.click(screen.getByRole('button',{name:'Öffnen'}));
   await waitFor(()=>assert.ok(state.requests.some(request=>request.path==='/api/tactics/boards?id='+sharedBoardRow.id)));
@@ -623,6 +631,7 @@ test('a failing list request shows an error with a retry button',async()=>{
  state.failBoards=true;
  try{
   mountTactics();
+  fireEvent.click(await screen.findByRole('button',{name:/Taktikboard/}));
   await screen.findByText('Bretter konnten nicht geladen werden.');
   assert.ok(screen.getByRole('alert'));
   assert.ok(screen.getByText('Server nicht erreichbar.'));
@@ -633,12 +642,11 @@ test('a failing list request shows an error with a retry button',async()=>{
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
 
-test('the Aufstellung tab loads the lineup list and opens an own lineup in the editor',async()=>{
+test('the Aufstellung tab is the default, loads the lineup list and opens an own lineup in the editor',async()=>{
  const state=pageBackend({boards:[ownBoardRow],lineups:[ownLineupRow],details:{[ownLineupRow.id]:ownLineupDetail}});
  try{
   mountTactics();
-  await screen.findByText('Außenbahn überladen');
-  fireEvent.click(screen.getByRole('button',{name:/Aufstellung/}));
+  await screen.findByRole('button',{name:/Aufstellung/});
   await screen.findByText('Startelf Spieltag 12');
   assert.ok(state.requests.some(request=>request.path==='/api/tactics/lineups'&&request.method==='GET'));
   assert.equal(screen.queryByText('Außenbahn überladen'),null);

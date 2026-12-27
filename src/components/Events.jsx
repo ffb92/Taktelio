@@ -7,6 +7,7 @@ import {Button} from '@/components/ui/button';
 import {Card} from '@/components/ui/card';
 import EmptyPitch from './EmptyPitch.jsx';
 import EventsWeek,{deviceTimeZone} from './EventsWeek.jsx';
+import MatchImportDialog from './MatchImportDialog.jsx';
 import {Badge} from '@/components/ui/badge';
 import {Input} from '@/components/ui/input';
 import {Label} from '@/components/ui/label';
@@ -18,7 +19,7 @@ import {cn} from '@/lib/utils';
 import {useSlidingPill} from '../lib/sliding-pill.js';
 import {EVENT_KIND_LABELS,RESPONSE_LABELS} from '../../shared/events.mjs';
 import {WEEKDAY_LABELS,resolveSeriesStart,seriesLabel,validRepeatInput} from '../../shared/event-series.mjs';
-import {Bell,CalendarDays,CalendarPlus,Check,Clock3,HelpCircle,LoaderCircle,MapPin,Pencil,Repeat,Trash2,Users,X,Ban,ClipboardList} from 'lucide-react';
+import {Bell,CalendarDays,CalendarPlus,Check,Clock3,HelpCircle,LoaderCircle,MapPin,Pencil,Repeat,Trash2,Users,X,Ban,ClipboardList,ClipboardPaste} from 'lucide-react';
 
 const dateFmt=new Intl.DateTimeFormat('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'});
 const dayFmt=new Intl.DateTimeFormat('de-DE',{day:'2-digit'});
@@ -402,12 +403,14 @@ function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onOpenTactic
  const order={accepted:0,maybe:1,null:2,declined:3};
  people.sort((a,b)=>(order[a.status]??2)-(order[b.status]??2)||a.name.localeCompare(b.name,'de'));
  const deadline=Date.parse(event.responseDeadline||event.startsAt);
+ const matchInfo=[event.competition,event.matchNumber&&`Spielnr. ${event.matchNumber}`].filter(Boolean).join(' · ');
 
  return <Dialog open onOpenChange={open=>{if(!open&&!busy)onClose()}}>
   <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-xl">
    <DialogHeader>
     <div className="flex flex-wrap items-center gap-1.5 pr-8">
      <Badge variant="secondary">{EVENT_KIND_LABELS[event.kind]}</Badge>
+     {event.opponent&&event.isHome!=null&&<Badge variant="outline">{event.isHome?'Heimspiel':'Auswärtsspiel'}</Badge>}
      {event.series&&<Badge variant="outline"><Repeat/>Serientermin</Badge>}
      {teamImage&&<img src={teamImage} alt="" width="20" height="20" className="size-5 shrink-0 rounded object-cover"/>}
      <Badge variant="outline"><Users className="size-3"/>{event.teamName}</Badge>
@@ -419,6 +422,7 @@ function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onOpenTactic
       <p className="flex items-center gap-2 text-foreground"><CalendarDays className="size-4 text-primary"/>{dateFmt.format(new Date(event.startsAt))} · {timeRange(event)}</p>
       {event.meetAt&&<p className="flex items-center gap-2"><Clock3 className="size-4 text-primary"/>Treffpunkt {timeFmt.format(new Date(event.meetAt))} Uhr</p>}
       {event.location&&<p className="flex items-center gap-2"><MapPin className="size-4 text-primary"/>{event.location}</p>}
+      {matchInfo&&<p>{matchInfo}</p>}
       {rule&&<p>{rule}</p>}
      </div>
     </DialogDescription>
@@ -506,7 +510,7 @@ function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onOpenTactic
 }
 
 export default function Events({workspaceId,onOpenPlan,onOpenTactic}){
- const [events,setEvents]=useState([]),[teams,setTeams]=useState([]),[plans,setPlans]=useState([]),[tactics,setTactics]=useState({boards:[],lineups:[]}),[preview,setPreview]=useState(null),[loading,setLoading]=useState(true),[filter,setFilter]=useState('all'),[selectedId,setSelectedId]=useState(null),[formOpen,setFormOpen]=useState(false),[editing,setEditing]=useState(null),[canManage,setCanManage]=useState(false);
+ const [events,setEvents]=useState([]),[teams,setTeams]=useState([]),[plans,setPlans]=useState([]),[tactics,setTactics]=useState({boards:[],lineups:[]}),[preview,setPreview]=useState(null),[loading,setLoading]=useState(true),[filter,setFilter]=useState('all'),[selectedId,setSelectedId]=useState(null),[formOpen,setFormOpen]=useState(false),[importOpen,setImportOpen]=useState(false),[editing,setEditing]=useState(null),[canManage,setCanManage]=useState(false);
  // Ansicht „Liste“ oder „Woche“; die Wahl bleibt auf diesem Gerät gespeichert.
  const [view,setView]=useState(()=>storage.get('taktelio.events.view')==='week'?'week':'list');
  // Anzahl der Termine in der angezeigten Woche (nach Filter) für die Pill.
@@ -598,7 +602,10 @@ export default function Events({workspaceId,onOpenPlan,onOpenTactic}){
     <h2 className="font-display text-[2.15rem] font-semibold leading-[0.95] tracking-[0.005em] sm:text-[2.55rem]">Termine und Anwesenheit</h2>
     <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">Trainings, Spiele und Treffen. Alle sagen direkt in der App zu oder ab.</p>
    </div>
-   {canManage&&<Button size="lg" className="min-h-11 sm:shrink-0" disabled={!teams.length} onClick={openCreate}><CalendarPlus/>Termin anlegen</Button>}
+   {canManage&&<div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+    <Button variant="outline" size="lg" className="min-h-11 sm:shrink-0" disabled={!teams.length} onClick={()=>setImportOpen(true)}><ClipboardPaste/>Spielplan einfügen</Button>
+    <Button size="lg" className="min-h-11 sm:shrink-0" disabled={!teams.length} onClick={openCreate}><CalendarPlus/>Termin anlegen</Button>
+   </div>}
   </div>
 
   <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
@@ -687,5 +694,6 @@ export default function Events({workspaceId,onOpenPlan,onOpenTactic}){
   {selected&&<EventDetail key={selected.id} workspaceId={workspaceId} event={selected} onChanged={refresh} onEdit={()=>openEdit(selected)} onOpenPlan={id=>{setSelectedId(null);onOpenPlan?.(id)}} onOpenTactic={(kind,id)=>{setSelectedId(null);setPreview({kind,id})}} onClose={()=>setSelectedId(null)}/>}
   {preview&&<TacticPreview workspaceId={workspaceId} tactic={preview} onClose={()=>setPreview(null)} onEdit={(kind,id)=>{setPreview(null);onOpenTactic?.(kind,id)}}/>}
   {formOpen&&<EventForm workspaceId={workspaceId} teams={teams} event={editing} plans={plans} boards={tactics.boards} lineups={tactics.lineups} onSaved={async()=>{setFormOpen(false);setEditing(null);await load();setWeekReload(value=>value+1)}} onClose={()=>{setFormOpen(false);setEditing(null)}}/>}
+  {importOpen&&<MatchImportDialog workspaceId={workspaceId} teams={teams} events={events} onDone={async()=>{setImportOpen(false);await load();setWeekReload(value=>value+1)}} onClose={()=>setImportOpen(false)}/>}
  </section>;
 }

@@ -19,7 +19,7 @@ const localInput=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate()
 const inDays=(days,hour=18)=>localInput(new Date(Date.now()+days*86400000)).slice(0,11)+pad(hour)+':00';
 
 function backend({role='trainer',events=[],plans=[],boards=[],lineups=[]}={}){
- const state={events:[...events],writes:[],seriesWrites:[],responds:[],failNextWrite:false,role,plans,boards,lineups};
+ const state={events:[...events],writes:[],seriesWrites:[],responds:[],imports:[],eventLoads:0,failNextWrite:false,role,plans,boards,lineups};
  globalThis.fetch=async(path,options={})=>{
   const method=options.method||'GET';
   if(path.startsWith('/api/teams'))return Response.json({role:state.role,canManage:true,teams:[team]});
@@ -54,8 +54,23 @@ function backend({role='trainer',events=[],plans=[],boards=[],lineups=[]}={}){
    state.events=state.events.filter(e=>e.seriesId!==body.id||e.seriesDate<body.fromDate);
    return Response.json({ok:true,removed:before-state.events.length});
   }
+  if(path==='/api/events/import'&&method==='POST'){
+   const body=JSON.parse(options.body);state.imports.push(body);
+   const existing=new Set(state.events.filter(e=>e.teamId===body.teamId&&e.matchNumber).map(e=>e.matchNumber));
+   const created=[],skipped=[];
+   for(const item of body.items){
+    if(item.matchNumber){
+     if(existing.has(item.matchNumber)){skipped.push({matchNumber:item.matchNumber,reason:'exists'});continue;}
+     existing.add(item.matchNumber);
+    }
+    const id='33333333-3333-4333-8333-'+String(state.events.length+1).padStart(12,'0');
+    created.push(id);
+    state.events.push({id,teamId:body.teamId,teamName:team.name,kind:'match',title:`${item.home} – ${item.away}`,opponent:item.away,isHome:true,competition:item.competition||'',matchNumber:item.matchNumber||'',startsAt:new Date(`${item.date}T${item.time}:00`).toISOString(),endsAt:null,meetAt:null,location:item.venue||'',notes:'',responseDeadline:null,cancelledAt:null,canManage:true,myUserId:'trainer-1',myTeamRole:'coach',myResponse:null,summary:{accepted:0,declined:0,maybe:0,open:2,total:2},roster:[],responses:[]});
+   }
+   return Response.json({created,skipped});
+  }
   if(path.startsWith('/api/events')){
-   if(method==='GET')return Response.json({role:state.role,canManage:state.role!=='player',events:state.events});
+   if(method==='GET'){state.eventLoads++;return Response.json({role:state.role,canManage:state.role!=='player',events:state.events});}
    const body=JSON.parse(options.body);state.writes.push(body);
    if(state.failNextWrite){state.failNextWrite=false;return Response.json({error:'Speichern fehlgeschlagen.'},{status:503})}
    const planOf=id=>state.plans.find(p=>p.id===id)||null;
@@ -573,5 +588,90 @@ test('P7: a coach attaches lineup and tactic board to an event and opens them fr
   fireEvent.click(screen.getAllByRole('button',{name:'Schließen'})[0]);
   await waitFor(()=>assert.equal(screen.queryByRole('heading',{name:'Taktikboard: Ecke links'}),null));
   assert.ok(screen.getByRole('heading',{name:'Termine und Anwesenheit'}));
+ }finally{cleanup();globalThis.fetch=originalFetch}
+});
+
+const SAMPLE=['So, 24.01.27 | 15:15\tKreisfreundschaftsspiele\tFS | 260007374',
+ 'SV Blau-Weiß Hand e.V.\t:\tSC 27 Bergisch Gladbach\t:\tZum Spiel',
+ 'Kunstrasenplatz, SRG-Sportpark, St.-Konrad-Str. 14, 51469 Bergisch Gladbach',
+ 'So, 31.01.27 | 15:15\tKreisfreundschaftsspiele\tFS | 260007384',
+ 'SC 27 Bergisch Gladbach\t:\tDJK SSV Ommerborn Sand 1. Herren\t:\tZum Spiel',
+ 'Kunstrasenplatz, SC 27 Bergisch Gladbach Kunstrasen, Saaler Mühle, 51429 Bergisch Gladbach'].join('\n');
+async function openImport(state){
+ await mount();
+ fireEvent.click(screen.getByRole('button',{name:'Spielplan einfügen'}));
+ return within(await screen.findByRole('dialog',{name:'Spielplan einfügen'}));
+}
+
+test('Spielplan: leerer Text zeigt keinen Hinweis, Text ohne Spielplan eine Meldung',async()=>{
+ backend();
+ try{
+  const dialog=await openImport();
+  assert.equal(dialog.getByLabelText('Mannschaft').value,team.id);
+  const field=dialog.getByLabelText('Spielplan');
+  assert.equal(dialog.queryByText(/Spiele erkannt/),null);
+  assert.equal(dialog.queryByText(/Kein Spielplan erkannt/),null);
+  fireEvent.change(field,{target:{value:'Nur ein beliebiger Text ohne Spielplan'}});
+  dialog.getByText('Kein Spielplan erkannt. Bitte die Tabelle auf fussball.de markieren und kopieren.');
+ }finally{cleanup();globalThis.fetch=originalFetch}
+});
+
+test('Spielplan: erkannte Spiele, Abwählen sendet nur das verbleibende und lädt neu',async()=>{
+ const state=backend();
+ try{
+  const dialog=await openImport();
+  const loadsBefore=state.eventLoads;
+  fireEvent.change(dialog.getByLabelText('Spielplan'),{target:{value:SAMPLE}});
+  dialog.getByText('2 Spiele erkannt');
+  const boxes=dialog.getAllByRole('checkbox');
+  assert.equal(boxes.length,2);
+  assert.ok(boxes.every(box=>box.checked&&!box.disabled));
+  dialog.getByText(/24\.01\.2027 · 15:15/);
+  fireEvent.click(dialog.getByRole('checkbox',{name:'SV Blau-Weiß Hand e.V. – SC 27 Bergisch Gladbach'}));
+  fireEvent.click(dialog.getByRole('button',{name:'1 Spiel importieren'}));
+  await screen.findByText('1 Spiele importiert.');
+  assert.equal(state.imports.length,1);
+  assert.equal(state.imports[0].teamId,team.id);
+  assert.deepEqual(state.imports[0].items.map(item=>item.matchNumber),['260007384']);
+  await waitFor(()=>assert.ok(state.eventLoads>loadsBefore));
+  await waitFor(()=>assert.equal(screen.queryByRole('dialog'),null));
+ }finally{cleanup();globalThis.fetch=originalFetch}
+});
+
+test('Spielplan: schon vorhandene Spielnummer ist deaktiviert und markiert',async()=>{
+ const existing={id:'77777777-7777-4777-8777-777777777777',teamId:team.id,teamName:'U13',kind:'match',title:'Alt Spiel',matchNumber:'260007374',opponent:'SC 27 Bergisch Gladbach',isHome:true,competition:'Kreisfreundschaftsspiele',startsAt:new Date(Date.now()+5*86400000).toISOString(),endsAt:null,meetAt:null,location:'Platz',notes:'',responseDeadline:null,cancelledAt:null,canManage:true,myUserId:'trainer-1',myTeamRole:'coach',myResponse:null,summary:{accepted:0,declined:0,maybe:0,open:1,total:1},roster:[],responses:[]};
+ const state=backend({events:[existing]});
+ try{
+  const dialog=await openImport();
+  fireEvent.change(dialog.getByLabelText('Spielplan'),{target:{value:SAMPLE}});
+  const blocked=dialog.getByRole('checkbox',{name:'SV Blau-Weiß Hand e.V. – SC 27 Bergisch Gladbach'});
+  assert.equal(blocked.disabled,true);
+  assert.equal(blocked.checked,false);
+  dialog.getByText('schon vorhanden');
+  // Zwischenzeitlich kommt dieselbe Spielnummer auf dem Server dazu.
+  state.events.push({...existing,id:'88888888-8888-4888-8888-888888888888',matchNumber:'260007384',title:'Alt Spiel Zwei'});
+  fireEvent.click(dialog.getByRole('button',{name:'1 Spiel importieren'}));
+  await screen.findByText('0 Spiele importiert. 1 schon vorhanden.');
+  assert.deepEqual(state.imports[0].items.map(item=>item.matchNumber),['260007384']);
+ }finally{cleanup();globalThis.fetch=originalFetch}
+});
+
+test('Spielplan: Termin-Detail zeigt Heimspiel oder Auswärtsspiel und Spielnummer',async()=>{
+ const base={teamId:team.id,teamName:'U13',kind:'match',competition:'Kreisfreundschaftsspiele',matchNumber:'260007374',opponent:'SC 27 Bergisch Gladbach',startsAt:new Date(Date.now()+2*86400000).toISOString(),endsAt:null,meetAt:null,location:'Kunstrasen',notes:'',responseDeadline:null,cancelledAt:null,canManage:true,myUserId:'trainer-1',myTeamRole:'coach',myResponse:null,summary:{accepted:0,declined:0,maybe:0,open:1,total:1},roster:[],responses:[]};
+ backend({events:[
+  {...base,id:'66666666-6666-4666-8666-666666666666',title:'U13 – SC 27 Bergisch Gladbach',isHome:true},
+  {...base,id:'55555555-5555-4555-8555-555555555555',title:'SC 27 Bergisch Gladbach – U13',isHome:false},
+ ]});
+ try{
+  await mount();
+  fireEvent.click(screen.getByText('U13 – SC 27 Bergisch Gladbach'));
+  let detail=within(await screen.findByRole('dialog'));
+  detail.getByText('Heimspiel');
+  detail.getByText('Kreisfreundschaftsspiele · Spielnr. 260007374');
+  fireEvent.click(detail.getByRole('button',{name:'Schließen'}));
+  await waitFor(()=>assert.equal(screen.queryByRole('dialog'),null));
+  fireEvent.click(screen.getByText('SC 27 Bergisch Gladbach – U13'));
+  detail=within(await screen.findByRole('dialog'));
+  detail.getByText('Auswärtsspiel');
  }finally{cleanup();globalThis.fetch=originalFetch}
 });

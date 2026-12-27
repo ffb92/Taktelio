@@ -8,7 +8,7 @@ test('registration and recovery redirect to the application origin without issui
  const old=globalThis.fetch;const calls=[];
  try{
   globalThis.fetch=async(url,options)=>{calls.push({url,body:JSON.parse(options.body)});return Response.json({})};
-  for(const [action,expected] of [['register','https://example.com/app'],['recover','https://example.com']]){
+  for(const [action,expected] of [['register','https://example.com/app'],['recover','https://example.com/app']]){
    const r=await authApi(req(action,{email:'trainer@example.com',password:'abcdefgh'}));
    assert.equal(r.status,200);assert.equal(r.headers.get('set-cookie'),null);
    const call=calls.at(-1);assert.equal(new URL(call.url).searchParams.get('redirect_to'),expected);
@@ -38,7 +38,7 @@ test('resend asks the provider for a signup confirmation only and never issues a
   const r=await authApi(req('resend',{email:'  trainer@example.com '}));
   assert.equal(r.status,200);assert.equal(r.headers.get('set-cookie'),null);
   const call=calls.at(-1),parsed=new URL(call.url);
-  assert.equal(parsed.pathname,'/auth/v1/resend');assert.equal(parsed.searchParams.get('redirect_to'),'https://example.com');
+  assert.equal(parsed.pathname,'/auth/v1/resend');assert.equal(parsed.searchParams.get('redirect_to'),'https://example.com/app');
   assert.deepEqual(call.body,{email:'trainer@example.com',type:'signup'});
   const missing=await authApi(req('resend',{email:'not-an-email'}));assert.equal(missing.status,400);assert.equal(calls.length,1);
  }finally{globalThis.fetch=old}

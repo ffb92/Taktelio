@@ -1,0 +1,290 @@
+[
+  {
+    "id": "tk-109",
+    "title": "Flanken-Aufwärmer",
+    "topic": "Flanken",
+    "phase": "Einstieg",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 10,
+    "fieldSize": "30 × 20 m",
+    "materials": "1 Ball je Paar, 4 Hütchen, 1 Tor mit Torwart",
+    "organization": "Zwei Außenspieler flanken abwechselnd in den Strafraum, jeder zweite Spieler läuft ein und schließt ab.",
+    "steps": [
+      "Zwei Außen flanken in den Strafraum, jeder zweite Spieler läuft ein.",
+      "Nach jeder Flanke rückt ein anderer Läufer ein.",
+      "Nach fünf Flanken wechseln die Außenspieler.",
+      "Nach zwei Runden wird die Flanke von der anderen Seite gespielt."
+    ],
+    "coaching": [
+      "Die Flanke in den Lauf des einlaufenden Spielers spielen.",
+      "Der Läufer startet, bevor der Ball die Grundlinie erreicht."
+    ],
+    "easier": "Die Flanke aus dem Stand und ohne Gegner spielen.",
+    "harder": "Die Flanke im Dribbling und mit einem Verteidiger spielen.",
+    "learningGoal": "Eine Flanke in den Strafraum schlagen und sie von einem Läufer verwerten lassen.",
+    "successCriteria": "6 von 10 Flanken erreichen einen einlaufenden Spieler im Strafraum.",
+    "intensity": "mittel",
+    "workRest": "4 × 60 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "flank",
+      "caption": "Feld 30 × 20 m · Flanken-Aufwärmer · zwei Außenspieler"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-110",
+    "title": "Grundlinienflanke",
+    "topic": "Flanken",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 16,
+    "playersMin": 4,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "32 × 22 m",
+    "materials": "1 Ball je Paar, 4 Hütchen, 1 Tor mit Torwart",
+    "organization": "Der Außenspieler dribbelt bis zur Grundlinie und flankt in den Strafraum. Zwei Angreifer besetzen den ersten und zweiten Pfosten.",
+    "steps": [
+      "Dribbeln bis zur Grundlinie, Flanke in den Strafraum, zwei Angreifer besetzen ersten und zweiten Pfosten.",
+      "Der Torwart zeigt die Ecke, in die die Flanke kommen soll.",
+      "Nach jeder Flanke wechseln die Spieler die Rolle.",
+      "Nach zwei Runden wird die Flanke von der anderen Seite gespielt."
+    ],
+    "coaching": [
+      "Den Kopf heben und vor der Flanke den Pfosten anvisieren.",
+      "Die Flanke flach und in den Lauf spielen, nicht auf den Torwart."
+    ],
+    "easier": "Ohne Gegenspieler und mit ruhendem Ball flanken.",
+    "harder": "Mit einem Verteidiger, der die Grundlinie zustellen darf.",
+    "learningGoal": "Von der Grundlinie flanken und die beiden Pfosten besetzen.",
+    "successCriteria": "5 von 10 Flanken erreichen einen Angreifer am Pfosten.",
+    "intensity": "hoch",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "flank",
+      "caption": "Feld 32 × 22 m · Grundlinienflanke · erster und zweiter Pfosten besetzt"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-111",
+    "title": "Flanke aus dem Halbraum",
+    "topic": "Flanken",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 4,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "30 × 20 m",
+    "materials": "1 Ball je Paar, 4 Hütchen, 1 Tor mit Torwart",
+    "organization": "Der Außen flankt von halblinks flach in den Rückraum; ein Spieler im Rückraum lässt den Ball für den nachrückenden Schützen ab, der aus zehn Metern abschließt.",
+    "steps": [
+      "Flanke von halblinks in den Rückraum, ein Rückraumspieler lässt den Ball ab.",
+      "Der nachrückende Schütze schließt aus zehn Metern ab.",
+      "Nach jedem Abschluss wechseln die Spieler die Rolle.",
+      "Nach zwei Runden wird die Flanke von der anderen Halbseite gespielt."
+    ],
+    "coaching": [
+      "Im Rückraum den Ball nicht annehmen, sondern mit der Fußspitze in den Lauf des Nachrückers ablegen.",
+      "Der Schütze startet erst, wenn der Ball unmittelbar beim Rückraumspieler ist."
+    ],
+    "easier": "Den Ball im Rückraum annehmen und erst dann abschließen.",
+    "harder": "Die Flanke schärfer spielen und den Abschluss in einem Kontakt verlangen.",
+    "learningGoal": "Eine Flanke im Rückraum ablegen und den nachrückenden Schützen in Position bringen.",
+    "successCriteria": "5 von 10 Flanken werden im Rückraum abgelegt und in einen Abschluss umgesetzt.",
+    "intensity": "hoch",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "flank",
+      "caption": "Feld 30 × 20 m · Flanke in den Rückraum · Ableger auf den Nachrücker"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-112",
+    "title": "Flanke gegen Gegner",
+    "topic": "Flanken",
+    "phase": "Hauptteil",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 18,
+    "fieldSize": "32 × 22 m",
+    "materials": "2 Bälle, 4 Hütchen, 4 Leibchen, 1 Tor mit Torwart",
+    "organization": "Ein Verteidiger darf die Flanke stören, der Angreifer schließt im Sprint ab. Zwei Paare wechseln sich bei Flanke und Abschluss ab.",
+    "steps": [
+      "Ein Verteidiger darf die Flanke stören, der Angreifer schließt im Sprint ab.",
+      "Der Verteidiger darf den Flügel zustellen, aber nicht foulen.",
+      "Nach jedem Angriff wechseln die Paare die Rolle.",
+      "Nach zwei Runden wird die Flanke von der anderen Seite gespielt."
+    ],
+    "coaching": [
+      "Den Verteidiger mit Tempo binden und die Flanke an ihm vorbei schlagen.",
+      "Der Angreifer läuft am Verteidiger vorbei zum ersten Pfosten."
+    ],
+    "easier": "Den Verteidiger nur begleiten lassen und die Flanke im Stand spielen.",
+    "harder": "Der Verteidiger darf die Flanke blocken und der Angreifer muss vor ihm einlaufen.",
+    "learningGoal": "Eine Flanke unter Gegnerdruck schlagen und den Angriff im Strafraum abschließen.",
+    "successCriteria": "5 von 10 Angriffen enden mit einem Abschluss nach Flanke.",
+    "intensity": "hoch",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 75 Sek. Pause",
+    "diagram": {
+      "layout": "flank",
+      "caption": "Feld 32 × 22 m · Flanke unter Gegnerdruck · Abschluss im Strafraum"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-113",
+    "title": "Flanken-Wechsel",
+    "topic": "Flanken",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 4,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "30 × 20 m",
+    "materials": "2 Bälle, 4 Hütchen, 1 Tor mit Torwart",
+    "organization": "Zwei Außenspieler stehen sich gegenüber an den Flügeln. Erst flankt der rechte, dann der linke Außen; der Stürmer ändert seinen Laufweg jeweils mit.",
+    "steps": [
+      "Erst von rechts, dann von links, der Stürmer ändert den Laufweg entsprechend.",
+      "Der zweite Außen startet, sobald die erste Flanke geschlagen ist.",
+      "Nach zwei Flanken wechseln die Außenspieler die Seite.",
+      "Nach zwei Runden wird die Flanke flacher und schärfer gespielt."
+    ],
+    "coaching": [
+      "Vor der Flanke den Laufweg des Stürmers lesen und die Flanke anpassen.",
+      "Der Stürmer startet mit dem Rücken zum Tor und läuft den Pfosten an."
+    ],
+    "easier": "Ohne Torwart und mit ruhendem Ball flanken.",
+    "harder": "Mit einem Verteidiger, der den Stürmer begleitet.",
+    "learningGoal": "Abwechselnd von beiden Flügeln flanken und den Laufweg des Stürmers anpassen.",
+    "successCriteria": "5 von 10 Flanken erreichen den Stürmer am Pfosten.",
+    "intensity": "hoch",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "flank",
+      "caption": "Feld 30 × 20 m · Flankenwechsel von rechts und links"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-114",
+    "title": "Flanke mit Finte",
+    "topic": "Flanken",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 4,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "30 × 20 m",
+    "materials": "1 Ball je Paar, 4 Hütchen, 1 Tor mit Torwart",
+    "organization": "Der Außen dribbelt, bricht zur Grundlinie ab und flankt auf den zweiten Pfosten. Ein Angreifer läuft dort ein.",
+    "steps": [
+      "Außen dribbelt, bricht zur Grundlinie ab und flankt auf den zweiten Pfosten.",
+      "Der Angreifer startet am ersten Pfosten, läuft quer und kommt am zweiten Pfosten an.",
+      "Nach jeder Flanke wechseln beide die Rolle.",
+      "Nach zwei Runden wird die Finte mit dem schwachen Fuß verlangt."
+    ],
+    "coaching": [
+      "Die Finte nach innen andeuten und außen vorbei beschleunigen.",
+      "Die Flanke hinter den Angreifer spielen, damit er in den Ball laufen kann."
+    ],
+    "easier": "Ohne Finte von der Grundlinie flanken.",
+    "harder": "Mit einem Verteidiger, der die Finte antizipiert.",
+    "learningGoal": "Mit einer Finte zur Grundlinie durchbrechen und auf den zweiten Pfosten flanken.",
+    "successCriteria": "5 von 10 Flanken erreichen den Läufer am zweiten Pfosten.",
+    "intensity": "hoch",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "flank",
+      "caption": "Feld 30 × 20 m · Finte zur Grundlinie · Flanke auf den zweiten Pfosten"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-115",
+    "title": "Flügel-Überzahl",
+    "topic": "Flanken",
+    "phase": "Spielform",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 18,
+    "fieldSize": "40 × 25 m",
+    "materials": "1 Ball, 8 Hütchen, 4 Leibchen, 2 Minitore",
+    "organization": "Spielform auf zwei Tore. Tore zählen nur nach einer Flanke aus dem Flügelspiel; der Rest des Spiels bleibt frei.",
+    "steps": [
+      "Tore zählen nur nach einer Flanke aus dem Flügelspiel, der Rest des Spiels bleibt frei.",
+      "Ein Flügelspieler darf sich an der Seitenlinie frei anbieten und wird nicht gedeckt.",
+      "Nach jedem Tor wechselt der Ballbesitz.",
+      "Alle zwei Minuten wechselt die Flügelseite."
+    ],
+    "coaching": [
+      "Den Flügel früh anspielen und den Strafraum mit Läufern besetzen.",
+      "Die Flanke flach in den Rückraum spielen."
+    ],
+    "easier": "Ohne Flügelvorgabe spielen und Tore doppelt zählen, wenn sie über außen fallen.",
+    "harder": "Zusätzlich nur ein Kontakt pro Flügelspieler erlaubt.",
+    "learningGoal": "In der Spielform über den Flügel kommen und die Flanke verwerten.",
+    "successCriteria": "Mindestens 4 von 6 Toren fallen nach einer Flanke.",
+    "intensity": "hoch",
+    "workRest": "4 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Spielform 40 × 25 m · Tore nach Flanke zählen"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-116",
+    "title": "Flanken-Wettbewerb",
+    "topic": "Flanken",
+    "phase": "Abschluss",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 4,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "28 × 18 m",
+    "materials": "2 Bälle, 4 Hütchen, 1 Tor mit Torwart",
+    "organization": "Zwei Außenspieler schlagen je fünf Flanken von der Grundlinie; jeder Abschluss muss im Tor landen. Treffer geben Punkte, das Team mit mehr Punkten gewinnt.",
+    "steps": [
+      "Fünf Flanken je Außenspieler, jede Flanke muss einen Abschluss finden; Punkte für Treffer.",
+      "Nach fünf Flanken wechselt der Außenspieler.",
+      "Bei Gleichstand gibt es eine Entscheidungsflanke je Team.",
+      "Nach zwei Runden wird die Grundlinie um drei Meter nach hinten versetzt."
+    ],
+    "coaching": [
+      "Die Flanke flach und scharf in den Lauf des Schützen spielen.",
+      "Der Schütze nimmt den Ball am ersten Pfosten direkt."
+    ],
+    "easier": "Ohne Torwart und mit ruhendem Ball flanken.",
+    "harder": "Mit einem Verteidiger, der die Flanke stören darf.",
+    "learningGoal": "Flanken schlagen und im Wettkampf Abschlüsse daraus erzielen.",
+    "successCriteria": "Mindestens 4 von 10 Flanken enden mit einem Treffer.",
+    "intensity": "hoch",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "flank",
+      "caption": "Feld 28 × 18 m · Flanken-Wettbewerb · fünf Flanken pro Außen"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  }
+]

@@ -71,19 +71,7 @@ npm run catalog:sync -- --apply --prune   # zusätzlich entfernte Einträge lös
 
 Neue Übungen übernehmen dieselbe Struktur wie der bestehende Grundstock. `npm test` prüft den Katalog mit; eine ungültige oder doppelte Übung lässt die Prüfung fehlschlagen.
 
-### Kennzeichnung „fachlich geprüft“
-
-Einzelne Übungen lassen sich redaktionell als „fachlich geprüft“ markieren. Die Markierung steht in den Spalten `reviewed`, `reviewed_at` und `reviewed_by` von `public.exercises` (Default: nicht geprüft, der Bestand bleibt ungeprüft) und erscheint in der Bibliothek als Abzeichen an Kachel und Detailansicht. Ungeprüfte Übungen bleiben normal nutzbar.
-
-```sh
-npm run exercise:review -- --list                                              # markierte Übungen anzeigen
-npm run exercise:review -- --ids sc27-001,sc27-007 --by "Trainerteam"          # Probelauf, schreibt nichts
-npm run exercise:review -- --ids sc27-001,sc27-007 --by "Trainerteam" --apply  # markieren
-npm run exercise:review -- --file pruef-ids.txt --by "Trainerteam" --apply     # Stapel aus Datei (eine ID pro Zeile, # Kommentar)
-npm run exercise:review -- --ids sc27-001,sc27-007 --undo --apply              # Markierung entfernen
-```
-
-`--at JJJJ-MM-TT` setzt das Prüfdatum (Standard: heutiger Berliner Kalendertag). Ohne `--apply` bleibt es bei einem Probelauf. Der Service-Role-Key wird wie beim Katalog-Sync über `SUPABASE_SERVICE_ROLE_KEY` gesetzt; unbekannte IDs brechen den Lauf ab, bevor geschrieben wird. Wird der Inhalt einer markierten Übung später geändert, entfernt die Datenbank die Markierung automatisch.
+Der Katalog wird in `data/catalog/` aufgebaut: Ideen in `ideas.tsv`, Übungen je Schwerpunkt in `exercises/*.json`, Skizzen aus `scripts/catalog-diagrams.mjs`. `npm run catalog:batch -- --build` prüft Schema, Regeln und Ähnlichkeit und schreibt `data/catalog/built.json`, das als `data/exercises.json` übernommen wird. Das Übungsobjekt enthält kein `status`, `origin` oder `notes` mehr; Lernziel, Erfolgskriterium, Intensität, Belastung mit Erholung und eine Skizze sind Pflichtfelder.
 
 ## Deployment
 

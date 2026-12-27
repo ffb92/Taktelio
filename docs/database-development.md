@@ -11,7 +11,7 @@ Die Tests erstellen für jeden SQL-Test eine neue PGlite-Datenbank im Arbeitsspe
 
 Geprüft werden:
 
-- Aufbau aus leerem Anwendungsschema einschließlich 40 Katalogübungen und RLS auf allen Anwendungstabellen.
+- Aufbau aus leerem Anwendungsschema einschließlich 300 Katalogübungen und RLS auf allen Anwendungstabellen.
 - Einmaliger Bootstrap; bestehende Tabellen verhindern eine erneute Installation.
 - Vereinserstellung, Umbenennung, Mitgliedseinladung, Empfängerbindung, Wiederholung und Widerruf.
 - KI-Gate-Secret, Kontingente, Budget, Wiederholungen, laufende Anfragen, Abrechnung und Monatswechsel.
@@ -69,9 +69,9 @@ Der Service-Role-Key wird ausschließlich über die Umgebung gesetzt und nicht i
 
 Das ist ein Schema-Bootstrap, kein Import produktiver Benutzer, Daten oder Migrationshistorie. Er setzt keine Supabase-Migrationshistorie. Vor späterem Einsatz von CLI-Migrationsbefehlen auf dieser Testdatenbank muss deren Historie separat mit dem Bootstrap abgeglichen werden. Keine Änderungen an der Historie einer bestehenden Produktionsdatenbank aus dieser Anleitung ableiten.
 
-## Kennzeichnung „fachlich geprüft“ je Übung
+## Übungsobjekt ohne Prüf-Kennzeichnung
 
-Die Migration `20261218223000_exercise_review.sql` ergänzt `public.exercises` um `reviewed` (boolean, `not null default false`), `reviewed_at` (date) und `reviewed_by` (text). Bestehende Zeilen bleiben ungeprüft; der Constraint `exercises_review_state` verlangt Datum und Quelle, sobald `reviewed` gesetzt ist, und verbietet Prüfwerte bei `reviewed=false`. `authenticated` darf die Spalten weder einfügen noch ändern (Insert-Grant nur für `id,payload,workspace_id,created_by`); gesetzt werden sie ausschließlich mit Service-Role über `scripts/exercise-review.mjs`. Ein Trigger (`exercises_reset_review`) entfernt die Markierung, sobald sich `payload` einer markierten Übung ändert, damit kein Abzeichen an geändertem Inhalt stehen bleibt.
+Die Migration `20261218223000_exercise_review.sql` führte die Spalten `reviewed`, `reviewed_at` und `reviewed_by` samt Trigger ein. Die Kennzeichnung „fachlich geprüft“ ist wieder entfernt: `20261227130000_exercise_review_removal.sql` löscht Trigger, Funktion, Constraint und Spalten und ersetzt die Insert- und Update-Policy für eigene Übungen, die vorher `payload->>'status'='unreviewed'` verlangten. `status`, `origin` und `notes` sind nicht mehr Teil des Übungsobjekts; der Datenexport liest die Prüfspalten nicht mehr.
 
 > `supabase/config.toml` enthält lokale Standardwerte. `supabase config push` würde diese gegen das verlinkte Projekt schreiben und dabei unter anderem E-Mail-Bestätigung, OTP-Länge, MFA und Redirect-Allowlist der Produktion überschreiben. Nicht gegen das Produktionsprojekt ausführen; Live-Einstellungen ausschließlich im Dashboard oder gezielt über die Management-API ändern.
 

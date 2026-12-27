@@ -1,0 +1,446 @@
+[
+  {
+    "id": "tk-219",
+    "title": "Sofort-Tief",
+    "topic": "Umschalten",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "32 × 22 m",
+    "materials": "2 Bälle, 8 Hütchen, 6 Leibchen",
+    "organization": "Auf 32 × 22 m spielt eine Mannschaft in der eigenen Hälfte im Ballbesitz. Zwei Zielspieler laufen in der gegnerischen Hälfte; sobald der Ball erobert ist, wird sofort lang in die Tiefe gespielt.",
+    "steps": [
+      "Drei Angreifer passen sich in der eigenen Hälfte den Ball zu, während zwei Verteidiger den Weg nach vorn abschirmen.",
+      "Gelingt die Balleroberung, suchen die Eroberer mit dem ersten Kontakt den langen Ball in die Tiefe.",
+      "Läuft ein Zielspieler den Ball, leitet er mit zehn Sekunden Vorgabe auf das Hütchentor ab.",
+      "Geht der lange Ball verloren, rücken die Verteidiger sofort nach und der Aufbau beginnt neu."
+    ],
+    "coaching": [
+      "Nach dem Ballgewinn zuerst nach vorn schauen, bevor der kurze Pass gesucht wird.",
+      "Der lange Ball muss in den Lauf des Zielspielers kommen, nicht auf dessen Fuß.",
+      "Die Mitläufer starten, sobald der Pass geschlagen ist, und besetzen die zweite Welle."
+    ],
+    "easier": "Die Zielspieler dürfen sich frei bewegen und der lange Ball darf zweimal versucht werden.",
+    "harder": "Der lange Ball muss mit der ersten Berührung gespielt werden und in den Lauf kommen.",
+    "learningGoal": "Nach der Balleroberung in der eigenen Hälfte sofort lang in die Tiefe spielen.",
+    "successCriteria": "4 von 8 Balleroberungen enden mit einem langen Pass in den Lauf des Zielspielers.",
+    "intensity": "hoch",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "endzone-target",
+      "caption": "Feld 32 × 22 m · Ballgewinn hinten · sofort lang in die Tiefe"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-220",
+    "title": "Konterspiel",
+    "topic": "Umschalten",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "34 × 24 m",
+    "materials": "2 Bälle, 8 Hütchen, 8 Leibchen",
+    "organization": "Auf 34 × 24 m sind zwei Hütchentore an den Grundlinien aufgebaut. Vier Angreifer starten aus der eigenen Hälfte, zwei Verteidiger sichern davor ab; nach der Balleroberung beginnt der Konter über den direkten Weg.",
+    "steps": [
+      "Die Angreifer spielen sich hinten den Ball zu, die beiden Verteidiger schieben mit.",
+      "Nach der Balleroberung wird maximal zweimal quer gespielt, bevor der Ball senkrecht nach vorn muss.",
+      "Ein Tor zählt nur, wenn der Angriff in acht Sekunden nach vorn abgeschlossen ist.",
+      "Fängt die Verteidigung ab, wechselt sie mit dem Angriffsteam und der Konter startet neu."
+    ],
+    "coaching": [
+      "Den ersten Pass nach der Eroberung in die Tiefe spielen und den Ball nicht quer verzögern.",
+      "Die Angreifer starten gestaffelt, damit ein tiefes Anspielziel frei wird.",
+      "Im Zweikampf den Ball abschirmen und sofort den direkten Weg suchen."
+    ],
+    "easier": "Den Verteidigern den Raum beschränken und dem Angriff zehn Sekunden für den Abschluss geben.",
+    "harder": "Der Angriff muss in fünf Sekunden abgeschlossen sein und der erste Pass muss in die Tiefe gehen.",
+    "learningGoal": "Nach Ballgewinn schnell und direkt mit Zahlenüberzahl kontern.",
+    "successCriteria": "5 von 8 Balleroberungen werden in höchstens 8 Sekunden mit einem Torabschluss beendet.",
+    "intensity": "hoch",
+    "workRest": "6 × 90 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Feld 34 × 24 m · 4 Angreifer gegen 2 Verteidiger · direkter Konter"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-221",
+    "title": "Ballgewinn-Tor",
+    "topic": "Umschalten",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 16,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "36 × 24 m",
+    "materials": "2 Bälle, 10 Hütchen, 6 Leibchen",
+    "organization": "Auf 36 × 24 m steht an jeder Grundlinie ein Hütchentor. Zwei Teams spielen auf Ballbesitz; der Trainer wirft alle 45 Sekunden einen neuen Ball ein, und nach der Eroberung hat das Team zehn Sekunden für den Abschluss.",
+    "steps": [
+      "Der Trainer wirft einen Ball ins Mittelfeld; beide Teams kämpfen um die Eroberung.",
+      "Wer den Ball gewinnt, hat zehn Sekunden für den Angriff auf das gegnerische Hütchentor.",
+      "Nach einem Tor oder Ablauf der Zeit übernimmt das andere Team den Angriff und der Trainer wirft neu ein.",
+      "In der zehnten Sekunde wird laut mitgezählt; ein später Treffer zählt nicht mehr."
+    ],
+    "coaching": [
+      "Nach der Eroberung sofort den Kopf heben und das freie Hütchentor anvisieren.",
+      "Den Ball in den Lauf spielen, damit der Abschluss in wenigen Metern erfolgen kann.",
+      "Bei Ballverlust und abgelaufener Zeit sofort in die Ausgangsstellung zurückkehren."
+    ],
+    "easier": "Zehn Sekunden auf fünfzehn verlängern und ein Tor darf nach dem Gewinn liegen bleiben.",
+    "harder": "Nur sechs Sekunden Zeit und der Treffer muss mit einem Kontakt erfolgen.",
+    "learningGoal": "Nach dem Ballgewinn in kurzer Zeit einen Abschluss erzwingen.",
+    "successCriteria": "Mindestens 4 Treffer in 8 Ballgewinnen innerhalb von 10 Sekunden.",
+    "intensity": "hoch",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "shooting",
+      "caption": "Feld 36 × 24 m · Trainer wirft neu ein · 10 Sekunden bis zum Abschluss"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-222",
+    "title": "Umschalt-Drei",
+    "topic": "Umschalten",
+    "phase": "Hauptteil",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 18,
+    "fieldSize": "40 × 28 m",
+    "materials": "2 Bälle, 12 Hütchen, 10 Leibchen",
+    "organization": "Das 40 × 28 m Feld ist in drei Abschnitte geteilt. Drei Situationen folgen pro Runde aufeinander: eigener Ballbesitz, Ballverlust mit sofortigem Nachsetzen und Ballgewinn mit Gegenangriff; nach jeder Situation wechselt die Aufgabe.",
+    "steps": [
+      "Situation eins: freier Ballbesitz in der eigenen Hälfte, die Mannschaft baut ruhig auf.",
+      "Situation zwei: Der Trainer ruft „Verlust“; die Spieler jagen den Ball sofort und versuchen, ihn in drei Sekunden zurückzugewinnen.",
+      "Situation drei: Nach geglückter Eroberung schaltet das Team sofort um und spielt den Angriff nach vorn.",
+      "Nach dem Abschluss stellen beide Teams zurück und die nächste Runde startet mit Szenario eins."
+    ],
+    "coaching": [
+      "Den Wechsel der Aufgabe akustisch erkennen und sofort umdenken.",
+      "Beim Verlust zuerst den Weg zum Ball suchen, beim Gewinn zuerst nach vorn.",
+      "Die beiden Außen bleiben breit und öffnen das Feld für den Konter."
+    ],
+    "easier": "Zwischen den Situationen eine Pause von fünf Sekunden einbauen und nur drei Runden spielen.",
+    "harder": "Der Trainer ruft die Situation unangekündigt aus und verlängert den Angriff um einen zusätzlichen Pass.",
+    "learningGoal": "Die drei Phasen Ballbesitz, Ballverlust und Ballgewinn sauber durchspielen.",
+    "successCriteria": "In 3 Runden entstehen 6 Ballgewinne, davon 3 mit direktem Gegenangriff.",
+    "intensity": "hoch",
+    "workRest": "4 × 3 Min. Belastung, dazwischen 90 Sek. Pause",
+    "diagram": {
+      "layout": "three-zones",
+      "caption": "Feld 40 × 28 m · 3 Situationen · Ballbesitz, Verlust, Gewinn"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-223",
+    "title": "Gegenangriff über außen",
+    "topic": "Umschalten",
+    "phase": "Hauptteil",
+    "ageMin": 9,
+    "ageMax": 14,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "30 × 20 m",
+    "materials": "2 Bälle, 8 Hütchen, 6 Leibchen",
+    "organization": "Auf 30 × 20 m steht an jeder Grundlinie ein Hütchentor. Sobald ein Ball erobert ist, gibt der Trainer ein Zeichen, und der Ball muss über die markierte Außengasse nach vorn gespielt werden.",
+    "steps": [
+      "Zwei Spieler sichern hinten ab, die Außenbahnen bleiben auf beiden Seiten mit je einem Spieler besetzt.",
+      "Nach dem Ballgewinn gibt der Trainer das Startsignal, der Flügelspieler startet in die Außengasse.",
+      "Der Ball muss innerhalb von drei Pässen nach außen kommen und über die Gasse nach vorn getragen werden.",
+      "Der Abschluss erfolgt aus der Außengasse in das Hütchentor, ein Treffer aus der Mitte zählt nicht."
+    ],
+    "coaching": [
+      "Der Flügelspieler öffnet breit am Rand, sobald der Ball erobert ist.",
+      "Der Pass nach außen muss früh kommen, bevor die Gegner zurückschieben.",
+      "Mit dem zweiten Spieler in der Mitte für eine Anspielstation im Zentrum sorgen."
+    ],
+    "easier": "Die Außengasse verbreitern und den Flügelspieler ohne Startsignal starten.",
+    "harder": "Der Angriff muss in fünf Sekunden über die Außengasse abgeschlossen sein.",
+    "learningGoal": "Nach dem Ballgewinn schnell über die Außenbahn nach vorn kommen.",
+    "successCriteria": "5 von 8 Gegenangriffen erreichen die Außengasse in höchstens 3 Pässen.",
+    "intensity": "hoch",
+    "workRest": "5 × 90 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "flank",
+      "caption": "Feld 30 × 20 m · Außengasse markiert · Startsignal für den Flügel"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-224",
+    "title": "Umschalten in der Mitte",
+    "topic": "Umschalten",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "32 × 22 m",
+    "materials": "2 Bälle, 10 Hütchen, 6 Leibchen",
+    "organization": "Im 32 × 22 m Feld ist der Mittelkreis mit vier Hütchen abgesteckt. Erobert ein Spieler den Ball in diesem Kreis, löst das sofort den direkten Steilpass in die Tiefe aus.",
+    "steps": [
+      "Zwei Teams spielen um den Mittelkreis; Ballgewinne außerhalb des Kreises werden nur normal fortgesetzt.",
+      "Gelingt die Eroberung im Kreis, muss der Ball sofort in die Tiefe gespielt werden.",
+      "Der Tiefenläufer startet beim Ballgewinn und läuft in die freie Gasse hinter der Abwehr.",
+      "Kommt der Steilpass an, wird auf das Hütchentor abgeschlossen; misslingt er, bleibt das Spiel weiter im Fluss."
+    ],
+    "coaching": [
+      "Im Moment des Gewinns die Tiefe sehen und den ersten Kontakt für den Steilpass nutzen.",
+      "Der Läufer startet, bevor der Ball gespielt wird, und läuft in den freien Raum.",
+      "Außerhalb des Kreises ruhig bleiben und den Ball geduldig laufen lassen."
+    ],
+    "easier": "Den Kreis auf acht Meter vergrößern und dem Läufer drei Meter Vorsprung geben.",
+    "harder": "Der Steilpass muss mit der ersten Berührung kommen und der Läufer höchstens zwei Kontakte haben.",
+    "learningGoal": "Den Ballgewinn in der Zentrale als Auslöser für den direkten Steilpass nutzen.",
+    "successCriteria": "4 von 8 Ballgewinnen im Mittelkreis führen zu einem angekommenen Steilpass.",
+    "intensity": "mittel",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "y-pass",
+      "caption": "Feld 32 × 22 m · Ballgewinn im Mittelkreis · direkter Steilpass"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-225",
+    "title": "Fünf-Sekunden-Regel",
+    "topic": "Umschalten",
+    "phase": "Hauptteil",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 18,
+    "fieldSize": "40 × 28 m",
+    "materials": "2 Bälle, 8 Hütchen, 4 Mini-Tore, 10 Leibchen",
+    "organization": "Auf 40 × 28 m stehen sich zwei Teams auf zwei Mini-Tore gegenüber. Jede Eroberung startet eine Uhr von fünf Sekunden; danach bleibt der Angriff zwar möglich, ein Treffer zählt aber nicht mehr.",
+    "steps": [
+      "Das Spiel läuft frei in beiden Richtungen; der Trainer startet mit dem Pfiff die Uhr nach jeder Eroberung.",
+      "Innerhalb von fünf Sekunden muss der Abschluss erfolgen, sonst wird der Treffer nicht gewertet.",
+      "Bei einem Treffer in der Zeit gibt es zwei Punkte, bei einem normalen Treffer einen.",
+      "Nach jedem Abschluss startet der Trainer den nächsten Ball von der Mittellinie."
+    ],
+    "coaching": [
+      "Nach der Eroberung sofort den schnellsten Weg zum Hütchentor suchen.",
+      "Ein Doppelpass mit einem Mitspieler ist schneller als drei Einzelaktionen.",
+      "Die Spieler ohne Ball laufen mit und schaffen zwei Anspielstationen in der Tiefe."
+    ],
+    "easier": "Die Uhr auf acht Sekunden verlängern und den Treffer auch danach mit halber Wertung zulassen.",
+    "harder": "Die Uhr läuft nur vier Sekunden und der Treffer muss mit maximal zwei Kontakten fallen.",
+    "learningGoal": "Nach dem Ballgewinn in fünf Sekunden zum Abschluss kommen.",
+    "successCriteria": "6 von 10 Eroberungen enden innerhalb von 5 Sekunden mit einem Torschuss.",
+    "intensity": "hoch",
+    "workRest": "4 × 3 Min. Belastung, dazwischen 2 Min. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Feld 40 × 28 m · 5 Sekunden nach Eroberung · Treffer zählt doppelt"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-226",
+    "title": "Umschalt-Spiel",
+    "topic": "Umschalten",
+    "phase": "Spielform",
+    "ageMin": 10,
+    "ageMax": 16,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 18,
+    "fieldSize": "40 × 28 m",
+    "materials": "2 Bälle, 4 Mini-Tore, 12 Leibchen",
+    "organization": "Zwei Teams spielen auf 40 × 28 m auf zwei Mini-Tore. Nach einem Ballgewinn muss sofort in Richtung des Gegenübers gespielt werden; ein Rückpass in die eigene Hälfte wird vom Trainer mit Pfiff geahndet.",
+    "steps": [
+      "Der Ball wird frei gespielt, beide Teams versuchen, ihn schnell zu erobern.",
+      "Nach einem Ballgewinn zählt der Angriff in Richtung des anderen Tors; ein Rückpass zurück in die eigene Hälfte ist verboten.",
+      "Der Trainer pfeift sofort, wenn ein Team nach dem Gewinn zu lange trudelt, und gibt den Ball frei.",
+      "Tore werden normal gezählt, ein Tor nach Ballgewinn in der gegnerischen Hälfte zählt jedoch doppelt."
+    ],
+    "coaching": [
+      "Nach dem Gewinn sofort die Spielrichtung wechseln und den Ball nach vorn tragen.",
+      "Die Mannschaft rückt geschlossen nach, sobald der Ball läuft.",
+      "Im Ballbesitz geduldig bleiben und nicht ohne Plan in die eigene Hälfte zurück."
+    ],
+    "easier": "Ein Rückpass bleibt erlaubt und die Mannschaft darf einen Freispieler einsetzen.",
+    "harder": "Der Trainer stoppt die Zeit; nach dem Gewinn sind nur drei Pässe bis zum Abschluss erlaubt.",
+    "learningGoal": "Nach dem Ballgewinn in die andere Richtung umschalten und angreifen.",
+    "successCriteria": "Mindestens 4 Tore nach Ballgewinn in 12 Spielminuten, davon 2 doppelt gewertet.",
+    "intensity": "hoch",
+    "workRest": "4 × 4 Min. Belastung, dazwischen 2 Min. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Feld 40 × 28 m · Umschalten nach Gewinn · Tor zählt doppelt"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-227",
+    "title": "Konter-Spiel",
+    "topic": "Umschalten",
+    "phase": "Spielform",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 18,
+    "fieldSize": "40 × 28 m",
+    "materials": "2 Bälle, 8 Hütchen, 12 Leibchen",
+    "organization": "Auf 40 × 28 m spielen zwei Teams auf zwei Hütchentore. Bei Ballgewinn muss sofort ein Angriff gestartet werden; wer länger als drei Sekunden zögert, gibt dem Gegner einen Freistoß aus zwölf Metern.",
+    "steps": [
+      "Das Spiel läuft mit freiem Wechsel; Eroberungen werden sofort durch den Trainer laut ausgerufen.",
+      "Nach dem Gewinn gilt die Drei-Sekunden-Regel: Der Ball muss sofort nach vorn gespielt werden.",
+      "Verzögert das Team, unterbricht der Trainer und verhängt einen Freistoß zwölf Meter vor dem Tor.",
+      "Ein Treffer aus einem Konter zählt zwei Punkte; Standardtore zählen einfach."
+    ],
+    "coaching": [
+      "Den Moment des Gewinns mit einem klaren Kommando einleiten.",
+      "Der erste Pass nach vorn muss direkt und flach auf die freie Gasse kommen.",
+      "Die beiden Stürmer starten sofort, damit der Konter Tiefe bekommt."
+    ],
+    "easier": "Aus fünf Sekunden Verzögerung werden drei Sekunden und der Freistoß entfällt.",
+    "harder": "Der Konter muss in fünf Sekunden abgeschlossen sein und der erste Pass in die Tiefe gehen.",
+    "learningGoal": "Nach dem Ballgewinn sofort umschalten und ohne Verzögerung kontern.",
+    "successCriteria": "In 10 Spielminuten entstehen mindestens 4 Konter, davon 2 mit direktem Abschluss.",
+    "intensity": "hoch",
+    "workRest": "5 × 3 Min. Belastung, dazwischen 2 Min. Pause",
+    "diagram": {
+      "layout": "endzone",
+      "caption": "Feld 40 × 28 m · Drei-Sekunden-Regel · Freistoß bei Verzögerung"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-228",
+    "title": "Umschalt-Turnier",
+    "topic": "Umschalten",
+    "phase": "Spielform",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 20,
+    "fieldSize": "44 × 30 m",
+    "materials": "3 Bälle, 4 Mini-Tore, 16 Leibchen",
+    "organization": "Vier Teams spielen auf 44 × 30 m auf zwei Mini-Tore. Jede Partie dauert zwei Minuten; der Ballgewinn startet den Angriff sofort, ein Verzögerungs-Pfiff gibt den Ball an den Gegner ab.",
+    "steps": [
+      "Die vier Teams stehen bereit; zwei spielen, zwei warten an der Seitenlinie.",
+      "Nach einem Angriff von zwei Minuten wechseln die Paarungen und die nächsten beiden Teams kommen herein.",
+      "Der Ballgewinn startet den Angriff sofort; der Trainer und beide Ersatzteams zählen die Konter.",
+      "Ein Team gewinnt das Turnier, wenn es in seinen vier Partien die meisten Tore nach Ballgewinn erzielt."
+    ],
+    "coaching": [
+      "Die Wechselspieler beobachten das Spiel und erkennen die freien Räume.",
+      "Jedes Team hat einen Ansager, der nach dem Gewinn das Tempo vorgibt.",
+      "Im Ballbesitz nicht trödeln, aber auch nicht ohne Absicherung nach vorn spielen."
+    ],
+    "easier": "Partien auf drei Minuten verlängern und drei Teams spielen im Wechsel mit einem Freispieler.",
+    "harder": "Nur zwei Minuten pro Partie und die Mannschaft muss nach dem Gewinn innerhalb von fünf Sekunden abschließen.",
+    "learningGoal": "Im Wettbewerb mehrfach in kurzer Zeit zwischen Ballbesitz und Konter wechseln.",
+    "successCriteria": "In 4 Partien je Team entstehen mindestens 6 Konter mit Abschluss.",
+    "intensity": "hoch",
+    "workRest": "4 × 2 Min. Belastung je Partie, dazwischen 2 Min. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Feld 44 × 30 m · 4 Teams, je 2 Min. · Ballgewinn startet den Angriff"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-229",
+    "title": "Konter-Finale",
+    "topic": "Umschalten",
+    "phase": "Abschluss",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "32 × 22 m",
+    "materials": "2 Bälle, 8 Hütchen, 6 Leibchen",
+    "organization": "In der letzten Viertelstunde spielen zwei Mannschaften auf 32 × 22 m auf zwei Hütchentore. Der Trainer wirft jeden Angriff mit einem neuen Ball an; die Verteidigung muss den Angriff zuerst erobern, und erst ab diesem Gewinn läuft der Konter.",
+    "steps": [
+      "Der Trainer wirft einen Ball in die Hälfte der Angreifer; diese haben drei Pässe Zeit, um auf das Tor zu kommen.",
+      "Erobert die Verteidigung den Ball, wird sofort umgeschaltet und über die freie Seite kontert das Team.",
+      "Ein Kontertor zählt zwei Punkte, ein Treffer nach langem Aufbau einfach.",
+      "Nach jedem Treffer oder Ballverlust wirft der Trainer neu ein; die letzten zwei Minuten laufen als Finale mit erhöhtem Tempo."
+    ],
+    "coaching": [
+      "Im Abschluss konzentriert bleiben und den Ball flach ins Hütchentor setzen.",
+      "Nach der Eroberung zuerst die Seiten verlagern, falls die Mitte blockiert ist.",
+      "Die Absicherung nicht vergessen: Ein verlorener Ball darf kein Gegenkonter werden."
+    ],
+    "easier": "Den Angreifern einen Freispieler zugestehen und die Trefferwertung angleichen.",
+    "harder": "Nur zehn Sekunden für den Konter und der Abschluss muss aus der ersten Serie erfolgen.",
+    "learningGoal": "Im Abschlussspiel nach Ballgewinn sofort kontern und Tore erzielen.",
+    "successCriteria": "In 12 Kontern fallen mindestens 5 Treffer, davon 3 nach Eroberung.",
+    "intensity": "hoch",
+    "workRest": "4 × 3 Min. Belastung, dazwischen 90 Sek. Pause",
+    "diagram": {
+      "layout": "cone-duel",
+      "caption": "Feld 32 × 22 m · Trainer wirft einen neuen Ball ein · Konter-Finale"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-230",
+    "title": "Verlagerung nach Umschalt",
+    "topic": "Umschalten",
+    "phase": "Hauptteil",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 6,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "36 × 24 m",
+    "materials": "2 Bälle, 8 Hütchen, 6 Leibchen",
+    "organization": "Auf 36 × 24 m ist jede Hälfte in eine Innen- und eine Außengasse geteilt. Nach der Balleroberung muss zuerst ein langer Diagonalpass in die gegenüberliegende Außengasse kommen, bevor der Angriff über den Flügel startet.",
+    "steps": [
+      "Zwei Teams spielen um den Ball; Eroberungen werden durch den Trainer laut bestätigt.",
+      "Direkt nach dem Gewinn wird der lange Diagonalpass auf den freien Flügel gesucht.",
+      "Die Außengasse ist nur so lange nutzbar, bis der Gegner nachgerückt ist; danach muss der Ball nach innen.",
+      "Der Angriff wird über die Flügelgasse abgeschlossen; ein Treffer nach gelungener Verlagerung zählt zwei Punkte."
+    ],
+    "coaching": [
+      "Nach der Eroberung den Kopf heben und die gesamte Breite des Feldes sehen.",
+      "Der lange Diagonalpass muss scharf und flach in den Lauf des Flügelspielers kommen.",
+      "Die Innenbahn mit zwei Spielern besetzen, damit der Gegner nicht einfach zuschiebt."
+    ],
+    "easier": "Die Außengasse vergrößern und der Diagonalpass darf auch per Zwischenpass erfolgen.",
+    "harder": "Der Diagonalpass muss mit der ersten Berührung gespielt werden und der Flügel darf höchstens zwei Kontakte haben.",
+    "learningGoal": "Nach der Balleroberung zuerst lang verlagern und dann über außen angreifen.",
+    "successCriteria": "5 von 8 Eroberungen enden mit einer Verlagerung, darunter mindestens 2 Treffer.",
+    "intensity": "hoch",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 75 Sek. Pause",
+    "diagram": {
+      "layout": "square",
+      "caption": "Feld 36 × 24 m · langer Diagonalpass · Angriff über den Flügel"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  }
+]

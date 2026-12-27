@@ -51,11 +51,10 @@ insert into public.event_responses(event_id,user_id,status,note) values
 ('73000000-0000-4000-8000-000000000001','70000000-0000-4000-8000-000000000002','accepted','TRAINERNOTIZ'),
 ('73000000-0000-4000-8000-000000000001','70000000-0000-4000-8000-000000000003','declined','SPIELERNOTIZ');
 
--- Vereinsübungen: eine ungeprüft, eine fachlich geprüft (bleibt markiert).
+-- Vereinsübungen des Trainers (bleiben bei der Kontolöschung, Autor entkoppelt).
 insert into public.exercises(id,workspace_id,created_by,payload) values
-('ex-cccccccccccccccccccccccc',current_setting('test.wid')::uuid,'70000000-0000-4000-8000-000000000002','{"title":"Übung C","status":"unreviewed"}'),
-('ex-dddddddddddddddddddddddd',current_setting('test.wid')::uuid,'70000000-0000-4000-8000-000000000002','{"title":"Übung D","status":"reviewed"}');
-update public.exercises set reviewed=true,reviewed_at='2026-12-18',reviewed_by='Trainerteam' where id='ex-dddddddddddddddddddddddd';
+('ex-cccccccccccccccccccccccc',current_setting('test.wid')::uuid,'70000000-0000-4000-8000-000000000002','{"title":"Übung C","version":1}'),
+('ex-dddddddddddddddddddddddd',current_setting('test.wid')::uuid,'70000000-0000-4000-8000-000000000002','{"title":"Übung D","version":1}');
 
 insert into public.exercise_reports(exercise_id,exercise_title,category,message,contact,workspace_id,created_by) values
 ('ex-cccccccccccccccccccccccc','Übung C','Zeit','MELDUNG: Kontakt war dabei.','+49 170 2222222',current_setting('test.wid')::uuid,'70000000-0000-4000-8000-000000000002');
@@ -179,11 +178,9 @@ do $$ declare n int; txt text; begin
  select count(*) into n from public.teams where id='71000000-0000-4000-8000-000000000001' and created_by is null;
  if n<>1 then raise exception 'TEST: team not anonymized'; end if;
 
- -- Übungen bleiben, Autor entkoppelt, Prüfkennzeichnung unverändert.
+ -- Übungen bleiben, Autor entkoppelt.
  select count(*) into n from public.exercises where workspace_id=current_setting('test.wid')::uuid and created_by is null;
  if n<>2 then raise exception 'TEST: exercises not anonymized (%)',n; end if;
- select count(*) into n from public.exercises where id='ex-dddddddddddddddddddddddd' and reviewed and reviewed_by='Trainerteam' and reviewed_at='2026-12-18';
- if n<>1 then raise exception 'TEST: reviewed exercise lost review state'; end if;
 
  -- Übungsmeldung bleibt ohne Kontakt und ohne Autor.
  select count(*) into n from public.exercise_reports where created_by is null and contact is null and message='MELDUNG: Kontakt war dabei.';

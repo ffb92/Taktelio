@@ -1,0 +1,614 @@
+[
+  {
+    "id": "tk-155",
+    "title": "2 gegen 1 Aufwärmen",
+    "topic": "Überzahl",
+    "phase": "Einstieg",
+    "ageMin": 9,
+    "ageMax": 13,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 12,
+    "fieldSize": "30 × 20 m",
+    "materials": "2 Bälle, 8 Hütchen, 4 Leibchen",
+    "organization": "Zwei Hütchenlinien begrenzen im 30 × 20 m Feld ein Feld von 18 × 14 m. Je drei Spieler bilden ein Trio; die Grundlinie gegenüber ersetzt das Tor und wird angedribbelt.",
+    "steps": [
+      "Zwei Angreifer starten mit dem Ball an der eigenen Hütchenlinie; ein Verteidiger stellt sich ihnen gegenüber auf.",
+      "Die Angreifer dribbeln über die gegenüberliegende Grundlinie; ein Ballbesitz endet dort mit einem Punkt.",
+      "Der Verteidiger versucht zu erobern; nach Ballgewinn tauscht er mit dem Angreifer, der den Fehler gemacht hat.",
+      "Nach zwei Durchgängen rückt der Verteidiger einen Meter näher an die Startlinie, nach vier Minuten wechseln die Trios die Feldhälften.",
+      "Ein Dribbling über die Linie zählt nur, wenn beide Angreifer mindestens einmal am Ball waren."
+    ],
+    "coaching": [
+      "Den Verteidiger mit dem Dribbling binden und den Pass erst spielen, wenn er sich auf den Ball zubewegt.",
+      "Im Dreieck bleiben: Der ballferne Angreifer läuft mit, damit jederzeit ein Adressat bereitsteht.",
+      "Den Ball am freien Fuß führen und die Grundlinie schon vor dem letzten Kontakt anvisieren."
+    ],
+    "easier": "Verteidiger darf nur gehen und nicht attackieren; die Grundlinie auf zwölf Meter verkürzen.",
+    "harder": "Der Verteidiger darf nach Ballgewinn sofort auf die andere Grundlinie kontern; Angreifer nur mit zwei Kontakten.",
+    "learningGoal": "In der Überzahl den Verteidiger binden und den freien Mitspieler über die Grundlinie bringen.",
+    "successCriteria": "6 von 10 Angriffen erreichen die Grundlinie, in 4 davon war der Mitspieler beteiligt.",
+    "intensity": "mittel",
+    "workRest": "5 × 90 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "endzone",
+      "caption": "Feld 30 × 20 m · 2 gegen 1 · Grundlinie als Torlinie"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-156",
+    "title": "2 gegen 1 auf die Grundlinie",
+    "topic": "Überzahl",
+    "phase": "Hauptteil",
+    "ageMin": 8,
+    "ageMax": 13,
+    "playersMin": 3,
+    "playersMax": 4,
+    "duration": 12,
+    "fieldSize": "22 × 14 m",
+    "materials": "1 Ball je Trio, 6 Hütchen, 2 Leibchen",
+    "organization": "Im 22 × 14 m Feld ein Rechteck von 16 × 10 m abstecken. Zwei Angreifer laufen an der Mittellinie an, ein Verteidiger steht an der Mittelmarke; ein vierter Spieler wartet an der Grundlinie auf seinen Einsatz.",
+    "steps": [
+      "Die Angreifer dribbeln von der Mittellinie auf die Grundlinie zu; jeder Kontakt muss sie dem Ziel näher bringen.",
+      "Der Verteidiger startet erst, wenn der erste Angreifer die Mittelmarke überquert, und stellt die Passlinie zu.",
+      "Erreicht ein Angreifer mit dem Ball die Grundlinie, gibt es einen Punkt; der Wartende rückt als Verteidiger nach.",
+      "Verliert ein Angreifer den Ball, wechselt er sofort auf die Verteidigerposition.",
+      "Nach drei Minuten wird die Grundlinie zwei Meter nach innen verlegt."
+    ],
+    "coaching": [
+      "Den Verteidiger frontal anlaufen und im letzten Moment seitlich an ihm vorbeidribbeln.",
+      "Den Mitspieler so anspielen, dass er ohne Stopp weiterlaufen kann.",
+      "Den Ball eng führen, damit der Verteidiger nicht an ihn herankommt."
+    ],
+    "easier": "Rechteck auf 12 × 8 m verkleinern und dem Verteidiger vorgeben, nur eine Seite zuzustellen.",
+    "harder": "Verteidiger startet gleichzeitig mit den Angreifern und darf auch rückwärts ausweichen.",
+    "learningGoal": "In der Überzahl das Tempo auf die Grundlinie hoch halten und den Verteidiger überspielen.",
+    "successCriteria": "8 von 12 Angriffen erreichen die Grundlinie, 5 davon nach einem Doppelpass.",
+    "intensity": "hoch",
+    "workRest": "6 × 60 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "cone-duel",
+      "caption": "Feld 22 × 14 m · 2 gegen 1 auf die Grundlinie · Mittelmarke"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-157",
+    "title": "2 gegen 1 mit Torabschluss",
+    "topic": "Überzahl",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 3,
+    "playersMax": 4,
+    "duration": 12,
+    "fieldSize": "26 × 18 m",
+    "materials": "2 Bälle, 4 Hütchen, 1 Mini-Tor, 4 Leibchen",
+    "organization": "Vor einem Mini-Tor mit Torhüter wartet ein Trio. Zwei Angreifer kommen aus der Tiefe, ein Verteidiger steht auf Höhe des Strafraums; der Trainer spielt den ersten Ball in den Lauf.",
+    "steps": [
+      "Der Trainer spielt den Ball in den Lauf des ersten Angreifers; dieser sucht sofort den Abschluss oder legt quer.",
+      "Der Verteidiger greift erst an, wenn der Ball angenommen ist, und darf nur den Passweg zustellen.",
+      "Der Torhüter gibt jeden Ball nach dem Abschluss an den Trainer zurück; das Trio wechselt nach zwei Aktionen die Rollen.",
+      "Ein Treffer nach Querpass zählt doppelt, ein Treffer nach Einzelaktion einfach.",
+      "Nach vier Minuten übernimmt das zweite Trio die Verteidigerrolle."
+    ],
+    "coaching": [
+      "Vor dem Abschluss den Torhüter ansehen und die freie Ecke anvisieren.",
+      "Den Querpass flach in den Lauf legen, nicht auf den stehenden Fuß.",
+      "Mit dem ersten Kontakt so annehmen, dass der Schuss sofort möglich ist."
+    ],
+    "easier": "Ohne Torhüter auf das leere Mini-Tor abschließen und dem Verteidiger drei Meter Abstand geben.",
+    "harder": "Der Verteidiger darf nach Ballgewinn sofort kontern; Abschluss nur mit dem ersten Kontakt.",
+    "learningGoal": "Zu zweit gegen einen Verteidiger die Torchance vorbereiten und verwerten.",
+    "successCriteria": "5 von 8 Angriffen enden mit einem Torschuss, 2 davon nach Querpass.",
+    "intensity": "hoch",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "shooting",
+      "caption": "Feld 26 × 18 m · 2 gegen 1 auf ein Mini-Tor mit Torhüter"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-158",
+    "title": "3 gegen 2 auf Tor",
+    "topic": "Überzahl",
+    "phase": "Hauptteil",
+    "ageMin": 9,
+    "ageMax": 14,
+    "playersMin": 4,
+    "playersMax": 6,
+    "duration": 15,
+    "fieldSize": "26 × 18 m",
+    "materials": "2 Bälle, 6 Hütchen, 2 Minitore, 4 Leibchen",
+    "organization": "An den Grundlinien des 26 × 18 m Feldes stehen zwei Minitore. Drei Angreifer greifen an, zwei Verteidiger sichern die Tore; nach einem Ballgewinn wird ohne Unterbrechung umgeschaltet.",
+    "steps": [
+      "Die drei Angreifer beginnen an der Mittellinie, die beiden Verteidiger postieren sich vor dem eigenen Minitor.",
+      "Erobert ein Verteidiger den Ball, greift sein Team sofort das andere Minitor an.",
+      "Nach drei Angriffen tauschen die Teams die Rolle: Aus der Überzahl wird die Unterzahl.",
+      "Jeder Angriff endet mit Treffer, Fehlschuss oder Ballverlust und dauert höchstens 20 Sekunden.",
+      "Der Trainer wechselt nach je drei Minuten die Angriffsrichtung."
+    ],
+    "coaching": [
+      "Nach Ballgewinn sofort nach vorn denken und die Überzahl im Umschalten suchen.",
+      "Die beiden Verteidiger mit einem Dribbling auseinanderziehen, damit die Schussbahn frei wird.",
+      "Den dritten Angreifer als Rückpass-Option hinter dem Ball halten."
+    ],
+    "easier": "Das umschaltende Team startet ein Feld weiter vorn und hat vier Sekunden Zeit.",
+    "harder": "Nach Ballgewinn muss das umschaltende Team in höchstens drei Pässen zum Abschluss kommen.",
+    "learningGoal": "Nach Ballgewinn sofort umschalten und die entstandene Überzahl vor dem Tor ausnutzen.",
+    "successCriteria": "4 von 6 Angriffen ab der Mittellinie enden mit einem Torschuss auf das Minitor.",
+    "intensity": "hoch",
+    "workRest": "5 × 90 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Feld 26 × 18 m · 3 gegen 2 · nach Ballgewinn umschalten"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-159",
+    "title": "3 gegen 2 in der Breite",
+    "topic": "Überzahl",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 4,
+    "playersMax": 6,
+    "duration": 15,
+    "fieldSize": "32 × 20 m",
+    "materials": "2 Bälle, 8 Hütchen, 4 Leibchen",
+    "organization": "Zwei Flügelzonen und ein Mittelstreifen sind im 32 × 20 m Feld mit Hütchen abgesteckt. Drei Angreifer greifen über die Breite an, zwei Verteidiger verschieben im Zentrum; der Ball muss vor dem Abschluss den Flügel wechseln.",
+    "steps": [
+      "Die Angreifer starten im Mittelstreifen und dürfen den Ball nur über eine Außenzone zum anderen Flügel spielen.",
+      "Der ballnahe Verteidiger kommt heraus, der zweite Verteidiger schiebt im Zentrum ab.",
+      "Der freie Flügelspieler wird angespielt, sobald der Verteidiger die Passlinie in die Mitte schließt.",
+      "Ein Angriff zählt, wenn der Ball zweimal den Flügel gewechselt hat, bevor ein Dribbling in die Mitte führt.",
+      "Nach zwei Minuten tauschen die Verteidiger mit den Flügelspielern."
+    ],
+    "coaching": [
+      "Den Ball auf die ballferne Seite verlagern, bevor der Verteidiger die Breite zustellt.",
+      "Breit stehen und die beiden Verteidiger auseinanderziehen.",
+      "Den Flügelspieler in die Tiefe anspielen, nicht in den Fuß."
+    ],
+    "easier": "Die Flügelzonen acht Meter breit markieren und den Verteidigern das Verlassen des Zentrums verbieten.",
+    "harder": "Nur ein Kontakt pro Spieler und der Flügel muss in höchstens zwei Aktionen gewechselt werden.",
+    "learningGoal": "Die Überzahl über die Breite ausspielen und den freien Flügel finden.",
+    "successCriteria": "5 von 8 Angriffen gelingen mit mindestens zwei Flügelwechseln in unter 20 Sekunden.",
+    "intensity": "mittel",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "three-zones",
+      "caption": "Feld 32 × 20 m · zwei Flügelzonen · 3 gegen 2 in der Breite"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-160",
+    "title": "4 gegen 2 mit Rückpass",
+    "topic": "Überzahl",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 16,
+    "playersMin": 6,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "30 × 20 m",
+    "materials": "1 Ball je Achteck, 8 Hütchen, 4 Leibchen",
+    "organization": "Ein Achteck aus Hütchen mit zwölf Metern Durchmesser liegt im 30 × 20 m Feld. Vier Angreifer stehen außen, zwei Verteidiger arbeiten innen; hinter der Grundlinie wartet ein Zielspieler für den Rückpass.",
+    "steps": [
+      "Die vier Angreifer halten den Ball am Achteck und dürfen die Zone der Verteidiger nicht betreten.",
+      "Der Pass in den Rückraum auf den Zielspieler löst die Situation: Er gibt den Ball sofort an den nächsten freien Angreifer.",
+      "Gelingt der Rückpass und der Ball kommt beim Angreifer an, zählt ein Punkt; ein Ballverlust gibt den Verteidigern einen Punkt.",
+      "Nach drei Minuten wechselt der Zielspieler mit einem Angreifer, nach zwei Runden wird das Achteck um zwei Meter verkleinert.",
+      "Der Ballbesitzer hat höchstens drei Kontakte, der Zielspieler maximal zwei."
+    ],
+    "coaching": [
+      "Den Zielspieler anspielen, bevor der Verteidiger den Weg in den Rückraum zustellt.",
+      "Nach dem Pass sofort die Ecke wechseln, damit der Rückpass einen Empfänger findet.",
+      "Den Rückpass mit der Innenseite flach spielen und den Mitspieler mitnehmen."
+    ],
+    "easier": "Achteck auf sechzehn Meter vergrößern und drei Kontakte für alle Beteiligten erlauben.",
+    "harder": "Der Zielspieler gibt nur mit einem Kontakt zurück und der Angreifer muss sofort weiterleiten.",
+    "learningGoal": "Den Rückpass als Lösung unter Druck erkennen und die Situation damit öffnen.",
+    "successCriteria": "6 von 10 Ballbesitzen enden mit einem Rückpass zum Zielspieler in höchstens 3 Kontakten.",
+    "intensity": "mittel",
+    "workRest": "5 × 90 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "rondo-circle",
+      "params": {
+        "outside": 4,
+        "inside": 2
+      },
+      "caption": "Feld 30 × 20 m · 4 gegen 2 · Rückpass auf den Zielspieler"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-161",
+    "title": "4 gegen 3",
+    "topic": "Überzahl",
+    "phase": "Hauptteil",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 18,
+    "fieldSize": "36 × 24 m",
+    "materials": "2 Bälle, 8 Hütchen, 1 Tor, 3 Leibchen",
+    "organization": "Halbfeld mit einem Tor und Torhüter; die Hälfte misst 36 × 24 m und wird mit einer gebogenen Hütchenlinie in Aufbau- und Angriffszone geteilt. Vier Angreifer spielen gegen drei Verteidiger, der Torhüter macht mit.",
+    "steps": [
+      "Die Angreifer bauen von der Hütchenlinie auf und suchen den Abschluss im Strafraum.",
+      "Die Verteidiger dürfen den Ball nach der Eroberung sofort aus dem Strafraum spielen; der Trainer wirft einen neuen Ball ein.",
+      "Nach jedem Angriff rückt ein Angreifer als Verteidiger nach, ein Verteidiger übernimmt die Angriffsreihe.",
+      "Jeder Angriff endet mit Treffer, Torschuss oder Ballverlust und dauert höchstens 30 Sekunden.",
+      "Nach drei Minuten wird die Aufbauzone um zwei Meter verkürzt, damit der Druck steigt."
+    ],
+    "coaching": [
+      "Den vierten Angreifer als Anspieler hinter dem Ball halten und die Lücke zwischen den Ketten suchen.",
+      "Den Torhüter früh anspielen, wenn die Verteidiger hoch drücken.",
+      "Die Breite vor dem letzten Pass besetzen, damit der Strafraum nicht mit einem Spieler gefüllt wird."
+    ],
+    "easier": "Die Verteidiger greifen erst an der Mittellinie an; die Aufbauzone bleibt vierzehn Meter tief.",
+    "harder": "Der Torhüter spielt nur kurz zu den Innenverteidigern und der Angriff muss in unter 15 Sekunden enden.",
+    "learningGoal": "Mit einem Mann mehr den Angriff über die Halbfeldzone aufbauen und zum Abschluss bringen.",
+    "successCriteria": "5 von 8 Angriffen enden mit einem Torschuss, 2 davon nach einem Pass des Torhüters.",
+    "intensity": "hoch",
+    "workRest": "4 × 2 Min. Belastung, dazwischen 90 Sek. Pause",
+    "diagram": {
+      "layout": "shooting",
+      "caption": "Halbfeld 36 × 24 m · 4 gegen 3 auf ein Tor mit Torhüter"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-162",
+    "title": "Überzahl in der Box",
+    "topic": "Überzahl",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 6,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "32 × 24 m",
+    "materials": "2 Bälle, 8 Hütchen, 2 Minitore, 4 Leibchen",
+    "organization": "Im 32 × 24 m Feld ist eine Box von 16 × 12 m mit Hütchen abgesteckt. Vier Angreifer kombinieren außen, zwei Verteidiger sichern innen; zwei Anspieler warten an der Seitenlinie und werden nach jedem Angriff getauscht.",
+    "steps": [
+      "Der Angriff beginnt bei den Anspielern an der Seitenlinie; in die Box darf der Ball erst nach zwei Pässen in der Überzahl.",
+      "Aus der Box darf nur direkt auf ein Minitor abgeschlossen werden; ein Dribbling aus der Box heraus ist verboten.",
+      "Die Verteidiger klären jeden Ball aus der Box zurück zu den Anspielern.",
+      "Nach zwei Angriffen tauschen die Anspieler mit zwei Angreifern an der Box.",
+      "Ein Treffer zählt doppelt, wenn der Abschluss in höchstens zwei Kontakten erfolgt."
+    ],
+    "coaching": [
+      "Die Box breit besetzen, damit der Ball an den beiden Verteidigern vorbei in den Rückraum kommt.",
+      "Vor dem Abschluss den freien Winkel suchen und nicht in den Verteidiger schießen.",
+      "Den Anspieler an der Seitenlinie als Ventil nutzen, wenn die Box zugestellt ist."
+    ],
+    "easier": "Die Box auf 20 × 14 m vergrößern und den Abschluss auch aus dem Rückraum erlauben.",
+    "harder": "Die Box auf 12 × 10 m verkleinern und den Abschluss mit dem ersten Kontakt verlangen.",
+    "learningGoal": "In der Box mit einem Mann mehr den freien Abschlusswinkel finden und nutzen.",
+    "successCriteria": "4 von 8 Angriffen enden mit einem Abschluss aus der Box in höchstens 2 Kontakten.",
+    "intensity": "hoch",
+    "workRest": "5 × 90 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "pressure-box",
+      "caption": "Feld 32 × 24 m · Box 16 × 12 m · 4 gegen 2 mit Anspielern"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-163",
+    "title": "6 gegen 4",
+    "topic": "Überzahl",
+    "phase": "Hauptteil",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 8,
+    "playersMax": 12,
+    "duration": 18,
+    "fieldSize": "42 × 28 m",
+    "materials": "2 Bälle, 10 Hütchen, 2 Minitore, 6 Leibchen",
+    "organization": "Das 42 × 28 m Feld ist in Aufbau-, Mittelfeld- und Endzone geteilt. Sechs Angreifer bauen gegen vier Verteidiger auf; zwei Angreifer dürfen nur im Mittelfeld agieren und sind dort immer anspielbar. Abgeschlossen wird auf zwei Minitore.",
+    "steps": [
+      "Der Aufbau startet in der Aufbauzone; gesucht wird der freie Anspieler im Mittelfeld.",
+      "Die zwei Mittelfeldspieler dürfen nicht bedrängt werden und müssen den Ball binnen drei Sekunden weiterleiten.",
+      "Die vier Verteidiger verschieben als Kette und lassen den Ball nur in die Endzone, wenn sie geschlossen stehen.",
+      "Nach Ballgewinn greifen die Verteidiger sofort auf das gegenüberliegende Minitor an; die Rollen wechseln nach dem Abschluss.",
+      "Alle zwei Minuten wird die Mittelfeldzone um zwei Meter verbreitert."
+    ],
+    "coaching": [
+      "Die beiden freien Mittelfeldspieler auf Höhe des Balls anbieten und in den Fuß verlangen.",
+      "Die Verteidiger mit langen Verlagerungen hinter deren Kette ziehen.",
+      "Vor dem Pass in die Endzone den Blick über die Schulter nehmen."
+    ],
+    "easier": "Die Verteidiger stellen nur den Ballweg zu und der Aufbau darf zwölf Sekunden dauern.",
+    "harder": "Die Mittelfeldspieler spielen mit einem Kontakt und die Verteidiger dürfen die Anspieler attackieren.",
+    "learningGoal": "Mit zwei Mann mehr im Mittelfeld den Aufbau sicher über die Kette tragen.",
+    "successCriteria": "6 von 10 Aufbauten erreichen die Endzone in höchstens 6 Pässen ohne Ballverlust.",
+    "intensity": "mittel",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 90 Sek. Pause",
+    "diagram": {
+      "layout": "three-zones",
+      "caption": "Feld 42 × 28 m · 6 gegen 4 · zwei Anspieler im Mittelfeld"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-164",
+    "title": "Dreierübung",
+    "topic": "Überzahl",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 16,
+    "playersMin": 6,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "30 × 22 m",
+    "materials": "2 Bälle, 6 Hütchen, 1 Tor, 6 Leibchen",
+    "organization": "Drei Angreifer spielen gegen zwei Verteidiger vor einem Tor mit Torhüter. Der Zuspieler steht an der Mittellinie; je zwei Spieler warten als nächste Angreifer und als nächstes Verteidigerpaar an der Seitenlinie.",
+    "steps": [
+      "Der Zuspieler schickt den Ball in die Spitze; die drei Angreifer bilden ein Dreieck und suchen den Abschluss aus der Box.",
+      "Die zwei Verteidiger schieben im Strafraum und dürfen den Ball nur mit dem Fuß erobern.",
+      "Der Torhüter gibt nach jedem Abschluss den neuen Ball an den Zuspieler zurück.",
+      "Nach jedem Angriff rückt die wartende Zweierreihe nach; das Dreieck wird zum Verteidigerpaar.",
+      "Nach zwei Minuten rückt der Zuspieler fünf Meter nach vorn."
+    ],
+    "coaching": [
+      "Das Dreieck über die Breite spannen: Ein Angreifer bleibt immer hinter dem Ball als Rückpass-Option.",
+      "Den Abschluss suchen, bevor die Verteidiger das Dreieck schließen.",
+      "Den Torhüter mit einem flachen Ball in die kurze Ecke prüfen."
+    ],
+    "easier": "Die Verteidiger greifen erst im Strafraum ein und der Zuspieler darf den Ball vorlegen.",
+    "harder": "Die Angreifer müssen nach der Annahme in höchstens drei Pässen zum Abschluss kommen.",
+    "learningGoal": "Zu dritt gegen zwei Verteidiger das Dreieck bilden und den Abschluss aus der Box vorbereiten.",
+    "successCriteria": "5 von 8 Angriffen enden mit einem Treffer oder Torschuss in höchstens 3 Pässen.",
+    "intensity": "hoch",
+    "workRest": "6 × 60 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "shooting",
+      "caption": "Feld 30 × 22 m · 3 gegen 2 mit Torwart · Abschluss aus der Box"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-165",
+    "title": "Überzahl am Flügel",
+    "topic": "Überzahl",
+    "phase": "Hauptteil",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "36 × 24 m",
+    "materials": "2 Bälle, 8 Hütchen, 1 Tor, 8 Leibchen",
+    "organization": "An der Seitenlinie ist eine Flügelgasse von 20 × 10 m markiert. Zwei Angreifer spielen gegen einen Verteidiger und dürfen nur flanken; im Strafraum warten zwei Angreifer und ein Torhüter.",
+    "steps": [
+      "Der Flügelspieler nimmt den Ball in der Gasse an und dribbelt auf den Verteidiger zu; sein Partner läuft im Halbraum mit.",
+      "Der Verteidiger darf die Gasse nicht verlassen und stellt die Flanke zu.",
+      "Abgeschlossen werden darf nur per Flanke: Ein Schuss aus der Gasse zählt nicht.",
+      "Im Strafraum besetzen zwei Angreifer den ersten und zweiten Pfosten; der Torhüter spielt den Ball zurück in die Gasse.",
+      "Nach zwei Flanken wechseln die Flügelspieler mit den Angreifern im Strafraum."
+    ],
+    "coaching": [
+      "Die Flanke mit dem ersten Kontakt in den Lauf des ersten Pfostens schlagen.",
+      "Den zweiten Angreifer in der Gasse als Doppelpass-Option nutzen, bevor die Flanke kommt.",
+      "Die Flanke mit dem Spann hoch anheben und nicht mit der Innenseite schieben."
+    ],
+    "easier": "Der Verteidiger läuft nur mit halbem Tempo und die Flanke darf nach zwei Kontakten folgen.",
+    "harder": "Die Flanke nur mit dem schwachen Fuß und der Verteidiger darf in der Gasse mitlaufen.",
+    "learningGoal": "Am Flügel in der Überzahl die Flanke vorbereiten und den Strafraum besetzen.",
+    "successCriteria": "4 von 8 Flanken erreichen einen Angreifer im Strafraum, 2 davon mit Torschuss.",
+    "intensity": "hoch",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "flank",
+      "caption": "Feld 36 × 24 m · Flügelgasse · 2 gegen 1 mit Flanke"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-166",
+    "title": "Überzahl-Spiel",
+    "topic": "Überzahl",
+    "phase": "Spielform",
+    "ageMin": 9,
+    "ageMax": 14,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "34 × 20 m",
+    "materials": "2 Bälle, 6 Hütchen, 2 Minitore, 8 Leibchen",
+    "organization": "Im 34 × 20 m Feld spielen zwei Mannschaften auf Minitore. Blau hat mit fünf Spielern einen Mann mehr als Rot mit vier; je ein Wechselspieler wartet an der Seitenlinie.",
+    "steps": [
+      "Blau baut mit einem Mann mehr auf und versucht, die Überzahl bis zum Abschluss zu tragen.",
+      "Rot lauert auf den Ballgewinn; gelingt er, greift Rot sofort das gegenüberliegende Minitor an.",
+      "Nach einem Treffer wechselt der Ballbesitz; der Wechselspieler kommt für den Torschützen.",
+      "Erspielt Blau drei Pässe in Folge in der Überzahl, gibt es einen Zusatzpunkt.",
+      "Alle drei Minuten tauschen Blau und Rot die Rolle: Rot spielt nun mit fünf Spielern."
+    ],
+    "coaching": [
+      "In der Überzahl breit bleiben und den freien Mann auf der ballfernen Seite suchen.",
+      "Nach Ballverlust sofort absichern, bevor der Gegner umschaltet.",
+      "Das Minitor mit möglichst wenigen Kontakten suchen, wenn die Mitte offen ist."
+    ],
+    "easier": "Rot darf den Ball nur abklatschen und nicht erobern; Feld auf 30 × 20 m verkleinern.",
+    "harder": "Blau spielt nur mit zwei Kontakten und Rot schaltet nach Ballgewinn in höchstens drei Pässen ab.",
+    "learningGoal": "Die Überzahl im Spiel geduldig ausspielen und nach Ballverlust sofort umschalten.",
+    "successCriteria": "Mindestens 3 von 5 Angriffen der Überzahl enden in unter 20 Sekunden mit einem Torschuss.",
+    "intensity": "hoch",
+    "workRest": "4 × 2 Min. Belastung, dazwischen 90 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Spielform 34 × 20 m · 5 gegen 4 · Minitore an beiden Enden"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-167",
+    "title": "Wechselnde Überzahl",
+    "topic": "Überzahl",
+    "phase": "Spielform",
+    "ageMin": 10,
+    "ageMax": 16,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 18,
+    "fieldSize": "40 × 24 m",
+    "materials": "2 Bälle, 8 Hütchen, 2 Minitore, 8 Leibchen",
+    "organization": "Zwei Mannschaften mit je vier Feldspielern stehen sich im 40 × 24 m Feld auf zwei Minitore gegenüber. Der Trainer bestimmt alle zwei Minuten, welche Mannschaft zusätzlich einen Spieler von der Bank ins Feld schickt.",
+    "steps": [
+      "Der Trainer ruft alle zwei Minuten eine Mannschaft auf; diese spielt bis zum nächsten Ruf mit einem Spieler mehr.",
+      "Der zusätzliche Spieler kommt von der Bank und wird beim nächsten Ruf wieder abgezogen.",
+      "Treffer in der Überzahl zählen doppelt, Treffer in der Unterzahl einfach.",
+      "Nach jedem Treffer startet die andere Mannschaft neu; der Wechselzyklus läuft dabei weiter.",
+      "Nach drei Wechseln prüft der Trainer, welche Mannschaft in der Unterzahl geordnet stehen geblieben ist."
+    ],
+    "coaching": [
+      "In der Unterzahl die Räume zustellen und das Spiel nach außen drängen.",
+      "In der Überzahl den freien Mann sofort erkennen und flach anspielen.",
+      "Den Wechselspieler an der Seitenlinie einbinden, damit die Überzahl direkt greift."
+    ],
+    "easier": "Die Überzahl dauert vier Minuten am Stück und der Spielerwechsel wird nicht verlangt.",
+    "harder": "Der Wechsel erfolgt jede Minute und die Überzahl-Mannschaft spielt nur mit zwei Kontakten.",
+    "learningGoal": "Wechselnde Über- und Unterzahlsituationen erkennen und das Spiel entsprechend anpassen.",
+    "successCriteria": "In 18 Minuten fallen mindestens 4 Treffer nach einem Wechsel in die Überzahl.",
+    "intensity": "hoch",
+    "workRest": "4 × 2 Min. Belastung, dazwischen 90 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Spielform 40 × 24 m · Überzahl wechselt alle 2 Minuten"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-168",
+    "title": "Endzonen-Überzahl",
+    "topic": "Überzahl",
+    "phase": "Spielform",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 18,
+    "fieldSize": "40 × 24 m",
+    "materials": "2 Bälle, 10 Hütchen, 8 Leibchen",
+    "organization": "Das 40 × 24 m Feld ist an beiden Enden mit einer acht Meter tiefen Endzone markiert. In jeder Endzone stehen zwei Angreifer, die gegen einen Verteidiger freigespielt werden; nach einem Erfolg wechselt der Ballbesitz.",
+    "steps": [
+      "Die Mannschaft im Ballbesitz versucht, einen ihrer zwei Endzonenspieler freizuspielen.",
+      "Kommt der Ball in der Endzone an, gibt es einen Punkt und der Angriff startet neu an der Mittellinie.",
+      "Die verteidigende Mannschaft schickt nur einen Spieler in die Zone; die übrigen sichern das Mittelfeld.",
+      "Nach jedem Punkt wechselt der Ballbesitz, die Rollen der Endzonenspieler werden getauscht.",
+      "Alle drei Minuten wird die Endzone zwei Meter tiefer, damit die Anspiele länger werden."
+    ],
+    "coaching": [
+      "Die Endzonenspieler nicht nur in die Tiefe, sondern auch seitlich an die Linie schicken.",
+      "Mit einem kurzen Rückpass die Zonenspieler aus der Deckung ziehen.",
+      "Den Ball in den Lauf der Endzonenspieler spielen, nicht in den Stand."
+    ],
+    "easier": "Die Endzone zehn Meter tief markieren und dem Verteidiger vorgeben, nur den Ballweg zuzustellen.",
+    "harder": "Der Verteidiger darf die Endzonenspieler Körper an Körper decken und der Pass muss mit einem Kontakt ankommen.",
+    "learningGoal": "Die Überzahl in den Endzonen nutzen und den Ball in die Tiefe freispielen.",
+    "successCriteria": "6 von 10 Punkten entstehen durch ein Anspiel in die Endzone nach höchstens 4 Pässen.",
+    "intensity": "hoch",
+    "workRest": "4 × 3 Min. Belastung, dazwischen 90 Sek. Pause",
+    "diagram": {
+      "layout": "endzone-target",
+      "caption": "Spielform 40 × 24 m · Endzone 8 m · zwei Angreifer freispielen"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-169",
+    "title": "4 gegen 3 mit Torhüter",
+    "topic": "Überzahl",
+    "phase": "Spielform",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 20,
+    "fieldSize": "44 × 28 m",
+    "materials": "2 Bälle, 8 Hütchen, 2 Tore, 10 Leibchen",
+    "organization": "Zwei Mannschaften spielen auf Tore mit Torhütern. Blau greift mit vier Feldspielern gegen drei Verteidiger an; nach dem Abschluss wechseln die Rollen und die Angreifer rücken zurück.",
+    "steps": [
+      "Jeder Angriff beginnt an der Mittellinie, der Trainer spielt den Ball ein.",
+      "Nach Treffer oder Ballverlust werden die Rollen getauscht: Die Angreifer werden Verteidiger, die Verteidiger greifen mit einem vierten Spieler an.",
+      "Die Torhüter spielen Ausbälle sofort zu den Außenverteidigern, damit der Gegenangriff schnell startet.",
+      "Wer den Ball verliert, wird für den nächsten Angriff Verteidiger.",
+      "Nach vier Minuten tauschen die Torhüter die Seiten."
+    ],
+    "coaching": [
+      "Nach dem Umschalten schnell die Tiefe suchen, bevor der Gegner geordnet steht.",
+      "In der Unterzahl den Abschluss von außen zulassen und den Rückraum zustellen.",
+      "Den Torhüter im Spielaufbau als weiteren Anspieler nutzen."
+    ],
+    "easier": "Die Verteidiger greifen erst hinter der Mittellinie an und die Angreifer haben 30 Sekunden Zeit.",
+    "harder": "Die Angreifer müssen in höchstens 12 Sekunden abschließen, sonst geht der Ball an den Gegner.",
+    "learningGoal": "Überzahl und Unterzahl im Spiel aufs Tor mit schnellem Umschalten gestalten.",
+    "successCriteria": "5 von 8 Angriffen der Überzahl enden in höchstens 15 Sekunden mit einem Torschuss.",
+    "intensity": "hoch",
+    "workRest": "4 × 2 Min. Belastung, dazwischen 90 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Spielform 44 × 28 m · 4 gegen 3 auf Tore mit Torhütern"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-170",
+    "title": "Überzahl zum Tor",
+    "topic": "Überzahl",
+    "phase": "Abschluss",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "38 × 24 m",
+    "materials": "2 Bälle, 6 Hütchen, 2 Minitore, 6 Leibchen",
+    "organization": "Sechs Angriffe laufen im 3 gegen 2 mit je einem Torhüter. Jeder Angriff startet an der Mittellinie, der Trainer spielt den Ball in die Tiefe; nach dem Abschluss stellen sich die Spieler neu auf.",
+    "steps": [
+      "Der Trainer spielt den Ball an der Mittellinie ein; die drei Angreifer haben höchstens 15 Sekunden bis zum Abschluss.",
+      "Die zwei Verteidiger formieren sich vor dem Minitor und greifen erst ab der Mittellinie an.",
+      "Nach jedem Abschluss laufen alle zur Mittellinie zurück und tauschen ihre Rolle.",
+      "Sechs Angriffe nacheinander; misslingt die gleiche Torchance erneut, wird der Angriff wiederholt.",
+      "Nach sechs Angriffen wechseln die Torhüter die Minitore."
+    ],
+    "coaching": [
+      "Den freien Mann in der Tiefe erst anspielen, wenn der Verteidiger seine Seite geschlossen hat.",
+      "Den Abschluss mit maximal zwei Kontakten suchen und die Ecke des Torhüters anvisieren.",
+      "Nach dem Einspiel direkt in die Bewegung starten, nicht den Ball stoppen."
+    ],
+    "easier": "Die Angreifer erhalten einen vierten Spieler als Anspieler an der Seitenlinie und zwanzig Sekunden Zeit.",
+    "harder": "Nur zwei Angreifer gegen zwei Verteidiger und Abschluss in höchstens zehn Sekunden.",
+    "learningGoal": "Im 3 gegen 2 aus der Mittellinie schnell zum Abschluss kommen und den Angriff wiederholbar üben.",
+    "successCriteria": "4 von 6 Angriffen enden in höchstens 15 Sekunden mit einem Treffer oder Torschuss.",
+    "intensity": "hoch",
+    "workRest": "6 × 60 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "shooting",
+      "caption": "Feld 38 × 24 m · 6 Angriffe · 3 gegen 2 aus der Mittellinie"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  }
+]

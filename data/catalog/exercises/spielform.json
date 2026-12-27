@@ -1,0 +1,1115 @@
+[
+  {
+    "id": "tk-231",
+    "title": "3 gegen 3 auf zwei Minitore",
+    "topic": "Spielform",
+    "phase": "Spielform",
+    "ageMin": 8,
+    "ageMax": 13,
+    "playersMin": 6,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "40 × 30 m",
+    "materials": "2 Bälle, 2 Minitore, 8 Hütchen, 6 Leibchen in zwei Farben",
+    "organization": "Zwei Minitore stehen sich an den Grundlinien eines 40 × 30 m Feldes gegenüber. Je Team drei Spieler im Feld, die übrigen bilden auf der Seitenlinie zwei Warteteams. Nach jedem Treffer übernimmt das andere Team den Anspiel von der eigenen Grundlinie.",
+    "steps": [
+      "Das Team im Ballbesitz versucht im Dreierverbund ein Minitor zu treffen; der Gegner verteidigt beide Tore.",
+      "Fällt ein Treffer, läuft der Torschütze zum Warteteam und der nächste Spieler kommt an der Seitenlinie ins Feld.",
+      "Das Team, das den Treffer kassiert hat, hat Anspiel und darf sofort weiterspielen.",
+      "Nach 90 Sekunden ohne Treffer ruft der Trainer eine neue Dreiergruppe auf den Platz."
+    ],
+    "coaching": [
+      "Den Ball flach halten und mit dem ersten Kontakt in die freie Richtung mitnehmen.",
+      "Vor dem Zuspiel den freien Winkel am Minitor suchen; geschossen wird nur, wenn die Bahn frei ist.",
+      "Nach dem Abspiel sofort in eine andere Ecke starten, damit kein Gegner festsetzen kann."
+    ],
+    "easier": "Die Minitore auf vier Meter verbreitern und Treffer aus jedem Winkel zählen lassen.",
+    "harder": "Nur zwei Kontakte erlauben und Treffer nach einem Ballgewinn in der eigenen Hälfte doppelt zählen.",
+    "learningGoal": "Im 3 gegen 3 schnell umschalten und in der engen Gruppe den freien Mitspieler erkennen.",
+    "successCriteria": "In 5 Minuten 3 Treffer, davon mindestens 1 nach einem Ballgewinn in der eigenen Hälfte.",
+    "intensity": "hoch",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Feld 40 × 30 m · zwei Minitore · 3 gegen 3, Treffer wechselt den Anspiel"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-232",
+    "title": "4 gegen 4 mit zwei Neutrale",
+    "topic": "Spielform",
+    "phase": "Spielform",
+    "ageMin": 9,
+    "ageMax": 14,
+    "playersMin": 6,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "32 × 24 m",
+    "materials": "2 Bälle, 6 Hütchen, 8 Leibchen in zwei Farben",
+    "organization": "Auf dem 32 × 24 m Feld ist mit Hütchen ein Quadrat von 22 Metern Kantenlänge abgesteckt. Zwei Mannschaften zu vier spielen, die zwei Neutralen stehen an gegenüberliegenden Seiten des Quadrats und tragen neutrale Leibchen. Bei kleinerer Gruppe wird auf drei Spieler je Team und einen Neutralen verkürzt.",
+    "steps": [
+      "Die Mannschaft im Ballbesitz nutzt die beiden Neutralen als Anspielstationen; der Gegner versucht den Pass durch die Mitte zu unterbinden.",
+      "Nach zehn Pässen in Folge, an denen die ballbesitzende Mannschaft beteiligt war, gibt es einen Punkt.",
+      "Bei Ballverlust übernimmt der Gegner sofort, und die Neutralen spielen nun mit ihm weiter, ohne das Feld zu verlassen.",
+      "Nach 4 Minuten tauschen die Neutrale ihre Rollen mit zwei Feldspielern."
+    ],
+    "coaching": [
+      "Den Neutralen im Rücken des Verteidigers anspielen und nicht quer durch zwei Gegner.",
+      "Die Neutralen spielen mit höchstens zwei Kontakten weiter, damit das Tempo hoch bleibt.",
+      "Die ballbesitzende Mannschaft stellt breit, damit der Weg zum Neutralen offen wird."
+    ],
+    "easier": "Die Neutralen dürfen sich frei bewegen und zehn Pässe in Folge zählen als Punkt.",
+    "harder": "Die Neutralen haben nur einen Kontakt und für einen Punkt sind zwölf Pässe nötig.",
+    "learningGoal": "Unter Druck den freien Neutralen anspielen und den Ballbesitz in der Gruppe sichern.",
+    "successCriteria": "In 4 Minuten 3 Punkte mit je zehn Pässen, davon mindestens 1 Punkt über einen Neutralen.",
+    "intensity": "mittel",
+    "workRest": "4 × 3 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "rondo-circle",
+      "params": {
+        "outside": 6,
+        "inside": 4
+      },
+      "caption": "Feld 32 × 24 m · sechs außen (vier plus zwei Neutrale) gegen vier innen"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-233",
+    "title": "Endzonenspiel",
+    "topic": "Spielform",
+    "phase": "Spielform",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 8,
+    "playersMax": 12,
+    "duration": 18,
+    "fieldSize": "54 × 34 m",
+    "materials": "2 Bälle, 12 Hütchen für die Endzonen, 8 Leibchen",
+    "organization": "Im 54 × 34 m Feld sind an beiden Enden mit Hütchen je acht Meter tiefe Endzonen abgesteckt. Zwei Teams zu vier spielen; bei zwölf Teilnehmenden spielen die Teams mit je fünf Feldspielern. Ein Team versucht, den Ball in der gegnerischen Endzone unter Kontrolle zu bringen.",
+    "steps": [
+      "Ein Punkt zählt, wenn ein Angreifer den Ball in der gegnerischen Endzone kontrolliert annimmt oder ihn kontrolliert hineindribbelt.",
+      "Der Pass in die Endzone muss flach in den Lauf gespielt werden; ein hoher Ball in die Zone wird nicht gewertet.",
+      "Nach einem Punkt startet der Gegner aus der eigenen Endzone neu, das angreifende Team zieht sich bis zur Mittellinie zurück.",
+      "Nach drei Punkten wechseln die Teams die Seiten, die Endzonen bleiben an ihrer Stelle."
+    ],
+    "coaching": [
+      "Die Tiefe früh mit einem Läufer besetzen und den Pass in den Lauf hinter die Abwehr spielen.",
+      "Den Ball flach in die Zone legen, sodass der Angreifer ihn mit dem ersten Kontakt mitnehmen kann.",
+      "Die eigene Endzone nach Ballverlust sofort mit zwei Spielern verdichten."
+    ],
+    "easier": "Die Endzonen zehn Meter tief markieren und Punkte auch nach einem Dribbling in die Zone zählen.",
+    "harder": "Punkte nur nach einem direkten Pass in die Endzone, der Empfänger muss mit einem Kontakt übernehmen.",
+    "learningGoal": "Den Ball in die Tiefe in die Endzone spielen und dort unter Kontrolle bringen.",
+    "successCriteria": "In 6 Minuten 4 Punkte in der Endzone, davon mindestens 2 nach einem Pass in den Lauf.",
+    "intensity": "hoch",
+    "workRest": "4 × 3 Min. Belastung, dazwischen 90 Sek. Pause",
+    "diagram": {
+      "layout": "endzone",
+      "caption": "Feld 54 × 34 m · zwei Endzonen hinter den Hütchenlinien"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-234",
+    "title": "Linien-Spiel",
+    "topic": "Spielform",
+    "phase": "Spielform",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 8,
+    "playersMax": 12,
+    "duration": 18,
+    "fieldSize": "52 × 34 m",
+    "materials": "2 Bälle, 12 Hütchen für die Linien, 8 Leibchen",
+    "organization": "An beiden Grundlinien des 52 × 34 m Feldes markieren Hütchen eine Linie als Tor; hinter jeder Linie steht ein Zielspieler, der den Ball annimmt. Zwei Teams zu vier spielen, bei zwölf Teilnehmenden mit je fünf Feldspielern. Ein Punkt zählt, wenn der Ball kontrolliert über die gegnerische Linie gespielt wird.",
+    "steps": [
+      "Ein Punkt zählt, sobald ein Spieler oder der Zielspieler den Ball kontrolliert hinter der gegnerischen Linie hat; ein Dribbling über die Linie zählt ebenfalls.",
+      "Der Zielspieler hinter der Linie spielt den Ball direkt zurück in den Lauf des nächsten Angreifers.",
+      "Nach einem Punkt spielt der Gegner von der eigenen Linie neu; der Zielspieler wechselt mit dem Torschützen.",
+      "Alle 3 Minuten tauschen die Zielspieler die Seiten, die Feldspieler bleiben in ihren Teams."
+    ],
+    "coaching": [
+      "Die Linie flach und scharf anspielen, nicht als Bogenball über den Verteidiger hinweg.",
+      "Mit einer Laufbewegung die Linie öffnen und den Passweg zum Zielspieler frei machen.",
+      "Der Zielspieler löst sich erst, wenn der Ball unterwegs ist, und bleibt seitlich versetzt zur Linie."
+    ],
+    "easier": "Die Linie zwölf Meter breit markieren und Treffer nach einem Dribbling doppelt werten.",
+    "harder": "Nur Direktpässe über die Linie zum Zielspieler zählen, Annahme und Weitergabe in einem Kontakt.",
+    "learningGoal": "Den Ball kontrolliert über die gegnerische Linie spielen und den Zielspieler dahinter bedienen.",
+    "successCriteria": "In 6 Minuten 5 Treffer über die Linie, davon mindestens 2 per Direktpass zum Zielspieler.",
+    "intensity": "mittel",
+    "workRest": "5 × 3 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "endzone-target",
+      "caption": "Feld 52 × 34 m · zwei Hütchenlinien als Tore · Zielspieler dahinter"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-235",
+    "title": "Ballhalten und Tore",
+    "topic": "Spielform",
+    "phase": "Spielform",
+    "ageMin": 9,
+    "ageMax": 14,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "42 × 32 m",
+    "materials": "2 Bälle, 2 Minitore, 8 Hütchen, 12 Leibchen",
+    "organization": "Zwei Minitore stehen an den Grundlinien des 42 × 32 m Feldes. Zwei Teams zu drei spielen; bei zwölf Teilnehmenden rücken je drei Spieler als Anspieler an die Seitenlinie und dürfen nicht ins Feld dribbeln. Wer den Treffer erzielt, behält den Anspiel.",
+    "steps": [
+      "Ein Treffer zählt einfach; hat das Team vorher fünf Pässe in Folge gespielt, zählt derselbe Treffer doppelt.",
+      "Nach einem Treffer spielt das erfolgreiche Team sofort von der eigenen Grundlinie weiter, der Gegner rückt bis zur Mittellinie auf.",
+      "Erobert der Gegner den Ball, beginnt dessen Passserie bei null; der Trainer zählt die Pässe laut mit.",
+      "Alle 3 Minuten tauschen die Anspieler an der Seitenlinie mit den Feldspielern."
+    ],
+    "coaching": [
+      "Den Ball so lange halten, bis der Pass in die Tiefe oder auf den freien Anspieler möglich ist.",
+      "Die Passserie im Kopf behalten und den Treffer vorbereiten, statt die Serie mit einem Fernschuss abzubrechen.",
+      "Der Anspieler an der Seitenlinie bietet sich immer auf der Höhe des Balles an."
+    ],
+    "easier": "Die Serie ab dem dritten Pass zählen und die Minitore auf vier Meter verbreitern.",
+    "harder": "Nur zwei Kontakte pro Spieler erlauben und die Serie ab dem siebten Pass doppelt zählen.",
+    "learningGoal": "Den Ball in der Gruppe sichern und mit einer Passfolge ein Tor vorbereiten.",
+    "successCriteria": "In 6 Minuten 5 Treffer, davon mindestens 2 nach fünf Pässen in Folge.",
+    "intensity": "mittel",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Feld 42 × 32 m · zwei Minitore · Treffer nach fünf Pässen doppelt"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-236",
+    "title": "Vier-Tore-Spiel",
+    "topic": "Spielform",
+    "phase": "Spielform",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 18,
+    "fieldSize": "56 × 36 m",
+    "materials": "2 Bälle, 4 Minitore, 10 Hütchen, 14 Leibchen",
+    "organization": "An jeder Grundlinie des 56 × 36 m Feldes stehen zwei Minitore im Abstand von zwölf Metern. Zwei Teams zu fünf spielen; jedes Team verteidigt die beiden Tore auf seiner Seite und greift auf beide Tore der Gegenseite an. Bei 16 Teilnehmenden spielen je sechs Feldspieler, die übrigen warten an der Seitenlinie.",
+    "steps": [
+      "Beide Teams greifen auf beide Minitore der Gegenseite an; ein Treffer zählt unabhängig davon, welches der beiden Tore getroffen wurde.",
+      "Nach jedem Treffer wechselt der Ballbesitz, das neue Angriffsteam startet aus der eigenen Hälfte.",
+      "Der Trainer sperrt nach 3 Minuten ein Tor für den Angriff, sodass der Weg über die andere Seite läuft.",
+      "Alle 4 Minuten tauschen die Teams die Grundlinien, damit beide Seiten vor dem eigenen Tor geübt werden."
+    ],
+    "coaching": [
+      "Die Abwehr mit einem Diagonalpass auseinanderziehen, sodass eines der beiden Tore frei wird.",
+      "Nach Ballgewinn zuerst das näher stehende Tor prüfen und dann auf die weite Seite verlagern.",
+      "Im Ballbesitz breit stehen und die Angreifer auf verschiedene Tore verteilen."
+    ],
+    "easier": "Die Tore auf fünf Meter verbreitern und Treffer nach einem Dribbling doppelt werten.",
+    "harder": "Ein Tor je Seite sperren und Treffer nur mit dem ersten Kontakt nach einem Zuspiel zulassen.",
+    "learningGoal": "Die gegnerische Abwehr über die Breite auseinanderziehen und ein freies Tor finden.",
+    "successCriteria": "In 6 Minuten 7 Treffer, davon mindestens 3 auf das weiter entfernte Tor.",
+    "intensity": "hoch",
+    "workRest": "4 × 3 Min. Belastung, dazwischen 90 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Feld 56 × 36 m · vier Minitore, je zwei an jeder Grundlinie"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-237",
+    "title": "Halbfeld 8 gegen 8",
+    "topic": "Spielform",
+    "phase": "Spielform",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 20,
+    "fieldSize": "70 × 50 m",
+    "materials": "3 Bälle, 2 Tore, 2 Torhüter-Leibchen, 14 Leibchen, 8 Hütchen für die Abseitslinie",
+    "organization": "Auf dem 70 × 50 m großen Halbfeld spielen zwei Teams gegeneinander; mit 16 Teilnehmenden stehen je acht Spieler inklusive Torhüter auf dem Feld. Die Abseitslinie ist mit Hütchen an der Mittellinie markiert und wird gepfiffen. Bei kleinerer Gruppe sinkt die Zahl der Feldspieler, das Prinzip bleibt.",
+    "steps": [
+      "Freies Spiel 8 gegen 8 mit Torhütern auf dem Halbfeld; die Abseitslinie liegt an der Mittellinie.",
+      "Der Schiedsrichter pfeift Abseits; danach gibt es einen indirekten Freistoß für den Gegner an dieser Stelle.",
+      "Nach jedem Treffer erhält die kassierende Mannschaft den Anspiel; der Trainer korrigiert in 30 Sekunden genau einen Schwerpunkt.",
+      "Alle 5 Minuten tauschen die Torhüter die Teams, die Feldspieler bleiben in ihrer Formation."
+    ],
+    "coaching": [
+      "Die Abseitslinie mit dem letzten Verteidiger steuern und den Steilpass erst spielen, wenn der Läufer startet.",
+      "Nach Ballgewinn sofort in die Tiefe oder breit auf die Außenbahn umschalten.",
+      "Die Außenbahnspieler halten die Breite, damit im Zentrum keine Überzahl des Gegners entsteht."
+    ],
+    "easier": "Die Abseitsregel in den ersten 5 Minuten aussetzen und das Feld auf 60 Meter Länge verkleinern.",
+    "harder": "Abseits gilt bereits ab dem Mittelkreis und jeder Angriff muss mit einem Steilpass in die Tiefe enden.",
+    "learningGoal": "Im 8 gegen 8 Abseitslinie, Breite und schnelles Umschalten in der Gruppe organisieren.",
+    "successCriteria": "In 10 Minuten 4 Angriffe mit Steilpass, davon mindestens 2 ohne Abseitsstellung.",
+    "intensity": "hoch",
+    "workRest": "4 × 4 Min. Belastung, dazwischen 2 Min. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Halbfeld 70 × 50 m · 8 gegen 8 mit Torhütern und Abseitslinie"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-238",
+    "title": "2 gegen 2 auf vier Minitore",
+    "topic": "Spielform",
+    "phase": "Spielform",
+    "ageMin": 14,
+    "ageMax": 18,
+    "playersMin": 4,
+    "playersMax": 8,
+    "duration": 18,
+    "fieldSize": "32 × 22 m",
+    "materials": "2 Bälle, 4 Minitore, 6 Hütchen, 8 Leibchen",
+    "organization": "Vier Minitore stehen an den Ecken des 32 × 22 m Feldes, je zwei auf jeder Grundlinie. Zwei Paare spielen gleichzeitig im Feld und dürfen nur auf die Tore der Gegnerseite abschließen. Die übrigen Paare warten an der Seitenlinie; bei nur vier Teilnehmenden entfällt der Dauerwechsel.",
+    "steps": [
+      "2 gegen 2 auf vier Minitore als Dauerwechsel: Nach jedem Treffer kommt das wartende Paar für das kassierende Team ins Feld.",
+      "Ein Treffer zählt nur auf die beiden Minitore der Gegnerseite, eigene Tore werden nicht gewertet.",
+      "Ein Angriff läuft höchstens 45 Sekunden; danach wechselt auch ohne Treffer ein neues Paar ins Feld.",
+      "Nach einem Ballgewinn muss sofort auf eines der beiden anderen Tore umgeschaltet werden."
+    ],
+    "coaching": [
+      "Den ersten Kontakt so setzen, dass der Weg zum freien Minitor sofort offen ist.",
+      "Vor dem Zuspiel den Partner kurz ansehen und erst dann den Ball spielen.",
+      "Beide Tore im Blick behalten: Wer sich vor das eine Tor stellt, öffnet das andere."
+    ],
+    "easier": "Die Minitore auf drei Meter verbreitern und den Angriff auf 60 Sekunden verlängern.",
+    "harder": "Nur Treffer mit dem ersten Kontakt nach einem Zuspiel und höchstens zwei Pässe pro Angriff.",
+    "learningGoal": "Im 2 gegen 2 nach Ballgewinn sofort auf das freie Tor umschalten.",
+    "successCriteria": "In 4 Minuten 4 Treffer, davon mindestens 2 in der ersten Aktion nach einem Ballgewinn.",
+    "intensity": "hoch",
+    "workRest": "6 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Feld 32 × 22 m · vier Minitore in den Ecken · Dauerwechsel nach jedem Treffer"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-239",
+    "title": "3 gegen 2 mit Torhüter",
+    "topic": "Spielform",
+    "phase": "Spielform",
+    "ageMin": 9,
+    "ageMax": 13,
+    "playersMin": 6,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "40 × 28 m",
+    "materials": "2 Bälle, 2 Tore, 2 Torhüter-Leibchen, 8 Leibchen",
+    "organization": "Zwei Tore stehen an den Grundlinien des 40 × 28 m Feldes, in jedem Tor steht ein Torhüter. Drei Angreifer spielen gegen zwei Verteidiger und versuchen ein Tor zu treffen. Der Torhüter der Angreifer wird als vierter Angreifer einbezogen: Er rückt bis zum Strafraumrand auf und wird nach einem Rückpass wieder angespielt.",
+    "steps": [
+      "3 gegen 2 auf das Tor des Gegners; der Torhüter der Angreifer rückt auf und wird als vierter Angreifer einbezogen.",
+      "Kommt der Rückpass zum Torhüter, spielt er den Ball direkt in den Lauf des Angreifers, der sich auf die Gegenseite gelöst hat.",
+      "Nach einem Treffer startet der Gegner mit seinem Torhüter neu, die Angreifer rücken sofort zurück.",
+      "Alle 2 Minuten wechseln die Teams die Rolle von Angriff und Abwehr, die Torhüter bleiben in ihren Toren."
+    ],
+    "coaching": [
+      "Den Torhüter als Passstation im Rücken der Verteidiger nutzen und den Rückpass flach zurücklegen.",
+      "Im 3 gegen 2 einen Verteidiger mit dem Dribbling binden und dann quer in den freien Raum spielen.",
+      "Nach dem Rückpass sofort die Seite wechseln, damit der Torhüter eine Anspielstelle findet."
+    ],
+    "easier": "Der Torhüter spielt nur mit dem Fuß mit, und die Verteidiger müssen auf Abstand bleiben.",
+    "harder": "Der Angriff muss vor dem Abschluss einmal über den Torhüter laufen, die Abwehr wird zum dritten Spieler.",
+    "learningGoal": "Den Torhüter als vierten Angreifer in die Überzahlsituation einbeziehen.",
+    "successCriteria": "In 4 Minuten 4 Treffer, davon mindestens 2 nach einem Rückpass über den Torhüter.",
+    "intensity": "mittel",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Feld 40 × 28 m · zwei Tore mit Torhütern · 3 gegen 2 mit Rückpass"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-240",
+    "title": "Spiel mit Torhüterwechsel",
+    "topic": "Spielform",
+    "phase": "Spielform",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 8,
+    "playersMax": 14,
+    "duration": 18,
+    "fieldSize": "54 × 36 m",
+    "materials": "2 Bälle, 2 Tore, 2 Torhüter-Leibchen, 12 Leibchen",
+    "organization": "Auf dem 54 × 36 m Feld spielen zwei Teams gegeneinander, mit 14 Teilnehmenden je sechs Feldspieler und ein Torhüter. Nach jedem Treffer wechselt der Torhüter des kassierenden Teams mit einem Feldspieler; der bisherige Torhüter spielt von da an im Feld. Die Torhüter-Leibchen liegen an der Torlinie bereit.",
+    "steps": [
+      "Nach jedem Treffer zieht der Torhüter des kassierenden Teams sofort ein Feldleibchen an, und der nächste Spieler geht ins Tor.",
+      "Der Wechsel läuft ohne Unterbrechung: Der Ball bleibt im Spiel, das wechselnde Team verteidigt so lange in Unterzahl.",
+      "Der neue Torhüter darf den Ball nicht sofort mit der Hand aufnehmen, sondern erst nach einem Rückpass aus dem Feld.",
+      "Alle 4 Minuten wechseln auch die Spieler, die noch nicht im Tor waren."
+    ],
+    "coaching": [
+      "Den Wechsel ohne Diskussion in wenigen Sekunden vollziehen, damit die Ordnung steht.",
+      "Im Tor die Beinarbeit nutzen und flach parieren, weil der neue Torhüter direkt mitspielt.",
+      "Der Spieler, der ins Tor geht, meldet sich beim Torhüter ab und zieht das Leibchen über."
+    ],
+    "easier": "Der Torhüter bleibt im Tor und wechselt nur nach jedem zweiten Treffer mit einem Feldspieler.",
+    "harder": "Der neue Torhüter hat 20 Sekunden Eingewöhnung und muss den ersten Ball sicher klären.",
+    "learningGoal": "Den Torhüterwechsel schnell vollziehen und gleichzeitig in der Ordnung bleiben.",
+    "successCriteria": "In 6 Minuten 5 Treffer, bei denen der Torhüterwechsel jeweils unter 10 Sekunden dauert.",
+    "intensity": "mittel",
+    "workRest": "4 × 3 Min. Belastung, dazwischen 90 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Feld 54 × 36 m · zwei Tore · Torhüterwechsel nach jedem Treffer"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-241",
+    "title": "Zonen-Spiel",
+    "topic": "Spielform",
+    "phase": "Spielform",
+    "ageMin": 10,
+    "ageMax": 16,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 18,
+    "fieldSize": "56 × 36 m",
+    "materials": "2 Bälle, 8 Hütchen für die Zonengrenzen, 2 Tore, 2 Torhüter-Leibchen, 14 Leibchen",
+    "organization": "Das 56 × 36 m Feld ist mit Hütchen in drei gleich breite Zonen geteilt. Zwei Teams spielen auf zwei Tore mit Torhütern; bei 16 Teilnehmenden stehen je fünf Feldspieler und ein Torhüter im Feld, die übrigen warten an der Seitenlinie und wechseln alle 4 Minuten.",
+    "steps": [
+      "In jeder Zone sind höchstens zwei Ballkontakte erlaubt: annehmen und abspielen, mehr nicht.",
+      "Ein dritter Kontakt in derselben Zone gibt dem Gegner einen indirekten Freistoß an dieser Stelle.",
+      "Der Ball darf nur per Pass von Zone zu Zone wandern, die Spieler durchlaufen die Zonen frei.",
+      "Nach einem Treffer startet der Gegner mit dem Torhüter, und der Ball muss über alle drei Zonen nach vorn laufen."
+    ],
+    "coaching": [
+      "In jeder Zone den ersten Kontakt so setzen, dass der zweite Kontakt ein klarer Pass in die Nachbarzone ist.",
+      "Vor dem Zuspiel in die nächste Zone den freien Mitspieler dort suchen.",
+      "Die Zonen nicht zu dicht bespielen, damit der Pass in die Tiefe möglich bleibt."
+    ],
+    "easier": "Drei Kontakte je Zone erlauben und die mittlere Zone 14 Meter breit markieren.",
+    "harder": "Nur einen Kontakt je Zone erlauben und Treffer nur nach einem Pass durch alle drei Zonen.",
+    "learningGoal": "Mit wenigen Kontakten je Zone von Zone zu Zone spielen und den Ball temporeich nach vorn bringen.",
+    "successCriteria": "In 6 Minuten 4 Angriffe über alle drei Zonen, davon mindestens 2 ohne dritten Kontakt.",
+    "intensity": "mittel",
+    "workRest": "4 × 3 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "three-zones",
+      "caption": "Feld 56 × 36 m · drei Zonen · höchstens zwei Kontakte je Zone"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-242",
+    "title": "Flügel-Spiel",
+    "topic": "Spielform",
+    "phase": "Spielform",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 18,
+    "fieldSize": "56 × 38 m",
+    "materials": "2 Bälle, 2 Tore, 2 Torhüter-Leibchen, 8 Hütchen für die Flügelzonen, 14 Leibchen",
+    "organization": "Auf dem 56 × 38 m Feld ist an beiden Seiten je eine Flügelzone von acht Metern Breite mit Hütchen markiert. Zwei Teams spielen auf zwei Tore mit Torhütern; bei 16 Teilnehmenden stehen je sechs Feldspieler und ein Torhüter im Feld, die übrigen wechseln alle 4 Minuten.",
+    "steps": [
+      "Ein Treffer zählt doppelt, wenn der letzte Pass vor dem Abschluss aus einer der beiden Flügelzonen kam.",
+      "Die Flügelspieler bleiben in ihrer Zone, bis der Ball in den Strafraum gespielt ist, erst dann rücken sie nach innen.",
+      "Erobert der Gegner den Ball in der Flügelzone, zählt sein Gegenstoß ebenfalls doppelt.",
+      "Alle 4 Minuten tauschen die Außenbahnen die Seiten, damit beide Mannschaften beide Flügel bespielen."
+    ],
+    "coaching": [
+      "Den Ball früh in die Flügelzone spielen und mit zwei Spielern in den Strafraum nachrücken.",
+      "In der Zone mit dem Ball den Gegner binden und dann flach zurück in die Mitte legen.",
+      "Den Ball offen für den Pass nach innen annehmen, nicht mit dem Rücken zum Feld."
+    ],
+    "easier": "Jeder Pass aus dem Halbraum zählt als Flügelpass, und die Flügelzonen werden zwölf Meter breit markiert.",
+    "harder": "Doppelt zählen nur Treffer nach einer Flanke mit dem ersten Kontakt, und der Flügel muss vorher angelaufen sein.",
+    "learningGoal": "Den Angriff über die Flügelzone aufbauen und mit dem Zuspiel in die Mitte abschließen.",
+    "successCriteria": "In 6 Minuten 5 Treffer, davon mindestens 3 mit einem Flügelpass als letztem Zuspiel.",
+    "intensity": "hoch",
+    "workRest": "4 × 3 Min. Belastung, dazwischen 90 Sek. Pause",
+    "diagram": {
+      "layout": "flank",
+      "caption": "Feld 56 × 38 m · Flügelzonen außen · Treffer nach Flügelpass doppelt"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-243",
+    "title": "Zusatzmann-Spiel",
+    "topic": "Spielform",
+    "phase": "Spielform",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 20,
+    "fieldSize": "68 × 48 m",
+    "materials": "2 Bälle, 2 Tore, 2 Torhüter-Leibchen, 1 Zusatz-Leibchen, 14 Leibchen, 6 Hütchen",
+    "organization": "Auf dem 68 × 48 m Feld spielen zwei Teams mit je einem Torhüter und sechs Feldspielern. Bei 16 Teilnehmenden kommt ein Zusatzmann dazu, der immer für die Mannschaft im Ballbesitz spielt. Der Zusatzmann bewegt sich im Zentrum um den Mittelpunkt und darf den Strafraum nicht betreten.",
+    "steps": [
+      "Der Zusatzmann spielt immer für die Mannschaft im Ballbesitz und ist als freie Anspielstation im Zentrum unterwegs.",
+      "Beim Ballverlust wechselt der Zusatzmann sofort die Seite und wird zum Anspieler des neuen Ballbesitzers.",
+      "Der Zusatzmann darf nicht selbst abschließen; ein Treffer nach seinem Zuspiel zählt doppelt.",
+      "Alle 5 Minuten wird der Zusatzmann gewechselt, damit jeder diese Rolle einmal ausfüllt."
+    ],
+    "coaching": [
+      "Den Zusatzmann als Rückpassstation nutzen, wenn die Mannschaft festgespielt ist.",
+      "Im Zentrum mit offenem Fuß stehen und sich vor dem Zuspiel umschauen.",
+      "Die ballbesitzende Mannschaft breit verschieben, damit der Zusatzmann Zeit am Ball gewinnt."
+    ],
+    "easier": "Der Zusatzmann darf auch selbst treffen und bleibt in der Nähe des Mittelpunkts.",
+    "harder": "Der Zusatzmann hat höchstens einen Kontakt und darf sich nur in der gegnerischen Hälfte aufhalten.",
+    "learningGoal": "Die Überzahl über einen Zusatzmann im Zentrum sauber ausspielen und den Ball halten.",
+    "successCriteria": "In 8 Minuten 5 Treffer, davon mindestens 3 nach einem Zuspiel des Zusatzmanns.",
+    "intensity": "hoch",
+    "workRest": "4 × 4 Min. Belastung, dazwischen 2 Min. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Feld 68 × 48 m · Zusatzmann im Zentrum spielt mit dem Ballbesitzer"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-244",
+    "title": "Kasten-Spiel",
+    "topic": "Spielform",
+    "phase": "Spielform",
+    "ageMin": 8,
+    "ageMax": 13,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "42 × 30 m",
+    "materials": "2 Bälle, 1 großer Kasten als Tor (6 × 4 m), 8 Hütchen, 8 Leibchen",
+    "organization": "In der Mitte des 42 × 30 m Feldes steht ein großer Kasten, der für beide Teams als Tor gilt. Zwei Teams zu vier spielen von allen Seiten auf den Kasten; je zwei Spieler warten an der Seitenlinie und wechseln alle 3 Minuten. Nach einem Treffer spielt der Gegner sofort von der Stelle weiter, an der der Ball zuletzt war.",
+    "steps": [
+      "Beide Teams greifen auf denselben Kasten an; ein Treffer zählt für das Team, das den Ball zuletzt berührt hat.",
+      "Nach einem Treffer spielt der Gegner sofort weiter, ohne dass der Ball neu aufgelegt wird.",
+      "Aus einem Umkreis von sechs Metern vor dem Kasten zählen Treffer nicht, dort muss der Ball zurückgepasst werden.",
+      "Alle 3 Minuten wechseln die Wartespieler ins Feld, und die Teams laufen den Kasten von der anderen Seite an."
+    ],
+    "coaching": [
+      "Den Kasten aus der Distanz anvisieren und den flachen Schuss durch die Lücke am Pfosten suchen.",
+      "Nach dem Treffer sofort umschalten, weil der Gegner ohne Unterbrechung weiterspielt.",
+      "Mit einem Spieler vor dem Kasten absichern, damit der Konter nicht ungeordnet kommt."
+    ],
+    "easier": "Den Kasten auf sieben Meter verbreitern und Treffer aus jedem Abstand zählen.",
+    "harder": "Nur Direktschüsse nach einem Zuspiel aus der Tiefe und höchstens drei Kontakte pro Angriff.",
+    "learningGoal": "Zielstrebig auf ein gemeinsames Tor abschließen und nach dem Treffer sofort umschalten.",
+    "successCriteria": "In 5 Minuten 6 Treffer, davon mindestens 2 aus mehr als 10 Metern Entfernung.",
+    "intensity": "hoch",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "pressure-box",
+      "caption": "Feld 42 × 30 m · großer Kasten in der Mitte als gemeinsames Tor"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-245",
+    "title": "Farben-Spiel",
+    "topic": "Spielform",
+    "phase": "Spielform",
+    "ageMin": 9,
+    "ageMax": 14,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "42 × 30 m",
+    "materials": "2 Bälle, 2 Minitore, 4 Farben Leibchen (je drei), 8 Hütchen",
+    "organization": "Vier Teams zu je drei Spielern in vier Leibchenfarben warten an der Seitenlinie; zwei von ihnen spielen 3 gegen 3 auf zwei Minitore im 42 × 30 m Feld. Der Trainer ruft nach jedem Treffer oder spätestens nach 90 Sekunden eine Farbe auf. Dieses Team kommt für die Mannschaft ins Feld, die den Treffer kassiert hat, und hat Anspiel im Feld.",
+    "steps": [
+      "Zwei Farbteams spielen 3 gegen 3 auf zwei Minitore, die beiden anderen Teams warten an der Seitenlinie und halten sich warm.",
+      "Der Trainer ruft eine Farbe, dieses Team kommt für das kassierende Team ins Feld und bekommt den Anspiel.",
+      "Das wartende Team bringt seinen Ball mit, sodass die nächste Szene ohne Pause weiterläuft.",
+      "Nach 5 Minuten zählt der Trainer die Treffer je Farbe, die beiden trefferschwächsten Teams bleiben im Feld."
+    ],
+    "coaching": [
+      "Das eingewechselte Team besetzt sofort die freien Räume und achtet auf den Ruf des Trainers.",
+      "Die wartenden Teams bleiben in Bewegung und stehen nach fünf Sekunden im Feld.",
+      "Die Farben werden laut gerufen und laut bestätigt, damit kein Wechsel doppelt besetzt wird."
+    ],
+    "easier": "Die Wartezeit auf 45 Sekunden verkürzen und die Minitore auf vier Meter verbreitern.",
+    "harder": "Das neue Team muss den ersten Angriff mit höchstens zwei Kontakten abschließen.",
+    "learningGoal": "Nach jedem Wechsel sofort im Spieltempo, in der Ordnung und mit Ballanspruch dabei zu sein.",
+    "successCriteria": "In 6 Minuten 12 Farbenwechsel, davon mindestens 10 innerhalb von 5 Sekunden im Feld.",
+    "intensity": "hoch",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Feld 42 × 30 m · zwei Minitore · vier Farbteams, zwei spielen, zwei warten"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-246",
+    "title": "Spiel mit Anspielern",
+    "topic": "Spielform",
+    "phase": "Spielform",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 18,
+    "fieldSize": "35 × 18 m",
+    "materials": "2 Bälle, 4 Leibchen, 4 Hütchen, 2 Minitore",
+    "organization": "Auf dem 35 × 18 m langen Feld spielen zwei Teams mit je vier bis acht Feldspielern auf zwei Minitore. An jeder Seitenlinie steht ein Anspieler; die Mannschaft in Ballbesitz darf ihn anspielen, er gibt direkt zurück.",
+    "steps": [
+      "Freies Spiel auf die beiden Minitore; jeder Treffer zählt einfach.",
+      "Der Anspieler an der Seitenlinie wird nur von der Mannschaft in Ballbesitz angespielt und spielt den Ball ohne Dribbling direkt zurück.",
+      "Wer den Anspieler nutzt, darf in die Tiefe starten; der Gegner rückt sofort nach.",
+      "Nach fünf Minuten tauschen die beiden Anspieler mit zwei Feldspielern.",
+      "Ein Treffer nach Anspieler-Pass zählt doppelt."
+    ],
+    "coaching": [
+      "Den Anspieler nur anspielen, wenn der Gegner den Passweg nicht zustellt.",
+      "Nach dem Klatsch den Ball sofort in die Tiefe weiterleiten."
+    ],
+    "easier": "Das Feld auf 30 × 16 m verkleinern und den Anspieler mit zwei Kontakten spielen lassen.",
+    "harder": "Der Anspieler darf nur einen Kontakt haben und wird von einem Gegenspieler bewacht.",
+    "learningGoal": "Den Ball über den seitlichen Anspieler als Wand lösen und den Raum dahinter nutzen.",
+    "successCriteria": "Mindestens 6 Pässe über den Anspieler in 5 Minuten, davon 2 mit direktem Torabschluss.",
+    "intensity": "hoch",
+    "workRest": "6 × 3 Min. Spiel, dazwischen 60 Sek. Trinkpause",
+    "diagram": {
+      "layout": "wall-pass",
+      "caption": "Feld 35 × 18 m · Anspieler an der Seitenlinie · zwei Minitore"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-247",
+    "title": "Tempo-Spiel",
+    "topic": "Spielform",
+    "phase": "Spielform",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 18,
+    "fieldSize": "36 × 18 m",
+    "materials": "2 Bälle, 4 Leibchen, 2 Minitore, 6 Hütchen",
+    "organization": "Im 36 × 18 m Feld spielen zwei Teams auf zwei Minitore. Die Mannschaft im Ballbesitz hat höchstens 15 Sekunden, um eine Torchance abzuschließen; danach geht der Ball zur anderen Mannschaft.",
+    "steps": [
+      "Anpfiff: Die ballbesitzende Mannschaft spielt mit Tempo nach vorn und darf 15 Sekunden lang angreifen.",
+      "Läuft die Zeit ab, ohne dass ein Torschuss erfolgte, übernimmt der Gegner den Ball am Ort des Geschehens.",
+      "Nach einem Tor oder angepfiffenem Zeitwechsel startet die neue Angriffsmannschaft mit Torwartabwurf.",
+      "Der Trainer zählt laut die letzten fünf Sekunden herunter und wechselt bei null sofort den Besitz."
+    ],
+    "coaching": [
+      "Sofort mit dem ersten Ballkontakt nach vorn orientieren und vertikale Pässe suchen.",
+      "Ohne Ball breit öffnen, damit zwei Anspielstationen in der Tiefe entstehen."
+    ],
+    "easier": "Die Angriffszeit auf 25 Sekunden erhöhen und auf drei Ballkontakte begrenzen.",
+    "harder": "Nur 10 Sekunden Angriffszeit und ein direkter Abschluss nach der dritten Ballberührung.",
+    "learningGoal": "In kurzer Zeit schnell in den Abschluss kommen und schnelle Richtungswechsel erkennen.",
+    "successCriteria": "In 6 Angriffen mindestens 4 Abschlüsse innerhalb von 15 Sekunden.",
+    "intensity": "hoch",
+    "workRest": "6 × 3 Min. Belastung, 90 Sek. aktive Erholung",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Feld 36 × 18 m · 15 Sekunden Angriffszeit · zwei Minitore"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-248",
+    "title": "Spiel mit drei Toren",
+    "topic": "Spielform",
+    "phase": "Spielform",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 20,
+    "fieldSize": "40 × 16 m",
+    "materials": "2 Bälle, 4 Leibchen, 6 Hütchen, 3 Minitore",
+    "organization": "Das 40 × 16 m große Feld hat an jeder Längsseite zwei Minitore und an einer Stirnseite ein drittes Tor. Zwei Teams spielen mit wechselnder Angriffsrichtung auf die drei Tore; der Torhüter wechselt nach jedem Treffer.",
+    "steps": [
+      "Zwei Teams spielen zunächst auf die beiden Längsseiten-Tore; jedes Tor zählt einfach.",
+      "Fällt ein Treffer, dreht die Angriffsmannschaft sofort um und greift ab jetzt auf das dritte Tor an.",
+      "Die verteidigende Mannschaft richtet sich nach dem Treffer neu aus und sucht den schnellen Gegenangriff.",
+      "Der Trainer dreht nach jedem Tor die Angriffsrichtung mit dem Zuruf 'Dreh!'.",
+      "Nach 4 Minuten wechselt der Torhüter; der bisherige Torhüter spielt mit."
+    ],
+    "coaching": [
+      "Nach dem Tor sofort die neue Laufrichtung aufnehmen, bevor der Gegner den Ball hat.",
+      "Die Tore nach dem Wechsel nicht überhasten; erst den freien Winkel erkennen."
+    ],
+    "easier": "Nur zwei Tore im Spiel lassen und nach einem Treffer eine kurze Pause von 10 Sekunden einlegen.",
+    "harder": "Nach jedem Tor muss die Mannschaft innerhalb von 8 Sekunden einen Abschluss aufs neue Tor finden.",
+    "learningGoal": "Nach einem Treffer schnell die Orientierung wechseln und beide Angriffsrichtungen bespielen.",
+    "successCriteria": "In 20 Minuten fallen mindestens 8 Tore, davon 3 nach sofortigem Richtungswechsel.",
+    "intensity": "hoch",
+    "workRest": "4 × 4 Min. Spiel, dazwischen 2 Min. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Feld 40 × 16 m · drei Minitore im Wechsel · Richtungswechsel nach Treffer"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-249",
+    "title": "Dribbel-Tor-Spiel",
+    "topic": "Spielform",
+    "phase": "Spielform",
+    "ageMin": 9,
+    "ageMax": 13,
+    "playersMin": 6,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "30 × 15 m",
+    "materials": "2 Bälle, 8 Hütchen, 4 Leibchen, 2 Minitore",
+    "organization": "Auf dem 30 × 15 m Feld spielen zwei Mannschaften auf zwei Minitore. Vor jedem Tor liegt eine Hütchenzone; ein Treffer zählt nur, wenn der Angreifer den Ball durch diese Zone dribbelt.",
+    "steps": [
+      "Freies Spiel; jeder Spieler versucht, mit dem Ball durch die Hütchenzone vor dem gegnerischen Minitor zu dribbeln.",
+      "Wer die Zone passiert hat, schließt sofort mit einem Torschuss ab; ein Schuss aus der Zone heraus zählt.",
+      "Verliert der Dribbler den Ball, wechselt die Mannschaft sofort in die Verteidigung.",
+      "Ein Treffer ohne vorherige Dribbelzone zählt nicht und wird mit Freistoß für den Gegner geahndet.",
+      "Nach jedem Tor startet die angreifende Mannschaft neu am eigenen Minitor."
+    ],
+    "coaching": [
+      "In der Zone den Ball eng mit beiden Füßen führen und den Abschluss vorbereiten.",
+      "Den Gegner mit einer Körpertäuschung vor der Zone binden und dann beschleunigen."
+    ],
+    "easier": "Die Hütchenzone 4 Meter breiter machen und den Abschluss ohne Gegnerdruck zulassen.",
+    "harder": "Die Zone halbieren und den Treffer nur mit dem schwachen Fuß zählen lassen.",
+    "learningGoal": "Im Dribbling durch eine enge Zone in den Abschluss kommen und das Tempo halten.",
+    "successCriteria": "Mindestens 5 von 10 Angriffen enden mit einem Dribbling durch die Zone und einem Torschuss.",
+    "intensity": "hoch",
+    "workRest": "5 × 2 Min. Spiel, 60 Sek. Pause",
+    "diagram": {
+      "layout": "dribble-gates",
+      "caption": "Feld 30 × 15 m · Hütchenzone vor jedem Tor · Treffer nur nach Dribbling"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-250",
+    "title": "Press-Spiel",
+    "topic": "Spielform",
+    "phase": "Spielform",
+    "ageMin": 10,
+    "ageMax": 16,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 18,
+    "fieldSize": "36 × 18 m",
+    "materials": "2 Bälle, 6 Hütchen, 4 Leibchen, 2 Minitore",
+    "organization": "Das 36 × 18 m Feld ist durch eine Mittellinie geteilt. Die ballbesitzende Mannschaft muss in 20 Sekunden über die Mittellinie in die gegnerische Hälfte spielen; die andere Mannschaft setzt sofort pressend nach.",
+    "steps": [
+      "Zwei Teams spielen auf zwei Minitore; die Ballbesitzmannschaft startet in der eigenen Hälfte.",
+      "Der Trainer stoppt die Zeit: Gelingt der Wechsel in die gegnerische Hälfte nicht innerhalb von 20 Sekunden, bekommt der Gegner den Ball.",
+      "Nach dem Überspielen der Mittellinie darf die angreifende Mannschaft direkt abschließen.",
+      "Ein Ballverlust im Pressingraum wird sofort als Gegenangriff genutzt.",
+      "Der Trainer zählt die Zeit laut von 10 an herunter."
+    ],
+    "coaching": [
+      "Vorne den Ball aktiv erobern und die Passwege in die Mitte schließen.",
+      "Beim Druck nur so weit aufrücken, dass der lange Ball in die Tiefe abgesichert bleibt."
+    ],
+    "easier": "Die Zeit auf 30 Sekunden verlängern und die gegnerische Hälfte mit drei Anspielern offen halten.",
+    "harder": "Die Zeit auf 15 Sekunden verkürzen und den Wechsel nur nach einem Pass in den Halbraum gelten lassen.",
+    "learningGoal": "Unter Zeitdruck schnell über die Mittellinie kommen und gleichzeitig das Gegenpressing sichern.",
+    "successCriteria": "Mindestens 6 von 10 Ballbesitzphasen werden innerhalb von 20 Sekunden über die Mittellinie gespielt.",
+    "intensity": "hoch",
+    "workRest": "6 × 2,5 Min. Spiel, 60 Sek. Pause",
+    "diagram": {
+      "layout": "pressure-box",
+      "caption": "Feld 36 × 18 m · Mittellinie · 20 Sekunden für den Hälftenwechsel"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-251",
+    "title": "Raum-Spiel",
+    "topic": "Spielform",
+    "phase": "Spielform",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 18,
+    "fieldSize": "34 × 18 m",
+    "materials": "2 Bälle, 10 Hütchen, 4 Leibchen, 2 Minitore",
+    "organization": "Zwei Teams spielen auf engem 34 × 18 m Raum auf zwei Minitore. Nach jedem Treffer wechselt das Feld: Die Mannschaften rücken in ein schmaleres Nachbarfeld und spielen dort weiter.",
+    "steps": [
+      "Freies Spiel auf engem Raum; Tore zählen nur aus der Bewegung.",
+      "Nach jedem Treffer wechseln alle in das Nachbarfeld mit 4 Metern weniger Breite.",
+      "Der Trainer markiert den Wechsel mit einem Pfiff; der Anstoß gehört der Mannschaft, die den Treffer kassiert hat.",
+      "Nach zwei Feldwechseln wird die Breite wieder auf 18 Meter zurückgestellt.",
+      "In Unterzahl verteidigt die Mannschaft kompakt und schließt die Mitte."
+    ],
+    "coaching": [
+      "Auf engem Raum mit dem ersten Kontakt vom Gegner wegdrehen und die Seite wechseln.",
+      "Den Raum nutzen, ohne in die Bedrängnis zu dribbeln: freie Ecken anspielen."
+    ],
+    "easier": "Das Feld durchgehend 18 Meter breit lassen und den Feldwechsel nur nach zwei Toren ausführen.",
+    "harder": "Die Feldbreite nach jedem Wechsel um jeweils 4 Meter verkleinern.",
+    "learningGoal": "Auf engem Raum den Ball sichern und schnell zwischen den freien Räumen umschalten.",
+    "successCriteria": "In 3 Feldwechseln mindestens 4 Tore ohne langen Ball in die Mitte erzielen.",
+    "intensity": "hoch",
+    "workRest": "4 × 3 Min. Spiel, dazwischen 90 Sek. Pause",
+    "diagram": {
+      "layout": "three-zones",
+      "caption": "Feld 34 × 18 m · enger Raum · Feldwechsel nach jedem Tor"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-252",
+    "title": "Großfeld-Spiel",
+    "topic": "Spielform",
+    "phase": "Spielform",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 20,
+    "fieldSize": "60 × 40 m",
+    "materials": "2 Bälle, 10 Hütchen, 6 Leibchen, 2 Tore",
+    "organization": "Auf dem halben Platz von 60 × 40 m spielen zwei Mannschaften mit je acht Feldspielern und je einem Torhüter. Abseits wird gepfiffen; der Ball ist im Aus sofort wieder einzurollen.",
+    "steps": [
+      "Zwei Mannschaften spielen auf zwei Tore mit Torhütern; Abseits und Aus gelten wie im Spiel.",
+      "Freie Spielführung mit Coaching von außen: Der Trainer unterbricht nur bei groben Stellungsfehlern.",
+      "Nach 5 Minuten wechseln beide Torhüter die Mannschaften; die Feldspieler bleiben.",
+      "Eckbälle und Einwürfe werden kurz und schnell ausgeführt.",
+      "Der Spielstand wird laut geführt; nach 10 Minuten gibt es eine taktische Besprechung von 60 Sekunden."
+    ],
+    "coaching": [
+      "Die Abwehrkette über die Breite des Platzes verschieben und den Abschluss verhindern.",
+      "Im Ballbesitz die Außenbahnen nutzen, bevor das Zentrum bespielt wird."
+    ],
+    "easier": "Die Abseitsregel aussetzen und das Feld auf 50 × 35 m verkleinern.",
+    "harder": "Abseits bereits in der eigenen Hälfte gelten lassen und mit maximal zwei Kontakten spielen.",
+    "learningGoal": "Abseits und Feldbreite im Großfeldspiel mit Torhütern richtig ausnutzen.",
+    "successCriteria": "In 20 Minuten mindestens 5 gelungene Angriffe über die Außenbahn und 3 Tore erzielen.",
+    "intensity": "mittel",
+    "workRest": "2 × 8 Min. Spiel, 2 Min. Besprechung",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Halbes Feld 60 × 40 m · zwei Tore mit Torhütern · Abseits gilt"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-253",
+    "title": "Kreis-Spiel",
+    "topic": "Spielform",
+    "phase": "Spielform",
+    "ageMin": 8,
+    "ageMax": 12,
+    "playersMin": 4,
+    "playersMax": 8,
+    "duration": 12,
+    "fieldSize": "24 × 16 m",
+    "materials": "2 Bälle, 8 Hütchen, 4 Leibchen, 2 Minitore",
+    "organization": "Auf einem 24 × 16 m Feld stehen sich zwei Minitore gegenüber. In der Mitte ist ein Kreis aus acht Hütchen markiert; wer ein Tor erzielt, läuft einmal um diesen Kreis und kommt zurück.",
+    "steps": [
+      "Zwei kleine Mannschaften spielen auf die beiden gegenüberliegenden Minitore.",
+      "Nach einem Treffer läuft der Torschütze einmal um den markierten Hütchenkreis, bevor er wieder ins Spiel darf.",
+      "Die Mannschaft des Torschützen spielt so lange in Unterzahl weiter, bis der Läufer zurück ist.",
+      "Ein Treffer in Unterzahl zählt doppelt.",
+      "Nach 3 Minuten wechseln die Mannschaften die Seiten."
+    ],
+    "coaching": [
+      "Die Laufrunde zügig beenden und danach sofort die freie Position wieder besetzen.",
+      "In Unterzahl den Ball sicher halten, bis der Läufer wieder ankommt."
+    ],
+    "easier": "Nur halb um den Kreis laufen und den Treffer in Unterzahl einfach zählen.",
+    "harder": "Zwei Runden um den Kreis laufen, bevor der Torschütze wieder mitspielen darf.",
+    "learningGoal": "Nach einem Tor die Ordnung halten und in Unterzahl kurz den Ball sichern.",
+    "successCriteria": "In 12 Minuten mindestens 6 Tore erzielen und in Unterzahl 2 Bälle nicht verlieren.",
+    "intensity": "mittel",
+    "workRest": "4 × 3 Min. Spiel, 60 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Feld 24 × 16 m · zwei Minitore gegenüber · Laufrunde um den Hütchenkreis"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-254",
+    "title": "Matten-Spiel",
+    "topic": "Spielform",
+    "phase": "Spielform",
+    "ageMin": 9,
+    "ageMax": 14,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "28 × 18 m",
+    "materials": "2 Bälle, 2 Matten, 8 Hütchen, 4 Leibchen",
+    "organization": "Zwei Matten liegen an den Stirnseiten des 28 × 18 m Feldes und dienen als Tore. Der Ball muss auf der gegnerischen Matte gestoppt werden, damit ein Treffer zählt.",
+    "steps": [
+      "Zwei Teams spielen auf die beiden Matten; ein Ball, der auf der Matte gestoppt wird, ergibt ein Tor.",
+      "Wer die Matte nicht sauber stoppt, spielt weiter; der Ball muss vollständig auf der Matte zur Ruhe kommen.",
+      "Nach einem Treffer bringt die andere Mannschaft den Ball von hinter ihrer Matte ins Spiel.",
+      "Der Trainer zählt die Treffer laut mit; nach 4 Minuten wechseln die Seiten.",
+      "Ein Schuss, der über die Matte rollt, zählt nicht."
+    ],
+    "coaching": [
+      "Den Ball vor der Matte flach und präzise stoppen, nicht wild draufschießen.",
+      "Die Matte als Ziel anvisieren und den Pass in den Lauf spielen."
+    ],
+    "easier": "Die Matten 2 Meter breiter legen und einen Treffer auch nach einem Ballkontakt auf der Matte zählen.",
+    "harder": "Die Matten halbieren und den Ball vor dem Stopp mit der Sohle annehmen.",
+    "learningGoal": "Den Ball flach auf eine Zielmatte stoppen und das Ziel präzise anvisieren.",
+    "successCriteria": "In 15 Minuten mindestens 6 Treffer durch einen sauber gestoppten Ball auf der Matte.",
+    "intensity": "mittel",
+    "workRest": "5 × 2 Min. Spiel, 60 Sek. Pause",
+    "diagram": {
+      "layout": "endzone",
+      "caption": "Feld 28 × 18 m · zwei Matten als Tore · Ball muss auf der Matte stoppen"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-255",
+    "title": "Schnellangriff-Spiel",
+    "topic": "Spielform",
+    "phase": "Spielform",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 8,
+    "playersMax": 14,
+    "duration": 18,
+    "fieldSize": "32 × 18 m",
+    "materials": "2 Bälle, 6 Hütchen, 4 Leibchen, 2 Tore",
+    "organization": "Auf 32 × 18 m spielen zwei Teams mit Torhütern auf zwei Tore. Nach jedem Treffer startet der nächste Angriff sofort mit einem Torwartabwurf in die Tiefe.",
+    "steps": [
+      "Freies Spiel auf zwei Tore; nach jedem Treffer wirft der Torwart den Ball sofort zu einem Mitspieler.",
+      "Der Angriff muss innerhalb von 8 Sekunden einen Abschluss auf das gegnerische Tor haben.",
+      "Schafft die Mannschaft das nicht, wechselt der Ballbesitz am eigenen Tor.",
+      "Der Torwart sucht beim Abwurf bevorzugt die Außenbahn.",
+      "Nach 6 Minuten wechseln die Torhüter die Teams."
+    ],
+    "coaching": [
+      "Nach dem Abwurf sofort in die Tiefe starten und Breite schaffen.",
+      "Den ersten Pass nach vorn suchen, statt hinten quer zu spielen."
+    ],
+    "easier": "Den Angriff in 12 Sekunden abschließen und den Torwart weiter werfen lassen.",
+    "harder": "Den Angriff in 6 Sekunden abschließen und nur mit maximal drei Pässen vortragen.",
+    "learningGoal": "Nach einem Torwartabwurf in wenigen Sekunden einen Abschluss vorbereiten.",
+    "successCriteria": "Mindestens 5 von 10 Angriffen nach Abwurf enden innerhalb von 8 Sekunden mit einem Torschuss.",
+    "intensity": "hoch",
+    "workRest": "5 × 3 Min. Spiel, 60 Sek. Pause",
+    "diagram": {
+      "layout": "shooting",
+      "caption": "Feld 32 × 18 m · Schnellangriff nach Torwartabwurf · zwei Tore"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-256",
+    "title": "Spiel mit Zeitstrafen",
+    "topic": "Spielform",
+    "phase": "Spielform",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 18,
+    "fieldSize": "36 × 18 m",
+    "materials": "2 Bälle, 6 Hütchen, 4 Leibchen, 2 Minitore, 1 Stoppuhr",
+    "organization": "Auf dem 36 × 18 m Feld wird freies Spiel auf zwei Minitore gespielt. Fouls kosten die schuldige Mannschaft 30 Sekunden in Unterzahl; das Trainerteam stoppt die Zeit.",
+    "steps": [
+      "Zwei Teams spielen auf zwei Minitore; der Trainer pfeift Fouls und zeigt die Zeitstrafe an.",
+      "Der gefoulte Spieler verlässt für 30 Sekunden das Feld; seine Mannschaft spielt in Unterzahl weiter.",
+      "Nach Ablauf der Zeit darf der Spieler an der Seitenlinie zurückkehren, sobald der Ball im Aus ist.",
+      "Ein Tor in Unterzahl zählt doppelt.",
+      "Nach zwei Zeitstrafen erhöht sich die Dauer auf 60 Sekunden."
+    ],
+    "coaching": [
+      "In Unterzahl die Räume zustellen und den Ball nicht in die Mitte spielen.",
+      "Fouls vermeiden: sauber im Zweikampf bleiben und nicht von hinten grätschen."
+    ],
+    "easier": "Die Zeitstrafe auf 20 Sekunden verkürzen und nur bei groben Fouls aussprechen.",
+    "harder": "Die Strafe auf 60 Sekunden verlängern und zusätzlich einen Strafstoß geben.",
+    "learningGoal": "Diszipliniert zweikämpfen und in Unterzahl kompakt verteidigen.",
+    "successCriteria": "In 18 Minuten höchstens 3 Zeitstrafen kassieren und 2 Angriffe in Unterzahl absichern.",
+    "intensity": "hoch",
+    "workRest": "4 × 4 Min. Spiel, 2 Min. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Feld 36 × 18 m · Zeitstrafe 30 Sekunden · zwei Minitore"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-257",
+    "title": "Spiel auf ein Tor",
+    "topic": "Spielform",
+    "phase": "Spielform",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 20,
+    "fieldSize": "40 × 20 m",
+    "materials": "2 Bälle, 6 Hütchen, 4 Leibchen, 1 Tor",
+    "organization": "Auf einem 40 × 20 m Feld steht ein Tor mit Torwart. Die Angriffsmannschaft spielt mit acht Spielern auf dieses Tor; die Verteidigung muss den Ball erobern und danach selbst angreifen.",
+    "steps": [
+      "Die Angreifer spielen von der Mittellinie aus auf das Tor mit Torwart; die Verteidiger stellen sich auf.",
+      "Erobert die Verteidigung den Ball, wird sie sofort zum Angreifer und spielt in die andere Richtung auf dasselbe Tor.",
+      "Ein Tor zählt nur aus dem Spiel; Abstöße des Torwarts starten den nächsten Angriff.",
+      "Nach einem Treffer oder Ballverlust rückt die neue Angreifermannschaft mit einem Anspiel aus der eigenen Hälfte nach.",
+      "Alle 4 Minuten tauschen die beiden Gruppen Angriff und Verteidigung."
+    ],
+    "coaching": [
+      "Gegen den Ball den Abschlusswinkel verkleinern und den Stürmer vom Tor wegdrängen.",
+      "Im Ballbesitz schnell umschalten und nach der Eroberung sofort in den Raum spielen."
+    ],
+    "easier": "Die Angreifer in Überzahl (8 gegen 5) spielen lassen und den Torwart mit zwei Kontakten freigeben.",
+    "harder": "Die Angreifer in Unterzahl spielen lassen und den Abschluss nur nach einem Doppelpass zulassen.",
+    "learningGoal": "Im Angriff auf ein Tor den Abschluss vorbereiten und nach Ballverlust sofort umschalten.",
+    "successCriteria": "In 4 Minuten Angriffszeit mindestens 3 Torschüsse und nach Ballverlust 2 Bälle zurückerobern.",
+    "intensity": "hoch",
+    "workRest": "5 × 4 Min. Spiel, 90 Sek. Pause",
+    "diagram": {
+      "layout": "shooting",
+      "caption": "Feld 40 × 20 m · ein Tor mit Torwart · Angriff und Umschalten"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-258",
+    "title": "Spiel mit Ballzauber",
+    "topic": "Spielform",
+    "phase": "Spielform",
+    "ageMin": 9,
+    "ageMax": 14,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "30 × 18 m",
+    "materials": "4 Bälle, 8 Hütchen, 4 Leibchen, 2 Minitore",
+    "organization": "Zwei Teams spielen auf dem 30 × 18 m Feld auf zwei Minitore. Der Trainer hält zwei zusätzliche Bälle bereit und wirft jederzeit einen neuen Ball ins Spiel; der Angriff mit diesem Ball zählt doppelt.",
+    "steps": [
+      "Freies Spiel auf zwei Minitore mit einem Ball.",
+      "Der Trainer wirft jederzeit einen zweiten Ball ins Spiel; der Angriff mit diesem neuen Ball zählt doppelt.",
+      "Der alte Ball bleibt im Spiel, bis er im Aus landet oder ein Tor fällt.",
+      "Nach einem doppelt gezählten Treffer holt der Trainer den Ball zurück und wirft bei Bedarf neu ein.",
+      "Nach 5 Minuten wechselt der Trainer die Seiten und wirft bevorzugt in die freie Tiefe."
+    ],
+    "coaching": [
+      "Den neuen Ball sofort erkennen und den Angriff schnell auf ihn umstellen.",
+      "Beim Zusatzball die freie Ecke suchen, statt in den Stau zu dribbeln."
+    ],
+    "easier": "Den Zusatzball nur alle 60 Sekunden werfen und den Treffer einfach zählen.",
+    "harder": "Gleichzeitig zwei Zusatzbälle im Spiel halten und den Treffer nur nach maximal zwei Kontakten zählen.",
+    "learningGoal": "Bei wechselnden Bällen schnell umschalten und den neuen Ball sofort angreifen.",
+    "successCriteria": "In 15 Minuten mindestens 4 Treffer mit dem Zusatzball erzielen und dabei 2 Bälle nicht verlieren.",
+    "intensity": "hoch",
+    "workRest": "5 × 2,5 Min. Spiel, 60 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Feld 30 × 18 m · Trainer wirft Zusatzbälle ein · zwei Minitore"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-259",
+    "title": "Vier-Zonen-Spiel",
+    "topic": "Spielform",
+    "phase": "Spielform",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 18,
+    "fieldSize": "36 × 18 m",
+    "materials": "2 Bälle, 12 Hütchen, 4 Leibchen, 2 Minitore",
+    "organization": "Das 36 × 18 m Feld ist mit Hütchen in vier Zonen entlang der Längsachse geteilt. Der Ball muss nacheinander alle vier Zonen durchlaufen, bevor ein Treffer auf die Minitore zählt.",
+    "steps": [
+      "Zwei Teams spielen auf zwei Minitore; das Feld ist in vier Zonen hintereinander geteilt.",
+      "Der Ball muss die Zonen in der Reihenfolge 1 bis 4 durchlaufen; jede Zone zählt nur einmal pro Angriff.",
+      "Der Trainer ruft die Zonennummer laut mit, sobald der Ball sie passiert.",
+      "Ein Treffer zählt nur, wenn zuvor alle vier Zonen durchlaufen wurden.",
+      "Nach jedem Tor werden die Zonen neu ausgerichtet und der Angriff startet wieder in Zone 1."
+    ],
+    "coaching": [
+      "In jeder Zone einen freien Anspieler suchen und den Ball nicht in die Bedrängnis spielen.",
+      "Nach der vierten Zone sofort abschließen, ohne den Ball noch einmal zurückzuspielen."
+    ],
+    "easier": "Nur drei Zonen durchlaufen lassen und die Zone 2 größer markieren.",
+    "harder": "Die Zonen verkleinern und jeden Zonenwechsel nur per Direktpass zulassen.",
+    "learningGoal": "Den Ball geduldig durch vorgegebene Zonen leiten und danach zielstrebig abschließen.",
+    "successCriteria": "In 18 Minuten mindestens 6 Angriffe über alle vier Zonen abschließen, davon 3 mit Tor.",
+    "intensity": "mittel",
+    "workRest": "5 × 3 Min. Spiel, 60 Sek. Pause",
+    "diagram": {
+      "layout": "three-zones",
+      "caption": "Feld 36 × 18 m · vier Zonen mit Hütchen · Ball durchläuft alle Zonen"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-260",
+    "title": "Spiel mit Joker",
+    "topic": "Spielform",
+    "phase": "Spielform",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 20,
+    "fieldSize": "36 × 18 m",
+    "materials": "2 Bälle, 6 Hütchen, 4 Leibchen, 1 Joker-Leibchen, 2 Minitore",
+    "organization": "Zwei Teams spielen auf dem 36 × 18 m Feld auf zwei Minitore. Ein Joker in andersfarbigem Leibchen spielt immer für die Mannschaft, die gerade im Ballbesitz ist.",
+    "steps": [
+      "Zwei Teams spielen auf zwei Minitore; der Joker läuft außen mit und spielt immer beim Ballbesitzer.",
+      "Erobert die andere Mannschaft den Ball, wechselt der Joker sofort die Seite und unterstützt die neue Mannschaft.",
+      "Der Joker darf nicht direkt auf das Tor schießen, sondern nur vorbereiten.",
+      "Ein Tor nach Joker-Vorlage zählt doppelt.",
+      "Nach 5 Minuten wechselt der Joker mit einem Feldspieler."
+    ],
+    "coaching": [
+      "Den Joker als Überzahl im Rücken des Gegners einsetzen und sofort anspielen.",
+      "Nach Ballgewinn den Joker suchen, bevor der Gegner sich sortiert."
+    ],
+    "easier": "Den Joker immer bei beiden Mannschaften gleichzeitig mitspielen lassen und Tore einfach zählen.",
+    "harder": "Den Joker nur zwei Sekunden am Ball erlauben und Treffer nur nach Joker-Vorlage zählen.",
+    "learningGoal": "Den Joker als Überzahlspieler erkennen und im richtigen Moment anspielen.",
+    "successCriteria": "In 20 Minuten mindestens 5 Treffer mit Joker-Beteiligung erzielen und 3 Bälle im Umschalten sichern.",
+    "intensity": "hoch",
+    "workRest": "5 × 3 Min. Spiel, 90 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Feld 36 × 18 m · Joker (J) spielt beim Ballbesitzer · zwei Minitore"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  }
+]

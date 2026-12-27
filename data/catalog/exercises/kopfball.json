@@ -1,0 +1,200 @@
+[
+  {
+    "id": "tk-117",
+    "title": "Kopfball-Grundform",
+    "topic": "Kopfball",
+    "phase": "Hauptteil",
+    "ageMin": 12,
+    "ageMax": 15,
+    "playersMin": 4,
+    "playersMax": 10,
+    "duration": 12,
+    "fieldSize": "24 × 16 m",
+    "materials": "1 Ball je Paar, 4 Hütchen, 2 Leibchen",
+    "organization": "Paare stehen sich im 24 × 16 m Feld gegenüber. Der Zuspieler wirft den Ball von oben zu, der Partner köpft ihn aus dem Stand nach vorn zurück.",
+    "steps": [
+      "Der Partner wirft den Ball von oben zu, der Kopfball wird nach vorn gespielt.",
+      "Zehn Wiederholungen pro Partner, danach wechseln die Paare die Aufgabe.",
+      "Nach zwei Runden wird der Ball schneller und höher geworfen.",
+      "Nach drei Runden wird der Kopfball nach dem Sprung verlangt."
+    ],
+    "coaching": [
+      "Den Ball mit der Stirn nach vorn und nicht nach oben spielen.",
+      "Den Nacken anspannen und den Ball mit der Stirn treffen."
+    ],
+    "easier": "Den Ball langsamer werfen und den Kopfball im Stand mit kurzer Distanz üben.",
+    "harder": "Den Ball schneller werfen und den Kopfball aus dem Sprung spielen.",
+    "learningGoal": "Den Kopfball mit der Stirn kontrolliert nach vorn spielen.",
+    "successCriteria": "8 von 10 Kopfball-Rückgaben erreichen den Partner in der Luft.",
+    "intensity": "mittel",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {"layout": "two-lines", "caption": "Feld 24 × 16 m · Partner wirft zu · Kopfball nach vorn"},
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-118",
+    "title": "Kopfball-Tennis",
+    "topic": "Kopfball",
+    "phase": "Hauptteil",
+    "ageMin": 13,
+    "ageMax": 16,
+    "playersMin": 4,
+    "playersMax": 10,
+    "duration": 12,
+    "fieldSize": "24 × 16 m",
+    "materials": "1 Ball, 4 Hütchen als Netz, 4 Leibchen",
+    "organization": "Zwei Teams spielen Kopfball-Tennis über eine Hütchenlinie. Der Ball wird geworfen und geköpft, darf den Boden nicht berühren.",
+    "steps": [
+      "Zwei Teams werfen und köpfen über die Hütchenlinie; der Ball darf den Boden nicht berühren.",
+      "Wer den Ball fallen lässt, gibt einen Punkt ab.",
+      "Nach fünf Punkten wechselt die Aufschlagseite.",
+      "Nach zwei Runden dürfen nur noch Kopfball-Rückgaben ohne Wurf gespielt werden."
+    ],
+    "coaching": [
+      "Den Ball mit der Stirn über die Hütchenlinie köpfen.",
+      "Die Knie leicht beugen und den Ball von unten treffen."
+    ],
+    "easier": "Einen Aufschlag und einen Kontakt erlauben und ein Zeitlimit setzen.",
+    "harder": "Nur mit der Stirn köpfen und den Ball abwechselnd nach oben und vorn spielen.",
+    "learningGoal": "Den Ball mit dem Kopf kontrolliert über die Linie spielen.",
+    "successCriteria": "5 von 10 Kopfball-Kontakten landen in der gegnerischen Hälfte.",
+    "intensity": "mittel",
+    "workRest": "4 × 60 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {"layout": "head-tennis", "caption": "Feld 24 × 16 m · Kopfball über die Hütchenlinie · kein Bodenkontakt"},
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-119",
+    "title": "Kopfball nach Flanke",
+    "topic": "Kopfball",
+    "phase": "Hauptteil",
+    "ageMin": 14,
+    "ageMax": 18,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "30 × 20 m",
+    "materials": "2 Bälle, 4 Hütchen, 1 Tor mit Torwart",
+    "organization": "Ein Außenspieler flankt von der Seite; der Angreifer läuft ein und köpft aus dem Lauf auf das Tor.",
+    "steps": [
+      "Flanke von außen, Kopfball aus dem Lauf aufs Tor.",
+      "Der Torwart zeigt die Ecke; der Schütze zielt mit der Stirn dorthin.",
+      "Nach jeder Flanke wechseln Flankengeber und Angreifer die Rolle.",
+      "Nach zwei Runden wird die Flanke von der anderen Seite gespielt."
+    ],
+    "coaching": [
+      "Den Sprung mit dem schwachen Fuß abspringen und den Oberkörper über den Ball bringen.",
+      "Den Ball mit der Stirn nach unten drücken, um den Torwart zu überwinden."
+    ],
+    "easier": "Ohne Torwart und mit ruhendem Ball flanken.",
+    "harder": "Mit einem Verteidiger, der den Angreifer begleitet.",
+    "learningGoal": "Eine Flanke mit einem Kopfball aus dem Lauf auf das Tor bringen.",
+    "successCriteria": "5 von 10 Kopfball-Abschlüssen landen im Tor.",
+    "intensity": "hoch",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {"layout": "flank", "caption": "Feld 30 × 20 m · Flanke von außen · Kopfball aus dem Lauf"},
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-120",
+    "title": "Kopfball unter Bedrängnis",
+    "topic": "Kopfball",
+    "phase": "Hauptteil",
+    "ageMin": 14,
+    "ageMax": 18,
+    "playersMin": 4,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "24 × 18 m",
+    "materials": "1 Ball je Paar, 4 Hütchen, 2 Leibchen",
+    "organization": "Ein Verteidiger drängt den Angreifer beim Kopfball von hinten; trotzdem muss der Kopfball kontrolliert nach vorn gespielt werden.",
+    "steps": [
+      "Ein Verteidiger drängt, der Angreifer köpft kontrolliert nach vorn.",
+      "Der Kopfball muss den Partner in der Tiefe erreichen.",
+      "Nach drei Wiederholungen tauschen die Spieler die Rolle.",
+      "Nach zwei Runden wird der Abstand um zwei Meter vergrößert."
+    ],
+    "coaching": [
+      "Den Körper zwischen Ball und Gegner bringen und den Kopfball mit dem Nacken spielen.",
+      "Vor dem Wurf den freien Raum anvisieren."
+    ],
+    "easier": "Den Verteidiger ohne Körperkontakt begleiten lassen.",
+    "harder": "Der Verteidiger darf den Wurf stören und der Angreifer muss im Sprung köpfen.",
+    "learningGoal": "Den Kopfball unter Gegnerdruck kontrolliert in die Tiefe spielen.",
+    "successCriteria": "6 von 10 Kopfball-Rückgaben erreichen den Partner trotz Bedrängnis.",
+    "intensity": "hoch",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {"layout": "two-lines", "caption": "Feld 24 × 18 m · Kopfball unter Bedrängnis · Partner in der Tiefe"},
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-121",
+    "title": "Kopfball-Zirkel",
+    "topic": "Kopfball",
+    "phase": "Hauptteil",
+    "ageMin": 13,
+    "ageMax": 16,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 12,
+    "fieldSize": "30 × 20 m",
+    "materials": "2 Bälle, 8 Hütchen, 4 Leibchen",
+    "organization": "Vier Stationen mit Wurf vom Partner sind aufgebaut: breit, lang, hoch und kurz. Jede Gruppe bleibt drei Minuten an einer Station.",
+    "steps": [
+      "Vier Stationen: breit, lang, hoch, kurz; jede Station mit Wurf vom Partner.",
+      "Nach drei Minuten rückt die Gruppe eine Station weiter.",
+      "Nach der vierten Station wird die Richtung umgedreht.",
+      "Nach zwei Runden wird der Wurf an allen Stationen schneller."
+    ],
+    "coaching": [
+      "An jeder Station die Stirn einsetzen und den Ball nach vorn bringen.",
+      "Die Beine bleiben aktiv, der Nacken bleibt angespannt."
+    ],
+    "easier": "Nur zwei Stationen und langsamere Würfe.",
+    "harder": "Alle vier Stationen mit schnelleren Würfen und Sprung verlangen.",
+    "learningGoal": "Kopfball-Aufgaben an vier Stationen mit unterschiedlicher Richtung und Höhe durchführen.",
+    "successCriteria": "3 von 4 Stationen werden in 3 Minuten mit mindestens 8 gelungenen Kopfball-Kontakten gelöst.",
+    "intensity": "mittel",
+    "workRest": "4 × 3 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {"layout": "square", "caption": "Feld 30 × 20 m · vier Kopfball-Stationen · Wechsel nach 3 Minuten"},
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-122",
+    "title": "Kopfball-Torspiel",
+    "topic": "Kopfball",
+    "phase": "Spielform",
+    "ageMin": 14,
+    "ageMax": 18,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 18,
+    "fieldSize": "40 × 25 m",
+    "materials": "1 Ball, 8 Hütchen, 4 Leibchen, 2 Tore",
+    "organization": "Spielform auf zwei Tore mit Torhütern. Kopfballtore zählen doppelt, die Ausführung der Flanke bleibt frei.",
+    "steps": [
+      "Kopfballtore zählen doppelt; die Ausführung der Flanke bleibt frei.",
+      "Nach jedem Tor wechselt der Ballbesitz.",
+      "Alle zwei Minuten wird die Flanke nur noch von außen erlaubt.",
+      "Tore mit dem Fuß zählen einfach."
+    ],
+    "coaching": [
+      "Den Strafraum mit Läufern besetzen und die Flanke früh schlagen.",
+      "Den Kopfball mit der Stirn und nach unten spielen."
+    ],
+    "easier": "Kopfballtore dreifach zählen und ohne Flügelvorgabe spielen.",
+    "harder": "Nur Kopfballtore zählen und Flanken nur von außen erlauben.",
+    "learningGoal": "Kopfballtore im Spiel erzielen und die Flanke gezielt vorbereiten.",
+    "successCriteria": "Mindestens 3 von 6 Toren fallen per Kopfball.",
+    "intensity": "hoch",
+    "workRest": "4 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {"layout": "two-goals", "caption": "Spielform 40 × 25 m · Kopfballtore zählen doppelt"},
+    "createdAt": "2026-12-27",
+    "version": 1
+  }
+]

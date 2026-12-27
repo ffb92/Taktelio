@@ -1,0 +1,512 @@
+[
+ {
+  "id": "tk-277",
+  "title": "Farbensprint",
+  "topic": "Koordination",
+  "phase": "Einstieg",
+  "ageMin": 6,
+  "ageMax": 9,
+  "playersMin": 4,
+  "playersMax": 12,
+  "duration": 10,
+  "fieldSize": "24 × 16 m",
+  "materials": "1 Ball je Kind, 4 Hütchen in verschiedenen Farben, 8 Markierungshütchen, 4 Leibchen",
+  "organization": "Im 24 × 16 m Feld stehen vier Farbstationen (rot, gelb, grün, blau) an den Ecken. Jedes Kind hat einen Ball und dribbelt in der Feldmitte; der Trainer steht mit den Farbkarten am Rand.",
+  "steps": [
+   "Der Trainer ruft eine Farbe; alle dribbeln so schnell wie möglich zur gleichfarbigen Station und wieder zurück in die Mitte.",
+   "Wer als Letzter ankommt, absolviert an der Station drei Hampelmänner und reiht sich wieder ein.",
+   "Nach vier Rufen zeigt der Trainer die Farben nur noch kurz an, danach wird die Zuordnung der Stationen getauscht.",
+   "Zum Abschluss ruft der Trainer zwei Farben hintereinander, die zweite Station wird direkt aus der ersten angelaufen."
+  ],
+  "coaching": [
+   "Den Ball eng am Fuß führen und den Blick zwischen Ball und Farbstation wechseln.",
+   "Vor dem Richtungswechsel das Tempo mit einem kurzen Stopp herausnehmen."
+  ],
+  "easier": "Nur zwei Farben rufen und die Stationen größer markieren; der Ball darf auch gestoppt und neu gestartet werden.",
+  "harder": "Zusätzlich die Farbe der Leibchen beachten: Nur der Ruf der eigenen Leibchenfarbe gilt.",
+  "learningGoal": "Auf Farbkommandos schnell reagieren und mit dem Ball am Fuß die Laufrichtung wechseln.",
+  "successCriteria": "8 von 10 Farbrufen werden mit Ball in höchstens 3 Sekunden an der richtigen Station erreicht.",
+  "intensity": "hoch",
+  "workRest": "4 × 30 Sek. Belastung, dazwischen 45 Sek. Pause",
+  "diagram": {
+   "layout": "dribble-grid",
+   "caption": "Feld 24 × 16 m · 4 Farbstationen · jedes Kind mit Ball"
+  },
+  "createdAt": "2026-12-27",
+  "version": 1
+ },
+ {
+  "id": "tk-278",
+  "title": "Reaktionspartner",
+  "topic": "Koordination",
+  "phase": "Einstieg",
+  "ageMin": 7,
+  "ageMax": 11,
+  "playersMin": 4,
+  "playersMax": 12,
+  "duration": 10,
+  "fieldSize": "26 × 16 m",
+  "materials": "1 Ball je Paar, 6 Hütchen, 4 Leibchen",
+  "organization": "Das Feld ist 26 × 16 m groß und wird in sechs Gassen geteilt. Pro Gasse stehen sich zwei Partner gegenüber; ein Ball liegt zwischen ihnen, die Hütchen markieren Startlinie und Wendezone.",
+  "steps": [
+   "Der Partner zeigt mit einer Hand nach links oder rechts; der Spieler startet sofort in die entgegengesetzte Richtung bis zum Hütchen und zurück.",
+   "Zeigt der Partner beide Hände gleichzeitig, bleibt der Spieler stehen und tippt den Ball dreimal mit der Sohle an.",
+   "Nach fünf Starts wechseln die Rollen; der Ball bleibt dabei am Fuß des startenden Spielers.",
+   "Zum Schluss gibt der Partner nur ein kurzes Kopfnicken als Signal, der Start erfolgt erst danach."
+  ],
+  "coaching": [
+   "Den Oberkörper tief halten und auf die Hand des Partners schauen, nicht auf den Ball.",
+   "Nach dem Signal mit den ersten drei Schritten maximal beschleunigen."
+  ],
+  "easier": "Nur eine Handrichtung zeigen und den Laufweg auf zehn Meter verkürzen.",
+  "harder": "Der Partner täuscht eine Handbewegung an und zeigt die Richtung erst danach.",
+  "learningGoal": "Ein Signal des Partners blitzschnell in eine Startbewegung in die Gegenrichtung umsetzen.",
+  "successCriteria": "Der Spieler startet 9 von 10 Signalen innerhalb von 2 Sekunden in die richtige Richtung.",
+  "intensity": "hoch",
+  "workRest": "6 × 20 Sek. Belastung, dazwischen 40 Sek. Pause",
+  "diagram": {
+   "layout": "two-lines",
+   "caption": "Feld 26 × 16 m · Paare gegenüber · Signal mit der Hand"
+  },
+  "createdAt": "2026-12-27",
+  "version": 1
+ },
+ {
+  "id": "tk-279",
+  "title": "Hürden-Hüpfer",
+  "topic": "Koordination",
+  "phase": "Einstieg",
+  "ageMin": 8,
+  "ageMax": 12,
+  "playersMin": 4,
+  "playersMax": 14,
+  "duration": 12,
+  "fieldSize": "28 × 18 m",
+  "materials": "1 Ball je Kind, 6 kleine Hürden, 6 Hütchen, 4 Leibchen",
+  "organization": "Zwei Bahnen im 28 × 18 m Feld: In jeder Bahn stehen drei kleine Hürden hintereinander, danach ein Hütchentor. Die Kinder starten in einer Warteschlange und dribbeln mit Ball durch die Bahn.",
+  "steps": [
+   "Vor jeder Hürde wird der Ball mit der Sohle gestoppt, dann folgt der Sprung mit beidbeinigem Absprung.",
+   "Hinter der Hürde wird der Ball mit der Innenseite mitgenommen und zur nächsten Hürde geführt.",
+   "Im Hütchentor am Ende steht eine Finte gegen ein passives Hütchen, danach Rückweg durch die Nebenbahn.",
+   "Alle 90 Sekunden wechselt die Sprungart zwischen einbeinig, beidbeinig und Seitwärtssprung."
+  ],
+  "coaching": [
+   "Beim Sprung die Arme aktiv einsetzen und weich mit dem Fußballen landen.",
+   "Den Ball zwischen den Hürden nah am Körper führen, damit er nicht wegrollt."
+  ],
+  "easier": "Hürden niedriger stellen und den Ball vor der Hürde in die Hand nehmen.",
+  "harder": "Nach jeder Hürde eine Körperdrehung um 180 Grad einbauen und den Ball in der Drehung mitnehmen.",
+  "learningGoal": "Sprungkraft mit Ballkontrolle verbinden und nach der Hürde sauber in den Dribbelweg zurückfinden.",
+  "successCriteria": "In 3 Durchgängen wird höchstens 1 Hürde umgestoßen und werden alle 2 Finten sauber ausgeführt.",
+  "intensity": "mittel",
+  "workRest": "3 × 3 Min. Belastung, dazwischen 60 Sek. Pause",
+  "diagram": {
+   "layout": "line-chain",
+   "caption": "Zwei Bahnen · 3 Hürden je Bahn · Ball am Fuß"
+  },
+  "createdAt": "2026-12-27",
+  "version": 1
+ },
+ {
+  "id": "tk-280",
+  "title": "Zahlen-Dribbling",
+  "topic": "Koordination",
+  "phase": "Hauptteil",
+  "ageMin": 8,
+  "ageMax": 13,
+  "playersMin": 4,
+  "playersMax": 12,
+  "duration": 12,
+  "fieldSize": "28 × 18 m",
+  "materials": "1 Ball je Kind, 10 Hütchen, 4 Leibchen",
+  "organization": "Im 28 × 18 m Feld markieren zehn Hütchen ein Quadrat mit vier Innenstationen. Jedes Kind dribbelt mit Ball frei zwischen den Hütchen und dreht sich auf Zuruf des Trainers um die eigene Achse.",
+  "steps": [
+   "Der Trainer ruft eine Zahl zwischen eins und fünf; der Spieler dreht sich entsprechend oft um die eigene Achse und dribbelt dann weiter.",
+   "Während der Drehung bleibt der Ball mit der Sohle unter Kontrolle, der Blick geht schon wieder in die freie Richtung.",
+   "Nach drei Zahlenrufen wird die Zahl zur Kontaktzahl: So oft tippt der Spieler den Ball in der nächsten Aktion an.",
+   "Bei der Zahl sechs folgt ein Richtungswechsel mit dem schwachen Fuß, danach gilt wieder die freie Zahl."
+  ],
+  "coaching": [
+   "Den Ball bei der Drehung mit der Fußsohle am Körper halten.",
+   "Nach der Drehung zuerst aufblicken und dann erst Tempo aufnehmen."
+  ],
+  "easier": "Nur Zahlen eins bis drei rufen und die Drehung ohne Ball ausführen lassen.",
+  "harder": "Zeitgleich zur Zahl eine Hütchenfarbe rufen; die Drehung erfolgt zur Farbe hin.",
+  "learningGoal": "Während des Dribblings eine Zusatzaufgabe lösen und die Drehungen um die eigene Achse koordinieren.",
+  "successCriteria": "Von 10 Zahlenrufen werden 8 ohne Ballverlust und mit richtiger Drehungszahl umgesetzt.",
+  "intensity": "mittel",
+  "workRest": "4 × 90 Sek. Belastung, dazwischen 45 Sek. Pause",
+  "diagram": {
+   "layout": "dribble-gates",
+   "caption": "Feld 28 × 18 m · 10 Hütchen · Zahlen als Drehauftrag"
+  },
+  "createdAt": "2026-12-27",
+  "version": 1
+ },
+ {
+  "id": "tk-281",
+  "title": "Spiegel-Koordination",
+  "topic": "Koordination",
+  "phase": "Hauptteil",
+  "ageMin": 9,
+  "ageMax": 14,
+  "playersMin": 4,
+  "playersMax": 12,
+  "duration": 12,
+  "fieldSize": "28 × 18 m",
+  "materials": "1 Ball je Paar, 8 Hütchen, 4 Leibchen",
+  "organization": "Im 28 × 18 m Feld sind acht Hütchen paarweise aufgestellt; zwischen jedem Paar steht ein Spieler mit Ball seinem Partner gegenüber. Der Partner gibt die Bewegung vor, der Spieler spiegelt sie mit Ball.",
+  "steps": [
+   "Der führende Partner geht in die Hocke, winkt oder stellt ein Bein vor; der Spieler ahmt die Bewegung mit Ball nach.",
+   "Nach acht Aktionen wird die Führung getauscht, ohne dass der Ball den Fuß verlässt.",
+   "Die Vorgaben werden allmählich schneller; wer den Ball verliert, rollt ihn zum Hütchen zurück und startet neu.",
+   "Zum Schluss führt der Partner eine Finte vor, die der Spieler mit Ball nachdribbelt und am Hütchen abschließt."
+  ],
+  "coaching": [
+   "Die Bewegung des Partners mit den Augen aufnehmen, bevor der Ball reagiert.",
+   "Beim Spiegeln die Körpermitte tief halten und kleine, schnelle Schritte machen."
+  ],
+  "easier": "Der Partner bleibt stehen und zeigt die Bewegung nur mit den Armen.",
+  "harder": "Der Partner gibt zwei Bewegungen hintereinander vor, die der Spieler in umgekehrter Reihenfolge spiegelt.",
+  "learningGoal": "Bewegungen des Partners genau beobachten und mit Ball am Fuß synchron nachvollziehen.",
+  "successCriteria": "Von 10 Vorgaben werden 8 in der richtigen Richtung und ohne Ballverlust gespiegelt.",
+  "intensity": "mittel",
+  "workRest": "4 × 2 Min. Belastung, dazwischen 45 Sek. Pause",
+  "diagram": {
+   "layout": "gates",
+   "caption": "Paare an 8 Hütchen · Partner gibt Bewegung vor · 1 Ball je Paar"
+  },
+  "createdAt": "2026-12-27",
+  "version": 1
+ },
+ {
+  "id": "tk-282",
+  "title": "Kombi-Parcours",
+  "topic": "Koordination",
+  "phase": "Hauptteil",
+  "ageMin": 10,
+  "ageMax": 15,
+  "playersMin": 4,
+  "playersMax": 12,
+  "duration": 15,
+  "fieldSize": "30 × 20 m",
+  "materials": "1 Ball je Kind, 6 Hütchen, 4 Reifen, 2 kleine Hürden, 4 Leibchen",
+  "organization": "Auf 30 × 20 m sind sechs Stationen in einem Rundkurs aufgebaut: Slalom, Reifen, Hürde, Stopp, Drehung und Torabschluss. Die Kinder starten versetzt mit Ball, damit an keiner Station ein Stau entsteht.",
+  "steps": [
+   "Station eins bis drei: Slalom um fünf Hütchen, danach zwei Sprünge durch die Reifen und ein Hürdensprung.",
+   "Station vier und fünf: Auf Kommando sofort stoppen, den Ball mit der Sohle sichern und zweimal um die eigene Achse drehen.",
+   "Station sechs: Aus dem Dribbling in ein Hütchentor abschließen und in den Rückweg starten.",
+   "Nach jeder Runde wird eine Station ausgelassen; die Gruppe wechselt die Startrichtung.",
+   "Am Ende des Durchgangs zählt jedes Kind seine sauber absolvierten Stationen und vergleicht mit dem Partner."
+  ],
+  "coaching": [
+   "An jeder Station den Ball eng führen und die Aufgabe in der vorgegebenen Reihenfolge lösen.",
+   "Zwischen den Stationen aufrichten und den nächsten Aufgabenort früh anvisieren."
+  ],
+  "easier": "Parcours auf vier Stationen verkürzen und die Zeit zwischen den Aufgaben erhöhen.",
+  "harder": "Zwei Runden ohne Pause laufen und an Station vier zusätzlich die Leibchenfarbe des Partners benennen.",
+  "learningGoal": "Mehrere koordinative Aufgaben hintereinander mit Ball bewältigen und die Reihenfolge einhalten.",
+  "successCriteria": "Zwei Runden durch alle 6 Stationen werden in unter 90 Sekunden und mit höchstens 2 Ballverlusten beendet.",
+  "intensity": "hoch",
+  "workRest": "5 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+  "diagram": {
+   "layout": "slalom-lanes",
+   "caption": "Rundkurs mit 6 Stationen · Slalom, Reifen, Hürde, Stopp, Drehung, Tor"
+  },
+  "createdAt": "2026-12-27",
+  "version": 1
+ },
+ {
+  "id": "tk-283",
+  "title": "Schulterblick-Sprint",
+  "topic": "Koordination",
+  "phase": "Hauptteil",
+  "ageMin": 9,
+  "ageMax": 13,
+  "playersMin": 4,
+  "playersMax": 12,
+  "duration": 12,
+  "fieldSize": "26 × 18 m",
+  "materials": "1 Ball je Kind, 8 Hütchen, 4 Leibchen",
+  "organization": "Zwei Hütchen markieren im 26 × 18 m Feld Startpunkt und Wendezone. Der Trainer steht seitlich und zeigt ein bis zwei Sekunden lang ein Zeichen; die Kinder warten mit Ball am Fuß und reagieren mit einem Sprint.",
+  "steps": [
+   "Der Trainer zeigt eine Farbe oder ein Handzeichen; die Spieler starten in die Richtung, die das Zeichen vorgibt.",
+   "Vor dem Start wird der Oberkörper angeschnitten, damit der Blick über die Schulter zum Trainer geht.",
+   "Zwei kurze Zeichen hintereinander bedeuten einen Doppelstart mit Stopp dazwischen; der Ball bleibt am Fuß.",
+   "Wer in die falsche Richtung startet, wendet sofort und läuft zurück an den Startpunkt."
+  ],
+  "coaching": [
+   "Den Kopf vor dem Antritt kurz drehen und das Zeichen mit den Augen festhalten.",
+   "Erst nach dem Signal mit den Armen ausholen, nicht vorher."
+  ],
+  "easier": "Nur mit der Hand winken und den Sprint auf acht Meter begrenzen.",
+  "harder": "Der Trainer zeigt das Zeichen im Rücken der Spieler; erst auf Pfiff wird die Richtung abgefragt.",
+  "learningGoal": "Über die Schulter das Signal lesen und im Sprint sofort die richtige Richtung wählen.",
+  "successCriteria": "7 von 10 Zeichen werden in der richtigen Richtung und in unter 2 Sekunden angenommen.",
+  "intensity": "hoch",
+  "workRest": "5 × 25 Sek. Belastung, dazwischen 50 Sek. Pause",
+  "diagram": {
+   "layout": "cone-duel",
+   "caption": "Feld 26 × 18 m · 2 Startpunkte · Zeichen vom Trainer"
+  },
+  "createdAt": "2026-12-27",
+  "version": 1
+ },
+ {
+  "id": "tk-284",
+  "title": "Ball-Reifen",
+  "topic": "Koordination",
+  "phase": "Hauptteil",
+  "ageMin": 10,
+  "ageMax": 15,
+  "playersMin": 4,
+  "playersMax": 12,
+  "duration": 12,
+  "fieldSize": "28 × 18 m",
+  "materials": "1 Ball je Kind, 8 Reifen, 6 Hütchen, 4 Leibchen",
+  "organization": "Acht Reifen liegen im 28 × 18 m Feld in einer Doppelreihe, dazwischen zwei Hütchengassen. Jedes Kind bewegt sich mit Ball von Reifen zu Reifen und springt beidbeinig hinein und wieder heraus.",
+  "steps": [
+   "In jeden Reifen wird einbeinig gesprungen, der Ball wird dabei am Fuß geführt.",
+   "Zwischen zwei Reifen wird der Ball mitgenommen, im Reifen selbst mit der Sohle gestoppt.",
+   "Nach der ersten Runde wird die Folge gewechselt: zwei Sprünge vorwärts, ein Sprung rückwärts.",
+   "In der letzten Runde wird vor jedem Reifen eine Finte eingeschoben und der Ball danach wieder aufgenommen."
+  ],
+  "coaching": [
+   "Beim Sprung den Ball nah am Fuß halten und mit dem Fußballen abspringen.",
+   "Die Arme zum Rhythmisieren einsetzen und die Knie nicht durchdrücken."
+  ],
+  "easier": "Reifen weiter auseinanderlegen und die Sprünge ohne Ball zeigen lassen.",
+  "harder": "Die Reifen enger legen und im Wechsel mit links und rechts springen.",
+  "learningGoal": "Rhythmisches Springen mit Ballkontrolle verbinden und die Beinfolge variieren.",
+  "successCriteria": "Von 8 Reifen werden 7 im geforderten Sprungmuster und ohne Ballverlust absolviert.",
+  "intensity": "mittel",
+  "workRest": "4 × 2 Min. Belastung, dazwischen 45 Sek. Pause",
+  "diagram": {
+   "layout": "square",
+   "caption": "8 Reifen in Doppelreihe · Ball am Fuß · Sprungmuster vorgegeben"
+  },
+  "createdAt": "2026-12-27",
+  "version": 1
+ },
+ {
+  "id": "tk-285",
+  "title": "Wahrnehmungs-Dribbling",
+  "topic": "Koordination",
+  "phase": "Hauptteil",
+  "ageMin": 11,
+  "ageMax": 16,
+  "playersMin": 4,
+  "playersMax": 16,
+  "duration": 15,
+  "fieldSize": "32 × 20 m",
+  "materials": "1 Ball je Kind, 3 verschiedenfarbige Hütchen, 12 Markierungshütchen, 4 Leibchen",
+  "organization": "Drei Zonen sind im 32 × 20 m Feld mit Hütchen abgesteckt (rot, gelb, blau). Jedes Kind dribbelt mit Ball zwischen den Zonen; der Trainer hebt ein farbiges Hütchen in die Höhe.",
+  "steps": [
+   "Der Trainer hebt ein Hütchen; die Kinder rufen die Farbe laut und dribbeln in die gleichfarbige Zone.",
+   "In der Zone wird der Ball gestoppt und auf das nächste Signal gewartet.",
+   "Der Trainer täuscht mit einem zweiten Hütchen an; erst die hochgehobene Farbe zählt.",
+   "Nach vier Signalen wird die Zonenfarbe gewechselt, ohne dass die Kinder unterbrechen.",
+   "Zum Schluss zeigt der Trainer nur noch die Hand, die Farbe bleibt still."
+  ],
+  "coaching": [
+   "Den Blick zwischen Ball und Trainer pendeln lassen.",
+   "Nach dem Signal die Zone nicht diagonal anlaufen, sondern mit einer offenen Hüfte."
+  ],
+  "easier": "Nur zwei Zonen anbieten und das Signal länger zeigen.",
+  "harder": "Zwei Hütchen gleichzeitig zeigen; die Farbe des oberen entscheidet über die Zone.",
+  "learningGoal": "Farben und Zonen im Blick behalten und mit dem Ball in die passende Zone wechseln.",
+  "successCriteria": "9 von 12 gezeigten Farben werden richtig gerufen und in der passenden Zone mit Ball gestoppt.",
+  "intensity": "mittel",
+  "workRest": "5 × 90 Sek. Belastung, dazwischen 45 Sek. Pause",
+  "diagram": {
+   "layout": "three-zones",
+   "caption": "Feld 32 × 20 m · 3 Farbzonen · Trainer hebt Hütchen"
+  },
+  "createdAt": "2026-12-27",
+  "version": 1
+ },
+ {
+  "id": "tk-286",
+  "title": "Doppel-Aufgabe",
+  "topic": "Koordination",
+  "phase": "Hauptteil",
+  "ageMin": 12,
+  "ageMax": 18,
+  "playersMin": 4,
+  "playersMax": 16,
+  "duration": 15,
+  "fieldSize": "32 × 20 m",
+  "materials": "1 Ball je Kind, 4 Hütchen, 4 Leibchen, 1 Schreibtafel",
+  "organization": "Im 32 × 20 m Feld dribbelt jede Spielerin und jeder Spieler mit Ball frei um vier Hütchen. Der Trainer zeigt währenddessen mit einer Tafel eine zweistellige Zahl, die laut wiederholt werden muss.",
+  "steps": [
+   "Der Trainer zeigt eine Zahl; die Spieler rufen sie und dribbeln mit dem schwachen Fuß weiter.",
+   "Bei geraden Zahlen wird die Laufrichtung gewechselt, bei ungeraden bleibt die Richtung.",
+   "Die Zahlen werden kürzer gezeigt; nach drei Runden zählt auch die Summe der letzten beiden Zahlen.",
+   "Wer zweimal falsch antwortet oder den Ball verliert, lässt den Ball kurz liegen und startet neu.",
+   "Zum Schluss zeigt der Trainer die Zahl nur noch zwei Sekunden und gibt danach keine Antwort mehr."
+  ],
+  "coaching": [
+   "Den Ball ohne Blickkontrolle führen und die Zahl im Kopf behalten.",
+   "Nach dem Rufen sofort wieder auf den Ball schauen und die Richtung entscheiden."
+  ],
+  "easier": "Einstellige Zahlen zeigen und die Richtungsregel aufheben.",
+  "harder": "Zwei Zahlen gleichzeitig zeigen und addieren lassen, während eine Finte im Dribbling läuft.",
+  "learningGoal": "Während des Dribblings eine Rechenaufgabe lösen und die Richtung nach Regel wechseln.",
+  "successCriteria": "Von 12 gezeigten Zahlen werden 9 korrekt genannt und mit der passenden Richtungsänderung umgesetzt.",
+  "intensity": "mittel",
+  "workRest": "5 × 90 Sek. Belastung, dazwischen 45 Sek. Pause",
+  "diagram": {
+   "layout": "dribble-grid",
+   "caption": "Feld 32 × 20 m · Zahlen auf der Tafel · Dribbling um 4 Hütchen"
+  },
+  "createdAt": "2026-12-27",
+  "version": 1
+ },
+ {
+  "id": "tk-287",
+  "title": "Wurf-und-Fang-Staffel",
+  "topic": "Koordination",
+  "phase": "Hauptteil",
+  "ageMin": 8,
+  "ageMax": 12,
+  "playersMin": 4,
+  "playersMax": 12,
+  "duration": 12,
+  "fieldSize": "26 × 16 m",
+  "materials": "2 Bälle, 8 Hütchen, 4 Leibchen",
+  "organization": "Zwei Staffelreihen stehen sich im 26 × 16 m Feld gegenüber, dazwischen liegt eine Hütchenlinie als Abwurflinie. Jedes Team hat einen Ball und wirft ihn nach dem Klatschen zum nächsten Kind.",
+  "steps": [
+   "Der Ball wird mit beiden Händen von der Brust zum nächsten Kind geworfen und dort gefangen.",
+   "Nach dem Wurf klatscht der Werfer einmal in die Hände, der Fänger gibt den Ball nach dem Fang sofort weiter.",
+   "Jeder Fehlwurf kostet einen Strafpunkt: Das Team wiederholt den Wurf einmal, bevor es weiterläuft.",
+   "Nach drei Runden wird der Ball einhändig geworfen und mit der anderen Hand gefangen.",
+   "Zum Schluss zählt das Team laut die gelungenen Fänge mit und spielt gegen die eigene Bestmarke."
+  ],
+  "coaching": [
+   "Die Hände beim Fang zum Ball gehen lassen und den Ball mit den Fingern sichern.",
+   "Beim Wurf die Hüfte nach vorn drehen und den Ball auf Brusthöhe abgeben."
+  ],
+  "easier": "Entfernung auf sechs Meter verkürzen und den Ball mit der Hand aufspielen.",
+  "harder": "Den Ball nach jedem Fang einmal prellen lassen und erst dann weiterwerfen.",
+  "learningGoal": "Werfen und Fangen unter Zeitdruck sauber verbinden und die Staffel im Team abschließen.",
+  "successCriteria": "In 2 Runden werden mindestens 16 Fänge in Folge ohne Fehlwurf gefangen.",
+  "intensity": "mittel",
+  "workRest": "4 × 2 Min. Belastung, dazwischen 45 Sek. Pause",
+  "diagram": {
+   "layout": "two-lines",
+   "caption": "Staffel über 26 × 16 m · 2 Bälle · Wurf und Fang im Wechsel"
+  },
+  "createdAt": "2026-12-27",
+  "version": 1
+ },
+ {
+  "id": "tk-288",
+  "title": "Kognitives Dribbeln",
+  "topic": "Koordination",
+  "phase": "Hauptteil",
+  "ageMin": 10,
+  "ageMax": 15,
+  "playersMin": 4,
+  "playersMax": 12,
+  "duration": 15,
+  "fieldSize": "30 × 20 m",
+  "materials": "1 Ball je Kind, 8 Hütchen, 2 Farbkarten, 1 Zahlenkarte, 4 Leibchen",
+  "organization": "Im 30 × 20 m Feld sind acht Hütchen als Orientierungspunkte verteilt. Der Trainer steht am Rand und hält eine Farbkarte in der einen und eine Zahlenkarte in der anderen Hand.",
+  "steps": [
+   "Die Farbe gibt die Richtung vor: Rot heißt links herum, Blau rechts herum um das nächste Hütchen.",
+   "Die Zahl zeigt die Anzahl der Ballkontakte bis zum Hütchen; beide Karten werden gleichzeitig gezeigt.",
+   "Nach vier Durchläufen wird die Bedeutung der Farben getauscht.",
+   "Der Trainer zeigt die Karten nur noch kurz; wer die Zahl nicht schafft, dribbelt eine Extrarunde.",
+   "Zum Schluss nennt der Spieler die Zahl laut, während er die Farbe mit der Hand anzeigt."
+  ],
+  "coaching": [
+   "Die Karten kurz fixieren und dann sofort den Ball weiterführen.",
+   "Bei der Kontaktzahl die Fußaußenseite einsetzen und die Schritte klein halten."
+  ],
+  "easier": "Farbe und Zahl nacheinander zeigen und die Kontaktzahl auf drei begrenzen.",
+  "harder": "Die Zahl als Rechenaufgabe stellen: Anzahl der Buchstaben des gerufenen Wortes als Kontaktzahl.",
+  "learningGoal": "Zwei gleichzeitige Signale getrennt verarbeiten und in Richtung und Kontaktzahl umsetzen.",
+  "successCriteria": "Von 10 Doppelsignalen werden 7 in der richtigen Richtung und mit der gezeigten Kontaktzahl gelöst.",
+  "intensity": "mittel",
+  "workRest": "5 × 90 Sek. Belastung, dazwischen 45 Sek. Pause",
+  "diagram": {
+   "layout": "dribble-gates",
+   "caption": "Feld 30 × 20 m · Farbkarte und Zahlenkarte · 8 Hütchen"
+  },
+  "createdAt": "2026-12-27",
+  "version": 1
+ },
+ {
+  "id": "tk-289",
+  "title": "Fang-und-Ball-Spiel",
+  "topic": "Koordination",
+  "phase": "Spielform",
+  "ageMin": 9,
+  "ageMax": 14,
+  "playersMin": 6,
+  "playersMax": 12,
+  "duration": 15,
+  "fieldSize": "34 × 20 m",
+  "materials": "2 Bälle, 8 Hütchen, 2 Leibchenfarben, 4 Markierungshütchen",
+  "organization": "Zwei Mannschaften mit je einem Ball spielen im 34 × 20 m Feld; vier Fänger in anderer Leibchenfarbe jagen die Ballbesitzer. Wer gefangen wird, bleibt mit Ball stehen und wartet auf einen Befreier.",
+  "steps": [
+   "Beide Mannschaften dribbeln mit ihrem Ball frei im Feld; die Fänger dürfen nur den Ballbesitzer fangen.",
+   "Wer gefangen wird, stellt sich auf der Stelle und hält den Ball hoch; ein Spieler seiner Mannschaft befreit ihn mit einem Pass.",
+   "Der Befreier spielt den Ball zu und läuft sofort weiter; der Befreite nimmt den Ball an und dribbelt weiter.",
+   "Nach zwei Minuten tauschen die Fänger die Rollen mit einem Team.",
+   "Gewonnen hat das Team, das am Ende mehr Befreiungen auf seinem Konto hat."
+  ],
+  "coaching": [
+   "Als Fänger den Raum zwischen Ball und Mitspieler schließen, nicht nur dem Ball hinterherlaufen.",
+   "Als Ballbesitzer den Kopf hochhalten und den nächsten Befreiungspass früh suchen."
+  ],
+  "easier": "Nur zwei Fänger einsetzen und die Frist zum Befreien auf zehn Sekunden verlängern.",
+  "harder": "Der Befreite darf erst nach einem Doppelpass mit dem Partner wieder dribbeln, die Fänger kommen schneller.",
+  "learningGoal": "Im Spiel mit Ball den Überblick behalten, Fängern ausweichen und Mitspieler befreien.",
+  "successCriteria": "In 2 Spielrunden werden mindestens 6 Befreiungen mit einem Pass ausgeführt.",
+  "intensity": "hoch",
+  "workRest": "3 × 3 Min. Belastung, dazwischen 60 Sek. Pause",
+  "diagram": {
+   "layout": "pressure-box",
+   "caption": "Feld 34 × 20 m · 2 Teams · Fänger jagen Ballbesitzer"
+  },
+  "createdAt": "2026-12-27",
+  "version": 1
+ },
+ {
+  "id": "tk-290",
+  "title": "Bewegungsspiegel",
+  "topic": "Koordination",
+  "phase": "Einstieg",
+  "ageMin": 7,
+  "ageMax": 11,
+  "playersMin": 4,
+  "playersMax": 12,
+  "duration": 10,
+  "fieldSize": "26 × 16 m",
+  "materials": "1 Ball je Kind, 6 Hütchen, 4 Leibchen",
+  "organization": "Im 26 × 16 m Feld stehen die Kinder in zwei Reihen hintereinander, jede Reihe hat einen Ball. Das vordere Kind gibt eine Bewegung vor, die Reihe folgt mit einer leichten Verzögerung.",
+  "steps": [
+   "Das vordere Kind hüpft, dreht sich oder tippt den Ball; die Reihe macht dasselbe eine Sekunde später.",
+   "Nach vier Vorgaben geht das vordere Kind ans Reihenende, das nächste übernimmt die Führung.",
+   "Die Verzögerung wird auf zwei Sekunden erhöht, danach gilt nur noch die Bewegung mit Ball.",
+   "Bei einem Pfiff wird die Bewegung sofort eingefroren und der Ball mit der Sohle gestoppt."
+  ],
+  "coaching": [
+   "Die Bewegung des Vordermanns mit den Augen aufnehmen und erst danach starten.",
+   "Den Ball bei allen Übungen dicht am Fuß halten."
+  ],
+  "easier": "Die Führung nur mit Armen und Beinen ohne Ball zeigen.",
+  "harder": "Zwei Reihen spiegeln sich gegenseitig und tauschen die Führung auf Zuruf.",
+  "learningGoal": "Bewegungen in der Gruppe verzögert nachahmen und den Ball dabei kontrolliert führen.",
+  "successCriteria": "Von 10 Vorgaben werden 8 mit der richtigen Verzögerung und ohne Ballverlust nachgemacht.",
+  "intensity": "niedrig",
+  "workRest": "3 × 90 Sek. Belastung, dazwischen 60 Sek. Pause",
+  "diagram": {
+   "layout": "line-chain",
+   "caption": "Feld 26 × 16 m · 2 Reihen · Bewegung wird verzögert nachgeahmt"
+  },
+  "createdAt": "2026-12-27",
+  "version": 1
+ }
+]

@@ -1,0 +1,222 @@
+[
+  {
+    "id": "tk-183",
+    "title": "Breit-Lang",
+    "topic": "Spielverlagerung",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "46 × 28 m",
+    "materials": "1 Ball, 8 Hütchen, 4 Leibchen",
+    "organization": "Zwei Hütchenlinien teilen das Feld in ein Außenband und die Mittelzone. Der Ball läuft vom Flügelspieler über einen Zwischenpass durch die Mitte zum gegenüberliegenden Flügel; die Mittelzone bleibt dabei stets besetzt.",
+    "steps": [
+      "Der Flügelspieler spielt flach in die Mittelzone; der Zwischenspieler nimmt in der Bewegung an.",
+      "Der Mittelfeldspieler leitet lang auf den gegenüberliegenden Flügel weiter, der breit bleibt.",
+      "Nach drei Verlagerungen wechselt die Spielrichtung; der Zwischenpass muss immer durch die Mitte gehen.",
+      "Ein direkter Seitenwechsel ohne Zwischenpass zählt nicht und wird zurückgespielt."
+    ],
+    "coaching": [
+      "Den langen Ball flach und in den Lauf des Gegenflügelspielers spielen.",
+      "Den Zwischenspieler seitlich öffnen, damit der Pass über die Mitte in beide Richtungen geht."
+    ],
+    "easier": "Die Feldbreite auf 36 m vergrößern und den Zwischenpass mit zwei Kontakten erlauben.",
+    "harder": "Der Zwischenpass muss mit einem Kontakt gespielt werden und der lange Ball in den Lauf kommen.",
+    "learningGoal": "Den Ball über den Mittelspieler vom eigenen Flügel auf den Gegenflügel verlagern.",
+    "successCriteria": "7 von 10 Verlagerungen erreichen den Gegenflügel in höchstens 3 Pässen.",
+    "intensity": "mittel",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "three-zones",
+      "caption": "Feld 46 × 28 m · breite Seite · Zwischenpass durch die Mitte zum Gegenflügel"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-184",
+    "title": "Zwei-Seiten-Spiel",
+    "topic": "Spielverlagerung",
+    "phase": "Hauptteil",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 18,
+    "fieldSize": "54 × 34 m",
+    "materials": "2 Bälle, 8 Hütchen, 6 Leibchen",
+    "organization": "Auf beiden Feldseiten stehen Außenspieler, dazwischen spielen zwei Teams mit je vier Spielern. Ein Angriff darf erst in die Tiefe gehen, wenn der Ball zuvor die Seite gewechselt hat. Die Außenspieler dienen als Wand für die Verlagerung.",
+    "steps": [
+      "Die Innenspieler halten den Ball in der Mitte; ein Angriff durch das Zentrum allein bleibt ohne Torchance.",
+      "Der Ball muss auf die Gegenaußenseite wechseln, bevor der Steilpass in die Tiefe erlaubt ist.",
+      "Nach dem Seitenwechsel folgt der Angriff über die Außenspieler mit höchstens drei Pässen.",
+      "Ein Treffer ohne vorherigen Seitenwechsel wird nicht gegeben und das Spiel läuft weiter."
+    ],
+    "coaching": [
+      "Die ballferne Außenseite früh anbieten und den langen Pass in den Fuß spielen.",
+      "Nach der Verlagerung sofort vertikal denken und die Tiefe anspielen."
+    ],
+    "easier": "Der Seitenwechsel zählt schon nach zwei Pässen, das Feld wird breiter markiert.",
+    "harder": "Der Seitenwechsel muss mit einem einzigen langen Pass erfolgen, im Zentrum nur zwei Kontakte.",
+    "learningGoal": "Den Angriff erst nach einem Seitenwechsel in die Tiefe fortsetzen.",
+    "successCriteria": "6 von 10 Angriffen gelingen nach vorherigem Seitenwechsel und enden mit einem Tiefenpass.",
+    "intensity": "mittel",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "two-lines",
+      "caption": "Feld 54 × 34 m · zwei Außenseiten · Angriff in die Tiefe erst nach Seitenwechsel"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-185",
+    "title": "Flügelwechsel nach Ballgewinn",
+    "topic": "Spielverlagerung",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "44 × 30 m",
+    "materials": "2 Bälle, 5 Hütchen, 4 Leibchen",
+    "organization": "Fünf Hütchen markieren einen Kreis von acht Metern Durchmesser. Fünf Angreifer spielen am Kreis gegen zwei Verteidiger. Geht der Ball verloren, wird er sofort zurückerobert und in höchstens zwei Pässen auf die Gegenseite verlagert.",
+    "steps": [
+      "Die fünf Angreifer halten den Ball am Kreis und dürfen den Kreis nicht betreten.",
+      "Bei Ballverlust jagen die Angreifer sofort nach; die Rückeroberung muss binnen drei Sekunden gelingen.",
+      "Nach der Rückeroberung spielt das Team den Ball in höchstens zwei Pässen zum Flügelspieler der Gegenseite.",
+      "Gelingt der Flügelwechsel, gibt es einen Punkt; nach zwei Minuten tauschen zwei Angreifer mit den Verteidigern."
+    ],
+    "coaching": [
+      "Nach der Rückeroberung sofort den Blick heben und die ballferne Seite suchen.",
+      "Den ersten Pass nach der Eroberung flach und seitlich spielen, nicht in den Rücken."
+    ],
+    "easier": "Den Kreis auf zehn Meter vergrößern und den Wechsel mit drei Pässen erlauben.",
+    "harder": "Den Kreis auf sechs Meter verkleinern und den Wechsel mit einem langen Pass verlangen.",
+    "learningGoal": "Nach der Balleroberung sofort auf die Gegenseite umschalten und den Flügelwechsel suchen.",
+    "successCriteria": "5 von 10 Rückeroberungen enden in höchstens 2 Pässen mit einem Flügelwechsel.",
+    "intensity": "hoch",
+    "workRest": "6 × 60 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "rondo-circle",
+      "params": {
+        "outside": 5,
+        "inside": 2
+      },
+      "caption": "Kreis 8 m · 5 gegen 2 · nach der Rückeroberung Flügelwechsel in 2 Pässen"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-186",
+    "title": "Verlagerung mit Sechser",
+    "topic": "Spielverlagerung",
+    "phase": "Hauptteil",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 18,
+    "fieldSize": "50 × 34 m",
+    "materials": "2 Bälle, 6 Hütchen, 6 Leibchen",
+    "organization": "Der Sechser steht frei zwischen den beiden Halbpositionen. Von links wird er angespielt, dreht sich mit dem ersten Kontakt und spielt auf die rechte Halbposition. Die Außenspieler beider Seiten halten die Breite und bieten sich zeitgleich an.",
+    "steps": [
+      "Der linke Halbspieler passt in den Fuß des Sechsers; der rechte Halbspieler startet gleichzeitig in die freie Gasse.",
+      "Der Sechser dreht sich um 180 Grad und spielt flach auf die gegenüberliegende Halbposition.",
+      "Die angespielte Seite gibt den Ball zurück zum Sechser, der nun die andere Richtung öffnet.",
+      "Nach vier Verlagerungen wechselt der Sechser, die Außenspieler tauschen ihre Seiten."
+    ],
+    "coaching": [
+      "Vor der Drehung den Ball mit der Fußaußenseite öffnen und den Gegner auf der anderen Seite binden.",
+      "Den Sechser immer so anspielen, dass seine Körperstellung zur Zielseite zeigt."
+    ],
+    "easier": "Ohne Gegner spielen und die Drehung mit drei Kontakten erlauben.",
+    "harder": "Ein Gegenspieler darf den Sechser attackieren, die Verlagerung muss in zwei Kontakten erfolgen.",
+    "learningGoal": "Als Sechser die Halbpositionen wechseln und den Ball auf die andere Seite drehen.",
+    "successCriteria": "8 von 12 Verlagerungen erreichen die Gegenhalbposition in höchstens 2 Kontakten des Sechsers.",
+    "intensity": "mittel",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 90 Sek. Pause",
+    "diagram": {
+      "layout": "pivot-turn",
+      "caption": "Sechser zwischen zwei Halbpositionen · Drehung und Wechsel auf die Gegenseite"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-187",
+    "title": "Verlagerungs-Tor",
+    "topic": "Spielverlagerung",
+    "phase": "Spielform",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 18,
+    "fieldSize": "48 × 34 m",
+    "materials": "2 Bälle, 2 Mini-Tore, 6 Hütchen, 8 Leibchen",
+    "organization": "Im 48 × 34 m Feld spielen zwei Teams 5 gegen 5 auf zwei Mini-Tore. Ein Treffer zählt nur, wenn in den fünf Sekunden davor ein Seitenwechsel erfolgt ist. Der Trainer zählt laut mit; alle anderen Treffer bleiben ohne Wirkung.",
+    "steps": [
+      "Beide Teams spielen auf die Mini-Tore; der Ball darf frei laufen, Wechselspieler stehen bereit.",
+      "Ein Treffer zählt nur, wenn innerhalb der letzten fünf Sekunden ein Seitenwechsel gespielt wurde.",
+      "Der Trainer ruft den Seitenwechsel laut aus; nach jedem Treffer wechselt der Ballbesitz.",
+      "Nach vier Minuten wird das Zeitfenster auf acht Sekunden erhöht und die volle Breite genutzt."
+    ],
+    "coaching": [
+      "Den Seitenwechsel früh vorbereiten und den Flügelspieler breit anspielen.",
+      "Nach dem Wechsel sofort in den Abschluss gehen, solange die Gegenseite noch nicht steht."
+    ],
+    "easier": "Das Zeitfenster auf acht Sekunden verlängern und den Wechsel kurz vor dem Tor erlauben.",
+    "harder": "Das Zeitfenster auf drei Sekunden verkürzen und den Treffer nur nach zwei Seitenwechseln zählen.",
+    "learningGoal": "In der Spielform die Verlagerung als Torvorbereitung nutzen und schnell abschließen.",
+    "successCriteria": "Mindestens 4 von 7 Treffern fallen innerhalb von 5 Sekunden nach einem Seitenwechsel.",
+    "intensity": "hoch",
+    "workRest": "4 × 3 Min. Belastung, dazwischen 2 Min. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Spielform 48 × 34 m · Tor zählt nur nach Seitenwechsel in den letzten 5 Sekunden"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-188",
+    "title": "Verlagerungs-Spiel",
+    "topic": "Spielverlagerung",
+    "phase": "Spielform",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 20,
+    "fieldSize": "56 × 36 m",
+    "materials": "2 Bälle, 2 Mini-Tore, 8 Hütchen, 8 Leibchen",
+    "organization": "Zwei Teams spielen 6 gegen 6 auf zwei Mini-Tore an den Grundlinien. Das Feld ist in eine linke und eine rechte Hälfte geteilt; Angriffe über die verlagerten Flügel zählen doppelt. Nach jedem Treffer startet das andere Team vom eigenen Tor.",
+    "steps": [
+      "Jedes Team spielt über die gesamte Feldbreite; die beiden Hälften sind mit Hütchen markiert.",
+      "Ein Treffer zählt doppelt, wenn der Angriff zuvor über beide Flügel verlagert wurde, sonst einfach.",
+      "Nach jedem Treffer startet die Gegenseite mit einem neuen Ball aus der eigenen Hälfte.",
+      "Nach fünf Minuten werden die Flügelbahnen verengt, die Teams wechseln die Angriffsrichtung."
+    ],
+    "coaching": [
+      "Die Flügel breit halten und den Ball über den Sechser auf die Gegenseite drehen.",
+      "Nach der Verlagerung mit Tempo in die Tiefe starten, solange die Gegenseite verschiebt."
+    ],
+    "easier": "Den doppelten Treffer schon nach einem einfachen Flügelwechsel werten.",
+    "harder": "Doppelt zählt nur, wer über beide Flügel verlagert und in höchstens vier Pässen abschließt.",
+    "learningGoal": "Über die Flügel verlagern und daraus mit Tempo den Abschluss vorbereiten.",
+    "successCriteria": "Mindestens 3 von 6 Treffern fallen nach einem Angriff über beide Flügel.",
+    "intensity": "hoch",
+    "workRest": "3 × 4 Min. Belastung, dazwischen 2 Min. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Spielform 56 × 36 m · zwei Mini-Tore · Treffer nach beiden Flügeln zählt doppelt"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  }
+]

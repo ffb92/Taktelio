@@ -1,0 +1,1025 @@
+[
+  {
+    "id": "tk-037",
+    "title": "Passlinien-Fangen",
+    "topic": "Passspiel",
+    "phase": "Einstieg",
+    "ageMin": 7,
+    "ageMax": 11,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 10,
+    "fieldSize": "24 × 16 m",
+    "materials": "1 Ball je Paar, 12 Hütchen für 6 Hütchentore, 4 Leibchen",
+    "organization": "Im 24 × 16 m großen Feld sechs Hütchentore in unterschiedlichen Winkeln verteilen. Die Gruppe in Paare teilen; jedes Paar hat einen Ball und startet an einem freien Tor.",
+    "steps": [
+      "Ein Paar passt sich den Ball flach durch ein Hütchentor zu; jeder Pass geht durch ein anderes Tor als der vorige.",
+      "Nach dem Pass läuft der Passgeber drei Schritte in die freie Gasse und fordert den Ball zurück.",
+      "Alle 60 Sekunden wechselt jedes Paar das Tor, nach zwei Minuten schließen sich zwei Paare zu einer Vierergruppe zusammen.",
+      "Ein Pass außerhalb der markierten Tore zählt nicht: Das Paar läuft einmal um das eigene Tor."
+    ],
+    "coaching": [
+      "Den Ball mit der Innenseite flach durch das Tor spielen, nicht auf den Fuß des Partners.",
+      "Vor dem Pass das nächste freie Tor anvisieren und die Hüfte öffnen."
+    ],
+    "easier": "Tore breiter markieren und den Ball direkt in den Fuß des Partners spielen.",
+    "harder": "Nur mit dem schwachen Fuß passen und die Tore auf 80 Zentimeter verkleinern.",
+    "learningGoal": "Pässe flach und gezielt durch eine enge Gasse zum Partner spielen.",
+    "successCriteria": "6 von 10 Pässen gehen flach durch ein Hütchentor zum Partner, ohne dass das Paar stehen bleibt.",
+    "intensity": "niedrig",
+    "workRest": "4 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "gates",
+      "caption": "Feld 24 × 16 m · 6 Hütchentore · Paare mit je 1 Ball"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-038",
+    "title": "Passspiegel",
+    "topic": "Passspiel",
+    "phase": "Einstieg",
+    "ageMin": 8,
+    "ageMax": 13,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 10,
+    "fieldSize": "26 × 16 m",
+    "materials": "1 Ball je Paar, 4 Hütchen, 4 Leibchen",
+    "organization": "Zwei Paare stehen sich an den Längsseiten gegenüber. Vier Hütchen markieren in der Mitte ein Rechteck; gepasst wird über das Rechteck hinweg.",
+    "steps": [
+      "Der Ball wird flach zum Gegenüber gepasst; der Passgeber klatscht mit dem Partner ab und läuft auf die andere Seite.",
+      "Nach jedem Pass rückt der Spieler auf die Position des Angespielten, der Angespielte übernimmt den Ball.",
+      "Alle 60 Sekunden wird die Passrichtung umgedreht, nach zwei Minuten tauschen die Paare die Felder.",
+      "Ein Pass, der im Rechteck liegen bleibt, wird vom Partner geholt und neu gestartet."
+    ],
+    "coaching": [
+      "Vor dem Pass aufblicken und den Laufweg des Partners erkennen.",
+      "Den Ball in den freien Fuß spielen, damit der Partner sofort wieder öffnen kann."
+    ],
+    "easier": "Distanz auf sechs Meter verkürzen und den Ball im Stand annehmen.",
+    "harder": "Nur zwei Kontakte erlauben und den Pass in den Lauf des Partners spielen.",
+    "learningGoal": "Nach dem Pass sofort die freie Position besetzen und wieder anspielbar sein.",
+    "successCriteria": "In 2 Minuten 20 Pässe ohne Ballverlust, davon mindestens 12 in den Lauf.",
+    "intensity": "mittel",
+    "workRest": "5 × 90 Sek. Belastung, dazwischen 30 Sek. Pause",
+    "diagram": {
+      "layout": "two-lines",
+      "caption": "Feld 26 × 16 m · zwei Paare gegenüber · Pass und Seitenwechsel"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-039",
+    "title": "Pass-Bewegungs-Check",
+    "topic": "Passspiel",
+    "phase": "Einstieg",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 12,
+    "fieldSize": "30 × 20 m",
+    "materials": "1 Ball je Paar, 8 Hütchen, 4 Leibchen",
+    "organization": "Acht Hütchen bilden vier Stationen an den Ecken und Seiten des 30 × 20 m Feldes. Jedes Paar beginnt an einer Station; der Ball wird immer in die Bewegung gespielt.",
+    "steps": [
+      "Wer den Ball passt, läuft sofort zur nächsten freien Station und fordert den Ball mit Handzeichen zurück.",
+      "Der Partner spielt in den Lauf des laufenden Spielers, sobald dieser die Station erreicht.",
+      "Alle 90 Sekunden rücken die Paare eine Station weiter; nach vier Runden war jede Station einmal besetzt.",
+      "Klappt der Pass in den Lauf nicht, wird die Station im Trab statt im Sprint angelaufen."
+    ],
+    "coaching": [
+      "Den Lauf starten, bevor der Pass kommt, und das Feld mit dem Körper öffnen.",
+      "Den Ball so spielen, dass der Partner ihn in der Bewegung annehmen kann."
+    ],
+    "easier": "Stationen dichter stellen und den Pass im Stehen erlauben.",
+    "harder": "Nur zwei Kontakte erlauben und jeden Pass in den Lauf spielen.",
+    "learningGoal": "Nach dem Pass sofort eine freie Station anlaufen und dort wieder anspielbar sein.",
+    "successCriteria": "8 von 10 Pässen erreichen den Partner in der Bewegung an der Station in höchstens 2 Kontakten.",
+    "intensity": "mittel",
+    "workRest": "4 × 2 Min. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "gates",
+      "caption": "Feld 30 × 20 m · 4 Stationen · Pass in den Lauf"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-040",
+    "title": "Passdreieck mit Lauf",
+    "topic": "Passspiel",
+    "phase": "Hauptteil",
+    "ageMin": 9,
+    "ageMax": 15,
+    "playersMin": 4,
+    "playersMax": 9,
+    "duration": 12,
+    "fieldSize": "24 × 16 m",
+    "materials": "1 Ball je Dreiergruppe, 3 Hütchen, 4 Leibchen",
+    "organization": "Drei Hütchen bilden ein Dreieck mit acht Meter Seitenlänge. Die Gruppe teilt sich in Dreier; jede Dreiergruppe steht an den Hütchen und spielt mit einem Ball.",
+    "steps": [
+      "Der Ball läuft im Dreieck: Der Spieler passt an die nächste Ecke und folgt dem Pass.",
+      "Der Angespielte nimmt in der Bewegung an und spielt sofort an die dritte Ecke weiter.",
+      "Nach zwei Runden wird die Richtung umgedreht, nach vier Runden wechselt die Dreierbesetzung.",
+      "Bleibt der Ball liegen, wird die Runde mit einem Freipass neu gestartet."
+    ],
+    "coaching": [
+      "Nach dem Pass nicht stehen bleiben, sondern die Ecke des Partners besetzen.",
+      "Den Ball in den Lauf spielen und vorher einmal aufblicken."
+    ],
+    "easier": "Ball langsam und mit zwei Kontakten spielen.",
+    "harder": "Nur einen Kontakt erlauben und nach dem Pass den Partner abklatschen.",
+    "learningGoal": "Im Dreieck passen, dem Pass folgen und den Ball in der Bewegung annehmen.",
+    "successCriteria": "10 von 12 Pässen kommen in höchstens 3 Kontakten an der nächsten Ecke an.",
+    "intensity": "mittel",
+    "workRest": "6 × 90 Sek. Belastung, dazwischen 30 Sek. Pause",
+    "diagram": {
+      "layout": "triangle",
+      "caption": "Dreieck 8 m · 3 Hütchen · Pass und dem Pass folgen"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-041",
+    "title": "Viereck-Pass mit Diagonalwechsel",
+    "topic": "Passspiel",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 4,
+    "playersMax": 8,
+    "duration": 15,
+    "fieldSize": "24 × 18 m",
+    "materials": "1 Ball je Vierergruppe, 4 Hütchen, 2 Leibchen",
+    "organization": "Vier Hütchen markieren ein Quadrat mit zehn Meter Seitenlänge. An jeder Ecke steht ein Spieler; die Vierergruppe startet mit einem Ball an einer Ecke.",
+    "steps": [
+      "Der Ball läuft an der Kante zum nächsten Spieler; der Passgeber läuft diagonal in die frei gewordene Ecke.",
+      "Der Angespielte öffnet sich und spielt auf die gegenüberliegende Ecke weiter.",
+      "Nach zwei Runden wechselt die Laufrichtung, nach vier Runden tauscht die Gruppe die Ecken.",
+      "Ein Pass, der außerhalb des Quadrats ankommt, gibt die Runde frei für die andere Gruppe."
+    ],
+    "coaching": [
+      "Nach dem Pass sofort in die freie Ecke starten und dort den Winkel öffnen.",
+      "Den Ball so annehmen, dass der nächste Pass in einer Bewegung möglich ist."
+    ],
+    "easier": "Den Laufweg mit einem Hütchen markieren und drei Kontakte erlauben.",
+    "harder": "Pass und Lauf in einem Takt, nur zwei Kontakte erlaubt.",
+    "learningGoal": "Nach dem Pass die frei gewordene Ecke besetzen und sofort wieder anspielbar sein.",
+    "successCriteria": "In 90 Sekunden 12 Pässe um das Quadrat, davon 8 mit richtiger Eckenbesetzung.",
+    "intensity": "mittel",
+    "workRest": "5 × 90 Sek. Belastung, dazwischen 30 Sek. Pause",
+    "diagram": {
+      "layout": "square",
+      "caption": "Quadrat 10 m · 4 Ecken · Pass an der Kante, Lauf diagonal"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-042",
+    "title": "Y-Passfolge",
+    "topic": "Passspiel",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 16,
+    "playersMin": 4,
+    "playersMax": 8,
+    "duration": 15,
+    "fieldSize": "28 × 18 m",
+    "materials": "1 Ball je Gruppe, 6 Hütchen, 2 Leibchen",
+    "organization": "Drei Hütchenstationen bilden ein Y: hinten eine Anspielstation, seitlich eine Klatschstation, vorn ein Tiefenläufer. Sechs Hütchen markieren die Passwege.",
+    "steps": [
+      "Der hintere Spieler passt flach auf die Klatschstation und startet sofort in die Tiefe.",
+      "Der Klatschspieler lässt den Ball in den Lauf prallen; der Läufer nimmt mit und spielt zurück an die Ausgangsposition.",
+      "Nach jedem Durchgang rückt jeder Spieler eine Station weiter, nach drei Runden wechselt die Seite.",
+      "Klatscht der Ball nicht sauber, wird der Durchgang im Trab wiederholt."
+    ],
+    "coaching": [
+      "Den Klatschball flach und in den Lauf spielen, nicht in den Rücken des Läufers.",
+      "Den Tiefenlauf mit Tempo anziehen und den Ball vor dem Abschluss sichern."
+    ],
+    "easier": "Klatschstation weiter innen aufbauen und den Tiefenlauf im Trab ausführen.",
+    "harder": "Den Klatsch in einem Kontakt spielen und den Lauf im Sprint abschließen.",
+    "learningGoal": "Über eine Klatschstation in die Tiefe starten und den Ball im Lauf verarbeiten.",
+    "successCriteria": "10 von 12 Durchgängen enden in der Tiefe mit einem Pass in höchstens 2 Kontakten.",
+    "intensity": "hoch",
+    "workRest": "6 × 60 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "y-pass",
+      "caption": "Y-Folge · Pass, Klatsch, Tiefenlauf · 6 Hütchen"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-043",
+    "title": "Linien-Pass mit Nachrücken",
+    "topic": "Passspiel",
+    "phase": "Hauptteil",
+    "ageMin": 9,
+    "ageMax": 14,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 12,
+    "fieldSize": "28 × 18 m",
+    "materials": "1 Ball je Gruppe, 4 Hütchen, 4 Leibchen",
+    "organization": "Vier Spieler einer Gruppe stehen in einer Linie an der Seitenlinie, je fünf Meter auseinander. Gegenüber steht die Anspielstation mit zwei Spielern.",
+    "steps": [
+      "Der Ball läuft vom ersten Spieler zum Anspieler und von dort zurück an den zweiten Spieler in der Linie.",
+      "Wer gepasst hat, rückt einen Platz in der Linie nach und öffnet den Winkel zum nächsten Pass.",
+      "Nach drei Durchgängen wechselt der Anspieler, nach zwei Runden wechselt die Seite.",
+      "Ein falscher Laufweg des Passgebers zählt nicht: Der Pass wird wiederholt."
+    ],
+    "coaching": [
+      "Nach dem Pass sofort nachrücken, damit die Linie nicht auseinanderfällt.",
+      "Den Ball so spielen, dass der Angespielte nicht zurückschauen muss."
+    ],
+    "easier": "Distanz auf acht Meter verkürzen und zwei Kontakte erlauben.",
+    "harder": "In der Linie nur mit dem ersten Kontakt spielen.",
+    "learningGoal": "Im Kollektiv verschieben und nach dem Pass die entstandene Lücke schließen.",
+    "successCriteria": "In 2 Minuten 16 Pässe in höchstens 2 Kontakten mit korrektem Nachrücken.",
+    "intensity": "mittel",
+    "workRest": "5 × 90 Sek. Belastung, dazwischen 30 Sek. Pause",
+    "diagram": {
+      "layout": "line-chain",
+      "caption": "Linie mit 4 Spielern · Anspielstation gegenüber · Pass und Nachrücken"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-044",
+    "title": "Flach-Hoch-Wechsel",
+    "topic": "Passspiel",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 16,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 12,
+    "fieldSize": "30 × 20 m",
+    "materials": "1 Ball je Paar, 2 Hütchen, 4 Leibchen",
+    "organization": "Paare stehen sich im 30 × 20 m Feld gegenüber. Zwei Hütchen markieren die Trennlinie in der Mitte, über die der hohe Pass gehen muss.",
+    "steps": [
+      "Auf jeden flachen Pass folgt der hohe Pass über die Hütchen in der Mitte.",
+      "Der Empfänger kontrolliert den hohen Ball in einem Kontakt und spielt flach zurück.",
+      "Nach fünf hohen Bällen tauscht das Paar die Rolle des Zuspielers.",
+      "Landet der hohe Ball nicht beim Partner, wird der Versuch mit halber Distanz wiederholt."
+    ],
+    "coaching": [
+      "Den hohen Ball mit dem Spann oder der Innenseite anheben, nicht mit dem Fußsporn.",
+      "Vor der Annahme den Fuß zurücknehmen und den Ball nicht springen lassen."
+    ],
+    "easier": "Hohe Pässe im Bogen zulaufen lassen und mit zwei Kontakten annehmen.",
+    "harder": "Den hohen Ball direkt in den Lauf des Partners spielen.",
+    "learningGoal": "Flache und hohe Zuspiele unterscheiden und beide in einem Kontakt verarbeiten.",
+    "successCriteria": "8 von 10 hohen Bällen werden in einem Kontakt angenommen und zurückgespielt.",
+    "intensity": "mittel",
+    "workRest": "5 × 90 Sek. Belastung, dazwischen 30 Sek. Pause",
+    "diagram": {
+      "layout": "two-lines",
+      "caption": "Feld 30 × 20 m · Paare gegenüber · flach und hoch im Wechsel"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-045",
+    "title": "Rondo 4 gegen 1",
+    "topic": "Passspiel",
+    "phase": "Hauptteil",
+    "ageMin": 8,
+    "ageMax": 13,
+    "playersMin": 5,
+    "playersMax": 6,
+    "duration": 12,
+    "fieldSize": "16 × 12 m",
+    "materials": "1 Ball, 4 Hütchen, 2 Leibchen",
+    "organization": "Ein Quadrat von sechs Metern Seitenlänge markieren. Vier Spieler stehen an den Ecken, ein Verteidiger arbeitet im Inneren; je Feld ein Ball.",
+    "steps": [
+      "Die vier Angreifer halten den Ball in höchstens zwei Kontakten; der Verteidiger versucht, den Ball zu erobern.",
+      "Ballverlust oder Pass ins Aus wechselt die Rolle: Der Verursacher wird Verteidiger.",
+      "Nach drei Minuten werden die Felder getauscht, nach sechs Minuten wechselt die Feldbesetzung.",
+      "Nach einem Ballgewinn muss der Verteidiger den Ball erst zwei Kontakte behalten, bevor er freigespielt ist."
+    ],
+    "coaching": [
+      "Immer im Winkel zum Ball stehen, damit der freie Mitspieler anspielbar bleibt.",
+      "Den Ball am Fuß des Verteidigers vorbei spielen und ihn nicht ins Spiel laufen lassen."
+    ],
+    "easier": "Verteidiger darf nur gehen und den Ball nur abklatschen.",
+    "harder": "Nur ein Kontakt erlaubt und der Verteidiger darf nach Ballberührung sofort mit angreifen.",
+    "learningGoal": "Unter Gegnerdruck den freien Mitspieler finden und den Ball in zwei Kontakten halten.",
+    "successCriteria": "8 von 10 Ballbesitzen bleiben mindestens 5 Sekunden ohne Ballverlust.",
+    "intensity": "mittel",
+    "workRest": "5 × 90 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "rondo-circle",
+      "params": {
+        "outside": 4,
+        "inside": 1
+      },
+      "caption": "Quadrat 6 m · 4 gegen 1 · zwei Kontakte"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-046",
+    "title": "Rondo 4 gegen 2 in der Linie",
+    "topic": "Passspiel",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 6,
+    "playersMax": 8,
+    "duration": 15,
+    "fieldSize": "20 × 12 m",
+    "materials": "1 Ball, 6 Hütchen, 2 Leibchen",
+    "organization": "Zwei Hütchenlinien im Abstand von sechs Metern markieren. Auf jeder Linie stehen zwei Angreifer, zwischen den Linien arbeiten zwei Verteidiger.",
+    "steps": [
+      "Die Angreifer spielen den Ball über die beiden Linien hinweg; die Verteidiger dürfen die Passlinien zustellen.",
+      "Nach drei Pässen auf derselben Linie wechselt der Ball auf die andere Linie.",
+      "Ballgewinn oder Fehlpass gibt den Verteidigern einen Punkt und wechselt die Rollen.",
+      "Nach zwei Minuten wird der Abstand zwischen den Linien auf acht Meter vergrößert."
+    ],
+    "coaching": [
+      "Die Linie wechseln, bevor der Verteidiger die Passlinie schließt.",
+      "Den Ball am Körper des Verteidigers vorbei spielen und nicht in seine Laufrichtung."
+    ],
+    "easier": "Linien acht Meter breit und Verteidiger nur im Gehen.",
+    "harder": "Nur ein Kontakt erlaubt und der Abstand zwischen den Linien auf zehn Meter.",
+    "learningGoal": "Über zwei Linien gegen zwei Verteidiger passen und den freien Raum erkennen.",
+    "successCriteria": "10 Pässe in 90 Sekunden ohne Ballverlust mit höchstens 2 Kontakten.",
+    "intensity": "mittel",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "rondo-line",
+      "params": {
+        "defenders": 2
+      },
+      "caption": "Zwei Linien im Abstand von 6 m · 4 gegen 2"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-047",
+    "title": "Rondo 5 gegen 2 im Kreis",
+    "topic": "Passspiel",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 7,
+    "playersMax": 9,
+    "duration": 15,
+    "fieldSize": "18 × 14 m",
+    "materials": "1 Ball, 5 Hütchen, 2 Leibchen",
+    "organization": "Fünf Hütchen markieren einen Kreis von acht Meter Durchmesser; fünf Angreifer stehen auf dem Kreis, zwei Verteidiger warten im Zentrum.",
+    "steps": [
+      "Die Angreifer passen den Ball am Kreis entlang; der Ballbesitzer darf den Kreis nicht betreten.",
+      "Nach Balleroberung spielt der Verteidiger sofort aus dem Kreis heraus, die Angreifer erobern zurück.",
+      "Alle 90 Sekunden tauschen zwei Verteidiger mit zwei Angreifern, nach drei Wechseln ist das Feld durchgespielt.",
+      "Ein Angreifer, der länger als drei Sekunden am Ball bleibt, gilt als Ballverlust."
+    ],
+    "coaching": [
+      "Den Ball schnell um den Kreis laufen lassen und den Verteidiger mit dem ersten Kontakt schlagen.",
+      "Den freien Mann am Rand finden, bevor der zweite Verteidiger die Passlinie schließt."
+    ],
+    "easier": "Kreis auf zehn Meter vergrößern und drei Kontakte erlauben.",
+    "harder": "Kreis auf sechs Meter verkleinern und nur einen Kontakt erlauben.",
+    "learningGoal": "Im Kreis den Ball schnell laufen lassen und den freien Mann am Rand finden.",
+    "successCriteria": "10 von 12 Pässen erreichen den Randspieler in höchstens 2 Kontakten.",
+    "intensity": "hoch",
+    "workRest": "6 × 90 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "rondo-circle",
+      "params": {
+        "outside": 5,
+        "inside": 2
+      },
+      "caption": "Kreis 8 m · 5 gegen 2 · Ball am Kreis"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-048",
+    "title": "Doppelpass-Kette",
+    "topic": "Passspiel",
+    "phase": "Hauptteil",
+    "ageMin": 9,
+    "ageMax": 14,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "26 × 20 m",
+    "materials": "2 Bälle, 6 Hütchen, 4 Leibchen",
+    "organization": "Sechs Hütchen bilden eine Stationenkette über das Feld. Je vier Spieler bilden eine Gruppe; zwei Bälle laufen gleichzeitig durch die Stationen.",
+    "steps": [
+      "Der Ballbesitzer spielt auf die nächste Station und startet sofort hinter dem Pass hinterher.",
+      "Der Stationsspieler lässt den Ball in den Lauf des Läufers prallen und öffnet die nächste Station.",
+      "Nach zwei Durchgängen tauscht die Gruppe die Station, nach vier Minuten wechselt der Ball die Richtung.",
+      "Stockt der Ball an einer Station, wird der Durchgang neu gestartet."
+    ],
+    "coaching": [
+      "Den Doppelpass flach in den Lauf spielen und selbst sofort wieder starten.",
+      "Die Station nicht zu spät anlaufen, damit der Klatschball einen Anspieler hat."
+    ],
+    "easier": "Stationen dichter stellen und den Doppelpass mit zwei Kontakten spielen.",
+    "harder": "Den Doppelpass in einem Kontakt spielen und der Läufer muss vor der Station starten.",
+    "learningGoal": "Den Doppelpass als Mittel nutzen, um Laufwege zu verbinden und den Ball in die Tiefe zu tragen.",
+    "successCriteria": "8 von 10 Doppelpass-Ketten gelingen in höchstens 2 Kontakten und enden in der Tiefe.",
+    "intensity": "hoch",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "line-chain",
+      "caption": "Stationenkette über 26 × 20 m · Doppelpass und Lauf"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-049",
+    "title": "Druck-Pass ins Freie",
+    "topic": "Passspiel",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 16,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "30 × 20 m",
+    "materials": "1 Ball, 4 Hütchen, 2 Leibchen",
+    "organization": "Ein Rechteck von zwölf auf acht Metern markieren. Vier Angreifer stehen an den Ecken, zwei Verteidiger drücken in der Mitte.",
+    "steps": [
+      "Die Angreifer müssen den Ball innerhalb von drei Sekunden weiterleiten und sich dazu aus dem Druck lösen.",
+      "Die Verteidiger versuchen, die Passlinie zuzustellen; nach Ballgewinn wechseln sie mit dem Angreiferpaar.",
+      "Nach jeder Minute wird die Feldgröße um zwei Meter verkleinert.",
+      "Gelingt 60 Sekunden kein Ballgewinn, wechseln die Verteidiger ohne Punkt."
+    ],
+    "coaching": [
+      "Immer zwei Anspielstationen schaffen, damit der Druck nicht auf einen Spieler fällt.",
+      "Mit dem ersten Kontakt den Ball aus dem Druck führen, nicht annehmen und stehen bleiben."
+    ],
+    "easier": "Feld auf 14 × 10 m vergrößern und vier Sekunden Zeit geben.",
+    "harder": "Feld auf 10 × 8 m verkleinern und nur zwei Kontakte erlauben.",
+    "learningGoal": "Unter Druck in drei Sekunden den freien Mitspieler finden und anspielen.",
+    "successCriteria": "6 von 10 Ballbesitzen werden in unter 3 Sekunden ohne Ballverlust weitergespielt.",
+    "intensity": "hoch",
+    "workRest": "6 × 60 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "pressure-box",
+      "caption": "Rechteck 12 × 8 m · 4 Angreifer außen, 2 Verteidiger innen"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-050",
+    "title": "Pass in den zweiten Stock",
+    "topic": "Passspiel",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "32 × 22 m",
+    "materials": "2 Bälle, 8 Hütchen, 4 Leibchen",
+    "organization": "Drei Zonen über das Feld: Aufbau, Mittelfeld und vordere Zone, jede mit Hütchen markiert. Je vier Spieler bilden eine Gruppe über alle drei Zonen.",
+    "steps": [
+      "Der Ball läuft aus der Aufbauzone flach auf die erste Linie; der Spieler dort spielt direkt in die vordere Zone weiter.",
+      "Der Läufer nimmt den Steilpass auf und spielt zurück auf die zweite Linie.",
+      "Nach zwei Durchgängen wechseln die Zonen, nach drei Runden wechseln die Gruppen die Seiten.",
+      "Ein Rückpass über zwei Zonen zählt doppelt, ein Fehlpass gibt die Zone frei."
+    ],
+    "coaching": [
+      "Vor dem ersten Pass die zweite Linie anvisieren, nicht nur den freien Mann.",
+      "Den Steilpass in den Lauf des Läufers spielen und nicht auf den Fuß."
+    ],
+    "easier": "Zonen vergrößern und die Zwischenstation mit drei Kontakten zulassen.",
+    "harder": "Zuspiel nur in den Lauf und höchstens zwei Kontakte erlaubt.",
+    "learningGoal": "Über die erste Linie den zweiten Stock anspielen und den steilen Lauf auslösen.",
+    "successCriteria": "8 von 10 Durchgängen erreichen die vordere Zone in höchstens 2 Pässen.",
+    "intensity": "mittel",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "y-pass",
+      "caption": "Drei Zonen · Pass auf die erste Linie, Weiterpass in die vordere Zone"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-051",
+    "title": "Sechser-Drehscheibe",
+    "topic": "Passspiel",
+    "phase": "Hauptteil",
+    "ageMin": 12,
+    "ageMax": 16,
+    "playersMin": 8,
+    "playersMax": 12,
+    "duration": 18,
+    "fieldSize": "32 × 22 m",
+    "materials": "1 Ball, 6 Hütchen, 4 Leibchen",
+    "organization": "Sechs Hütchen markieren einen Kreis um einen zentralen Spieler. Zwei Spieler stehen außen links, zwei außen rechts; der Sechser arbeitet in der Mitte.",
+    "steps": [
+      "Der Ball wird auf den zentralen Spieler gespielt; der dreht sich um 180 Grad und leitet auf die Gegenseite weiter.",
+      "Die Außenspieler rücken nach dem Pass in die freie Ecke und bieten sich wieder an.",
+      "Nach drei Durchgängen wechselt der zentrale Spieler, nach drei Minuten wechselt der Ball die Seite.",
+      "Der zentrale Spieler darf den Ball vor der Drehung nicht zweimal berühren."
+    ],
+    "coaching": [
+      "Vor der Drehung die Schulter zeigen und mit dem ersten Kontakt öffnen.",
+      "Den Ball auf die Gegenseite verlagern, statt in den Rücken des Anspielers zurückzuspielen."
+    ],
+    "easier": "Drehung ohne Gegner und drei Kontakte erlaubt.",
+    "harder": "Nur zwei Kontakte und der zentrale Spieler muss vorher eine Finte andeuten.",
+    "learningGoal": "Als zentraler Spieler unter Druck öffnen und den Ball auf die Gegenseite verlagern.",
+    "successCriteria": "8 von 10 Anspielen werden in höchstens 2 Kontakten auf die Gegenseite weitergeleitet.",
+    "intensity": "mittel",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "pivot-turn",
+      "caption": "Sechser in der Mitte · Anspiel und Drehung um 180 Grad"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-052",
+    "title": "Ziel-Pass",
+    "topic": "Passspiel",
+    "phase": "Hauptteil",
+    "ageMin": 9,
+    "ageMax": 15,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 12,
+    "fieldSize": "28 × 18 m",
+    "materials": "1 Ball je Paar, 8 Hütchen für 4 Hütchentore, 2 Leibchen",
+    "organization": "Vier Hütchentore werden in der Feldmitte verteilt. Die Paare stehen sich außen gegenüber und versuchen, sich durch die Tore zuzupassen.",
+    "steps": [
+      "Jeder Pass muss durch ein Hütchentor zum Partner gehen; der Passgeber darf erst laufen, wenn der Ball das Tor passiert hat.",
+      "Nach jedem Pass wechselt das Paar das Tor, nach zwei Minuten wechseln die Partner.",
+      "Wer drei Tore in Folge trifft, dreht die Passrichtung um.",
+      "Ein Pass, der am Tor vorbeigeht, wird vom Partner geholt und neu gestartet."
+    ],
+    "coaching": [
+      "Das Tor anvisieren, nicht den Partner: Der Ball muss durch die Gasse laufen.",
+      "Den Körper so öffnen, dass beide Seiten des Tores anspielbar bleiben."
+    ],
+    "easier": "Tore breiter markieren und den Ball im Stand annehmen.",
+    "harder": "Nur mit der Außenseite passen und die Tore schmaler markieren.",
+    "learningGoal": "Durch enge Hütchentore zum Mitspieler passen und danach in die freie Gasse starten.",
+    "successCriteria": "7 von 10 Pässen erreichen den Partner durch ein Hütchentor.",
+    "intensity": "mittel",
+    "workRest": "5 × 90 Sek. Belastung, dazwischen 30 Sek. Pause",
+    "diagram": {
+      "layout": "gates",
+      "caption": "Feld 28 × 18 m · 4 Hütchentore · Pass durch die Gasse"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-053",
+    "title": "Pass unter Zeitlimit",
+    "topic": "Passspiel",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "30 × 20 m",
+    "materials": "2 Bälle, 8 Hütchen, 4 Leibchen",
+    "organization": "Sechs Hütchenstationen im 30 × 20 m Feld verteilen; je vier Spieler bilden eine Gruppe, die den Ball in einer Runde durch alle Stationen spielt. Der Trainer stoppt die Zeit.",
+    "steps": [
+      "Der Ball läuft von Station zu Station; die Gruppe versucht, alle sechs Stationen in zehn Sekunden zu durchlaufen.",
+      "Nach jedem Durchgang nennt der Trainer die Zeit; für jeden Fehlpass wird eine Sekunde aufgeschlagen.",
+      "Nach drei Durchgängen rückt die Gruppe eine Station weiter, nach zwei Runden wechselt die Richtung.",
+      "Gelingt ein Durchgang unter zehn Sekunden, verkürzt die Gruppe die Zeit selbst um eine Sekunde."
+    ],
+    "coaching": [
+      "Den Partner anspielen, der sofort weiterspielen kann.",
+      "Den Ball flach laufen lassen und mit einem Kontakt weiterleiten."
+    ],
+    "easier": "Zeitlimit auf zwölf Sekunden erhöhen und fünf Stationen verwenden.",
+    "harder": "Zeitlimit auf acht Sekunden senken und nur einen Kontakt erlauben.",
+    "learningGoal": "Den Ball unter Zeitdruck flach und in der Gruppe schnell weiterleiten.",
+    "successCriteria": "3 von 4 Durchläufen durch sechs Stationen in höchstens 10 Sekunden ohne Fehlpass.",
+    "intensity": "mittel",
+    "workRest": "5 × 90 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "gates",
+      "caption": "Feld 30 × 20 m · 6 Stationen · Ball in 10 Sekunden durch alle Stationen"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-054",
+    "title": "Pass-Schatten",
+    "topic": "Passspiel",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 6,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "24 × 16 m",
+    "materials": "1 Ball je Paar, 4 Hütchen, 4 Leibchen",
+    "organization": "Zwei Paare bilden jeweils ein Team: Ein Paar passt sich im Feld zu, ein zweites Paar stört. Vier Hütchen markieren ein Rechteck von 14 × 10 m.",
+    "steps": [
+      "Das ballbesitzende Paar passt sich den Ball zu, ohne dass das störende Paar ihn erobert; ein Pass über Hütchenlänge zählt.",
+      "Nach Ballgewinn tauschen die Paare die Rollen und starten neu an ihren Hütchen.",
+      "Nach zwei Minuten wird das Feld um zwei Meter verbreitert, nach drei Wechseln wechseln die Gegner.",
+      "Gelingt dem Paar ein Pass durch die Hütchenmitte, zählt der doppelt."
+    ],
+    "coaching": [
+      "Den Ball aus dem Schatten des Gegners spielen und sich seitlich freilaufen.",
+      "Den Partner neben dem Gegner anspielen, nicht in seinen Rücken."
+    ],
+    "easier": "Störendes Paar darf nur gehen und den Ball nur abklatschen.",
+    "harder": "Nur ein Kontakt erlaubt und das Feld auf 10 × 10 m verkleinern.",
+    "learningGoal": "Unter Gegnerdruck den freien Pass zum Partner finden und den Schatten abwerfen.",
+    "successCriteria": "6 von 10 Pässen erreichen den Partner ohne Ballverlust, bevor der Störer am Ball ist.",
+    "intensity": "hoch",
+    "workRest": "5 × 90 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "pressure-box",
+      "caption": "Rechteck 14 × 10 m · Paar passt, Paar stört"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-055",
+    "title": "Halbraum-Pass",
+    "topic": "Passspiel",
+    "phase": "Hauptteil",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 6,
+    "playersMax": 10,
+    "duration": 18,
+    "fieldSize": "28 × 18 m",
+    "materials": "1 Ball, 6 Hütchen, 4 Leibchen",
+    "organization": "Zwei Hütchenlinien teilen das Feld in eine linke und eine rechte Hälfte. Je drei Spieler spielen über die Halbpositionen; der Ball bleibt zunächst in der eigenen Hälfte.",
+    "steps": [
+      "Der Ball läuft über die Halbpositionen; der Rückpass geht immer durch die Mitte.",
+      "Nach zwei Halbraumpässen muss der Ball die Seite wechseln.",
+      "Alle 90 Sekunden tauschen die Mannschaften die Hälften.",
+      "Ein Pass über die zentrale Linie nach vorn zählt nur nach einem Rückpass durch die Mitte."
+    ],
+    "coaching": [
+      "Den Halbraum öffnen, bevor der Ball kommt, und in den Fuß spielen.",
+      "Nach dem Pass die Halbposition besetzen und die Mitte anbieten."
+    ],
+    "easier": "Halbfeld vergrößern und den Rückpass durch die Mitte mit zwei Kontakten erlauben.",
+    "harder": "Nur ein Kontakt im Halbraum und der Seitenwechsel in höchstens drei Pässen.",
+    "learningGoal": "Den Ball über die Halbpositionen laufen lassen und die Mitte als Anspielstation nutzen.",
+    "successCriteria": "8 von 10 Angriffen über die Halbposition enden mit einem Rückpass durch die Mitte.",
+    "intensity": "mittel",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "three-zones",
+      "caption": "Feld 28 × 18 m · zwei Halbräume · Rückpass durch die Mitte"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-056",
+    "title": "Passpartnertausch",
+    "topic": "Passspiel",
+    "phase": "Hauptteil",
+    "ageMin": 8,
+    "ageMax": 12,
+    "playersMin": 4,
+    "playersMax": 10,
+    "duration": 12,
+    "fieldSize": "24 × 16 m",
+    "materials": "1 Ball je Paar, 4 Hütchen, 4 Leibchen",
+    "organization": "Alle Paare passen gleichzeitig im 24 × 16 m Feld. Vier Hütchen markieren die Ecken; jeder Spieler sucht nach dem Pass einen neuen Partner.",
+    "steps": [
+      "Jeder passt zu einem freien Partner und sucht sich auf dem Weg zur nächsten Ecke schon den übernächsten.",
+      "Nach jedem Pass tauscht der Spieler die Hütchenecke; ein Pass zwischen zwei freien Hütchen zählt.",
+      "Alle 60 Sekunden wird die Richtung umgedreht, nach zwei Minuten spielen alle mit dem schwachen Fuß.",
+      "Wer keinen Partner findet, bleibt an seiner Ecke und winkt; der nächste Pass muss zu ihm gehen."
+    ],
+    "coaching": [
+      "Den Kopf heben und freie Partner vor dem Pass finden.",
+      "Den Ball so spielen, dass der Partner nicht aus dem Feld laufen muss."
+    ],
+    "easier": "Acht Hütchen als feste Stationen aufbauen und im Stehen passen.",
+    "harder": "Nur zwei Kontakte und der Pass muss zur nächsten freien Ecke gehen.",
+    "learningGoal": "Im Gedränge freie Passpartner erkennen und den Ball ohne Ballverlust weiterleiten.",
+    "successCriteria": "In 90 Sekunden 12 Pässe zu wechselnden Partnern ohne Ballverlust.",
+    "intensity": "mittel",
+    "workRest": "5 × 90 Sek. Belastung, dazwischen 30 Sek. Pause",
+    "diagram": {
+      "layout": "gates",
+      "caption": "Feld 24 × 16 m · alle Paare passen gleichzeitig · Partnerwechsel"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-057",
+    "title": "Wandpass mit Wandspieler",
+    "topic": "Passspiel",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "30 × 20 m",
+    "materials": "1 Ball, 6 Hütchen, 2 Leibchen",
+    "organization": "Zwei Wandspieler stehen an den Längsseiten; dazwischen spielen die übrigen in Paaren. Die Wandspieler spielen jeden Ball direkt zurück.",
+    "steps": [
+      "Der Ballbesitzer passt zum Wandspieler, der direkt zurückprallen lässt, und spielt sofort in den Lauf des Partners.",
+      "Jeder Ballbesitz hat höchstens drei Kontakte; mehr Kontakte geben den Ball an den Gegner.",
+      "Nach zwei Minuten wechseln die Wandspieler, nach drei Runden wechselt die Wandseite.",
+      "Gelingt der Pass in den Lauf nach dem Wandpass zweimal hintereinander, gibt es einen Punkt."
+    ],
+    "coaching": [
+      "Nicht den Wandspieler anvisieren, sondern den Lauf des Partners.",
+      "Den ersten Kontakt zur Wandspielrichtung öffnen."
+    ],
+    "easier": "Wandspieler dürfen annehmen und mit zwei Kontakten zurückgeben.",
+    "harder": "Wandspieler nur mit einem Kontakt, Ballbesitzer mit höchstens zwei Kontakten.",
+    "learningGoal": "Die Wand als Mitspieler nutzen und in höchstens drei Kontakten in den Lauf kombinieren.",
+    "successCriteria": "7 von 10 Wandpass-Kombinationen erreichen den Partner im Lauf in höchstens 3 Kontakten.",
+    "intensity": "mittel",
+    "workRest": "5 × 90 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "wall-pass",
+      "caption": "Feld 30 × 20 m · Wandspieler an der Seite · direkter Rückpass"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-058",
+    "title": "Verlagerung durch die Mitte",
+    "topic": "Passspiel",
+    "phase": "Hauptteil",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 8,
+    "playersMax": 12,
+    "duration": 18,
+    "fieldSize": "32 × 22 m",
+    "materials": "1 Ball, 8 Hütchen, 4 Leibchen",
+    "organization": "Drei Zonen über das Feld, markiert mit Hütchen. Der Ball darf die Seite nur durch die mittlere Zone wechseln; die Außenzonen dienen dem Aufbau und Sichern.",
+    "steps": [
+      "Der Ball läuft zuerst in der Außenzone; der Wechsel auf die Gegenaußenzone muss durch die mittlere Zone erfolgen.",
+      "Ein direkter Längspass über die Mittellinie ist verboten und wird zurückgespielt.",
+      "Nach zwei Minuten wird die mittlere Zone um zwei Meter verbreitert, nach drei Runden wechseln die Mannschaften die Seiten.",
+      "Ein Seitenwechsel nach höchstens vier Pässen gibt einen Punkt."
+    ],
+    "coaching": [
+      "Die Mitte besetzen, bevor der Ball in die mittlere Zone kommt.",
+      "Den Pass durch die Mitte flach in den Fuß spielen, nicht in den Rücken."
+    ],
+    "easier": "Mittlere Zone verbreitern und drei Kontakte erlauben.",
+    "harder": "Mittlere Zone verkleinern und den Wechsel in höchstens zwei Pässen verlangen.",
+    "learningGoal": "Die Seite über die mittlere Zone verlagern und die Außenzonen als Aufbauräume nutzen.",
+    "successCriteria": "6 von 10 Seitenwechseln gelingen durch die mittlere Zone in höchstens 4 Pässen.",
+    "intensity": "mittel",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "three-zones",
+      "caption": "Feld 32 × 22 m · drei Zonen · Seitenwechsel durch die Mitte"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-059",
+    "title": "Passspiel mit Torzone",
+    "topic": "Passspiel",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 6,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "28 × 18 m",
+    "materials": "1 Ball, 8 Hütchen, 2 Leibchen",
+    "organization": "Das Feld ist mit Hütchen in Aufbauzone, Mittelfeld und Endzone geteilt. In der Endzone wartet ein Zielspieler, der den letzten Pass verarbeiten soll.",
+    "steps": [
+      "Der letzte Pass muss auf den Zielspieler in der Endzone gehen; dieser hat höchstens zwei Kontakte.",
+      "Der Zielspieler spielt zurück ins Mittelfeld, der Passgeber rückt in die Endzone nach.",
+      "Nach zwei Angriffen wechselt der Zielspieler, nach drei Minuten wechseln die Mannschaften die Endzone.",
+      "Ein Direktpass aus der Aufbauzone in die Endzone zählt nur mit Zwischenpass."
+    ],
+    "coaching": [
+      "Die Endzone anvisieren, bevor der Ball dorthin gespielt wird.",
+      "Den Zielspieler in die Bewegung anspielen, nicht in den Stand."
+    ],
+    "easier": "Endzone vergrößern und dem Zielspieler drei Kontakte erlauben.",
+    "harder": "Zielspieler nur mit einem Kontakt und der letzte Pass muss in den Lauf gehen.",
+    "learningGoal": "Den Ball über das Mittelfeld in die Endzone zum Zielspieler tragen.",
+    "successCriteria": "7 von 10 Angriffen enden mit einem Pass auf den Zielspieler in der Endzone in höchstens 4 Pässen.",
+    "intensity": "mittel",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "endzone-target",
+      "caption": "Feld 28 × 18 m · Aufbauzone, Mittelfeld, Endzone mit Zielspieler"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-060",
+    "title": "Pass-Staffel",
+    "topic": "Passspiel",
+    "phase": "Hauptteil",
+    "ageMin": 9,
+    "ageMax": 13,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 12,
+    "fieldSize": "28 × 18 m",
+    "materials": "2 Bälle, 6 Hütchen, 4 Leibchen",
+    "organization": "Zwei Gruppen stehen sich an den Enden einer Stationenkette gegenüber. Sechs Hütchen markieren drei Stationen; jede Gruppe spielt ihren Ball durch alle Stationen.",
+    "steps": [
+      "Die Gruppe passt ihren Ball von Station zu Station und läuft als Gruppe hinterher.",
+      "Wer an der letzten Station angekommen ist, spielt zurück an den Anfang der Kette.",
+      "Die schnellere Gruppe ohne Fehlpass gewinnt die Runde, nach drei Runden wechseln die Gruppen die Seite.",
+      "Ein Fehlpass lässt die Gruppe an der Fehlerstelle neu starten."
+    ],
+    "coaching": [
+      "Vor dem Pass an die nächste Station schauen und den Lauf starten.",
+      "Den Ball flach in den Lauf des Partners an der Station spielen."
+    ],
+    "easier": "Zwei Stationen verwenden und den Ball im Stand annehmen.",
+    "harder": "Die Stationen weiter auseinanderziehen und nur einen Kontakt erlauben.",
+    "learningGoal": "Den Ball in der Gruppe durch mehrere Stationen schnell und fehlerfrei laufen lassen.",
+    "successCriteria": "3 von 4 Staffelläufen über 3 Stationen gelingen ohne Fehlpass in unter 30 Sekunden.",
+    "intensity": "hoch",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "line-chain",
+      "caption": "Feld 28 × 18 m · Stationenkette · zwei Gruppen mit je 1 Ball"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-061",
+    "title": "Rondo 5 gegen 1 mit Klatschen",
+    "topic": "Passspiel",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 5,
+    "playersMax": 8,
+    "duration": 15,
+    "fieldSize": "18 × 14 m",
+    "materials": "1 Ball, 5 Hütchen, 2 Leibchen",
+    "organization": "Fünf Hütchen markieren einen Kreis von sieben Meter Durchmesser; fünf Angreifer stehen außen, ein Verteidiger arbeitet innen.",
+    "steps": [
+      "Die Angreifer spielen den Ball im Zwei-Takt am Kreis entlang; der Verteidiger darf nur die Linien zustellen.",
+      "Jeder Pass folgt dem Ballbesitzer nach: Wer passt, übernimmt die Position des Angespielten.",
+      "Nach Ballgewinn wird der Verteidiger Angreifer und der Verursacher Verteidiger.",
+      "Nach drei Minuten wird der Kreis um einen Meter vergrößert."
+    ],
+    "coaching": [
+      "Sofort nach dem Pass den Platz des Angespielten einnehmen.",
+      "Den Ball in den Fuß des Partners spielen und nicht in den freien Raum."
+    ],
+    "easier": "Kreis auf neun Meter vergrößern und drei Kontakte erlauben.",
+    "harder": "Nur ein Kontakt und der Verteidiger darf nach Ballberührung direkt spielen.",
+    "learningGoal": "Mit einem Kontakt den Ball am Kreis laufen lassen und gleichzeitig die Position wechseln.",
+    "successCriteria": "8 von 10 Ballbesitzen halten den Ball mindestens 5 Sekunden im Kreis.",
+    "intensity": "hoch",
+    "workRest": "5 × 90 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "rondo-circle",
+      "params": {
+        "outside": 5,
+        "inside": 1
+      },
+      "caption": "Kreis 7 m · 5 gegen 1 · Pass und Positionswechsel"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-062",
+    "title": "Doppelpass-Triangel",
+    "topic": "Passspiel",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 6,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "24 × 16 m",
+    "materials": "2 Bälle, 6 Hütchen, 4 Leibchen",
+    "organization": "Drei Spieler bilden ein Dreieck mit sechs Meter Seitenlänge. Sie spielen mit zwei Bällen gleichzeitig: Der erste läuft durch den Doppelpass, der zweite läuft parallel.",
+    "steps": [
+      "Der erste Ball läuft durch einen Doppelpass zwischen zwei Spielern; gleichzeitig spielt der Dritte den zweiten Ball an die dritte Ecke.",
+      "Nach zwei Doppelpässen wechseln die Rollen der drei Spieler.",
+      "Nach 90 Sekunden wird die Seite gewechselt, nach drei Runden tauschen die Dreier die Ecken.",
+      "Berühren sich die Bälle, wird der Durchgang an der gleichen Stelle neu gestartet."
+    ],
+    "coaching": [
+      "Beide Bälle im Blick behalten und vor dem Pass die Ecke anvisieren.",
+      "Den Doppelpass flach in den Lauf und mit dem ersten Kontakt spielen."
+    ],
+    "easier": "Nur einen Ball verwenden und den Doppelpass mit zwei Kontakten erlauben.",
+    "harder": "Beide Bälle nur mit einem Kontakt spielen.",
+    "learningGoal": "Zwei Bälle gleichzeitig im Dreieck führen und den Doppelpass sauber einbauen.",
+    "successCriteria": "6 von 10 Durchgängen gelingen mit beiden Bällen ohne Ballverlust in 60 Sekunden.",
+    "intensity": "hoch",
+    "workRest": "5 × 90 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "triangle",
+      "caption": "Dreieck 6 m · 3 Spieler · zwei Bälle im Wechsel"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-063",
+    "title": "Pass-Kette",
+    "topic": "Passspiel",
+    "phase": "Spielform",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 8,
+    "playersMax": 12,
+    "duration": 18,
+    "fieldSize": "32 × 22 m",
+    "materials": "1 Ball, 8 Hütchen, 4 Leibchen",
+    "organization": "Kleine Spielform auf zwei Hütchentore. Ein Tor zählt nur, wenn vorher eine Dreier-Passkette gespielt wurde; alles andere bleibt freies Spiel.",
+    "steps": [
+      "Ein Tor zählt nur nach einer Dreier-Passkette; der Ball darf vorher frei laufen.",
+      "Nach jedem Tor wechselt der Ballbesitz; die Mannschaft ohne Tor startet neu.",
+      "Alle zwei Minuten wird die Passkette auf zwei Pässe verkürzt, nach vier Minuten wieder auf drei erhöht.",
+      "Ein Treffer ohne Passkette wird nicht gezählt."
+    ],
+    "coaching": [
+      "Vor dem Abschluss den dritten Pass suchen, wenn der Gegner nicht mehr zustellen kann.",
+      "Den Ball flach in den Fuß spielen, damit die Kette nicht abreißt."
+    ],
+    "easier": "Passkette beim Kontern erlassen und Tore nach zwei Pässen zählen.",
+    "harder": "Nur Tore nach einer Vierer-Passkette zählen.",
+    "learningGoal": "In der Spielform den Ball über mehrere Stationen laufen lassen und erst dann abschließen.",
+    "successCriteria": "Mindestens 4 von 6 Toren fallen nach einer Dreier-Passkette.",
+    "intensity": "hoch",
+    "workRest": "4 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Kleine Spielform 32 × 22 m · Tore nach Dreier-Passkette"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-064",
+    "title": "Passquote-Spiel",
+    "topic": "Passspiel",
+    "phase": "Spielform",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 20,
+    "fieldSize": "40 × 25 m",
+    "materials": "1 Ball, 8 Hütchen, 4 Leibchen",
+    "organization": "Spielform auf zwei Hütchentore im 40 × 25 m Feld. Jede Mannschaft sammelt Punkte über gelungene Pässe; ein Fehlpass setzt den Zähler zurück.",
+    "steps": [
+      "Jede Mannschaft braucht zehn Pässe in Folge für einen Punkt; ein Fehlpass setzt den Zähler auf null.",
+      "Nach einem Punkt wechselt der Ballbesitz; das andere Team beginnt wieder bei null.",
+      "Alle drei Minuten wird die geforderte Passzahl auf acht gesenkt, nach zwei Runden wieder auf zehn erhöht.",
+      "Tore im freien Spiel zählen nur nach sechs vorherigen Pässen."
+    ],
+    "coaching": [
+      "Den Ball ruhig laufen lassen und mit dem ersten Kontakt die Richtung öffnen.",
+      "Den Partner anspielen, der unter keinem Druck steht."
+    ],
+    "easier": "Passzahl auf sechs reduzieren und das Feld auf 34 × 22 m vergrößern.",
+    "harder": "Passzahl auf zwölf erhöhen und nur zwei Kontakte erlauben.",
+    "learningGoal": "Mit vielen gelungenen Pässen Ballbesitz sichern und den Gegner laufen lassen.",
+    "successCriteria": "In 4 Minuten mindestens 2 Punkte über 10 Pässe in Folge erzielen.",
+    "intensity": "hoch",
+    "workRest": "3 × 4 Min. Belastung, dazwischen 90 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Spielform 40 × 25 m · 10 Pässe in Folge = 1 Punkt"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  }
+]

@@ -1,0 +1,758 @@
+[
+  {
+    "id": "tk-123",
+    "title": "Rondo als Aufwärmen",
+    "topic": "Ballhalten",
+    "phase": "Einstieg",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 5,
+    "playersMax": 6,
+    "duration": 12,
+    "fieldSize": "16 × 12 m",
+    "materials": "1 Ball, 4 Hütchen, 2 Leibchen",
+    "organization": "Ein Quadrat von sechs Metern Seitenlänge aufbauen. Vier Spieler stehen außen, einer innen; der Ball zirkuliert in zwei Kontakten.",
+    "steps": [
+      "Vier außen, einer innen; Ballzirkulation in zwei Kontakten, Ballverlust wechselt die Rolle.",
+      "Der Verteidiger arbeitet nur im Quadrat und darf nicht nach außen.",
+      "Nach drei Minuten wechselt der Verteidiger, nach sechs Minuten Feldwechsel.",
+      "Nach der Hälfte der Zeit wird nur noch mit der Innenseite gespielt."
+    ],
+    "coaching": [
+      "Den Ball schnell im Quadrat zirkulieren lassen und den Winkel öffnen.",
+      "Den Verteidiger mit dem ersten Kontakt überspielen, nicht mit dem zweiten."
+    ],
+    "easier": "Quadrat vergrößern und drei Kontakte erlauben.",
+    "harder": "Quadrat verkleinern und nur einen Kontakt erlauben.",
+    "learningGoal": "Den Ball im Quadrat in zwei Kontakten zirkulieren lassen und die Rolle wechseln.",
+    "successCriteria": "8 von 10 Ballbesitzen bleiben mindestens 5 Sekunden im Quadrat.",
+    "intensity": "mittel",
+    "workRest": "4 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "rondo-circle",
+      "params": {
+        "outside": 4,
+        "inside": 1
+      },
+      "caption": "Quadrat 6 m · 4 gegen 1 · Ballzirkulation in zwei Kontakten"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-124",
+    "title": "Ballgeschiebe",
+    "topic": "Ballhalten",
+    "phase": "Einstieg",
+    "ageMin": 14,
+    "ageMax": 18,
+    "playersMin": 6,
+    "playersMax": 8,
+    "duration": 12,
+    "fieldSize": "24 × 16 m",
+    "materials": "1 Ball, 4 Hütchen, 4 Leibchen",
+    "organization": "Zwei Teams spielen in ihrer eigenen Hälfte Ballbesitz. Sobald der Ball in die andere Hälfte gespielt wird, wechselt die Seite.",
+    "steps": [
+      "Zwei Teams halten den Ball in ihrer Hälfte; sobald der Ball in der anderen Hälfte gespielt ist, wechselt die Seite.",
+      "Das ballbesitzende Team darf bis zu fünf Pässe in der eigenen Hälfte spielen.",
+      "Nach dem Wechsel startet das andere Team mit dem Ball.",
+      "Nach zwei Minuten wird die Hälfte um zwei Meter verkleinert."
+    ],
+    "coaching": [
+      "Den Ball flach und schnell durch die eigene Hälfte laufen lassen.",
+      "Den freien Mann in der anderen Hälfte anspielen, sobald der Ball dorthin darf."
+    ],
+    "easier": "Die Hälften vergrößern und drei Kontakte erlauben.",
+    "harder": "Nur zwei Kontakte pro Ballbesitz erlauben.",
+    "learningGoal": "Den Ball in der eigenen Hälfte halten und im richtigen Moment auf die andere Seite spielen.",
+    "successCriteria": "6 von 10 Ballbesitzen bleiben mindestens 5 Sekunden in der eigenen Hälfte.",
+    "intensity": "mittel",
+    "workRest": "4 × 90 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "three-zones",
+      "caption": "Feld 24 × 16 m · Ballbesitz in der eigenen Hälfte · Wechsel auf die andere Seite"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-125",
+    "title": "Ball halten im Kasten",
+    "topic": "Ballhalten",
+    "phase": "Hauptteil",
+    "ageMin": 8,
+    "ageMax": 13,
+    "playersMin": 5,
+    "playersMax": 8,
+    "duration": 12,
+    "fieldSize": "24 × 16 m",
+    "materials": "1 Ball, 4 Hütchen, 2 Leibchen",
+    "organization": "Ein Rechteck von zwölf auf acht Metern markieren. Ein Team hält den Ball im Rechteck, das andere versucht, ihn zu erobern.",
+    "steps": [
+      "Ein Team hält den Ball in einem Rechteck, das andere versucht zu erobern; Erobern wechselt die Rolle.",
+      "Der Ballbesitz wird in höchstens drei Kontakten gehalten.",
+      "Nach zwei Minuten wechselt die Rolle, nach vier Minuten wird das Rechteck verkleinert.",
+      "Ein Ballgewinn gibt einen Punkt und sofortigen Rollentausch."
+    ],
+    "coaching": [
+      "Im Rechteck breit stehen und den Ball in den Rücken des Gegners spielen.",
+      "Nach dem Pass die freie Ecke besetzen."
+    ],
+    "easier": "Rechteck vergrößern und vier Kontakte erlauben.",
+    "harder": "Rechteck verkleinern und nur zwei Kontakte erlauben.",
+    "learningGoal": "Den Ball im Rechteck gegen Gegnerdruck halten und die Rolle wechseln.",
+    "successCriteria": "6 von 10 Ballbesitzen bleiben mindestens 5 Sekunden im Rechteck.",
+    "intensity": "mittel",
+    "workRest": "4 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "pressure-box",
+      "caption": "Rechteck 12 × 8 m · Team hält den Ball · Erobern wechselt die Rolle"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-126",
+    "title": "Sechser-Ballbesitz",
+    "topic": "Ballhalten",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 6,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "24 × 16 m",
+    "materials": "1 Ball, 5 Hütchen, 2 Leibchen",
+    "organization": "Sechs Spieler stehen in einem Kreis von acht Metern Durchmesser, zwei Verteidiger arbeiten innen. Es darf nur mit zwei Kontakten gespielt werden.",
+    "steps": [
+      "Sechs Spieler im Kreis halten den Ball gegen zwei Verteidiger; nur zwei Kontakte erlaubt.",
+      "Nach Balleroberung tauscht der Verursacher mit dem Verteidiger.",
+      "Nach drei Minuten wird der Kreis um einen Meter erweitert.",
+      "Nach zwei Runden wird die erlaubte Kontaktzahl auf eins gesenkt."
+    ],
+    "coaching": [
+      "Den Ball in den freien Winkel spielen und den Kreis als Ganzes nutzen.",
+      "Die Verteidiger mit dem ersten Kontakt auseinanderziehen."
+    ],
+    "easier": "Kreis vergrößern, drei Kontakte erlauben und nur einen Verteidiger einsetzen.",
+    "harder": "Kreis verkleinern und nur einen Kontakt erlauben.",
+    "learningGoal": "Den Ball im Kreis gegen zwei Verteidiger in höchstens zwei Kontakten halten.",
+    "successCriteria": "8 von 10 Ballbesitzen bleiben mindestens 5 Sekunden im Kreis.",
+    "intensity": "hoch",
+    "workRest": "5 × 90 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "rondo-circle",
+      "params": {
+        "outside": 6,
+        "inside": 2
+      },
+      "caption": "Kreis 8 m · 6 gegen 2 · zwei Kontakte"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-127",
+    "title": "Ballbesitz-Kette",
+    "topic": "Ballhalten",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 7,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "24 × 18 m",
+    "materials": "1 Ball, 4 Hütchen, 2 Leibchen",
+    "organization": "Vier Spieler stehen an einem Quadrat, drei weitere Spieler bieten sich außen an. Der Ball darf nicht zweimal hintereinander zum gleichen Spieler zurück.",
+    "steps": [
+      "Der Ball darf nicht zweimal hintereinander zum gleichen Spieler zurück.",
+      "Nach jedem Pass muss der Spieler die Position wechseln und eine freie Station besetzen.",
+      "Nach zwei Minuten wird die Station gewechselt.",
+      "Gelingt eine Kette von sechs verschiedenen Spielern, gibt es einen Punkt."
+    ],
+    "coaching": [
+      "Den Ball sofort weiterlaufen lassen und nicht zum gleichen Spieler zurückspielen.",
+      "Nach dem Pass die Station wechseln."
+    ],
+    "easier": "Nur vier Spieler einsetzen und den Rückpass erlauben.",
+    "harder": "Nur einen Kontakt erlauben und die Stationen enger stellen.",
+    "learningGoal": "Den Ball ohne Rückpass durch die Kette der Spieler laufen lassen.",
+    "successCriteria": "5 von 10 Ketten erreichen sechs verschiedene Spieler ohne Ballverlust.",
+    "intensity": "mittel",
+    "workRest": "5 × 90 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "rondo-circle",
+      "params": {
+        "outside": 5,
+        "inside": 0
+      },
+      "caption": "Feld 24 × 18 m · Ballbesitz-Kette · kein Rückpass zum gleichen Spieler"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-128",
+    "title": "Katz und Maus mit Ball",
+    "topic": "Ballhalten",
+    "phase": "Hauptteil",
+    "ageMin": 9,
+    "ageMax": 14,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "28 × 18 m",
+    "materials": "1 Ball, 4 Hütchen, 4 Leibchen",
+    "organization": "Zwei Spieler jagen in einer Hälfte, die übrigen halten in der ganzen Feldhälfte den Ball. Balleroberung bringt Rollentausch.",
+    "steps": [
+      "Zwei Spieler jagen in der Hälfte, die anderen halten den Ball; Balleroberung bringt Rollentausch.",
+      "Die Ballbesitzer dürfen nicht in die andere Hälfte ausweichen.",
+      "Nach zwei Minuten werden die Jäger gewechselt.",
+      "Nach zwei Runden wird die Hälfte um zwei Meter verkleinert."
+    ],
+    "coaching": [
+      "Den Ball schnell in den Rücken der Jäger spielen.",
+      "Die freie Ecke suchen und den Ball dort sichern."
+    ],
+    "easier": "Die Hälfte vergrößern und nur einen Jäger einsetzen.",
+    "harder": "Die Hälfte verkleinern und drei Jäger einsetzen.",
+    "learningGoal": "In der Feldhälfte den Ball gegen zwei Jäger halten und Rollen tauschen.",
+    "successCriteria": "7 von 10 Ballbesitzen bleiben mindestens 5 Sekunden in der Hälfte.",
+    "intensity": "hoch",
+    "workRest": "5 × 90 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "pressure-box",
+      "caption": "Feld 28 × 18 m · zwei Jäger · Ball in der Hälfte halten"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-129",
+    "title": "Ballbesitz mit Orientierung",
+    "topic": "Ballhalten",
+    "phase": "Hauptteil",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 8,
+    "playersMax": 12,
+    "duration": 18,
+    "fieldSize": "30 × 20 m",
+    "materials": "1 Ball, 6 Hütchen, 4 Leibchen",
+    "organization": "Vier gegen vier im 30 × 20 m Feld; zwei neutrale Spieler unterstützen den Ballbesitz. Der Ballbesitzer muss vor jedem Zuspiel den freien Mitspieler zeigen.",
+    "steps": [
+      "Der Ballbesitzer muss vor jedem Zuspiel den freien Mitspieler zeigen.",
+      "Der Trainer prüft das Zeigen; ohne Zeigen gibt der Pass den Ball an den Gegner.",
+      "Nach Ballgewinn wechseln die Teams die Rollen.",
+      "Nach zwei Minuten wird die Feldgröße um zwei Meter verkleinert."
+    ],
+    "coaching": [
+      "Den freien Mann mit der Hand zeigen und den Körper öffnen.",
+      "Den Ball in den Lauf des gezeigten Spielers spielen."
+    ],
+    "easier": "Das Zeigen nur bei jedem zweiten Pass verlangen.",
+    "harder": "Das Zeigen auf den übernächsten Spieler ausdehnen und nur zwei Kontakte erlauben.",
+    "learningGoal": "Den freien Mitspieler vor dem Pass erkennen, zeigen und anspielen.",
+    "successCriteria": "8 von 10 Pässen erfolgen nach einem korrekten Zeigen des freien Mannes.",
+    "intensity": "hoch",
+    "workRest": "5 × 90 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "pressure-box",
+      "caption": "Feld 30 × 20 m · freier Mann zeigen · dann passen"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-130",
+    "title": "Halten in der Zange",
+    "topic": "Ballhalten",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 16,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "30 × 20 m",
+    "materials": "1 Ball, 6 Hütchen, 4 Leibchen",
+    "organization": "Zwei Defensivlinien setzen den Ballbesitz von beiden Seiten unter Druck. Der Ball muss über die Seitenlinie zurückgeführt und neu aufgebaut werden.",
+    "steps": [
+      "Zwei Defensivlinien setzen zu; der Ball muss über die Seitenlinie zurückgeführt werden.",
+      "Gelingt der Ausbruch über die Seite, wechselt die Angriffsrichtung.",
+      "Nach zwei Minuten tauschen die Teams die Rollen.",
+      "Nach zwei Runden werden die Linien um zwei Meter nach innen verschoben."
+    ],
+    "coaching": [
+      "Den Ball auf die freie Seite und nicht in die Zange spielen.",
+      "Den freien Außenspieler anbieten und den Ball dorthin spielen."
+    ],
+    "easier": "Eine Linie entfernen und die Seitenlinie freier halten.",
+    "harder": "Beide Linien nach innen verschieben und nur zwei Kontakte erlauben.",
+    "learningGoal": "Den Ball aus der Zange über die Seitenlinie herausspielen.",
+    "successCriteria": "6 von 10 Ballbesitzen gelingen über die Seitenlinie heraus.",
+    "intensity": "hoch",
+    "workRest": "5 × 90 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "three-zones",
+      "caption": "Feld 30 × 20 m · Zange von zwei Linien · Ausbruch über außen"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-131",
+    "title": "Zonen-Kontrolle",
+    "topic": "Ballhalten",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 8,
+    "playersMax": 12,
+    "duration": 18,
+    "fieldSize": "32 × 22 m",
+    "materials": "1 Ball, 8 Hütchen, 4 Leibchen",
+    "organization": "Drei Felder sind mit Hütchen markiert. Der Ballbesitz darf nur in drei vorgegebenen Feldern gehalten werden.",
+    "steps": [
+      "Der Ballbesitz darf nur in drei vorgegebenen Feldern gehalten werden.",
+      "Verlässt der Ball das erlaubte Feld, wechselt der Ballbesitz.",
+      "Alle zwei Minuten wird das mittlere Feld gesperrt und die beiden äußeren werden bespielt.",
+      "Nach zwei Runden werden alle drei Felder freigegeben."
+    ],
+    "coaching": [
+      "Den Ball in den freien Feldern halten und das gesperrte Feld meiden.",
+      "Die Felder klug besetzen und die Lücken schließen."
+    ],
+    "easier": "Alle Felder freigeben und nur zwei Kontakte erlauben.",
+    "harder": "Nur ein Feld freigeben und das Feld verkleinern.",
+    "learningGoal": "Den Ball in vorgegebenen Zonen halten und Felder wechseln.",
+    "successCriteria": "7 von 10 Ballbesitzen gelingen in den erlaubten Feldern.",
+    "intensity": "mittel",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "three-zones",
+      "caption": "Feld 32 × 22 m · drei Zonen · Ballbesitz nur in erlaubten Feldern"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-132",
+    "title": "Trio-Ballhalten",
+    "topic": "Ballhalten",
+    "phase": "Hauptteil",
+    "ageMin": 9,
+    "ageMax": 14,
+    "playersMin": 5,
+    "playersMax": 8,
+    "duration": 12,
+    "fieldSize": "20 × 14 m",
+    "materials": "1 Ball, 6 Hütchen, 2 Leibchen",
+    "organization": "Drei Spieler halten in einem Sechseck den Ball gegen einen Verteidiger. Nach drei Pässen dreht sich der Ballbesitzer um die eigene Achse.",
+    "steps": [
+      "3 gegen 1 im Sechseck; nach drei Pässen dreht sich der Ballbesitzer um die eigene Achse.",
+      "Der Verteidiger arbeitet nur im Sechseck.",
+      "Nach Balleroberung tauscht der Verursacher mit dem Verteidiger.",
+      "Nach zwei Minuten wird das Sechseck um einen Meter verkleinert."
+    ],
+    "coaching": [
+      "Den Ball nach drei Pässen mit der Sohle um die eigene Achse drehen und weiterleiten.",
+      "Den Verteidiger mit dem ersten Kontakt auf die falsche Seite locken."
+    ],
+    "easier": "Sechseck vergrößern und drei Kontakte erlauben.",
+    "harder": "Sechseck verkleinern und nur einen Kontakt erlauben.",
+    "learningGoal": "Den Ball im Sechseck nach drei Pässen unter eigenem Körpereinsatz sichern.",
+    "successCriteria": "7 von 10 Ballbesitzen bleiben mindestens 5 Sekunden im Sechseck.",
+    "intensity": "mittel",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "rondo-circle",
+      "params": {
+        "outside": 3,
+        "inside": 1
+      },
+      "caption": "Sechseck · 3 gegen 1 · nach drei Pässen drehen"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-133",
+    "title": "Ballbesitz unter Druck",
+    "topic": "Ballhalten",
+    "phase": "Hauptteil",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 8,
+    "playersMax": 12,
+    "duration": 18,
+    "fieldSize": "30 × 20 m",
+    "materials": "1 Ball, 6 Hütchen, 4 Leibchen",
+    "organization": "Zwei Spieler weniger in der ballbesitzenden Mannschaft. Der Ball muss gehalten werden, bis zehn Pässe erreicht sind.",
+    "steps": [
+      "Zwei Spieler weniger im Feld; halten bis zehn Pässe erreicht sind.",
+      "Erreicht das Team zehn Pässe, tauschen die Teams die Rollen.",
+      "Nach jedem Ballverlust startet der Zähler bei null.",
+      "Nach zwei Minuten wird die Feldgröße um zwei Meter verkleinert."
+    ],
+    "coaching": [
+      "Den Ball schnell in der Überzahl laufen lassen und die Breite nutzen.",
+      "Den freien Mitspieler im Rücken des Gegners suchen."
+    ],
+    "easier": "Nur einen Spieler weniger einsetzen und sechs Pässe fordern.",
+    "harder": "Zwei Spieler weniger behalten und nur zwei Kontakte erlauben.",
+    "learningGoal": "In Unterzahl den Ball bis zehn Pässe halten und die Rolle wechseln.",
+    "successCriteria": "4 von 6 Ballbesitzen erreichen zehn Pässe in Folge.",
+    "intensity": "hoch",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 75 Sek. Pause",
+    "diagram": {
+      "layout": "pressure-box",
+      "caption": "Feld 30 × 20 m · zwei Spieler weniger · zehn Pässe halten"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-134",
+    "title": "Ballbesitz-Spiel",
+    "topic": "Ballhalten",
+    "phase": "Spielform",
+    "ageMin": 9,
+    "ageMax": 14,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "30 × 20 m",
+    "materials": "1 Ball, 8 Hütchen, 4 Leibchen",
+    "organization": "Spielform auf zwei Hütchentore. Ein Punkt zählt, wenn zehn Pässe in Folge gespielt sind und der Ball dabei mindestens einmal die Seite gewechselt hat; ein Fehlpass setzt zurück.",
+    "steps": [
+      "Ein Punkt zählt nach zehn Pässen in Folge mit mindestens einem Seitenwechsel.",
+      "Ein Fehlpass setzt den Zähler auf null.",
+      "Nach einem Punkt wechselt der Ballbesitz.",
+      "Alle zwei Minuten wird die geforderte Passzahl auf acht gesenkt."
+    ],
+    "coaching": [
+      "Den Ball über beide Seiten laufen lassen und den freien Flügel finden.",
+      "Nach dem Pass sofort wieder anbieten."
+    ],
+    "easier": "Seitenwechsel erlassen und die Passzahl auf sechs senken.",
+    "harder": "Zwei Seitenwechsel verlangen und die Passzahl auf zwölf erhöhen.",
+    "learningGoal": "In der Spielform den Ball mit Seitenwechseln sichern und Punkte sammeln.",
+    "successCriteria": "In 4 Minuten mindestens 2 Punkte über 10 Pässe mit Seitenwechsel sammeln.",
+    "intensity": "hoch",
+    "workRest": "4 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Spielform 30 × 20 m · 10 Pässe mit Seitenwechsel = 1 Punkt"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-135",
+    "title": "Überzahl-Ballbesitz",
+    "topic": "Ballhalten",
+    "phase": "Spielform",
+    "ageMin": 10,
+    "ageMax": 16,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 18,
+    "fieldSize": "36 × 22 m",
+    "materials": "1 Ball, 8 Hütchen, 4 Leibchen, 2 Minitore",
+    "organization": "Spielform auf zwei Hütchentore. Ein Team hat zwei Anspieler mehr an der Seitenlinie; nach einem Tor wechselt die Überzahl die Seite.",
+    "steps": [
+      "Ein Team hat zwei Anspieler mehr; nach einem Tor wechselt die Überzahl die Seite.",
+      "Die Anspieler an der Seitenlinie dürfen nur mit zwei Kontakten spielen.",
+      "Nach jedem Tor wechselt der Ballbesitz.",
+      "Nach drei Minuten wird die Anspielerzahl auf einen reduziert."
+    ],
+    "coaching": [
+      "Die Überzahl über außen ausspielen und die Anspieler einbinden.",
+      "Den freien Raum nutzen und schnell abschließen."
+    ],
+    "easier": "Die Anspieler mit drei Kontakten spielen lassen.",
+    "harder": "Die Anspieler nur mit einem Kontakt spielen lassen.",
+    "learningGoal": "In der Überzahl die Anspieler einbinden und die Seite wechseln.",
+    "successCriteria": "Das Überzahlteam erzielt in 4 Minuten mindestens 4 Tore.",
+    "intensity": "hoch",
+    "workRest": "4 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Spielform 36 × 22 m · zwei Anspieler mehr · Überzahl wechselt"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-136",
+    "title": "Ballbesitz mit Toren",
+    "topic": "Ballhalten",
+    "phase": "Spielform",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 20,
+    "fieldSize": "40 × 25 m",
+    "materials": "1 Ball, 8 Hütchen, 4 Leibchen, 2 Minitore",
+    "organization": "Spielform auf zwei Tore. Ein Tor zählt nur, wenn der Angriff mindestens 30 Sekunden lang in Ballbesitz gehalten wurde.",
+    "steps": [
+      "Ein Tor zählt nur, wenn der Angriff mindestens 30 Sekunden lang gehalten wurde.",
+      "Der Trainer stoppt die Zeit; bei einem Treffer ohne 30 Sekunden zählt das Tor nicht.",
+      "Nach jedem Tor wechselt der Ballbesitz.",
+      "Alle zwei Minuten wird die Zeit auf 20 Sekunden verkürzt."
+    ],
+    "coaching": [
+      "Den Ball ruhig laufen lassen und den Zeitpunkt für den Angriff abwarten.",
+      "Den Ball in den letzten Sekunden schnell vertikal spielen."
+    ],
+    "easier": "Die Zeit auf 15 Sekunden senken.",
+    "harder": "Die Zeit auf 45 Sekunden erhöhen und nur zwei Kontakte erlauben.",
+    "learningGoal": "Den Ball lange halten und erst nach 30 Sekunden Ballbesitz abschließen.",
+    "successCriteria": "Mindestens 3 von 6 Toren fallen nach 30 Sekunden Ballbesitz.",
+    "intensity": "hoch",
+    "workRest": "4 × 2 Min. Belastung, dazwischen 75 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Spielform 40 × 25 m · Tor zählt nach 30 Sekunden Ballbesitz"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-137",
+    "title": "Zwei-Feld-Besitz",
+    "topic": "Ballhalten",
+    "phase": "Spielform",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 8,
+    "playersMax": 14,
+    "duration": 18,
+    "fieldSize": "35 × 20 m",
+    "materials": "2 Bälle, 8 Hütchen, 4 Leibchen, 2 Minitore",
+    "organization": "Das 35 × 20 m große Feld wird mit einer Hütchenlinie in zwei gleich breite Felder geteilt. Jede Mannschaft stellt in jedes Feld eine Gruppe; pro Feld läuft ein Ball. Der Trainer beobachtet beide Felder und gibt die Feldwechsel vor.",
+    "steps": [
+      "In jedem Feld spielen die beiden Gruppen ein freies Ballbesitzspiel; ein Treffer ins Minitor zählt noch nicht.",
+      "Der Punkt entsteht, wenn eine Mannschaft in beiden Feldern gleichzeitig im Ballbesitz ist: Der Trainer ruft „Jetzt“ und zählt mit.",
+      "Der Trainer verlangt mindestens drei Pässe in Folge, bevor der gemeinsame Punkt zählt.",
+      "Auf sein Kommando „Wechsel“ tauschen die Gruppen die Felder; der Ball bleibt in seinem Feld.",
+      "Ein Ballverlust in einem Feld beendet den laufenden Punktversuch in beiden Feldern."
+    ],
+    "coaching": [
+      "Im Feld ohne Ball den Raum besetzen und für den Querpass anspielbar bleiben.",
+      "Die Gruppen sprechen laut mit, damit der gleichzeitige Ballbesitz für den Trainer erkennbar ist.",
+      "Beim Feldwechsel sofort die neue Position aufnehmen, der Ball läuft weiter."
+    ],
+    "easier": "Jedes Feld auf 18 × 20 m vergrößern und den Punkt schon nach zwei Pässen zählen.",
+    "harder": "Nur zwei Kontakte je Spieler erlauben und den Feldwechsel an einen Trainerpfiff binden.",
+    "learningGoal": "Ballbesitz in zwei Räumen gleichzeitig sichern und den Wechsel ohne Ballverlust vorbereiten.",
+    "successCriteria": "In 18 Minuten entstehen mindestens 6 gemeinsame Punkte, davon 3 ohne Ballverlust beim Feldwechsel.",
+    "intensity": "hoch",
+    "workRest": "6 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Zwei Felder 35 × 20 m · je 1 Ball · Punkt bei Ballbesitz in beiden Feldern"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-138",
+    "title": "Ballbesitz-Pendel",
+    "topic": "Ballhalten",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 6,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "30 × 20 m",
+    "materials": "1 Ball, 6 Hütchen, 4 Leibchen",
+    "organization": "Ein 30 × 20 m großes Feld mit zwei Hütchentoren an den Stirnseiten. Zwei Teams zu drei bis fünf Spielern wechseln sich ab; der Trainer gibt alle 30 Sekunden das Signal für die nächste Haltezeit.",
+    "steps": [
+      "Das Team in Ballbesitz versucht, den Ball 30 Sekunden lang im eigenen Feld zu halten; der Gegner erobert ihn nach Möglichkeit.",
+      "Läuft die Zeit ab, ohne dass der Ball verloren geht, erhält das Team einen Punkt und der Trainer stellt die Uhr zurück.",
+      "Geht der Ball verloren, beginnt die nächste Haltezeit sofort für die andere Mannschaft.",
+      "Nach jedem Punkt wechselt das angreifende Team die Richtung und wird am eigenen Hütchentor neu angespielt.",
+      "Nach fünf Minuten wird die Haltezeit auf 20 Sekunden verkürzt, danach auf 40 Sekunden verlängert."
+    ],
+    "coaching": [
+      "Den Ball langsam laufen lassen und den direkten Gegner ausspielen, statt sofort abzugeben.",
+      "Bei knapper Zeit den freien Mitspieler mit offener Stellung anvisieren.",
+      "Nach dem Pass sofort winkeln, damit der Rückpass möglich bleibt."
+    ],
+    "easier": "Die Haltezeit auf 15 Sekunden senken und nur einen aktiven Gegenspieler zulassen.",
+    "harder": "Die Haltezeit auf 45 Sekunden erhöhen und nur zwei Kontakte je Spieler erlauben.",
+    "learningGoal": "Den Ball auch über längere Zeit unter Gegnerdruck sichern und geduldig die richtige Lücke suchen.",
+    "successCriteria": "Mindestens 4 von 8 Haltezeiten über 30 Sekunden ohne Ballverlust abschließen.",
+    "intensity": "mittel",
+    "workRest": "5 × 90 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "rondo-circle",
+      "params": {
+        "outside": 5,
+        "inside": 2
+      },
+      "caption": "Kreis-Rondo · 5 außen, 2 innen · 30 Sekunden Ballbesitz bis zum Punkt"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-139",
+    "title": "Druckfest",
+    "topic": "Ballhalten",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "32 × 22 m",
+    "materials": "1 Ball, 8 Hütchen, 4 Leibchen, 2 Minitore",
+    "organization": "Ein 32 × 22 m großes Feld mit zwei Minitoren an den Stirnseiten. Vier Hütchen markieren im Zentrum eine Presszone, aus der beide Teams ihre Angriffe starten.",
+    "steps": [
+      "Ein Spieler erhält den Ball in der Presszone; mit dem ersten Kontakt beginnt eine Fünfer-Uhr und der nächste Gegner greift sofort an.",
+      "Der Ballbesitzer gewinnt die Runde, wenn er fünf Sekunden übersteht, ohne den Ball zu verlieren.",
+      "Erobert der Gegner den Ball, wird ohne Pause weitergespielt; der frühere Angreifer wird zum Presser.",
+      "Jede überstandene Runde zählt einen Punkt für das Team; nach drei Runden tauschen die Rollen.",
+      "Wer in der Presszone lieber dribbelt statt passt, verliert die Runde sofort."
+    ],
+    "coaching": [
+      "Mit dem Rücken zum Gegner die Schulter zwischen Ball und Mann schieben.",
+      "Die ersten zwei Sekunden für den ersten Kontakt nutzen, danach sofort den freien Mitspieler suchen.",
+      "Beim Ballverlust den Gegenangriff im Rücken mit Tempo begleiten."
+    ],
+    "easier": "Die Fünfer-Uhr auf drei Sekunden senken und den Presser mit angezogener Bremse laufen lassen.",
+    "harder": "Die Uhr auf sieben Sekunden erhöhen und den ersten Kontakt mit dem schwachen Fuß verlangen.",
+    "learningGoal": "Den Ball unter sofortigem Gegnerdruck sichern und nach dem Ballverlust blitzschnell umschalten.",
+    "successCriteria": "In 15 Minuten bestehen 8 von 12 Fünf-Sekunden-Runden ohne Ballverlust.",
+    "intensity": "hoch",
+    "workRest": "6 × 90 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "pressure-box",
+      "caption": "Presszone 32 × 22 m · 2 Verteidiger · 5 Sekunden ohne Ballverlust überstehen"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-140",
+    "title": "Halten im Kreis",
+    "topic": "Ballhalten",
+    "phase": "Hauptteil",
+    "ageMin": 8,
+    "ageMax": 13,
+    "playersMin": 4,
+    "playersMax": 8,
+    "duration": 12,
+    "fieldSize": "24 × 16 m",
+    "materials": "1 Ball, 5 Hütchen, 2 Leibchen",
+    "organization": "Ein Kreis von etwa zwölf Metern Durchmesser wird mit Hütchen markiert. Vier Spieler stellen sich außen auf, ein Verteidiger steht innen und darf nur die Passlinie zustellen.",
+    "steps": [
+      "Die vier Außenspieler passen sich den Ball flach zu; der Verteidiger in der Mitte versucht, den Passweg zu blocken, ohne den Ball zu erobern.",
+      "Der Verteidiger darf den Ball nur abfangen, wenn er im Weg steht; er darf nicht in den Mann laufen.",
+      "Gelingt ein Abfang, wechselt der Verteidiger mit dem Spieler, der den Ball verloren hat.",
+      "Jeder Pass muss einen anderen Nachbarn erreichen; der Rückpass zum vorherigen Geber ist verboten.",
+      "Nach drei Minuten kommt ein zweiter Verteidiger dazu, der Kreis bleibt gleich."
+    ],
+    "coaching": [
+      "Den Körper vor dem Verteidiger öffnen und mit der ersten Berührung die Passlinie schaffen.",
+      "Den Ball nicht in die gedeckte Seite spielen, sondern den freien Nachbarn anvisieren.",
+      "Nach dem Pass die Position verschieben, damit der Rückweg offen bleibt."
+    ],
+    "easier": "Den Kreis auf 14 Meter erweitern und den Verteidiger nur gehen lassen.",
+    "harder": "Den Kreis auf 10 Meter verkleinern und nur einen Kontakt vor dem Pass erlauben.",
+    "learningGoal": "Passlinien erkennen, den Ball im Kreis laufen lassen und den Ballführenden anspielbar halten.",
+    "successCriteria": "In jedem der drei Durchgänge gelingen mindestens 12 Pässe in Folge ohne Abfang.",
+    "intensity": "mittel",
+    "workRest": "4 × 2 Min. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "rondo-circle",
+      "params": {
+        "outside": 4,
+        "inside": 1
+      },
+      "caption": "Kreis mit 4 Außenspielern und 1 Verteidiger · Passlinie blocken"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-141",
+    "title": "Ballzirkulations-Kreis",
+    "topic": "Ballhalten",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 7,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "30 × 20 m",
+    "materials": "1 Ball, 6 Hütchen, 4 Leibchen, 2 Minitore",
+    "organization": "Auf 30 × 20 m stehen vier Hütchen als Außenpositionen um ein Zentrum; zwei Minitore begrenzen die Tiefe. Die Gruppe lässt den Ball um das Zentrum zirkulieren, bevor der Pass nach vorn erlaubt ist.",
+    "steps": [
+      "Der Ball läuft außen von Hütchen zu Hütchen; jeder Außenspieler muss ihn mindestens einmal berührt haben, bevor nach vorn gespielt werden darf.",
+      "Der Trainer zählt die Stationen mit und gibt den Tiefenpass erst frei, wenn alle vier Positionen bedient wurden.",
+      "Nach dem Tiefenpass läuft der letzte Passgeber in die Tiefe und schließt auf das Minitor ab.",
+      "Geht der Ball verloren, zählt der Trainer laut von vorn; die Stationen beginnen neu.",
+      "Alle zwei Minuten wechseln zwei Spieler die Außenposition, der Rhythmus bleibt."
+    ],
+    "coaching": [
+      "Den Ball zügig weiterleiten, aber nicht schneller als der Mitspieler bereit ist.",
+      "Vor dem Tiefenpass den Laufweg des Empfängers erkennen.",
+      "Nach dem Tiefenpass sofort nachrücken und die zweite Welle bilden."
+    ],
+    "easier": "Den Tiefenpass schon nach drei Stationen freigeben und die Außenpositionen näher zusammenlegen.",
+    "harder": "Nur zwei Kontakte je Spieler erlauben und den Tiefenpass mit dem ersten Kontakt des Empfängers verlangen.",
+    "learningGoal": "Den Ball geduldig durch alle Positionen lenken und den Tiefenpass erst dann schlagen.",
+    "successCriteria": "In 15 Minuten entstehen mindestens 6 Tiefenpässe, von denen 4 ein Minitor erreichen.",
+    "intensity": "mittel",
+    "workRest": "5 × 90 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "square",
+      "caption": "Viereck 30 × 20 m · Ball durch alle 4 Stationen · erst dann der Tiefenpass"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-142",
+    "title": "Ballbesitz-Finale",
+    "topic": "Ballhalten",
+    "phase": "Abschluss",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 8,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "36 × 22 m",
+    "materials": "1 Ball, 8 Hütchen, 4 Leibchen, 2 Minitore",
+    "organization": "Abschlussspiel auf zwei Minitore über 36 × 22 m. In den letzten fünf Minuten des Spiels zählt ein Treffer doppelt, wenn die Angreifer vorher mindestens 30 Sekunden in Ballbesitz waren.",
+    "steps": [
+      "Freies Spiel auf beide Minitore; nach jedem Tor wird neu von hinten aufgebaut.",
+      "Der Trainer stoppt die Zeit, die das angreifende Team in Ballbesitz bleibt.",
+      "In den letzten fünf Minuten erhalten die Angreifer einen Extrapunkt, wenn sie mindestens 30 Sekunden im Ballbesitz waren, bevor sie treffen.",
+      "Geht der Ball beim Aufbau verloren, startet die Uhr beim nächsten Besitz von vorn.",
+      "Die letzten fünf Minuten laufen mit sichtbarer Zeituhr an der Seitenlinie; der Trainer ruft den Bonus beim Treffer laut aus."
+    ],
+    "coaching": [
+      "In der Haltephase den Ball breit laufen lassen und geduldig die Lücke öffnen.",
+      "Kurz vor Ablauf der Zeit den Schnitt nach vorn suchen, statt weiter quer zu spielen.",
+      "Die Uhr im Blick behalten und den Abschluss nicht überstürzen."
+    ],
+    "easier": "Die Bonuszeit von 30 auf 15 Sekunden senken und das Feld auf 40 × 24 m vergrößern.",
+    "harder": "Die Haltephase auf 45 Sekunden verlängern und den Treffer mit einem Kontakt verlangen.",
+    "learningGoal": "Den Ballbesitz als Zeitgewinn nutzen und den Druck im Finale in einen Treffer verwandeln.",
+    "successCriteria": "In den abschließenden fünf Minuten fallen mindestens 2 Treffer nach 30 Sekunden Ballbesitz.",
+    "intensity": "hoch",
+    "workRest": "3 × 4 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Abschlussspiel 36 × 22 m · Extrapunkt nach 30 Sekunden Ballbesitz"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  }
+]

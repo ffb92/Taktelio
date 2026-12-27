@@ -1,10 +1,10 @@
 import {readFile} from 'node:fs/promises';
 import {groupSizes,catalogVersion} from '../worker/catalog.mjs';
+import {EXERCISE_TOPICS,INTENSITIES,EXERCISE_TEXT_LIMITS} from '../shared/exercise-schema.mjs';
 
 export const PHASES=['Einstieg','Hauptteil','Spielform','Abschluss'];
 export const AGE_GROUPS=[['U9',9],['U11',11],['U13',13],['U15',15],['U17 / U19',17],['Senioren',18]];
 export const PLAYERS=[6,24];
-export const STATUSES=['unreviewed','reviewed','deprecated'];
 const catalogUrl=new URL('../data/exercises.json',import.meta.url);
 
 export async function loadCatalog(){return JSON.parse(await readFile(catalogUrl,'utf8'))}
@@ -12,6 +12,7 @@ export async function loadCatalog(){return JSON.parse(await readFile(catalogUrl,
 const text=(v,max)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
 const int=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
 const day=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')&&!Number.isNaN(Date.parse(v));
+const range=(key,v)=>text(v,EXERCISE_TEXT_LIMITS[key][1])&&v.trim().length>=EXERCISE_TEXT_LIMITS[key][0];
 
 // Age groups an exercise can actually serve under the planner's selection rules.
 export function exerciseAges(e){
@@ -36,6 +37,7 @@ export function validateCatalog(catalog){
   if(!int(e.version,1,10000))add('version: ganze Zahl ab 1.');
   if(!text(e.title,200))add('title: 1–200 Zeichen.');else if(titles.has(e.title.trim().toLowerCase()))add(`title doppelt (${titles.get(e.title.trim().toLowerCase())}).`);else titles.set(e.title.trim().toLowerCase(),e.id);
   if(!text(e.topic,60))add('topic: 1–60 Zeichen.');
+  else if(!EXERCISE_TOPICS.includes(e.topic))add(`topic: unbekannter Schwerpunkt (erlaubt: ${EXERCISE_TOPICS.join(', ')}).`);
   if(!PHASES.includes(e.phase))add(`phase: ${PHASES.join(', ')}.`);
   if(!int(e.ageMin,5,18)||!int(e.ageMax,5,18)||e.ageMin>e.ageMax)add('ageMin/ageMax: 5–18, ageMin ≤ ageMax.');
   else if(!exerciseAges(e).length)add('Keine Altersgruppe passt zu ageMin/ageMax.');
@@ -49,12 +51,14 @@ export function validateCatalog(catalog){
   if(!Array.isArray(e.coaching)||e.coaching.length<1||e.coaching.length>5||!e.coaching.every(s=>text(s,500)))add('coaching: 1–5 nichtleere Punkte.');
   if(!text(e.easier,500))add('easier: 1–500 Zeichen.');
   if(!text(e.harder,500))add('harder: 1–500 Zeichen.');
-  if(!text(e.notes,1000))add('notes: 1–1000 Zeichen.');
-  if(!text(e.origin,100))add('origin: 1–100 Zeichen.');
+  if(!range('learningGoal',e.learningGoal))add(`learningGoal: ${EXERCISE_TEXT_LIMITS.learningGoal[0]}–${EXERCISE_TEXT_LIMITS.learningGoal[1]} Zeichen.`);
+  if(!range('successCriteria',e.successCriteria))add(`successCriteria: ${EXERCISE_TEXT_LIMITS.successCriteria[0]}–${EXERCISE_TEXT_LIMITS.successCriteria[1]} Zeichen.`);
+  else if(!/\d/.test(e.successCriteria))add('successCriteria: mindestens eine Zahl.');
+  if(!INTENSITIES.includes(e.intensity))add(`intensity: ${INTENSITIES.join(', ')}.`);
+  if(!range('workRest',e.workRest))add(`workRest: ${EXERCISE_TEXT_LIMITS.workRest[0]}–${EXERCISE_TEXT_LIMITS.workRest[1]} Zeichen.`);
   if(!day(e.createdAt))add('createdAt: gültiges Datum JJJJ-MM-TT.');
-  if(!STATUSES.includes(e.status))add(`status: ${STATUSES.join(', ')}.`);
-  if(e.diagram!==undefined&&(!e.diagram||typeof e.diagram!=='object'||!Array.isArray(e.diagram.objects)||!Array.isArray(e.diagram.arrows)))add('diagram: objects und arrows als Arrays.');
- });
+  if(!e.diagram||typeof e.diagram!=='object'||typeof e.diagram.caption!=='string'||!Array.isArray(e.diagram.objects)||!Array.isArray(e.diagram.arrows))add('diagram: caption, objects und arrows erforderlich.');
+ }); 
  return problems;
 }
 

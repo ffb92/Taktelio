@@ -12,13 +12,17 @@ test('boardSvg enthaelt Titel, Untertitel, Objekte, Pfeile und maskiert Sonderze
   assert.ok(!svg.includes('<script'));
 });
 
-test('lineupSvg zeigt elf Plaetze mit Bezeichnungen',()=>{
-  const slots=Array.from({length:11},(_,i)=>({x:10+i*7,y:30+i,label:i===0?'Tor':'P'+(i+1)}));
-  const svg=lineupSvg({title:'Startelf',subtitle:'U13 · 4-4-2',slots});
-  assert.ok(svg.includes('Startelf'));
-  assert.ok(svg.includes('>Tor<'));
-  assert.ok(svg.includes('>P11<'));
-  assert.equal((svg.match(/<circle/g)||[]).length>=11,true);
+test('lineupSvg zeigt elf nummerierte Plaetze hochkant und die Namen in der Liste darunter',()=>{
+ const slots=Array.from({length:11},(_,i)=>({x:10+i*7,y:30+i,label:i===0?'Tor':'P'+(i+1)}));
+ const svg=lineupSvg({title:'Startelf',subtitle:'U13',slots});
+ assert.ok(svg.includes('Startelf'));
+ assert.ok(svg.includes('viewBox="0 0 640 '));
+ assert.ok(svg.includes('height="440"')); // Feld hochkant: 280 x 440 im Editor
+ assert.ok(svg.includes('>Tor</tspan>'));
+ assert.ok(svg.includes('>P11</tspan>'));
+ assert.ok(svg.includes('>11</text>')); // Nummer im Kreis
+ assert.ok(svg.includes('>1</text>'));
+ assert.equal((svg.match(/<circle/g)||[]).length>=11,true);
 });
 
 test('tacticFilename macht einen sauberen Dateinamen mit Datum',()=>{

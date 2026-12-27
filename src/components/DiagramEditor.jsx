@@ -49,17 +49,17 @@ export default function DiagramEditor({value,onChange,captionLabel='Bilduntersch
   if(!element)return null;
   const rect=element.getBoundingClientRect();
   if(!rect.width||!rect.height)return null;
-  const scale=Math.min(rect.width/440,rect.height/280);
-  const offsetX=(rect.width-440*scale)/2,offsetY=(rect.height-280*scale)/2;
+  const scale=Math.min(rect.width/280,rect.height/440);
+  const offsetX=(rect.width-280*scale)/2,offsetY=(rect.height-440*scale)/2;
   const px=(event.clientX-rect.left-offsetX)/scale,py=(event.clientY-rect.top-offsetY)/scale;
-  const x=Math.round(((px-20)/400)*100),y=Math.round(((py-20)/240)*100);
+  const x=Math.round(((420-py)/400)*100),y=Math.round(((px-20)/240)*100);
   return {x:Math.max(0,Math.min(100,x)),y:Math.max(0,Math.min(100,y))};
  }
 
  function hitTest(point){
   let best=-1,bestDistance=13;
   diagram.objects.forEach((object,index)=>{
-   const distance=Math.hypot((point.x-object.x)*4,(point.y-object.y)*2.4);
+   const distance=Math.hypot((point.y-object.y)*2.4,(point.x-object.x)*4);
    if(distance<bestDistance){best=index;bestDistance=distance}
   });
   return best;
@@ -127,23 +127,23 @@ export default function DiagramEditor({value,onChange,captionLabel='Bilduntersch
    {TOOLS.map(([id,label])=><button key={id} type="button" aria-pressed={tool===id} onClick={()=>{setTool(id);setPending(null)}} className={cn('flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-lg border px-1 py-1 text-[10px] font-medium leading-tight transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50',tool===id?'border-primary bg-primary text-primary-foreground':'border-border bg-card text-muted-foreground hover:bg-secondary')} aria-label={label} title={label}><ToolGlyph tool={id}/><span>{label}</span></button>)}
   </div>
 
-  <div className="relative overflow-hidden rounded-lg border border-border">
-   <svg ref={svg} viewBox="0 0 440 280" role="img" aria-label="Spielfeld zum Zeichnen" className="block h-auto w-full touch-none select-none" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+  <div className="relative mx-auto w-full max-w-[24rem] overflow-hidden rounded-lg border border-border">
+   <svg ref={svg} viewBox="0 0 280 440" role="img" aria-label="Spielfeld zum Zeichnen" className="block h-auto w-full touch-none select-none" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
     <defs><marker id={marker} markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7" fill="white"/></marker></defs>
-    <rect width="440" height="280" rx="10" fill="#0b2f1f"/>
-    <rect x="20" y="20" width="400" height="240" fill="none" stroke="#c6f24e" strokeOpacity=".7"/>
-    <line x1="220" y1="20" x2="220" y2="260" stroke="#c6f24e" strokeOpacity=".55" strokeWidth="1.5"/>
-    <circle cx="220" cy="140" r="34" fill="none" stroke="#c6f24e" strokeOpacity=".55"/>
-    {diagram.arrows.map((arrow,index)=><line key={'a'+index} x1={20+arrow.x1*4} y1={20+arrow.y1*2.4} x2={20+arrow.x2*4} y2={20+arrow.y2*2.4} stroke="white" strokeWidth="2" strokeDasharray={arrow.kind==='pass'?'6 4':undefined} markerEnd={'url(#'+marker+')'}/>)}
+    <rect width="280" height="440" rx="10" fill="#0b2f1f"/>
+    <rect x="20" y="20" width="240" height="400" fill="none" stroke="#c6f24e" strokeOpacity=".7"/>
+    <line x1="20" y1="220" x2="260" y2="220" stroke="#c6f24e" strokeOpacity=".55" strokeWidth="1.5"/>
+    <circle cx="140" cy="220" r="34" fill="none" stroke="#c6f24e" strokeOpacity=".55"/>
+    {diagram.arrows.map((arrow,index)=><line key={'a'+index} x1={20+arrow.y1*2.4} y1={420-arrow.x1*4} x2={20+arrow.y2*2.4} y2={420-arrow.x2*4} stroke="white" strokeWidth="2" strokeDasharray={arrow.kind==='pass'?'6 4':undefined} markerEnd={'url(#'+marker+')'}/>)}
     {diagram.objects.map((object,index)=>{
-     const x=20+object.x*4,y=20+object.y*2.4,chosen=index===selected;
+     const x=20+object.y*2.4,y=420-object.x*4,chosen=index===selected;
      return <g key={index}>
       {chosen&&<circle cx={x} cy={y} r="15" fill="none" stroke="#c6f24e" strokeWidth="2" strokeDasharray="3 3"/>}
       {object.kind==='cone'?<path d={'M'+x+' '+(y-7)+'l7 14h-14z'} fill="#c6f24e"/>:object.kind==='goal'?<rect x={x-10} y={y-5} width="20" height="10" fill="none" stroke="white"/>:<circle cx={x} cy={y} r={object.kind==='ball'?4:10} fill={object.team===2?'#c6f24e':object.team===1?'#ffffff':'white'}/>}
-      {object.label&&<text x={x} y={y-13} fill="white" textAnchor="middle" fontSize="10">{object.label}</text>}
+      {object.label&&<text x={x} y={y+24} fill="white" stroke="#0b2f1f" strokeWidth="3" paintOrder="stroke" textAnchor="middle" fontSize="9">{object.label}</text>}
      </g>;
     })}
-    {pending&&<circle cx={20+pending.x*4} cy={20+pending.y*2.4} r="6" fill="none" stroke="#c6f24e" strokeWidth="2"/>}
+    {pending&&<circle cx={20+pending.y*2.4} cy={420-pending.x*4} r="6" fill="none" stroke="#c6f24e" strokeWidth="2"/>}
    </svg>
   </div>
 

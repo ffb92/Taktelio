@@ -21,7 +21,7 @@ Erfolg bedeutet zunächst: Ein Trainer kann ohne Erklärung eine Einheit vorbere
 | Installation | Später als PWA auf dem Startbildschirm möglich | Vorschlag, noch nicht umgesetzt |
 | Vereinsbezug | Bestehende Konten und Vereinszuordnung weiterverwenden | Vorschlag auf Basis des Bestands |
 | Planfreigabe | Pläne bleiben zunächst persönlich; eigene Übungen sind im Verein sichtbar | Bestehendes Verhalten, keine neue Freigabe beschlossen |
-| Weitere Module | Erst Trainingsplanung fertigstellen; Social Media und Scouting zurückstellen | Vorschlag zur Priorisierung |
+| Weitere Module | Erst Trainingsplanung fertigstellen; Social Media zurückstellen | Vorschlag zur Priorisierung |
 
 „App“ setzt für diese erste Version keine native iOS-/Android-App und keinen App-Store-Release voraus. Falls das gewünscht wird, ist es eine gesonderte Produktentscheidung.
 
@@ -57,11 +57,12 @@ Für die erste Version ist dieser vollständige Ablauf wichtiger als zusätzlich
 | Gespeicherte Einheiten | Speichern, Liste, Suche über Titel, Ziel, Altersgruppe und Mannschaft, Kopieren, Öffnen (auch einzeln aus einem Termin), Löschen und eigene lokale Entwürfe; wahlweise Freigabe für eine Mannschaft, dann für alle ihre Trainer sichtbar; beim Öffnen geteilter Einheiten nur Lesen und Drucken | Kein Kalender und keine Datumszuordnung; Prototyp-Entwürfe aus der SC27-Version unter dem alten Browserschlüssel werden nicht mehr übernommen |
 | Ausgabe | Druckansicht über den Browser, dadurch PDF über den Druckdialog möglich | Kein eigener PDF-Export und kein Freigabelink |
 | Mannschaften und Termine | Mannschaften mit Trainerzuordnung (`team_members` mit `coach`/`player`); Termine (Training, Spiel, sonstiges) mit Datum, Ort, Zu- und Absage, Vielleicht, Rückmeldefrist, Absage, optionalem Bezug auf eine persönliche Einheit, E-Mail bei Anlegen/Änderung/Absage (im Profil abschaltbar) und Erinnerung an offene Spieler per E-Mail (höchstens einmal je Person und Tag); Serientermine wöchentlich, alle zwei Wochen oder monatlich, mit mehreren Wochentagen und optionalem Ende, rollierend zwölf Wochen im Voraus erzeugt, „Serie ab hier beenden“; optional eine Aufstellung und ein Taktikboard am Termin verknüpft (für Trainer der Mannschaft sichtbar, vom Termin aus direkt zu öffnen); Einladung per Link mit Mannschaftsbindung | Keine Nominierung; Serien nur beenden, nicht alle künftigen Termine gemeinsam ändern; keine Mails für automatisch erzeugte Folgetermine; Elternzugang zurückgestellt (E1) |
+| Scouting | Spieler-Notizblock: Profil mit Person, Verein, Kontakt, Status, Bewertung, Quelle; datierte Notizen mit Datum, Gegner, Freitext; Teilen per Mannschaft (andere nur lesen); keine automatische Löschung; nur für Trainer und Admins | Kein Foto, keine Kategorien, kein Termin- oder Kaderbezug, kein Zugriff für Spieler; Vereinsbestätigung der [Datenschutznotiz](docs/scouting-datenschutz.md) steht aus |
 | Taktik | Reiter Taktikboard und Aufstellung; Taktikboard mit Spielern, Hütchen, Tor, Ball, Pässen und Laufwegen (Bearbeiten per Pointer, Rückgängig, vier Formationsvorlagen); Aufstellung mit elf Plätzen, Bezeichnung frei oder aus dem Mannschaftskader, dieselben Formationen; je Reiter Liste mit Öffnen, Umbenennen, Anpinnen (angeheftete zuerst) und Löschen mit Rückfrage; geteilte Bretter und Aufstellungen nur lesbar; Teilen als PNG (Handy-Freigabe, sonst Download) und Druckansicht, dadurch PDF über den Druckdialog; Sichtbarkeit wie bei Einheiten (Ersteller schreibt, Trainer der Mannschaft und Vereinsadmins lesen, ohne Mannschaft privat) | Keine Zonen, keine Bank, Trikotnummern, Kapitänsmarkierung oder Gegnerzeile; kein Freigabelink und keine Spieleransicht; Feldobjekte und Aufstellungsplätze nur per Pointer; Browserabnahme mit Trainerkonto steht aus |
 | KI-Schutz | Serverprüfung, Kontingente, Budget, Begrenzung laufender Anfragen und idempotente Wiederholung | Betriebskonfiguration; noch kein beschlossenes Geschäftsmodell |
 | Technik | React/Vite, Tailwind CSS und shadcn/ui, serverseitige API, Supabase, Vercel-Konfiguration und getrennt konfigurierbares Testprojekt | Deployment, Domain, API und Datenbankanbindung geprüft; Anmeldung, Passwort-Reset, Einladung und KI-Planung am 14. November 2026 manuell bestätigt |
 | Qualität | Gemeinsamer Datenvertrag, 491 bestandene Tests (Stand 27.12.2026), Datenbanktests, ESLint und Typecheck (`shared`, `worker`, `api`), Node-22-Build und lokale Browserprüfung | CI läuft bei Push und Pull Request mit Lint, Typecheck, Tests und Build; kein Typecheck über `src` und kein vollständiger Browser-Abnahmetest |
-| Weitere Module | Navigationsplatzhalter für Social Media und Scouting | Keine fertigen Funktionen |
+| Weitere Module | Navigationsplatzhalter für Social Media | Keine fertigen Funktionen |
 
 ## 5. Anforderungen an die erste nutzbare Version
 
@@ -135,7 +136,7 @@ Grundlage der obigen Trainingspakete ist die Durchsicht des bestehenden Plans: E
 - Planfreigabe an Co-Trainer, gemeinsame Bearbeitung und Vereinsvorlagen.
 - Installierbarkeit, Offline-Speicherung und Verhalten auf gemeinsam genutzten Geräten.
 - Bezahlmodell, Pakete und endgültige KI-Kontingente.
-- Spielerlisten, Anwesenheit, Leistungsdaten, Scouting und Social Media.
+- Spielerlisten, Anwesenheit, Leistungsdaten und Social Media.
 
 Diese Punkte sind mögliche Erweiterungen, keine bereits beauftragten Features. Neue Datenmodelle oder externe Dienste werden erst nach einer passenden Produktentscheidung ergänzt.
 

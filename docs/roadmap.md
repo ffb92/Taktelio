@@ -22,7 +22,7 @@ Die Paketnummern dieser Roadmap geben die Arbeitsreihenfolge an. PROJEKT.md verw
 
 **Social Media.** Als ersten Versuch einen Spieltagsbeitrag vorschlagen lassen. Ein Trainer wählt Anlass und freigegebene Vereinsangaben, prüft eine Textvorschau und kopiert sie. Feedbackfrage für den Verein: Spart das bei Spielankündigung, Ergebnis oder Trainingsrückblick am meisten Zeit? Erst danach über Bildvorlagen, Freigaberollen und Veröffentlichung entscheiden.
 
-**Scouting.** Mit Trainern zunächst an einem fiktiven Spiel klären, welche Beobachtung sie später wiederfinden müssen. Ein möglicher erster Prototyp ist eine Spielbeobachtung mit Datum, Gegner und Freitext zum Mannschaftsverhalten. Vor personenbezogenen Berichten Zweck, Zugriff und Aufbewahrung klären.
+**Scouting.** Umgesetzt als Spieler-Notizblock: je Spieler ein Profil mit Person, Verein, Kontakt, Status, Bewertung und Quelle, beliebig viele datierte Notizen mit Datum, Gegner und Freitext, Teilen per Mannschaft (andere nur lesen), keine automatische Löschung; nur für Trainer und Admins. Aufbau, Rechte und Datenschutz stehen in [docs/superpowers/specs/2026-12-27-scouting-spieler-design.md](superpowers/specs/2026-12-27-scouting-spieler-design.md) und [docs/scouting-datenschutz.md](scouting-datenschutz.md).
 
 **Taktik.** Zwei Werkzeuge sind als Platzhalter in der Navigation, aber noch ohne Funktion. Taktikboard: Spielzüge und Laufwege auf dem Feld zeichnen. Aufstellung: Formation wählen und Spieler auf Positionen setzen. Beides braucht eine eigene Produktentscheidung zu Bedienung (Zeichnen am Handy), Datenmodell und Weitergabe an Spieler.
 

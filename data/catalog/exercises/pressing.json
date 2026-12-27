@@ -1,0 +1,453 @@
+[
+  {
+    "id": "tk-207",
+    "title": "Pressing-Auslöser",
+    "topic": "Pressing",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "32 × 22 m",
+    "materials": "2 Bälle, 10 Hütchen, 6 Leibchen",
+    "organization": "Auf 32 × 22 m stehen sechs Angreifer im Ballbesitz und sechs Presser bereit. Der Trainer beobachtet vom Rand; erst auf sein lautes Signal hin dürfen die drei nächststehenden Presser den Ballbesitzer angreifen.",
+    "steps": [
+      "Der Trainer gibt das Signal; die drei nächststehenden Presser laufen den Ballbesitzer sofort von vorn und von der Seite an.",
+      "Die übrigen Presser schieben sich in die Passlinien und nehmen die Anspielstationen in der Nähe in Deckung.",
+      "Erobern die drei den Ball, spielen sie ihn in eine markierte Zone und bleiben für zehn Sekunden im Ballbesitz.",
+      "Misslingt der Zugriff nach acht Sekunden, ertönt ein Pfiff und die nächste Dreiergruppe übernimmt die Jagd."
+    ],
+    "coaching": [
+      "Sobald das Signal fällt, ohne Zögern den kürzesten Weg zum Ball nehmen.",
+      "Der erste Presser stellt den Ball, die beiden anderen schließen die Linien nach innen.",
+      "Nach dem Ballgewinn sofort auseinanderlaufen und eine Anspielstation anbieten."
+    ],
+    "easier": "Signal fünf Sekunden vorher ansagen und dem Presser einen Vorsprung von zwei Metern zugestehen.",
+    "harder": "Signal ohne Ansage und nur sieben Sekunden Zeit bis zum Ballgewinn.",
+    "learningGoal": "Auf ein äußeres Signal hin gemeinsam und ohne Verzögerung den Ballbesitzer angreifen.",
+    "successCriteria": "In 6 von 8 Signalen gelingt der Ballgewinn innerhalb von 8 Sekunden mit drei Pressern.",
+    "intensity": "hoch",
+    "workRest": "6 × 90 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "pressure-box",
+      "caption": "Feld 32 × 22 m · 6 Angreifer gegen 6 Presser · Signal vom Trainer"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-208",
+    "title": "Balljagd im Dreieck",
+    "topic": "Pressing",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "30 × 20 m",
+    "materials": "2 Bälle, 9 Hütchen, 6 Leibchen",
+    "organization": "Drei Hütchen bilden im 30 × 20 m Feld ein Dreieck von zwölf Metern Seitenlänge. Drei Spieler stehen außen an den Ecken, drei weitere pressen innen und dürfen nur innerhalb des Dreiecks angreifen.",
+    "steps": [
+      "Die äußeren Spieler spielen sich den Ball im Dreieck zu; die inneren Presser verschieben sich mit jedem Pass.",
+      "Wer in Ballbesitz ist, wird sofort vom nächsten Presser gestellt, während die beiden anderen die Passlinien zustellen.",
+      "Ein Pass, der die Dreiecksseite verlässt, gibt den Pressern einen Punkt; ein Ballgewinn beendet die Runde.",
+      "Nach jedem Ballgewinn wechseln die Presser mit den äußeren Spielern, nach vier Wechseln wird die Feldseite getauscht."
+    ],
+    "coaching": [
+      "Immer der Ballseite nachschieben und die kurze Anspielstation nicht aus den Augen lassen.",
+      "Den Ballführenden so anlaufen, dass nur der Pass nach außen möglich bleibt.",
+      "Die Dreiecksseiten mit den Armen zeigen und die Lücke in der Mitte schließen."
+    ],
+    "easier": "Dreieck auf acht Meter verkleinern und den äußeren Spielern drei Sekunden Ballbesitz garantieren.",
+    "harder": "Nur zwei Kontakte außen erlauben und die Presser zählen jeden zweiten Ballgewinn doppelt.",
+    "learningGoal": "Im Dreieck die Passlinien zustellen und den Ball in der Mitte erobern.",
+    "successCriteria": "3 Ballgewinne in 90 Sekunden, ohne dass ein Presser die Dreiecksseite überschreitet.",
+    "intensity": "hoch",
+    "workRest": "5 × 90 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "triangle",
+      "caption": "Dreieck 12 m · 3 außen, 3 innen · Passlinien zustellen"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-209",
+    "title": "Mittelfeldpressing",
+    "topic": "Pressing",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 16,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "36 × 24 m",
+    "materials": "2 Bälle, 10 Hütchen, 8 Leibchen",
+    "organization": "Das 36 × 24 m Feld ist durch vier Hütchen in drei Zonen geteilt. Vier Angreifer bauen aus der hinteren Zone auf, vier Presser stehen im Mittelfeld und schieben geschlossen Richtung Ballseite.",
+    "steps": [
+      "Der Aufbau startet in der hinteren Zone; sobald der Ball die Mittellinie erreicht, rückt der Pressing-Block geschlossen nach vorn.",
+      "Der ballnahe Presser läuft den Ballführenden an, die Nebenleute schließen die Räume zur Mitte und zur Seitenlinie.",
+      "Wird der Ball an den Flügel gespielt, verschiebt der ganze Block in Richtung Seitenlinie und stellt dort die Lücke.",
+      "Ein Ballgewinn in der gegnerischen Hälfte zählt zwei Punkte, ein Gewinn in der eigenen Hälfte einen Punkt."
+    ],
+    "coaching": [
+      "Die Abstände zwischen den Pressern klein halten, damit keine Passlinie offen bleibt.",
+      "Der seitliche Presser schiebt so, dass der Weg nach innen versperrt ist.",
+      "Alle Spieler sprechen, wer den Ball angreift und wer absichert."
+    ],
+    "easier": "Größere Zonen markieren und dem Pressing-Block einen zusätzlichen Absicherer zugestehen.",
+    "harder": "Der Aufbau darf nur zwei Kontakte nutzen und die Zonen werden auf zwölf Meter verkleinert.",
+    "learningGoal": "Als geschlossener Block nach vorn verschieben und den gegnerischen Aufbau nach außen lenken.",
+    "successCriteria": "4 von 6 Angriffen werden in der gegnerischen Hälfte nach spätestens 12 Sekunden gestoppt.",
+    "intensity": "hoch",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "three-zones",
+      "caption": "Feld 36 × 24 m · 3 Zonen · Block verschiebt nach vorn"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-210",
+    "title": "Pressing im Halbfeld",
+    "topic": "Pressing",
+    "phase": "Hauptteil",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 18,
+    "fieldSize": "40 × 28 m",
+    "materials": "2 Bälle, 12 Hütchen, 10 Leibchen",
+    "organization": "Auf einem Halbfeld von 40 × 28 m teilen zwei Hütchenlinien das Feld in Aufbauzone und Zielzone. Zwei Teams stehen sich gegenüber; das Angriffsteam baut aus der eigenen Zone auf, das Pressingteam wartet zunächst hinter der Mittellinie.",
+    "steps": [
+      "Der Aufbau beginnt in der hinteren Zone; die Presser dürfen erst eingreifen, wenn der Ball die vordere Zone erreicht.",
+      "Mit dem ersten Pass in die Zielzone rücken vier Presser vor und stellen den Ballführenden und die nächsten Stationen.",
+      "Der Aufbau versucht, die Zielzone mit einem Pass in die Tiefe zu überspielen; gelingt das, gibt es einen Punkt.",
+      "Erobern die Presser den Ball in der Zielzone, wechselt sofort das Angriffsrecht und der Angriff startet neu."
+    ],
+    "coaching": [
+      "Die Zielzone anvisieren, bevor der Ball ankommt, und den Anspieler über die Schulter sehen.",
+      "Im Pressing sofort die vorderste Linie besetzen und den Pass zurück nicht zulassen.",
+      "Der zweite Presser sichert den Rücken des ersten und rückt nach innen."
+    ],
+    "easier": "Die Zielzone vergrößern und dem Aufbau drei Kontakte ohne Druck erlauben.",
+    "harder": "Die Zielzone auf eine Hütchenlinie verengen und nur zwei Kontakte im Aufbau zulassen.",
+    "learningGoal": "Das Pressing erst beim Pass in die Zielzone starten und dort den Ball erobern.",
+    "successCriteria": "5 von 8 Pässen in die Zielzone werden innerhalb von 10 Sekunden abgefangen.",
+    "intensity": "hoch",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 75 Sek. Pause",
+    "diagram": {
+      "layout": "endzone",
+      "caption": "Halbfeld 40 × 28 m · Aufbauzone und Zielzone · Pressing startet vorn"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-211",
+    "title": "Pressing-Falle",
+    "topic": "Pressing",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 6,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "32 × 22 m",
+    "materials": "2 Bälle, 8 Hütchen, 6 Leibchen",
+    "organization": "Auf 32 × 22 m steht eine Ballbesitzmannschaft mit freier Spielrichtung. Die Presser richten ihre Stellung so ein, dass die Seitenlinie als zusätzlicher Gegenspieler wirkt; der Rückraum bleibt bewusst offen.",
+    "steps": [
+      "Die Presser lassen den Pass an die Seitenlinie zu und schließen gleichzeitig den Weg zurück in die Mitte.",
+      "Sobald der Außenspieler den Ball annimmt, setzt der nächststehende Presser nach und drängt ihn an die Linie.",
+      "Der zweite Presser stellt den Rückpass zu und zwingt den Ballführenden in die enge Ecke.",
+      "Gelingt der Ballgewinn an der Linie, startet sofort ein Angriff auf das gegenüberliegende Hütchentor."
+    ],
+    "coaching": [
+      "Die Mitte als Falle nutzen: den Pass nach außen provozieren und dann zuschnüren.",
+      "Der Außenspieler wird so angelaufen, dass nur die Linie als Ausweg bleibt.",
+      "Beim Ballgewinn sofort umschalten und die offene Mitte für den Konter nutzen."
+    ],
+    "easier": "Die Fallseite vorher ansagen und dem Ballbesitzteam einen Freispieler mehr geben.",
+    "harder": "Die Falle auf beide Seiten anlegen und den Ballgewinn nur an der markierten Linie zählen.",
+    "learningGoal": "Den Gegner über die offene Seitenlinie locken und dort gemeinsam den Ball erobern.",
+    "successCriteria": "4 Ballgewinne an der Seitenlinie in 3 Minuten, davon 2 mit anschließendem Abschluss.",
+    "intensity": "hoch",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "two-lines",
+      "caption": "Feld 32 × 22 m · offene Seitenlinie · Falle zuschnüren"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-212",
+    "title": "Fünfer-Pressing",
+    "topic": "Pressing",
+    "phase": "Hauptteil",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 18,
+    "fieldSize": "36 × 24 m",
+    "materials": "2 Bälle, 8 Hütchen, 8 Leibchen",
+    "organization": "Fünf Presser stehen um ein Hütchenrechteck von 18 × 14 m, zwei Aufbauspieler bleiben im Inneren. Der Ball läuft zwischen den beiden Aufbauspielern; die Presser dürfen den Ball nur innerhalb des Rechtecks angreifen.",
+    "steps": [
+      "Die beiden Aufbauspieler tauschen den Ball; die fünf Presser rücken geschlossen in Richtung Ball.",
+      "Der ballnahe Presser greift den Ballführenden an, die anderen vier stellen die Passwege zu und sichern den Rückraum.",
+      "Der Ballgewinn muss innerhalb von fünf Sekunden gelingen; danach wechseln die Gewinner mit den beiden Aufbauspielern.",
+      "Schafft es der Aufbau, den Ball fünfmal flach zu spielen, rückt der Block zurück und sammelt sich neu."
+    ],
+    "coaching": [
+      "Die fünf Presser stehen versetzt, damit der zweite Aufbauspieler nicht angespielt werden kann.",
+      "Der erste Druck kommt von der Seite, der Weg durch die Mitte bleibt zu.",
+      "Nach dem Ballgewinn sofort den freien Raum sehen, bevor die Aufbauspieler nachrücken."
+    ],
+    "easier": "Das Rechteck auf 12 × 10 m verkleinern und den Aufbauspielern drei Kontakte erlauben.",
+    "harder": "Nur ein Kontakt für den Aufbau und der Ballgewinn muss in vier Sekunden gelingen.",
+    "learningGoal": "Zu fünft den Aufbau in einer engen Box unter Druck setzen und den Ball schnell erobern.",
+    "successCriteria": "6 von 10 Ballgewinnen gelingen innerhalb von 5 Sekunden mit fünf Pressern.",
+    "intensity": "hoch",
+    "workRest": "6 × 90 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "rondo-circle",
+      "params": {
+        "outside": 5,
+        "inside": 2
+      },
+      "caption": "Box 18 × 14 m · 5 Presser gegen 2 Aufbauspieler · 5 Sekunden"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-213",
+    "title": "Zustellen und Jagen",
+    "topic": "Pressing",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "34 × 22 m",
+    "materials": "2 Bälle, 10 Hütchen, 6 Leibchen",
+    "organization": "Auf 34 × 22 m arbeiten die Spieler in Paaren. In jedem Feld von 20 × 14 m jagt ein Paar den Ballbesitzer: Der vordere Spieler läuft den Ball an, der hintere stellt die Passlinie zu.",
+    "steps": [
+      "Der vordere Spieler des Paares läuft den Ballführenden an und nimmt ihm den Weg nach innen.",
+      "Der hintere Spieler schiebt in kurzer Distanz nach und deckt die nächste Anspielstation ab.",
+      "Nach Ballgewinn tauschen die beiden die Rollen; der Angriff startet sofort mit einem Pass auf die Außenstation.",
+      "Wechselt der Ball die Seite, passt das Jagdpaar die Stellung blitzschnell an, ohne auseinanderzureißen."
+    ],
+    "coaching": [
+      "Der erste Spieler stellt den Ball, der zweite hält den Kontakt zum Partner.",
+      "Zwischen den beiden darf kein Gegner frei stehen; die Abstände bei fünf Metern halten.",
+      "Nach Ballgewinn nicht feiern, sondern direkt in die Breite spielen."
+    ],
+    "easier": "Das Feld verkleinern, sodass jeder Pass unter Druck gespielt wird.",
+    "harder": "Nur ein Passer im Zentrum und der Angriff muss nach dem Gewinn in drei Sekunden raus gespielt sein.",
+    "learningGoal": "Zu zweit den Ballbesitzer jagen und gleichzeitig die Passlinie schließen.",
+    "successCriteria": "7 von 10 Pässen des Gegners werden von einem der beiden Jäger abgefangen oder gestoppt.",
+    "intensity": "hoch",
+    "workRest": "5 × 90 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "rondo-line",
+      "params": {
+        "defenders": 2
+      },
+      "caption": "Feld 34 × 22 m · Jagdpaar · einer läuft an, einer stellt zu"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-214",
+    "title": "Pressing nach Rückpass",
+    "topic": "Pressing",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "32 × 22 m",
+    "materials": "2 Bälle, 8 Hütchen, 6 Leibchen",
+    "organization": "Zwei Mannschaften spielen auf einem 32 × 22 m Feld in Längsrichtung. Der Stürmer des Pressingteams steht vor dem letzten Aufbauspieler; sobald der Ball zurückgespielt wird, erhält er die Freigabe zum Angriff.",
+    "steps": [
+      "Der Aufbau spielt sich in der hinteren Zone den Ball zu; der Stürmer wartet geduldig in der Deckung.",
+      "Sobald der Ball zum Innenverteidiger zurückgeht, presst der Stürmer sofort mit dem Partner nach.",
+      "Die beiden Mittelfeldspieler schieben auf die nächsten Anspielstationen nach und schneiden den Rückpass ab.",
+      "Erfolgt der Ballgewinn, wird direkt in die Tiefe abgeschlossen; nach jedem Tor startet der Aufbau neu."
+    ],
+    "coaching": [
+      "Die Rückpassgelegenheit riechen und den Auslöser abwarten, bevor der Ausbruch beginnt.",
+      "Der erste Presser läuft den Ballführenden direkt an, der zweite sperrt die Rückpasslinie.",
+      "Die Hintermannschaft schiebt auf, damit der Zugriff nicht ins Leere läuft."
+    ],
+    "easier": "Den Aufbau bitten, nach zwei Pässen zurückzuspielen, und den Pressern drei Meter Vorsprung geben.",
+    "harder": "Der Auslöser ist nur bei Rückpässen über die Mittellinie aktiv, und die Presser haben vier Sekunden Zeit.",
+    "learningGoal": "Den Rückpass des Gegners als Auslöser erkennen und sofort zupacken.",
+    "successCriteria": "5 von 8 Rückpässen führen innerhalb von 6 Sekunden zu einem Ballgewinn.",
+    "intensity": "hoch",
+    "workRest": "6 × 2 Min. Belastung, dazwischen 90 Sek. Pause",
+    "diagram": {
+      "layout": "y-pass",
+      "caption": "Feld 32 × 22 m · Rückpass als Auslöser · Stürmer presst nach"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-215",
+    "title": "Pressing-Spiel",
+    "topic": "Pressing",
+    "phase": "Spielform",
+    "ageMin": 10,
+    "ageMax": 16,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 18,
+    "fieldSize": "40 × 28 m",
+    "materials": "2 Bälle, 4 Mini-Tore, 12 Leibchen",
+    "organization": "Auf 40 × 28 m spielen zwei Teams auf je zwei Mini-Tore. Das Spielfeld ist mit einer Hütchenlinie in Angriffs- und Aufbauhälfte geteilt; ein Ballgewinn in der Angriffshälfte bringt einen Zusatzpunkt.",
+    "steps": [
+      "Das Spiel läuft frei, jedoch zählt ein Treffer nach Ballgewinn in der Angriffshälfte doppelt.",
+      "Fünf Sekunden nach dem Anstoß schiebt die ballnahe Mannschaft geschlossen in die gegnerische Hälfte.",
+      "Wird der Ball in der Angriffshälfte erobert, hat die Mannschaft zehn Sekunden Zeit für ein Tor.",
+      "Nach jedem Tor oder Abschlag wird auf der anderen Seite neu gestartet, damit beide Teams pressen."
+    ],
+    "coaching": [
+      "Nach dem eigenen Ballverlust sofort den Weg zum Gegner suchen, nicht zurückspielen.",
+      "Die zweite Welle schiebt nach, sobald der erste Presser den Ball stellt.",
+      "Bei Ballgewinn schnellstmöglich den Abschluss suchen, statt den Ball zu halten."
+    ],
+    "easier": "Zwei Freispieler erlauben und den Extrapunkt erst nach Ballgewinn in der letzten Zone werten.",
+    "harder": "Nur fünf Sekunden für den Abschluss nach Ballgewinn und Tor nur direkt nach Eroberung.",
+    "learningGoal": "Im Spiel mit hohem Pressing früh den Ball erobern und direkt abschließen.",
+    "successCriteria": "Mindestens 3 Extrapunkte durch Ballgewinn in der Angriffshälfte in 10 Spielminuten.",
+    "intensity": "hoch",
+    "workRest": "4 × 4 Min. Belastung, dazwischen 2 Min. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Feld 40 × 28 m · 2 Teams · Extrapunkt für Ballgewinn vorn"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-216",
+    "title": "Pressing-Fenster",
+    "topic": "Pressing",
+    "phase": "Spielform",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 18,
+    "fieldSize": "40 × 28 m",
+    "materials": "2 Bälle, 4 Mini-Tore, 10 Leibchen",
+    "organization": "Zwei Teams spielen auf 40 × 28 m auf zwei Mini-Tore. Der Trainer ruft alle 20 Sekunden laut ein Fenster aus; in diesem Fenster darf die Mannschaft ohne Ball sofort zustellen, außerhalb gilt freies Passspiel.",
+    "steps": [
+      "Außerhalb des Fensters baut die Mannschaft ohne Ball ruhig auf und verschiebt nur mit dem Ball.",
+      "Ruft der Trainer das Fenster aus, greift das Team für 8 Sekunden geschlossen an.",
+      "In dieser Zeit muss der Ballgewinn gelingen; danach gilt das Spiel sofort wieder frei.",
+      "Jede Mannschaft sammelt einen Punkt pro Ballgewinn im Fenster, der Trainer zählt laut mit."
+    ],
+    "coaching": [
+      "Das Fenster als Startschuss nutzen und die Position davor bereits vorbereiten.",
+      "Vor dem Kommando die Abstände öffnen, um im Fenster schnell zuzugreifen.",
+      "Im Fenster alle in Ballrichtung laufen, kein Presser bleibt stehen."
+    ],
+    "easier": "Das Fenster auf zwölf Sekunden verlängern und dem Team einen Feldspieler mehr geben.",
+    "harder": "Das Fenster kommt unangesagt und dauert nur fünf Sekunden.",
+    "learningGoal": "Auf ein Kommando hin sofort für einen kurzen Zeitraum gemeinsam anzugreifen.",
+    "successCriteria": "In 6 von 8 Fenstern gelingt dem Team innerhalb von 8 Sekunden ein Ballgewinn.",
+    "intensity": "hoch",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 90 Sek. Pause",
+    "diagram": {
+      "layout": "endzone",
+      "caption": "Feld 40 × 28 m · Trainer ruft Fenster · 8 Sekunden Zugriff"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-217",
+    "title": "Gegenpressing-Spiel",
+    "topic": "Pressing",
+    "phase": "Spielform",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 20,
+    "fieldSize": "44 × 30 m",
+    "materials": "3 Bälle, 4 Mini-Tore, 12 Leibchen",
+    "organization": "Auf 44 × 30 m spielen zwei Teams mit acht bis zehn Spielern auf je zwei Mini-Tore. Nach jedem Ballverlust läuft das umschaltende Team sofort hinter dem Ball her; wer in fünf Sekunden wieder erobert, erhält doppelte Torwertung.",
+    "steps": [
+      "Nach einem Ballverlust ruft der Kapitän laut „Jagd“ und drei Spieler um den Ball starten sofort.",
+      "Der nächststehende Spieler läuft den Ballführenden an, die anderen sichern die nächsten Stationen.",
+      "Erobert das Team den Ball in fünf Sekunden zurück, zählt der nächste Treffer doppelt.",
+      "Gelingt das Gegenpressing nicht, zieht sich die Mannschaft in die Ordnung zurück und sichert das eigene Tor."
+    ],
+    "coaching": [
+      "Den Moment des Ballverlusts sofort erkennen und den Weg ballseitig suchen.",
+      "Der erste Spieler bremst das Tempo des Gegners, die anderen schließen die Linien.",
+      "Nach dem Rückgewinn ruhig bleiben und den nächsten freien Spieler anspielen."
+    ],
+    "easier": "Zeitfenster auf acht Sekunden verlängern und drei Spieler für den Zugriff freistellen.",
+    "harder": "Der Ballgewinn muss in drei Sekunden gelingen, sonst bekommt der Gegner einen Freistoß.",
+    "learningGoal": "Direkt nach dem Ballverlust umschalten und den Ball innerhalb weniger Sekunden zurückerobern.",
+    "successCriteria": "4 Ballgewinne in 5 Sekunden pro Spielhälfte, davon mindestens 2 mit anschließendem Abschluss.",
+    "intensity": "hoch",
+    "workRest": "4 × 4 Min. Belastung, dazwischen 2 Min. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Feld 44 × 30 m · Gegenpressing nach Ballverlust · 5 Sekunden"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-218",
+    "title": "Pressing mit Sperre",
+    "topic": "Pressing",
+    "phase": "Hauptteil",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 8,
+    "playersMax": 12,
+    "duration": 18,
+    "fieldSize": "36 × 24 m",
+    "materials": "2 Bälle, 10 Hütchen, 2 Mini-Tore, 8 Leibchen",
+    "organization": "Das 36 × 24 m Feld ist an der Mittellinie mit Hütchen markiert. Der Ballbesitzer darf die eigene Hälfte nicht verlassen; die pressende Mannschaft startet ihren Angriff genau an dieser Mittellinie.",
+    "steps": [
+      "Der Aufbau spielt in der eigenen Hälfte, der Ballbesitzer bleibt zwischen Mittellinie und Grundlinie gebunden.",
+      "Will der Aufbau angreifen, muss er einen Pass über die Mittellinie spielen; dort beginnt das Pressing sofort.",
+      "Der erste Presser stellt den Empfänger, während die Mitspieler die Rückpasslinie in die eigene Hälfte zustellen.",
+      "Gelingt der Ballgewinn jenseits der Mittellinie, läuft der Gegenangriff ohne Sperre auf das Mini-Tor."
+    ],
+    "coaching": [
+      "Die Mittellinie als Startlinie sehen und erst dort zupacken.",
+      "Der ballnahe Spieler lässt den Pass zu und greift den Empfänger von hinten an.",
+      "Die Rückpassoption in die eigene Hälfte immer mit absichern."
+    ],
+    "easier": "Dem Ballbesitzer erlauben, die Mittellinie einmal zu überschreiten, bevor das Pressing beginnt.",
+    "harder": "Das Pressing darf erst nach dem zweiten Pass über die Mittellinie starten.",
+    "learningGoal": "Das Pressing an der Mittellinie auslösen und den Rückpass in die eigene Hälfte verhindern.",
+    "successCriteria": "5 von 8 Pässen über die Mittellinie werden gestoppt oder zurückerobert.",
+    "intensity": "hoch",
+    "workRest": "6 × 2 Min. Belastung, dazwischen 75 Sek. Pause",
+    "diagram": {
+      "layout": "three-zones",
+      "caption": "Feld 36 × 24 m · Mittellinie als Sperre · Pressing startet dort"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  }
+]

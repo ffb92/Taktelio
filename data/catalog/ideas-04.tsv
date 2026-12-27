@@ -1,0 +1,70 @@
+Spielform|Spielform|8|13|6|10|15|3 gegen 3 auf zwei Minitore|Kleines Spiel auf zwei Minitore, nach jedem Tor wechselt der Ballbesitz.
+Spielform|Spielform|9|14|6|10|15|4 gegen 4 mit zwei Neutrale|Zwei Neutrale spielen immer mit der ballbesitzenden Mannschaft.
+Spielform|Spielform|10|15|8|12|18|Endzonenspiel|Der Ball muss in der gegnerischen Endzone kontrolliert werden.
+Spielform|Spielform|10|15|8|12|18|Linien-Spiel|Zwei Linien als Tore; ein Punkt zählt, wenn der Ball kontrolliert über die Linie gespielt wird.
+Spielform|Spielform|9|14|6|12|15|Ballhalten und Tore|Zwei Tore; ein Tor zählt nach fünf Pässen in Folge doppelt.
+Spielform|Spielform|11|16|8|16|18|Vier-Tore-Spiel|Vier Minitore, das Team kann auf jedes der beiden gegnerischen Tore angreifen.
+Spielform|Spielform|12|18|8|16|20|Halbfeld 8 gegen 8|Halbfeldspiel 8 gegen 8 mit Torhütern und Abseitslinie.
+Spielform|Spielform|14|18|4|8|18|2 gegen 2 auf vier Minitore|2 gegen 2 auf vier Minitore mit Dauerwechsel: Nach jedem Treffer kommt das wartende Paar ins Feld.
+Spielform|Spielform|9|13|6|10|15|3 gegen 2 mit Torhüter|Der Torhüter wird als vierter Angreifer einbezogen.
+Spielform|Spielform|10|15|8|14|18|Spiel mit Torhüterwechsel|Nach jedem Tor wechselt der Torhüter mit einem Feldspieler.
+Spielform|Spielform|10|16|8|16|18|Zonen-Spiel|Drei Zonen; in jeder Zone sind höchstens zwei Kontakte erlaubt.
+Spielform|Spielform|11|16|8|16|18|Flügel-Spiel|Tore zählen doppelt nach einem Flügelangriff.
+Spielform|Spielform|12|18|8|16|20|Zusatzmann-Spiel|Die ballbesitzende Mannschaft hat einen zusätzlichen Spieler.
+Spielform|Spielform|8|13|6|12|15|Kasten-Spiel|Ein großer Kasten ist Tor für beide Teams; nach einem Treffer spielt der Gegner sofort weiter.
+Spielform|Spielform|9|14|6|12|15|Farben-Spiel|Vier Teams, zwei spielen, zwei warten; der Trainer bringt sie ins Spiel.
+Spielform|Spielform|10|15|8|16|18|Spiel mit Anspielern|Anspieler an der Seitenlinie dürfen angespielt werden und spielen direkt zurück.
+Spielform|Spielform|11|16|8|16|18|Tempo-Spiel|Die Ballbesitzzeit ist auf 15 Sekunden begrenzt, danach wechselt der Ballbesitz.
+Spielform|Spielform|12|18|8|16|20|Spiel mit drei Toren|Drei Tore im Wechsel; nach einem Treffer dreht sich die Angriffsrichtung.
+Spielform|Spielform|9|13|6|10|15|Dribbel-Tor-Spiel|Ein Tor zählt nur nach einem Dribbling durch eine Hütchenzone.
+Spielform|Spielform|10|16|8|16|18|Press-Spiel|Der Ballbesitz muss innerhalb von 20 Sekunden in die gegnerische Hälfte gespielt werden.
+Spielform|Spielform|11|16|8|16|18|Raum-Spiel|Es wird auf engem Raum gespielt; nach jedem Tor wird das Feld gewechselt.
+Spielform|Spielform|12|18|8|16|20|Großfeld-Spiel|11 gegen 11 auf dem halben Platz mit Abseits und Torhütern.
+Spielform|Spielform|8|12|4|8|12|Kreis-Spiel|Die Tore stehen sich gegenüber; wer ein Tor erzielt, läuft einmal um den Kreis und kommt zurück.
+Spielform|Spielform|9|14|6|12|15|Matten-Spiel|Zwei Matten als Tore; der Ball muss auf der Matte gestoppt werden.
+Spielform|Spielform|10|15|8|14|18|Schnellangriff-Spiel|Nach jedem Tor startet der Angriff sofort mit einem Torwartabwurf.
+Spielform|Spielform|11|16|8|16|18|Spiel mit Zeitstrafen|Fouls kosten 30 Sekunden Unterzahl; der Rest bleibt freies Spiel.
+Spielform|Spielform|12|18|8|16|20|Spiel auf ein Tor|Der Angriff spielt auf ein Tor mit Torwart; die Verteidigung muss den Ball erobern.
+Spielform|Spielform|9|14|6|12|15|Spiel mit Ballzauber|Der Trainer darf jederzeit einen Ball ins Spiel werfen; der Angriff mit dem neuen Ball zählt doppelt.
+Spielform|Spielform|10|15|8|16|18|Vier-Zonen-Spiel|Der Ball muss nacheinander alle vier Zonen durchlaufen, bevor ein Treffer zählt.
+Spielform|Spielform|11|16|8|16|20|Spiel mit Joker|Ein Joker spielt nur mit der Mannschaft, die in Ballbesitz ist.
+Standards|Hauptteil|11|16|6|12|15|Ecken-Ablauf|Der Eckball wird mit Zeichen gespielt: zwei Läufer an den Pfosten, ein Spieler am Rückraum.
+Standards|Hauptteil|10|15|6|12|12|Einwurf-Variante|Der Einwurf wird kurz ausgeführt und mit Rückpass in den Fuß gespielt.
+Standards|Hauptteil|12|18|6|12|15|Freistoß aus dem Halbfeld|Direkter Freistoß oder Flanke, je nach Torwartstellung.
+Standards|Hauptteil|11|16|4|10|12|Ecken mit Gegenspieler|Die Verteidigung stellt sich auf, der Angriff versucht, den Ball im Sechzehner zu verwerten.
+Standards|Hauptteil|12|18|6|12|15|Freistoß-Finte|Zwei Spieler täuschen den direkten Weg an, der dritte flankt.
+Standards|Abschluss|12|18|6|12|15|Standards-Wettbewerb|Vier Ecken und vier Freistöße je Mannschaft; Treffer zählen doppelt.
+Standards|Hauptteil|10|15|6|12|12|Einwurf im Zwei-Takt|Der Einwurf muss im Zwei-Takt gespielt werden, sonst wechselt der Ballbesitz.
+Standards|Abschluss|11|16|6|12|15|Abschluss-Einheit|Kombinations-Finale: Ecke, Freistoß und Einwurf hintereinander im Wechsel.
+Torwart|Einstieg|9|14|2|4|10|Torwart-Aufwärmen|Der Torwart fängt Bälle von oben und spielt sie flach zurück.
+Torwart|Hauptteil|10|15|2|4|12|Ballkette fangen|Zwei Partner werfen von links und rechts, der Torwart fängt und gibt zurück.
+Torwart|Hauptteil|11|16|4|8|15|Flach halten|Der Torwart pariert flache Schüsse mit Hand oder Fuß und sichert den Abpraller.
+Torwart|Hauptteil|12|18|4|8|15|Herausspielen|Der Torwart kommt aus dem Tor und spielt den Ball im Lauf zurück.
+Torwart|Hauptteil|10|15|4|8|15|Abwurf nach Fang|Der Torwart fängt den Ball und eröffnet mit Abwurf oder Faustwurf den Angriff.
+Torwart|Hauptteil|11|16|4|8|15|Torwart-Fußspiel|Der Torwart spielt angepasste Bälle über 20 Meter auf beide Außenpositionen.
+Torwart|Spielform|11|16|6|12|18|Torwart-Spielform|Das Spiel mit Torhütern; bei Ballgewinn verkürzte Spielzeit.
+Torwart|Hauptteil|12|18|4|8|12|Wurfparade|Der Torwart pariert Bälle aus kurzer Distanz und verteilt sie danach.
+Koordination|Einstieg|6|9|4|12|10|Farbensprint|Vier Hütchenfarben, der Trainer ruft eine Farbe, wer am schnellsten dort ist, punktet.
+Koordination|Einstieg|7|11|4|12|10|Reaktionspartner|Der Partner zeigt eine Hand, der Spieler startet in die entgegengesetzte Richtung.
+Koordination|Einstieg|8|12|4|14|12|Hürden-Hüpfer|Über kleine Hürden laufen und am Ende eine Finte einbauen.
+Koordination|Hauptteil|8|13|4|12|12|Zahlen-Dribbling|Der Trainer ruft eine Zahl, der Spieler dreht sich entsprechend oft um die eigene Achse.
+Koordination|Hauptteil|9|14|4|12|12|Spiegel-Koordination|Der Partner führt eine Bewegung vor, der Spieler wiederholt sie mit Ball.
+Koordination|Hauptteil|10|15|4|12|15|Kombi-Parcours|Laufen, Stoppen, Drehen und Dribbeln auf einem Parcours mit sechs Stationen.
+Koordination|Hauptteil|9|13|4|12|12|Schulterblick-Sprint|Zwei Hütchen, der Trainer zeigt eine Sekunde lang ein Zeichen; der Spieler startet in die freie Richtung.
+Koordination|Hauptteil|10|15|4|12|12|Ball-Reifen|In und aus Reifen springen und den Ball mitführen.
+Koordination|Hauptteil|11|16|4|16|15|Wahrnehmungs-Dribbling|Der Trainer hebt ein Hütchen, die Spieler rufen die Farbe und dribbeln in die passende Zone.
+Koordination|Hauptteil|12|18|4|16|15|Doppel-Aufgabe|Während des Dribblings zeigt der Trainer eine Zahl, die der Spieler wiederholen muss.
+Koordination|Hauptteil|8|12|4|12|12|Wurf-und-Fang-Staffel|Der Ball wird bei jedem Wechsel gefangen und direkt wieder geworfen; schnelle Hände sind gefragt.
+Koordination|Hauptteil|10|15|4|12|15|Kognitives Dribbeln|Zwei Signale gleichzeitig: Farbe zeigt Richtung, Zahl zeigt Kontakte.
+Koordination|Spielform|9|14|6|12|15|Fang-und-Ball-Spiel|Wer gefangen wurde, bleibt mit Ball stehen und wartet auf seinen Befreier.
+Koordination|Einstieg|7|11|4|12|10|Bewegungsspiegel|Der Partner führt Übungen mit und ohne Ball vor; der Rest folgt mit einer leichten Verzögerung.
+Schnelligkeit|Einstieg|12|18|4|12|10|Antritt nach Signal|Vier Startpositionen, der Trainer gibt das Signal; wer zuerst die Linie erreicht, punktet.
+Schnelligkeit|Einstieg|14|18|4|12|12|Reaktionssprint|Der Ball rollt vom Trainer in eine Richtung, der Spieler sprintet hinterher.
+Schnelligkeit|Hauptteil|10|15|4|12|15|Tempo-Dribbling|Dribbling über 20 Meter, nach jedem Durchgang Tempo steigern.
+Schnelligkeit|Hauptteil|11|16|4|12|15|Sprungkraft-Staffel|Niedrige Hürden, dann Sprung und Sprint.
+Schnelligkeit|Hauptteil|12|18|4|12|15|Dribbel-Sprint-Duell|Zwei Spieler starten gleichzeitig und sprinten mit Ball auf die Endlinie.
+Schnelligkeit|Hauptteil|9|14|4|12|12|Frequenz-Sprint|Kurze Schritte über die Leiter, dann lang in den Sprint.
+Schnelligkeit|Hauptteil|10|15|4|12|15|Richtungswechsel-Sprint|Auf Zeichen muss der Spieler die Richtung wechseln.
+Schnelligkeit|Hauptteil|11|16|4|12|15|Balljagd-Sprint|Zwei Spieler starten gleichzeitig hinter einem Ball her; erster Ballbesitz zählt.
+Schnelligkeit|Spielform|10|16|6|12|15|Sprint-Spiel|Zwei Teams auf engem Feld; nach jedem Pass sprintet der Passgeber zur Grundlinie und zurück, bevor er wieder Ballkontakt haben darf.
+Schnelligkeit|Abschluss|11|16|4|12|12|Staffel-Sprint|Vier Staffeln über Dribbeln, Sprinten und Abschluss.

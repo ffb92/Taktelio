@@ -1,0 +1,730 @@
+[
+  {
+    "id": "tk-065",
+    "title": "Annahme und Klatschen",
+    "topic": "Ballannahme",
+    "phase": "Einstieg",
+    "ageMin": 7,
+    "ageMax": 11,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 10,
+    "fieldSize": "24 × 16 m",
+    "materials": "1 Ball je Paar, 4 Hütchen, 4 Leibchen",
+    "organization": "Paare stehen sich im 24 × 16 m Feld gegenüber. Der Partner passt flach, der Angespielte nimmt an, spielt zurück und wechselt danach die Position.",
+    "steps": [
+      "Der Partner passt flach, der andere nimmt an und passt zurück; die Kontakte sinken von drei auf zwei.",
+      "Nach jedem Pass tauscht das Paar die Position.",
+      "Nach zwei Runden wird nur noch mit dem schwachen Fuß angenommen.",
+      "Ein Ball, der mehr als einen Meter vom Fuß springt, wird neu gespielt."
+    ],
+    "coaching": [
+      "Den Fuß beim Annehmen öffnen und den Ball in die Bewegung mitnehmen.",
+      "Den Ball anvisieren und mit der Innenseite annehmen."
+    ],
+    "easier": "Distanz auf sechs Meter verkürzen und drei Kontakte erlauben.",
+    "harder": "Nur zwei Kontakte und Pass in den Lauf des Partners.",
+    "learningGoal": "Flache Pässe in höchstens zwei Kontakten annehmen und zurückspielen.",
+    "successCriteria": "8 von 10 Pässen werden in höchstens 2 Kontakten verarbeitet.",
+    "intensity": "niedrig",
+    "workRest": "4 × 90 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "two-lines",
+      "caption": "Feld 24 × 16 m · Paare gegenüber · annehmen und zurückspielen"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-066",
+    "title": "Mitnehmen in die Lücke",
+    "topic": "Ballannahme",
+    "phase": "Einstieg",
+    "ageMin": 8,
+    "ageMax": 13,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 10,
+    "fieldSize": "26 × 16 m",
+    "materials": "1 Ball je Paar, 8 Hütchen, 4 Leibchen",
+    "organization": "Acht Hütchen bilden vier freie Gassen im 26 × 16 m Feld. Paare passen sich zu, der Empfänger nimmt den Ball in eine freie Gasse mit.",
+    "steps": [
+      "Der Ball wird mit der ersten Berührung in eine freie Hütchengasse mitgenommen.",
+      "Der Partner folgt dem Ball und übernimmt die freie Gasse; nach jedem Pass tauschen die Partner die Gasse.",
+      "Nach zwei Runden darf der Pass nur noch in Richtung einer freien Gasse gespielt werden.",
+      "Wer in eine besetzte Gasse läuft, wechselt die Rolle mit dem Besitzer."
+    ],
+    "coaching": [
+      "Vor der Annahme die freie Gasse erkennen und den Körper öffnen.",
+      "Den ersten Kontakt in die freie Richtung spielen und nicht stoppen."
+    ],
+    "easier": "Gassen breiter markieren und den Ball im Stand annehmen.",
+    "harder": "Die Gassen enger markieren und nur eine Berührung bis zur Mitnahme erlauben.",
+    "learningGoal": "Den Ball mit der ersten Berührung in die freie Gasse mitnehmen.",
+    "successCriteria": "7 von 10 Ballannahmen enden in einer freien Hütchengasse.",
+    "intensity": "niedrig",
+    "workRest": "4 × 90 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "gates",
+      "caption": "Feld 26 × 16 m · vier Gassen · Ball mitnehmen"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-067",
+    "title": "Vier-Ecken-Annahme",
+    "topic": "Ballannahme",
+    "phase": "Hauptteil",
+    "ageMin": 9,
+    "ageMax": 14,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 12,
+    "fieldSize": "26 × 18 m",
+    "materials": "1 Ball je Paar, 4 Hütchen, 4 Leibchen",
+    "organization": "Vier Hütchen bilden die Ecken eines Feldes von 14 × 10 m. Der Zuspieler steht in der Mitte, der Angespielte nimmt an und spielt in die gezeigte Ecke.",
+    "steps": [
+      "Der Zuspieler zeigt eine Ziffer; nach der Annahme muss sofort in die passende Ecke gespielt werden.",
+      "Jede falsche Ecke gibt dem Zuspieler einen Punkt.",
+      "Nach fünf Annahmen tauschen die Partner die Rolle.",
+      "Nach zwei Runden zeigt der Zuspieler nur noch zwei Ziffern an."
+    ],
+    "coaching": [
+      "Vor der Annahme die Ziffer lesen und die Ecke anvisieren.",
+      "Den Ball so annehmen, dass der Pass in die Ecke in einem Kontakt möglich ist."
+    ],
+    "easier": "Die Ziffer erst nach der Annahme zeigen und die Ecken größer markieren.",
+    "harder": "Die Ziffer erst während der Ballannahme zeigen.",
+    "learningGoal": "Nach der Annahme die gezeigte Ecke sofort anspielen.",
+    "successCriteria": "7 von 10 Annahmen enden mit einem Pass in die richtige Ecke.",
+    "intensity": "mittel",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "square",
+      "caption": "Feld 26 × 18 m · Vier-Ecken-Annahme · Ziffer zeigt die Ecke"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-068",
+    "title": "Annahme unter Druck",
+    "topic": "Ballannahme",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "28 × 18 m",
+    "materials": "1 Ball je Paar, 4 Hütchen, 2 Leibchen",
+    "organization": "Zwei Spieler stehen in einem Feld von 12 × 8 m; ein Verteidiger drückt von hinten. Der Angreifer nimmt den Zuspielerball an und spielt zurück.",
+    "steps": [
+      "Ein Gegenspieler drückt von hinten, die Annahme muss in maximal zwei Kontakten enden.",
+      "Nach zwei Kontakten muss der Ball zurück zum Zuspieler gespielt sein.",
+      "Nach jedem Durchgang tauscht der Verteidiger mit dem Angreifer.",
+      "Nach drei Durchgängen wird das Feld um zwei Meter verengt."
+    ],
+    "coaching": [
+      "Den Körper zwischen Ball und Gegner schieben und mit der Innenseite annehmen.",
+      "Den ersten Kontakt vor den Gegner legen und nicht in den Rücken."
+    ],
+    "easier": "Verteidiger darf nur den Passweg zustellen und nicht den Körper einsetzen.",
+    "harder": "Verteidiger darf den Spieler nach der Annahme sofort attackieren.",
+    "learningGoal": "Unter Gegnerdruck in zwei Kontakten annehmen und zurückspielen.",
+    "successCriteria": "7 von 10 Annahmen gelingen in höchstens 2 Kontakten ohne Ballverlust.",
+    "intensity": "hoch",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "pressure-box",
+      "caption": "Feld 12 × 8 m · Annahme unter Druck · zwei Kontakte"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-069",
+    "title": "Orientierungs-Annahme",
+    "topic": "Ballannahme",
+    "phase": "Hauptteil",
+    "ageMin": 9,
+    "ageMax": 15,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 12,
+    "fieldSize": "28 × 18 m",
+    "materials": "1 Ball je Paar, 4 Hütchen, 2 Leibchen",
+    "organization": "Paare stehen sich im 28 × 18 m Feld gegenüber; ein dritter Spieler steht seitlich. Vor jeder Annahme muss ein Schulterblick erfolgen.",
+    "steps": [
+      "Vor der Annahme einmal Schulterblick; gespielt wird auf den dann freien Mitspieler.",
+      "Der Zuspieler wechselt zwischen zwei Mitspielern; der angenommene Ball bestimmt die Seite.",
+      "Nach fünf Aktionen tauschen die Spieler die Positionen.",
+      "Ohne Schulterblick zählt die Aktion nicht und wird wiederholt."
+    ],
+    "coaching": [
+      "Über die Schulter schauen, bevor der Ball kommt, nicht während des Kontakts.",
+      "Den Ball so annehmen, dass der freie Mitspieler direkt anspielbar wird."
+    ],
+    "easier": "Den Ball im Stand annehmen und den Schulterblick vorher üben.",
+    "harder": "Der Zuspieler zeigt den freien Mann erst während der Annahme.",
+    "learningGoal": "Vor der Annahme den freien Mitspieler erkennen und den Ball entsprechend weiterleiten.",
+    "successCriteria": "7 von 10 Aktionen beginnen mit einem Schulterblick und enden beim freien Mann.",
+    "intensity": "mittel",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "two-lines",
+      "caption": "Feld 28 × 18 m · Schulterblick vor der Annahme"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-070",
+    "title": "Flach-Hoch-Kombination",
+    "topic": "Ballannahme",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 16,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 12,
+    "fieldSize": "30 × 20 m",
+    "materials": "1 Ball je Paar, 4 Hütchen, 4 Leibchen",
+    "organization": "Paare spielen im 30 × 20 m Feld: Der Zuspieler wechselt abwechselnd zwischen flachem und hohem Zuspiel; der Empfänger wählt die Annahmefläche passend zur Höhe.",
+    "steps": [
+      "Der Partner spielt abwechselnd flach und hoch; Annahme mit Innen- oder Außenseite je nach Höhe.",
+      "Nach jeder Annahme wird der Ball direkt zurückgespielt.",
+      "Nach fünf Aktionen tauschen die Partner die Rolle.",
+      "Nach zwei Runden wird der Abstand um zwei Meter vergrößert."
+    ],
+    "coaching": [
+      "Bei flachem Ball die Innenseite, bei hohem Ball die Außenseite einsetzen.",
+      "Den Ball vor der Annahme beobachten und die Fußhaltung früh öffnen."
+    ],
+    "easier": "Nur flach passen und die Annahme im Stand ausführen.",
+    "harder": "Abwechselnd flach und hoch in schnellerer Folge und mit nur einem Kontakt.",
+    "learningGoal": "Flache und hohe Zuspiele mit der passenden Annahmefläche verarbeiten.",
+    "successCriteria": "8 von 10 Zuspielen werden mit der richtigen Annahmefläche angenommen.",
+    "intensity": "mittel",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "two-lines",
+      "caption": "Feld 30 × 20 m · flache und hohe Zuspiele im Wechsel"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-071",
+    "title": "Annahme mit dem Knie",
+    "topic": "Ballannahme",
+    "phase": "Hauptteil",
+    "ageMin": 8,
+    "ageMax": 13,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 12,
+    "fieldSize": "26 × 16 m",
+    "materials": "1 Ball je Paar, 4 Hütchen, 4 Leibchen",
+    "organization": "Paare stehen sich im 26 × 16 m Feld gegenüber. Der Zuspieler wirft den Ball auf Brusthöhe, der Empfänger nimmt ihn mit dem Knie an und lässt ihn in die freie Richtung tropfen.",
+    "steps": [
+      "Ball hoch annehmen und mit dem Knie in die freie Richtung tropfen lassen.",
+      "Nach dem Tropfen wird der Ball mit der Innenseite zurückgespielt.",
+      "Nach fünf Aktionen tauschen die Partner die Rolle.",
+      "Nach zwei Runden wird nur noch mit dem linken Knie angenommen."
+    ],
+    "coaching": [
+      "Das Knie dem Ball entgegenführen und den Ball nicht mit dem Fuß stoppen.",
+      "Den Oberkörper leicht nach hinten nehmen und den Ball tropfen lassen."
+    ],
+    "easier": "Den Ball flach zuspielen und mit der Innenseite annehmen.",
+    "harder": "Den Ball höher werfen und die Annahme mit dem schwachen Knie ausführen.",
+    "learningGoal": "Einen hohen Ball mit dem Knie annehmen und kontrolliert tropfen lassen.",
+    "successCriteria": "6 von 10 hohen Bällen werden mit dem Knie in die freie Richtung angenommen.",
+    "intensity": "niedrig",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "two-lines",
+      "caption": "Feld 26 × 16 m · hoher Ball · Annahme mit dem Knie"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-072",
+    "title": "Annahme und Torschuss",
+    "topic": "Ballannahme",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 4,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "26 × 18 m",
+    "materials": "1 Ball je Paar, 4 Hütchen, 2 Minitore",
+    "organization": "Paare üben vor dem Tor: Der Zuspieler passt flach in den Lauf, der Angreifer nimmt an und schließt in höchstens zwei Kontakten auf das Minitor ab.",
+    "steps": [
+      "Annahme in die Laufrichtung, zwei Kontakte bis zum Abschluss auf das Minitor.",
+      "Der Torwart zeigt die Ecke, in die abgeschlossen werden soll.",
+      "Nach jedem Schuss den Ball holen und die Rolle wechseln.",
+      "Nach zwei Runden wird die Distanz zum Tor um drei Meter vergrößert."
+    ],
+    "coaching": [
+      "Den Ball in die Laufrichtung mitnehmen und nicht stoppen.",
+      "Vor dem Abschluss aufblicken und die Ecke anvisieren."
+    ],
+    "easier": "Ohne Torwart und aus kürzerer Distanz abschließen.",
+    "harder": "Die Annahme mit dem ersten Kontakt in den Abschluss übergehen.",
+    "learningGoal": "Ein flaches Zuspiel in der Bewegung annehmen und in höchstens zwei Kontakten abschließen.",
+    "successCriteria": "6 von 10 Aktionen enden mit einem Treffer nach höchstens 2 Kontakten.",
+    "intensity": "hoch",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "shooting",
+      "caption": "Feld 26 × 18 m · Annahme in den Lauf · Abschluss in zwei Kontakten"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-073",
+    "title": "Annahme mit Gegner im Rücken",
+    "topic": "Ballannahme",
+    "phase": "Hauptteil",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "30 × 20 m",
+    "materials": "1 Ball je Paar, 4 Hütchen, 2 Leibchen",
+    "organization": "Ein Angreifer steht mit dem Rücken zum Tor, ein Verteidiger eng an seinem Rücken. Der Zuspieler passt flach; der Angreifer muss sich freidrehen und den Ball sichern.",
+    "steps": [
+      "Der Verteidiger steht eng am Rücken, der Angreifer muss sich freidrehen und den Ball sichern.",
+      "Nach dem Freidrehen wird der Ball zum Zuspieler zurückgegeben oder in die freie Gasse gedribbelt.",
+      "Nach drei Aktionen tauschen die Spieler die Rollen.",
+      "Der Verteidiger darf den Ball nur mit dem Fuß erobern, nicht mit dem Arm."
+    ],
+    "coaching": [
+      "Den Verteidiger mit der Schulter abdecken und den Ball auf die freie Seite mitnehmen.",
+      "Die Drehung mit dem ersten Kontakt einleiten und den Körper tief halten."
+    ],
+    "easier": "Den Verteidiger weiter entfernt aufstellen und das Freidrehen im Stand üben.",
+    "harder": "Der Verteidiger darf direkt attackieren und der Angreifer muss in zwei Kontakten abschließen.",
+    "learningGoal": "Mit Gegner im Rücken den Ball sichern und sich freidrehen.",
+    "successCriteria": "6 von 10 Ballbesitzen werden mit einem erfolgreichen Freidrehen gelöst.",
+    "intensity": "hoch",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "pressure-box",
+      "caption": "Feld 30 × 20 m · Annahme mit Gegner im Rücken · Freidrehen"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-074",
+    "title": "Zonen-Annahme",
+    "topic": "Ballannahme",
+    "phase": "Hauptteil",
+    "ageMin": 9,
+    "ageMax": 14,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 12,
+    "fieldSize": "26 × 18 m",
+    "materials": "1 Ball je Paar, 6 Hütchen, 4 Leibchen",
+    "organization": "Zwei Zonen sind mit Hütchen im 26 × 18 m Feld markiert. Der Ball darf nur in der eigenen Zone angenommen und muss direkt in die andere Zone gespielt werden.",
+    "steps": [
+      "Die Annahme ist nur in der Zone möglich, danach wird direkt in die andere Zone gespielt.",
+      "Ein Ball, der außerhalb der Zone angenommen wird, gibt dem Gegner einen Punkt.",
+      "Nach zwei Durchgängen wechseln die Paare die Zonen.",
+      "Nach 90 Sekunden wird die Zone um einen Meter verengt."
+    ],
+    "coaching": [
+      "Vor der Annahme die andere Zone anvisieren und den Ball dorthin spielen.",
+      "In der Zone den Ball so annehmen, dass der direkte Weiterpass möglich ist."
+    ],
+    "easier": "Zonen verbreitern und den Ball im Stand annehmen.",
+    "harder": "Zonen verengen und nur einen Kontakt pro Zone erlauben.",
+    "learningGoal": "In der Zone annehmen und direkt in die Gegen- oder Neben-Zone weiterspielen.",
+    "successCriteria": "7 von 10 Annahmen gelingen in der Zone mit direktem Pass in die andere Zone.",
+    "intensity": "mittel",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "three-zones",
+      "caption": "Feld 26 × 18 m · zwei Zonen · Annahme nur in der Zone"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-075",
+    "title": "Annahme-Rondo",
+    "topic": "Ballannahme",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 6,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "24 × 16 m",
+    "materials": "1 Ball, 4 Hütchen, 2 Leibchen",
+    "organization": "Vier Angreifer stehen um ein Quadrat von acht Meter Seitenlänge; ein Verteidiger arbeitet in der Mitte. Der Ball wird in höchstens zwei Kontakten gespielt, der Verteidiger stört die Annahme.",
+    "steps": [
+      "Vier gegen einen: maximal zwei Kontakte, der Verteidiger darf die Annahme stören.",
+      "Bei Ballverlust tauscht der Verursacher mit dem Verteidiger.",
+      "Nach drei Minuten wird das Quadrat um einen Meter verkleinert.",
+      "Nach zwei Runden darf der Ball nur noch mit einem Kontakt gespielt werden."
+    ],
+    "coaching": [
+      "Den Ball so annehmen, dass der freie Mitspieler sofort anspielbar ist.",
+      "Den Körper zwischen Ball und Verteidiger bringen."
+    ],
+    "easier": "Quadrat vergrößern und dem Angreifer drei Kontakte erlauben.",
+    "harder": "Quadrat verkleinern und nur einen Kontakt erlauben.",
+    "learningGoal": "Unter Gegnerdruck den Ball in zwei Kontakten annehmen und weiterleiten.",
+    "successCriteria": "8 von 10 Ballbesitzen bleiben mindestens 5 Sekunden ohne Ballverlust.",
+    "intensity": "hoch",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "rondo-circle",
+      "params": {
+        "outside": 4,
+        "inside": 1
+      },
+      "caption": "Quadrat 8 m · 4 gegen 1 · Annahme in zwei Kontakten"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-076",
+    "title": "Ballkontrolle mit Richtungswechsel",
+    "topic": "Ballannahme",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 4,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "24 × 18 m",
+    "materials": "1 Ball je Paar, 4 Hütchen, 4 Leibchen",
+    "organization": "Paare spielen im 24 × 18 m Feld. Der Zuspieler passt in eine Richtung, der Angreifer nimmt den Ball in die Gegenrichtung an und öffnet damit das Feld.",
+    "steps": [
+      "Annahme in die Gegenrichtung der Passrichtung, damit der Spieler öffnet.",
+      "Nach der Annahme wird der Ball in die freie Gasse gespielt.",
+      "Nach fünf Aktionen tauschen die Partner die Rolle.",
+      "Nach zwei Runden wird der Pass schärfer gespielt."
+    ],
+    "coaching": [
+      "Den ersten Kontakt quer zur Passlinie setzen.",
+      "Den Körper mit dem Ball öffnen und den Blick in die andere Richtung mitnehmen."
+    ],
+    "easier": "Langsamer zupassen und die Annahme im Stand üben.",
+    "harder": "Den Pass scharf spielen und die Annahme in einem Kontakt verlangen.",
+    "learningGoal": "Den Ball quer zur Passrichtung annehmen und das Feld öffnen.",
+    "successCriteria": "7 von 10 Annahmen öffnen den Spieler in die Gegenrichtung.",
+    "intensity": "mittel",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "square",
+      "caption": "Feld 24 × 18 m · Annahme in die Gegenrichtung · Feld öffnen"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-077",
+    "title": "Rückpass-Annahme",
+    "topic": "Ballannahme",
+    "phase": "Hauptteil",
+    "ageMin": 8,
+    "ageMax": 12,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 12,
+    "fieldSize": "24 × 16 m",
+    "materials": "1 Ball je Paar, 4 Hütchen, 4 Leibchen",
+    "organization": "Paare stehen hintereinander im 24 × 16 m Feld. Der Zuspieler kommt von hinten, der Angreifer nimmt den Ball in die freie Seite an und spielt sofort zurück.",
+    "steps": [
+      "Der Zuspieler kommt von hinten, Annahme in die freie Seite und sofort zurückpassen.",
+      "Nach dem Rückpass rückt der Angreifer zur Seite und wird selbst Zuspieler.",
+      "Nach fünf Aktionen tauschen die Partner die Rolle.",
+      "Nach zwei Runden wird nur noch mit dem schwachen Fuß angenommen."
+    ],
+    "coaching": [
+      "Den Ball in die freie Seite mitnehmen und nicht vor den Körper.",
+      "Den Körper öffnen und den Rückpass mit der Innenseite spielen."
+    ],
+    "easier": "Langsam zupassen und die Annahme im Stand ausführen.",
+    "harder": "Den Ball in Bewegung annehmen und in einem Kontakt zurückpassen.",
+    "learningGoal": "Einen Rückpass annehmen, in die freie Seite mitnehmen und sofort zurückspielen.",
+    "successCriteria": "8 von 10 Rückpässen werden in höchstens 2 Kontakten verarbeitet.",
+    "intensity": "niedrig",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 40 Sek. Pause",
+    "diagram": {
+      "layout": "two-lines",
+      "caption": "Feld 24 × 16 m · Rückpass von hinten · Annahme in die freie Seite"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-078",
+    "title": "Doppelannahme",
+    "topic": "Ballannahme",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 12,
+    "fieldSize": "28 × 18 m",
+    "materials": "2 Bälle je Paar, 4 Hütchen, 4 Leibchen",
+    "organization": "Paare spielen im 28 × 18 m Feld mit zwei Bällen. Der Zuspieler passt beide Bälle kurz hintereinander; der Angreifer nimmt beide in je einem Kontakt an.",
+    "steps": [
+      "Zwei Bälle in kurzer Folge, beide in einem Kontakt verarbeiten.",
+      "Der erste Ball wird zurückgespielt, der zweite in die freie Gasse gespielt.",
+      "Nach drei Aktionen tauschen die Partner die Rolle.",
+      "Nach zwei Runden werden die Zuspiele schneller."
+    ],
+    "coaching": [
+      "Für jeden Ball den Fuß früh bereitstellen und die Füße locker halten.",
+      "Den ersten Ball so annehmen, dass der zweite nicht in die Beine kommt."
+    ],
+    "easier": "Die Bälle langsamer und abwechselnd zuspielen.",
+    "harder": "Beide Bälle gleichzeitig in einem Kontakt verarbeiten und nur zurückpassen.",
+    "learningGoal": "Zwei Bälle in kurzer Folge annehmen und beide kontrolliert verarbeiten.",
+    "successCriteria": "6 von 10 Doppelannahmen gelingen mit beiden Bällen in einem Kontakt.",
+    "intensity": "mittel",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "two-lines",
+      "caption": "Feld 28 × 18 m · zwei Bälle · Doppelannahme"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-079",
+    "title": "Annahme unter Zeitlimit",
+    "topic": "Ballannahme",
+    "phase": "Hauptteil",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 6,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "24 × 16 m",
+    "materials": "1 Ball je Paar, 4 Hütchen, 4 Leibchen",
+    "organization": "Paare spielen im 24 × 16 m Feld; der Trainer zählt nach jeder Annahme von zwei herunter. Der Ball muss innerhalb von zwei Sekunden weitergeleitet werden.",
+    "steps": [
+      "Die Annahme muss innerhalb von zwei Sekunden in einen Pass münden.",
+      "Der Trainer zählt laut von zwei herunter; wer zu spät spielt, gibt einen Punkt ab.",
+      "Nach fünf Aktionen tauschen die Partner die Rolle.",
+      "Nach zwei Runden wird der Zähler auf eine Sekunde verkürzt."
+    ],
+    "coaching": [
+      "Vor der Annahme den freien Partner bestimmen.",
+      "Den Ball so annehmen, dass der Pass in einer Bewegung möglich ist."
+    ],
+    "easier": "Den Zähler auf drei Sekunden erhöhen und drei Kontakte erlauben.",
+    "harder": "Den Zähler auf eine Sekunde verkürzen und nur einen Kontakt erlauben.",
+    "learningGoal": "Unter Zeitdruck annehmen und den Ball in höchstens zwei Sekunden weiterleiten.",
+    "successCriteria": "8 von 10 Annahmen werden in höchstens 2 Sekunden in einen Pass umgesetzt.",
+    "intensity": "hoch",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "two-lines",
+      "caption": "Feld 24 × 16 m · Annahme unter 2-Sekunden-Zeitlimit"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-080",
+    "title": "Halten-Lassen-Öffnen",
+    "topic": "Ballannahme",
+    "phase": "Hauptteil",
+    "ageMin": 9,
+    "ageMax": 14,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 12,
+    "fieldSize": "26 × 18 m",
+    "materials": "1 Ball je Paar, 6 Hütchen, 4 Leibchen",
+    "organization": "Paare spielen im 26 × 18 m Feld: Der Spieler nimmt an, lässt an den Partner klatschen und öffnet sofort in die Tiefe.",
+    "steps": [
+      "Ball annehmen, an den Partner klatschen lassen, direkt in die Tiefe öffnen.",
+      "Der Partner läuft in die Tiefe und spielt zurück an die Ausgangsposition.",
+      "Nach zwei Durchgängen tauschen die Partner die Rolle.",
+      "Nach drei Runden wird die Tiefe um zwei Meter vergrößert."
+    ],
+    "coaching": [
+      "Den Klatschball flach in den Fuß spielen und sofort starten.",
+      "Die Tiefe anlaufen, bevor der Klatsch kommt."
+    ],
+    "easier": "Den Klatsch im Stand spielen und den Lauf im Trab ausführen.",
+    "harder": "Den Klatsch in einem Kontakt spielen und im Sprint in die Tiefe starten.",
+    "learningGoal": "Über einen Klatschpass in die Tiefe öffnen und den Ball im Lauf verarbeiten.",
+    "successCriteria": "7 von 10 Aktionen enden mit einem Pass in die Tiefe.",
+    "intensity": "hoch",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "y-pass",
+      "caption": "Feld 26 × 18 m · annehmen, klatschen lassen, in die Tiefe öffnen"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-081",
+    "title": "Brust-Annahme im Kreis",
+    "topic": "Ballannahme",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 4,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "24 × 16 m",
+    "materials": "1 Ball je Gruppe, 5 Hütchen, 4 Leibchen",
+    "organization": "Der Zuspieler steht im Zentrum eines Kreises und wirft den Ball hoch zu. Der Spieler nimmt ihn mit der Brust an und spielt mit der Sohle zurück.",
+    "steps": [
+      "Ball vom Partner hoch zugespielt, Annahme mit der Brust, weiter mit der Sohle.",
+      "Nach jeder Annahme rückt der Spieler im Kreis eine Position weiter.",
+      "Nach drei Runden tauscht der Zuspieler.",
+      "Nach zwei Minuten dürfen nur noch Bälle mit der Brust angenommen werden."
+    ],
+    "coaching": [
+      "Den Oberkörper zurücknehmen und den Ball mit der Brust dämpfen.",
+      "Den Ball danach mit der Sohle in die freie Richtung mitnehmen."
+    ],
+    "easier": "Den Ball flach zuspielen und mit der Innenseite annehmen.",
+    "harder": "Den Ball höher werfen und Brust-Annahme mit der Sohle in einem Kontakt verbinden.",
+    "learningGoal": "Einen hohen Ball mit der Brust annehmen und mit der Sohle kontrolliert weiterführen.",
+    "successCriteria": "6 von 10 hohen Bällen werden mit der Brust angenommen.",
+    "intensity": "niedrig",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "rondo-circle",
+      "params": {
+        "outside": 4,
+        "inside": 1
+      },
+      "caption": "Feld 24 × 16 m · Brust-Annahme im Kreis · Zuspieler in der Mitte"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-082",
+    "title": "Annahme-Spiel",
+    "topic": "Ballannahme",
+    "phase": "Spielform",
+    "ageMin": 9,
+    "ageMax": 14,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "30 × 20 m",
+    "materials": "1 Ball, 8 Hütchen, 4 Leibchen",
+    "organization": "Spielform auf zwei Hütchentore im 30 × 20 m Feld. Der Trainer wirft regelmäßig einen neuen Ball ins Spiel; erst nach der Annahme darf gespielt werden.",
+    "steps": [
+      "Jeder Angriff startet mit einem geworfenen Ball; erst nach der Annahme darf gespielt werden.",
+      "Der Trainer wirft nach jedem Tor einen neuen Ball ein.",
+      "Nach zwei Minuten werden die Zuspiele flacher und schärfer.",
+      "Ein Ball, der vor der Annahme gespielt wird, geht an den Gegner."
+    ],
+    "coaching": [
+      "Vor dem Wurf den freien Raum anvisieren und den Ball in die Bewegung annehmen.",
+      "Den Körper öffnen und den Ball in die Laufrichtung mitnehmen."
+    ],
+    "easier": "Den Ball langsam werfen und die Annahme im Stand erlauben.",
+    "harder": "Den Ball flach und scharf zuspielen und die Annahme mit einem Kontakt verlangen.",
+    "learningGoal": "Geworfene Bälle im Spiel in einer Berührung annehmen und direkt weiterspielen.",
+    "successCriteria": "6 von 10 geworfenen Bällen werden in einem Kontakt angenommen.",
+    "intensity": "hoch",
+    "workRest": "4 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Spielform 30 × 20 m · Angriff startet mit geworfenem Ball"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-083",
+    "title": "Kontakt-Fenster",
+    "topic": "Ballannahme",
+    "phase": "Spielform",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 20,
+    "fieldSize": "40 × 25 m",
+    "materials": "1 Ball, 8 Hütchen, 4 Leibchen",
+    "organization": "Spielform auf zwei Hütchentore im 40 × 25 m Feld. Alle zwei Minuten wechselt der Trainer das Kontaktfenster: drei Kontakte, zwei Kontakte, ein Kontakt.",
+    "steps": [
+      "Die erlaubten Kontakte pro Ballbesitz wechseln alle zwei Minuten von drei auf eins.",
+      "Ein Verstoß gegen das Kontaktfenster gibt den Ball an den Gegner.",
+      "Die Fenster werden nach jeder Runde um eine Stufe erhöht.",
+      "Nach jeder Minute zeigt der Trainer die aktuelle Kontaktzahl mit den Fingern."
+    ],
+    "coaching": [
+      "Den Ball so annehmen, dass der nächste Pass sofort möglich ist.",
+      "Den freien Mann suchen, bevor der Ball kommt."
+    ],
+    "easier": "Die Fenster zwischen zwei und vier Kontakten wechseln.",
+    "harder": "Die Fenster zwischen eins und zwei Kontakten wechseln.",
+    "learningGoal": "Die Anzahl der Kontakte im Spiel situationsgerecht anpassen.",
+    "successCriteria": "6 von 10 Ballbesitzen bleiben im Ein-Kontakt-Fenster ohne Verstoß.",
+    "intensity": "hoch",
+    "workRest": "4 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Spielform 40 × 25 m · wechselnde Kontaktfenster"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-084",
+    "title": "Annahme-Vorbereiter",
+    "topic": "Ballannahme",
+    "phase": "Abschluss",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 4,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "28 × 18 m",
+    "materials": "1 Ball je Paar, 4 Hütchen, 2 Minitore",
+    "organization": "Abschlussübung vor dem Tor: Der Zuspieler spielt flach von außen in den Strafraum, der Angreifer nimmt an und legt quer auf den nachrückenden Mitspieler, der direkt abschließt.",
+    "steps": [
+      "Der Angreifer nimmt die flache Hereingabe in der Bewegung an und legt den Ball quer in den Rückraum.",
+      "Der nachrückende Mitspieler schließt mit höchstens zwei Kontakten auf das Tor ab.",
+      "Nach jedem Durchgang wechseln die drei Spieler ihre Rolle.",
+      "Nach zwei Runden wird die Hereingabe schärfer und aus dem Halbfeld gespielt."
+    ],
+    "coaching": [
+      "Die Hereingabe mit der Innenseite annehmen und mit der ersten Berührung in den Rückraum legen.",
+      "Der nachrückende Spieler startet, bevor der Querpass kommt."
+    ],
+    "easier": "Die Hereingabe im Stand annehmen und den Querpass mit zwei Kontakten spielen.",
+    "harder": "Die Hereingabe mit der Brust annehmen und den Querpass in einem Kontakt spielen.",
+    "learningGoal": "Eine flache Hereingabe annehmen und als Vorlage für den Mitspieler ablegen.",
+    "successCriteria": "6 von 10 Hereingaben werden so angenommen, dass der Nachrücker in höchstens 2 Kontakten abschließen kann.",
+    "intensity": "hoch",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "shooting",
+      "caption": "Feld 28 × 18 m · Hereingabe annehmen und querlegen · Abschluss durch den Nachrücker"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  }
+]

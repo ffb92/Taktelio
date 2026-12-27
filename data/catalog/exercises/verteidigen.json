@@ -1,0 +1,681 @@
+[
+  {
+    "id": "tk-189",
+    "title": "Verteidigen im 1 gegen 1",
+    "topic": "Verteidigen",
+    "phase": "Einstieg",
+    "ageMin": 8,
+    "ageMax": 13,
+    "playersMin": 2,
+    "playersMax": 4,
+    "duration": 10,
+    "fieldSize": "20 × 14 m",
+    "materials": "1 Ball je Paar, 4 Hütchen, 2 Leibchen",
+    "organization": "Im 20 × 14 m großen Feld eine Gasse mit je einem Hütchentor an den Enden markieren. Die Teilnehmenden bilden Paare; je Paar dribbelt der Angreifer mit Ball, der Verteidiger steht versetzt gegenüber, die nächsten Paare warten an der Gasse.",
+    "steps": [
+      "Der Angreifer startet an der Mittellinie und dribbelt auf ein Hütchentor zu, der Verteidiger steht schräg versetzt vor ihm.",
+      "Der Verteidiger verschiebt mit kurzen Seitenschritten und lenkt den Angreifer mit der Schulter zur Seitenlinie, statt nach dem Ball zu stechen.",
+      "Kommt der Angreifer nicht durch, erobert der Verteidiger den Ball mit dem Fußspitz und spielt ihn aus der Gasse zurück.",
+      "Nach jedem Durchgang wechseln die beiden die Rollen; nach zwei Minuten tauscht jedes Paar die Gasse."
+    ],
+    "coaching": [
+      "Den Körper halb öffnen und die Führungshand zur Seitenlinie ausstrecken, damit der Angreifer nur dorthin kommt.",
+      "Auf den Angriff des Angreifers warten und erst zugreifen, wenn der Ball zu weit vor dessen Fuß liegt.",
+      "Den Blick zwischen Ball und Hüfte des Angreifers pendeln lassen, nicht auf den Boden schauen."
+    ],
+    "easier": "Die Gasse auf zwölf Meter verkürzen und dem Angreifer nur gerade Läufe erlauben.",
+    "harder": "Der Angreifer darf Tempowechsel und Finte nutzen, der Verteidiger startet einen Meter versetzt.",
+    "learningGoal": "Den Angreifer im 1 gegen 1 mit der richtigen Körperseite nach außen lenken und erst im passenden Moment zugreifen.",
+    "successCriteria": "Der Verteidiger lenkt 6 von 10 Angriffen zur Seitenlinie und erobert in zwei Minuten mindestens 3 Bälle.",
+    "intensity": "mittel",
+    "workRest": "6 × 60 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "cone-duel",
+      "caption": "Feld 20 × 14 m · Gasse mit zwei Hütchentoren · 1 gegen 1 mit Rollenwechsel"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-190",
+    "title": "Seitliches Verteidigen",
+    "topic": "Verteidigen",
+    "phase": "Einstieg",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 2,
+    "playersMax": 4,
+    "duration": 12,
+    "fieldSize": "30 × 20 m",
+    "materials": "1 Ball je Paar, 8 Hütchen, 2 Leibchen",
+    "organization": "Im 30 × 20 m Feld zwei Linien mit sechs Metern Abstand mit Hütchen abstecken. Ein Spieler läuft mit Ball an einer Linie entlang, sein Partner verteidigt seitlich versetzt neben ihm; nach jedem Lauf über 20 Meter tauschen beide.",
+    "steps": [
+      "Der Angreifer läuft mit Ball an der markierten Linie entlang und darf nur nach vorn oder zu einer Seite ausweichen.",
+      "Der Verteidiger läuft mit der inneren Schulter zur Linie und hält durchgehend Armlänge Abstand.",
+      "Der Angreifer sucht den Tempowechsel, der Verteidiger passt seine Schrittlänge an, ohne die Beine zu kreuzen.",
+      "Nach zwei Läufen von je etwa 20 Metern tauschen beide die Rolle, der Ball bleibt dabei im Feld."
+    ],
+    "coaching": [
+      "Genau zwischen Angreifer und Linie bleiben, die Hüfte zeigt zum Gegenspieler.",
+      "Auf den vorderen Fuß des Angreifers achten, nicht auf das Zucken der Schulter.",
+      "Die Arme eng am Körper halten, um beim Antritt sofort mitspringen zu können."
+    ],
+    "easier": "Das Tempo auf lockere Läufe begrenzen und die Läufe auf 15 Meter verkürzen.",
+    "harder": "Der Angreifer darf 30 Meter durchlaufen und zwischendurch auf die andere Linie wechseln.",
+    "learningGoal": "Den Angreifer auf seinem Laufweg mit seitlicher Stellung begleiten und nicht ins Kreuzen geraten.",
+    "successCriteria": "Der Verteidiger bleibt in 8 von 10 Läufen eine Armlänge neben dem Angreifer und in der Spur zur Linie.",
+    "intensity": "mittel",
+    "workRest": "4 × 2 Min. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "two-lines",
+      "caption": "Feld 30 × 20 m · zwei Linien · Angreifer läuft auf der Linie, Verteidiger nebenher"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-191",
+    "title": "1 gegen 1 auf die Linie",
+    "topic": "Verteidigen",
+    "phase": "Hauptteil",
+    "ageMin": 9,
+    "ageMax": 14,
+    "playersMin": 2,
+    "playersMax": 4,
+    "duration": 12,
+    "fieldSize": "24 × 14 m",
+    "materials": "1 Ball je Paar, 6 Hütchen, 2 Hütchentore, 2 Leibchen",
+    "organization": "Auf dem 24 × 14 m Feld stehen zwei Hütchentore an den Grundlinien, vier Hütchen markieren die Mittellinie. Je Paar verteidigt einer die Mittellinie, der andere greift mit Ball von dort an; die weiteren Paare warten an der Seitenlinie.",
+    "steps": [
+      "Der Angreifer startet an der Mittellinie und versucht, die Linie zu überschreiten und das gegnerische Hütchentor zu treffen.",
+      "Der Verteidiger darf die eigene Linie nicht verlassen und muss den Angreifer dort abfangen.",
+      "Erobert der Verteidiger den Ball, spielt er ihn sofort flach durch das andere Hütchentor und erhält dafür einen Gegenpunkt.",
+      "Jede Aktion dauert höchstens 20 Sekunden, danach tauschen beide die Rollen und das nächste Paar rückt nach."
+    ],
+    "coaching": [
+      "Den Angreifer auf die Linie zulaufen lassen und im günstigen Moment mit der Innenseite zugreifen.",
+      "Nach der Eroberung direkt nach vorn spielen, bevor der Angreifer zurücksprinten kann.",
+      "Die Linie nur mit einem Fuß verlassen, um den Gegenstoß nicht zu verschenken."
+    ],
+    "easier": "Der Angreifer darf nur in eine Richtung ausweichen, der Verteidiger startet drei Meter zurück.",
+    "harder": "Der Angreifer startet zwei Meter neben der Linie und darf beide Hütchentore anlaufen.",
+    "learningGoal": "An der eigenen Linie den Angreifer abfangen und bei Ballgewinn sofort in den Gegenangriff umschalten.",
+    "successCriteria": "In 3 Minuten mindestens 4 Balleroberungen an der Linie und 2 Gegenpunkte durch einen Pass über die Linie.",
+    "intensity": "hoch",
+    "workRest": "8 × 60 Sek. Belastung, dazwischen 30 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Feld 24 × 14 m · Hütchentor an jeder Grundlinie · 1 gegen 1 mit Rollenwechsel"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-192",
+    "title": "2 gegen 1 verteidigen",
+    "topic": "Verteidigen",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 3,
+    "playersMax": 4,
+    "duration": 12,
+    "fieldSize": "26 × 16 m",
+    "materials": "1 Ball je Gruppe, 6 Hütchen, 2 Leibchen",
+    "organization": "Auf 26 × 16 m stecken Hütchen einen Kreis von 15 Metern Durchmesser ab. Zwei Angreifer stehen sich an gegenüberliegenden Außenpositionen gegenüber, ein Verteidiger steht in der Mitte und soll die Passlinie zwischen beiden zustellen; bei vier Teilnehmenden rückt ein dritter Angreifer auf eine weitere Außenposition.",
+    "steps": [
+      "Die Angreifer spielen sich den Ball über die Außenpositionen zu und dürfen ihn nicht durch die Mitte treiben.",
+      "Der Verteidiger läuft im Kreis mit und stellt die Passlinie zum ballnahen Angreifer zu, statt wild zu jagen.",
+      "Der Verteidiger darf erst zugreifen, wenn der Angreifer den Ball mehr als eine Berührung braucht.",
+      "Nach jedem Ballverlust spielen die Angreifer sofort zurück; alle 90 Sekunden übernimmt ein Angreifer die Verteidigung."
+    ],
+    "coaching": [
+      "Der Verteidiger besetzt den Raum zwischen den Außenpositionen, nicht nur den Ballweg.",
+      "Mit dem vorderen Fuß auf die Passlinie zeigen und den Angreifer zu einem weiten Pass zwingen.",
+      "Nach dem Zugriff sofort zum freien Mitspieler öffnen und den Ball flach herauspielen."
+    ],
+    "easier": "Die Angreifer dürfen zwei Ballberührungen nutzen, der Kreis wird zwei Meter größer.",
+    "harder": "Der Verteidiger muss den eroberten Ball in drei Sekunden auf eine markierte Außenposition spielen.",
+    "learningGoal": "Als einziger Verteidiger die Passlinien im Kreis zustellen und den Angriff zu einem Fehlpass zwingen.",
+    "successCriteria": "Der Verteidiger unterbricht in 90 Sekunden mindestens 3 Angriffe oder erzwingt 4 Fehlpässe der Angreifer.",
+    "intensity": "mittel",
+    "workRest": "5 × 90 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "rondo-circle",
+      "params": {
+        "outside": 2,
+        "inside": 1
+      },
+      "caption": "Feld 26 × 16 m · Kreis mit 15 m Durchmesser · 2 gegen 1 mit Rollenwechsel"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-193",
+    "title": "Verteidigen in Viererreihe",
+    "topic": "Verteidigen",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 4,
+    "playersMax": 8,
+    "duration": 15,
+    "fieldSize": "32 × 20 m",
+    "materials": "2 Bälle, 10 Hütchen, 4 Leibchen",
+    "organization": "Auf 32 × 20 m stehen drei Verteidiger als Reihe auf Höhe der Mittellinie, ihnen gegenüber ein Anspieler mit Ball. Ab sechs Teilnehmenden stehen vier Verteidiger in der Reihe und zwei Anspieler gegenüber; alle übrigen warten hinter der Reihe.",
+    "steps": [
+      "Die Anspieler passen sich den Ball an der Seitenlinie zu, die Reihe verschiebt sich bei jedem Pass in Ballrichtung.",
+      "Der ballnahe Verteidiger tritt heraus und stellt den Passgeber, die übrigen drei sichern die Räume dahinter.",
+      "Ein Pass durch die Reihe in die Tiefe zählt für die Anspieler einen Punkt, ein abgefangener Pass einen für die Abwehr.",
+      "Nach zwei Minuten wechseln zwei Verteidiger mit den Anspielern, die Reihe bleibt dabei in Bewegung."
+    ],
+    "coaching": [
+      "Alle vier Verteidiger rücken gleichzeitig, der Abstand zueinander bleibt bei etwa fünf Metern.",
+      "Der ballnahe Spieler bremst den Angreifer, die anderen schließen im Rücken die Gasse.",
+      "Laut rufen, wer heraustritt und wer absichert, damit die Reihe nicht auseinanderfällt."
+    ],
+    "easier": "Die Anspieler dürfen nur quer spielen und die Reihe rückt zwei Meter tiefer.",
+    "harder": "Die Anspieler dürfen zusätzlich einen Tiefenpass in die Gasse hinter der Reihe versuchen.",
+    "learningGoal": "Als Viererreihe geschlossen in Ballrichtung verschieben und die Tiefe hinter der Reihe absichern.",
+    "successCriteria": "In 3 Minuten höchstens 2 Tiefenpässe durch die Reihe und mindestens 8 sauber verschobene Aktionen.",
+    "intensity": "mittel",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "line-chain",
+      "caption": "Feld 32 × 20 m · Verteidigerreihe gegen Anspieler · Verschieben in Ballrichtung"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-194",
+    "title": "Verteidigen in der Viererkette",
+    "topic": "Verteidigen",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 6,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "40 × 26 m",
+    "materials": "2 Bälle, 12 Hütchen, 2 Hütchentore, 6 Leibchen",
+    "organization": "Auf 40 × 26 m teilen zwei Hütchenlinien das Feld in Aufbau-, Angriffs- und Abschlusszone. Vier Verteidiger bilden eine Kette vor dem eigenen Hütchentor, drei Angreifer bauen aus der ersten Zone auf und greifen über die zweite an.",
+    "steps": [
+      "Die Angreifer bauen in der ersten Zone auf und dürfen erst ab der zweiten Zone in die Tiefe spielen.",
+      "Die Viererkette schiebt als Ganzes auf, sobald der Ball in die Angriffszone gelangt.",
+      "Der ballnahe Verteidiger deckt den Passgeber, die Kette sichert die Linie zum eigenen Hütchentor ab.",
+      "Wird der Ball erobert, spielen die Verteidiger sofort zurück in die Aufbauzone; nach fünf Angriffen tauschen die Teams."
+    ],
+    "coaching": [
+      "Drei Verteidiger stehen auf einer Höhe, der vierte sichert tiefer ab.",
+      "Nicht jedem Angreifer nachlaufen, sondern den gefährlichsten Laufweg übernehmen.",
+      "Den Raum vor dem Tor zu halten und den Angreifer nach außen zu drängen."
+    ],
+    "easier": "Die Angreifer dürfen nicht dribbeln, die Kette startet bereits in der Angriffszone.",
+    "harder": "Die Angreifer greifen mit vier Spielern an und dürfen direkt aus der Angriffszone abschließen.",
+    "learningGoal": "Als Viererkette gemeinsam aufschieben und den letzten Pass vor dem eigenen Hütchentor verhindern.",
+    "successCriteria": "Die Kette lässt in 5 Angriffen höchstens 1 Abschluss zu und erobert mindestens 2 Bälle.",
+    "intensity": "mittel",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "three-zones",
+      "caption": "Feld 40 × 26 m · drei Zonen · Viererkette gegen drei Angreifer"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-195",
+    "title": "Stellungsspiel-Kanal",
+    "topic": "Verteidigen",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 16,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "44 × 26 m",
+    "materials": "2 Bälle, 12 Hütchen, 6 Leibchen",
+    "organization": "Auf 44 × 26 m markieren Hütchen einen zwölf Meter breiten Kanal in der Mitte. Vier Angreifer stehen an den Ecken und suchen den Pass durch den Kanal, zwei Verteidiger versperren ihn und sollen den Angreifer zum weiten Seitenwechsel zwingen.",
+    "steps": [
+      "Die Angreifer spielen sich den Ball an den Ecken zu und suchen den Pass quer durch den Kanal.",
+      "Der Verteidiger steht seitlich im Kanal und stellt den kürzesten Weg zu, sodass nur der weite Seitenpass bleibt.",
+      "Jeder erfolgreiche Pass durch den Kanal gibt den Angreifern einen Punkt, jeder abgefangene Pass einen für die Abwehr.",
+      "Alle 2 Minuten wechseln zwei Angreifer in den Kanal, nach vier Runden steht die Startaufstellung neu."
+    ],
+    "coaching": [
+      "Im Kanal nicht hinter dem Ball herlaufen, sondern den Raum zwischen zwei Angreifern besetzen.",
+      "Schräg stehen und mit dem vorderen Fuß die Seite anzeigen, auf die der Angreifer spielen soll.",
+      "Beim Seitenwechsel zuerst den Innenraum schließen und dann den Ball unter Druck setzen."
+    ],
+    "easier": "Der Kanal wird auf sechs Meter verengt und die Angreifer dürfen nur zwei Kontakte nutzen.",
+    "harder": "Der Kanal ist nur noch vier Meter breit und die Angreifer dürfen durch ihn dribbeln.",
+    "learningGoal": "Im Kanal so stehen, dass der Gegner nur den weiten Seitenwechsel spielen kann.",
+    "successCriteria": "In 2 Minuten mindestens 4 erzwungene Seitenpässe und 3 abgefangene Bälle je Verteidiger.",
+    "intensity": "mittel",
+    "workRest": "4 × 2,5 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "pressure-box",
+      "caption": "Feld 44 × 26 m · Kanal in der Mitte · zwei Verteidiger versperren die Passwege"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-196",
+    "title": "Ballgewinn-Auslöser",
+    "topic": "Verteidigen",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "40 × 24 m",
+    "materials": "2 Bälle, 10 Hütchen, 6 Leibchen",
+    "organization": "Auf 40 × 24 m bauen drei Angreifer im Aufbauraum auf, eine engere Zone am Ende ist mit Hütchen abgesteckt. Ein Verteidiger wartet im Mittelraum und darf erst angreifen, sobald der Ball in diese enge Zone gespielt wird.",
+    "steps": [
+      "Die Angreifer spielen im Aufbauraum hin und her, der Verteidiger beobachtet und bleibt passiv.",
+      "Sobald der Ball in die enge Zone gespielt wird, sprintet der Verteidiger hinein und greift den Ballbesitzer an.",
+      "Erobert er den Ball in der engen Zone, spielt er ihn sofort über die Grundlinie zurück.",
+      "Wird der Ball nicht in die Zone gespielt, zählt eine Eroberung doppelt; nach drei Durchgängen wechselt der Verteidiger."
+    ],
+    "coaching": [
+      "Vor dem Startsignal den Abstand so wählen, dass der Weg in die enge Zone kurz ist.",
+      "Nicht frontal in die Zone laufen, sondern den Rückpassweg zuschneiden.",
+      "Im Moment des Drucks die Schultern zum eigenen Tor öffnen, um nach der Eroberung direkt zu spielen."
+    ],
+    "easier": "Die enge Zone wird zwei Meter größer und der Verteidiger darf den Angriff früher beginnen.",
+    "harder": "Der Ball muss per Direktpass in die Zone kommen, bevor der Verteidiger starten darf.",
+    "learningGoal": "Den richtigen Zeitpunkt zum Angreifen erkennen und im Moment des Zonenpasses zuschlagen.",
+    "successCriteria": "In 5 Durchgängen mindestens 3 Ballgewinne nach einem Pass in die enge Zone.",
+    "intensity": "hoch",
+    "workRest": "6 × 90 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "endzone-target",
+      "caption": "Feld 40 × 24 m · enge Zone am Ende · Angriff erst nach dem Zonenpass"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-197",
+    "title": "Verteidigen in der Box",
+    "topic": "Verteidigen",
+    "phase": "Hauptteil",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 18,
+    "fieldSize": "40 × 30 m",
+    "materials": "2 Bälle, 12 Hütchen, 2 Hütchentore, 6 Leibchen",
+    "organization": "Auf 40 × 30 m markieren Hütchen eine Box von 16 × 12 Metern vor dem Hütchentor. Zwei Verteidiger sichern die Box gegen drei Angreifer, die am Boxrand kombinieren und den Weg in den Abschluss suchen.",
+    "steps": [
+      "Die drei Angreifer kombinieren am Rand der Box, ein Pass in die Box löst den Angriff aus.",
+      "Der ballnahe Verteidiger bremst den Angreifer an der Boxkante, der zweite sichert dahinter und deckt den Rückpass.",
+      "Ein Treffer zählt nur aus der Box heraus, Abschlüsse von außen werden nicht gewertet.",
+      "Nach jeder Eroberung spielen die Verteidiger den Ball über die Mittellinie und erhalten dafür einen Punkt."
+    ],
+    "coaching": [
+      "Der erste Verteidiger stoppt den Laufweg, der zweite verteidigt den Raum hinter ihm.",
+      "Der Rückpass an die Boxkante bleibt der gefährlichste Weg, deshalb den Fuß auf dieser Linie halten.",
+      "Beim Dribbeln des Angreifers den Zugriff erst im letzten Drittel der Box setzen."
+    ],
+    "easier": "Die Angreifer dürfen die Box erst nach zwei Pässen betreten, die Box wird auf 20 × 14 Meter vergrößert.",
+    "harder": "Die Angreifer erhalten einen Anspieler an der Boxkante und dürfen aus der Box direkt abschließen.",
+    "learningGoal": "Zu zweit die Box verriegeln, den Rückpass verhindern und den Abschluss von außen erzwingen.",
+    "successCriteria": "In 5 Angriffen höchstens 1 Gegentor aus der Box und mindestens 3 Bälle vor der Boxkante gewonnen.",
+    "intensity": "hoch",
+    "workRest": "6 × 2 Min. Belastung, dazwischen 90 Sek. Pause",
+    "diagram": {
+      "layout": "pressure-box",
+      "caption": "Feld 40 × 30 m · Box mit 16 × 12 m · zwei Verteidiger gegen drei Angreifer"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-198",
+    "title": "Zustellen statt erobern",
+    "topic": "Verteidigen",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 2,
+    "playersMax": 4,
+    "duration": 12,
+    "fieldSize": "24 × 16 m",
+    "materials": "1 Ball je Paar, 6 Hütchen, 2 Leibchen",
+    "organization": "Auf 24 × 16 m markieren Hütchen vier Passstationen wie Tore. Zwei Angreifer spielen den Ball von Station zu Station, ein Verteidiger stellt die jeweils nächste Passlinie zu, ohne den Ball zu erobern; bei vier Teilnehmenden kommt ein zweiter Verteidiger dazu.",
+    "steps": [
+      "Die Angreifer spielen den Ball nur durch eine markierte Station und dürfen höchstens drei Ballberührungen brauchen.",
+      "Der Verteidiger steht auf der Linie zwischen den beiden Angreifern und verschiebt sich mit jedem Pass.",
+      "Er darf den Ball nicht erobern, sondern nur den Pass verhindern; ein abgefangener Pass ergibt einen Punkt.",
+      "Nach 60 Sekunden übernimmt ein Angreifer die Verteidigung, der bisherige Verteidiger wird Angreifer."
+    ],
+    "coaching": [
+      "So stehen, dass beide Passlinien gleich weit entfernt sind.",
+      "Beim Pass des Angreifers einen Schritt in die neue Linie machen, bevor der Ball ankommt.",
+      "Die Hüfte zeigt zur Mitte, der Blick bleibt zwischen Ball und Gegenüber."
+    ],
+    "easier": "Die Angreifer dürfen sich den Ball im Stand zuspielen und der Verteidiger läuft nur mit.",
+    "harder": "Die Angreifer passen nur direkt und der Verteidiger darf den abgefangenen Ball zurückspielen.",
+    "learningGoal": "Passlinien durch vorausschauendes Verschieben zustellen, ohne nach dem Ball zu stechen.",
+    "successCriteria": "Der Verteidiger unterbindet in 2 Minuten 5 Pässe, davon mindestens 3 durch reines Zustellen.",
+    "intensity": "niedrig",
+    "workRest": "5 × 90 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "gates",
+      "caption": "Feld 24 × 16 m · vier Passstationen · Verteidiger stellt die Linien zu"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-199",
+    "title": "Zeitgewinn",
+    "topic": "Verteidigen",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 6,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "40 × 24 m",
+    "materials": "2 Bälle, 8 Hütchen, 2 Hütchentore, 4 Leibchen",
+    "organization": "Auf 40 × 24 m dribbelt ein Angreifer durch eine Gasse auf ein Hütchentor zu. Der erste Verteidiger stellt sich in den Weg, der zweite startet drei Sekunden später und hilft beim Zugriff; die übrigen Spieler warten in Paaren an der Seitenlinie.",
+    "steps": [
+      "Der Angreifer startet mit Ball an der Gassenmitte und darf den direkten Weg zum Hütchentor nicht verlassen.",
+      "Der erste Verteidiger bremst ihn mit versetzter Stellung, ohne selbst den Ball zu erobern.",
+      "Nach drei Sekunden läuft der zweite Verteidiger los, gemeinsam wird der Ball erobert und zur Grundlinie gespielt.",
+      "Hält der erste Verteidiger den Angreifer bis zum Eintreffen des Partners auf, zählt die Szene als Punkt.",
+      "Nach jedem Durchgang wechseln die Aufgaben, jeder Spieler verteidigt dreimal in jeder Rolle."
+    ],
+    "coaching": [
+      "Der erste Verteidiger verteidigt geduldig und verhindert vor allem den Abschluss.",
+      "Der zweite Verteidiger nähert sich von hinten seitlich, nicht frontal durch den Angreifer.",
+      "Der Zugriff kommt erst, wenn der Partner da ist und der Weg zum Tor versperrt ist."
+    ],
+    "easier": "Der zweite Verteidiger startet nach einer Sekunde und der Angreifer darf nicht dribbeln.",
+    "harder": "Der zweite Verteidiger startet nach fünf Sekunden und der Angreifer darf beide Hütchentore anlaufen.",
+    "learningGoal": "Den Angreifer so lange aufhalten, bis der zweite Verteidiger zur Stelle ist, und dann gemeinsam erobern.",
+    "successCriteria": "8 von 10 Szenen werden so lange aufgehalten, dass der zweite Verteidiger rechtzeitig eintrifft.",
+    "intensity": "hoch",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "cone-duel",
+      "caption": "Feld 40 × 24 m · Gasse · erster Verteidiger bremst, zweiter kommt nach drei Sekunden"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-200",
+    "title": "Defensiv-Duell",
+    "topic": "Verteidigen",
+    "phase": "Hauptteil",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 18,
+    "fieldSize": "40 × 30 m",
+    "materials": "2 Bälle, 10 Hütchen, 2 Hütchentore, 6 Leibchen",
+    "organization": "Auf 40 × 30 m spielen zwei Verteidiger gegen zwei Angreifer auf zwei Hütchentore. Nach einer Balleroberung starten die Verteidiger sofort einen eigenen Angriff auf das andere Hütchentor, die nächsten Paare warten an der Mittellinie.",
+    "steps": [
+      "Die Angreifer starten an der Mittellinie und suchen den Abschluss auf eines der beiden Hütchentore.",
+      "Die Verteidiger decken mit Vor- und Hintermann: der Vordermann stellt den Ballbesitzer, der Hintermann sichert den Raum.",
+      "Nach Ballgewinn wechselt sofort das Spiel, die bisherigen Verteidiger greifen mit direkten Pässen an.",
+      "Für jede Eroberung gibt es einen Punkt, für jeden Treffer nach einer Eroberung drei Punkte.",
+      "Nach drei Minuten wechseln die Paare zwischen Angriffs- und Verteidigungsrolle."
+    ],
+    "coaching": [
+      "Der Vordermann verhindert den Abschluss, der Hintermann spielt den zweiten Ball.",
+      "Im Zugriff zuerst das Tor schließen, der Ballgewinn wird erst danach belohnt.",
+      "Nach der Eroberung sofort den Kopf heben und den freien Mitspieler suchen."
+    ],
+    "easier": "Die Angreifer dürfen erst nach drei Pässen abschließen, die Verteidigung spielt mit drei Spielern.",
+    "harder": "Nach der Eroberung muss der Angriff innerhalb von fünf Sekunden abgeschlossen sein.",
+    "learningGoal": "Zu zweit versetzt verteidigen und nach der Eroberung direkt in den Angriff umschalten.",
+    "successCriteria": "In 4 Minuten mindestens 3 Eroberungen und mindestens 2 Treffer nach eigenem Ballgewinn.",
+    "intensity": "hoch",
+    "workRest": "4 × 2,5 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Feld 40 × 30 m · zwei Hütchentore · 2 gegen 2 mit Umschalten nach Ballgewinn"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-201",
+    "title": "Verteidigungs-Spiel",
+    "topic": "Verteidigen",
+    "phase": "Spielform",
+    "ageMin": 9,
+    "ageMax": 14,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "40 × 16 m",
+    "materials": "2 Bälle, 10 Hütchen, 4 Hütchentore, 6 Leibchen",
+    "organization": "Auf 40 × 16 m spielen zwei Teams mit je vier Feldspielern auf je zwei Hütchentore. Die eigene Hälfte ist mit Hütchen markiert; es gibt keinen Torwart, gespielt wird von Grundlinie zu Grundlinie.",
+    "steps": [
+      "Jedes Team verteidigt seine Hälfte und greift in der gegnerischen Hälfte an, der Anspieler startet an der eigenen Grundlinie.",
+      "Nach einem Ballverlust schiebt das Team sofort nach Ball und sucht den Zweikampf in der eigenen Hälfte.",
+      "Erobert ein Team den Ball in der eigenen Hälfte, zählt der anschließende Treffer doppelt.",
+      "Nach fünf Minuten tauschen die Teams die Seiten, die Punkte bleiben erhalten."
+    ],
+    "coaching": [
+      "Nach dem Ballverlust den Weg zum eigenen Tor zulaufen, statt stehen zu bleiben.",
+      "In der eigenen Hälfte verdichten und den Ballgewinn im Zentrum suchen.",
+      "Nach dem Ballgewinn direkt nach vorn spielen, solange der Gegner aufgerückt ist."
+    ],
+    "easier": "Ein Treffer zählt doppelt, sobald der Ball in der eigenen Hälfte einmal berührt wurde.",
+    "harder": "Ein Treffer zählt dreifach, wenn der Ballgewinn in der eigenen Hälfte per Zweikampf gelungen ist.",
+    "learningGoal": "In der eigenen Hälfte auf Ballgewinn spielen und Treffer nach einer Eroberung sofort verwerten.",
+    "successCriteria": "In 15 Minuten mindestens 3 doppelte Treffer nach Ballgewinn in der eigenen Hälfte.",
+    "intensity": "hoch",
+    "workRest": "3 × 4 Min. Belastung, dazwischen 90 Sek. Pause",
+    "diagram": {
+      "layout": "endzone",
+      "caption": "Feld 40 × 16 m · je zwei Hütchentore · doppelte Treffer nach Ballgewinn"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-202",
+    "title": "Zonen-Sperre",
+    "topic": "Verteidigen",
+    "phase": "Spielform",
+    "ageMin": 10,
+    "ageMax": 16,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 18,
+    "fieldSize": "40 × 24 m",
+    "materials": "2 Bälle, 14 Hütchen, 2 Hütchentore, 8 Leibchen",
+    "organization": "Auf 40 × 24 m teilen zwei Hütchenlinien das Feld in drei Zonen. Zwei Teams mit je vier Spielern spielen auf zwei Hütchentore, die mittlere Zone ist gesperrt und darf nur außen umspielt werden.",
+    "steps": [
+      "Die mittlere Zone ist mit Hütchen als Sperrzone abgesteckt und darf nur an der Seitenlinie überbrückt werden.",
+      "Ein Pass durch die Sperrzone geht an den Gegner, ein Dribbling durch die Zone wird mit Freistoß geahndet.",
+      "Die angreifende Mannschaft versucht, die Sperrzone über die Außenspur zu umspielen.",
+      "Die Verteidiger schieben auf die ballführende Seite und sperren den Weg in die Tiefe.",
+      "Nach sechs Minuten wechseln die Teams die Spielrichtung, die Treffer bleiben dem jeweiligen Team gutgeschrieben."
+    ],
+    "coaching": [
+      "Die Sperrzone nicht mit Pässen erzwingen, sondern den Gegner nach außen zulaufen lassen.",
+      "Beim Umschalten zuerst die Außenspur schließen und danach nach innen verdichten.",
+      "Die Abwehrspieler stehen auf einer Linie, damit kein Raum in die Tiefe entsteht."
+    ],
+    "easier": "Die Sperrzone ist nur vor dem Tor geschlossen, sonst darf durchgespielt werden.",
+    "harder": "Die Sperrzone wird zwölf Meter breit und darf auch an der Seitenlinie nicht überspielt werden.",
+    "learningGoal": "Gegnerische Angriffe in die Außenspur zwingen und den Raum in die Tiefe sperren.",
+    "successCriteria": "In 18 Minuten mindestens 6 Ballgewinne an der Außenspur und höchstens 2 Gegentore durch die Mitte.",
+    "intensity": "hoch",
+    "workRest": "3 × 5 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "three-zones",
+      "caption": "Feld 40 × 24 m · drei Zonen · mittlere Zone nur über außen umspielbar"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-203",
+    "title": "Verteidigen in Unterzahl",
+    "topic": "Verteidigen",
+    "phase": "Spielform",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 18,
+    "fieldSize": "40 × 26 m",
+    "materials": "2 Bälle, 10 Hütchen, 2 Hütchentore, 8 Leibchen",
+    "organization": "Auf 40 × 26 m spielen jeweils drei Angreifer gegen zwei Verteidiger auf zwei Hütchentore. Die übrigen Teilnehmenden warten an der Mittellinie und tauschen nach jeder Szene; die Verteidiger bleiben bei einem Treffer im Amt.",
+    "steps": [
+      "Die Angreifer starten mit einem Dribbling von der Mittellinie und wollen ein Hütchentor treffen.",
+      "Die beiden Verteidiger verzögern den Abschluss und schieben den Angreifer nach außen.",
+      "Zählt ein Treffer, erhalten die Angreifer einen Punkt; nach einer Eroberung wechselt die Mannschaft sofort in den Angriff.",
+      "Nach 90 Sekunden kommt das nächste Paar von der Mittellinie, die Szene endet mit Treffer, Eroberung oder Ausball.",
+      "Eine Eroberung in Unterzahl zählt doppelt für die Verteidiger."
+    ],
+    "coaching": [
+      "In Unterzahl den Raum zwischen den Angreifern halten und nicht dem Ball nachjagen.",
+      "Ein Verteidiger stellt den Ballbesitzer, der Partner sichert den Pass in die Tiefe.",
+      "Den Angreifer auf die Seite ohne Torweg drängen und dort den Zugriff setzen."
+    ],
+    "easier": "Die Angreifer dürfen nicht direkt abschließen und die Verteidiger spielen mit einem zusätzlichen Spieler.",
+    "harder": "Die Angreifer greifen mit vier Spielern an, die Verteidiger bleiben zu zweit.",
+    "learningGoal": "In Unterzahl mit versetzter Stellung den Abschluss verhindern und das Tempo aus dem Angriff nehmen.",
+    "successCriteria": "In 6 Szenen mindestens 3 Eroberungen zu zweit und höchstens 2 Gegentreffer.",
+    "intensity": "hoch",
+    "workRest": "4 × 3 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Feld 40 × 26 m · zwei Hütchentore · drei Angreifer gegen zwei Verteidiger"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-204",
+    "title": "Balljagd zu zweit",
+    "topic": "Verteidigen",
+    "phase": "Hauptteil",
+    "ageMin": 9,
+    "ageMax": 14,
+    "playersMin": 4,
+    "playersMax": 10,
+    "duration": 12,
+    "fieldSize": "30 × 20 m",
+    "materials": "1 Ball je Gruppe, 6 Hütchen, 4 Leibchen",
+    "organization": "Auf 30 × 20 m stecken Hütchen einen Kreis von 15 Metern Durchmesser ab. Vier Angreifer spielen außen herum, zwei Verteidiger jagen innen den Ball; die nächste Gruppe wartet am Rand und rückt nach zwei Minuten nach.",
+    "steps": [
+      "Die vier Angreifer spielen den Ball außen herum und dürfen höchstens zwei Ballberührungen nutzen.",
+      "Der ballnahe Verteidiger läuft den Ballbesitzer an, der zweite Verteidiger deckt die nächste Passlinie ab.",
+      "Wird der Ball erobert, wechseln die beiden Verteidiger mit den beiden Spielern, die zuletzt am Ball waren.",
+      "Jede Eroberung innerhalb von 60 Sekunden ergibt einen Punkt, nach vier Minuten beginnt die Gruppe neu."
+    ],
+    "coaching": [
+      "Der erste Verteidiger läuft den Ballbesitzer bogig an, der zweite schließt den Weg zum Nebenmann.",
+      "Beim Pass des Angreifers sofort die Seite wechseln und den neuen Ballbesitzer doppeln.",
+      "Nicht beide gleichzeitig auf den Ball laufen, einer sichert immer den Rückpass."
+    ],
+    "easier": "Die Angreifer dürfen den Ball im Stand annehmen und nur flach passen.",
+    "harder": "Die Angreifer spielen nur direkt und dürfen nur zwei der vier Außenpositionen nutzen.",
+    "learningGoal": "Zu zweit den Ballbesitzer doppeln und die Passlinie zum Nebenmann abschneiden.",
+    "successCriteria": "In 60 Sekunden mindestens 2 Balleroberungen, insgesamt 8 in vier Runden.",
+    "intensity": "mittel",
+    "workRest": "4 × 2 Min. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "rondo-circle",
+      "params": {
+        "outside": 4,
+        "inside": 2
+      },
+      "caption": "Feld 30 × 20 m · Kreis mit 15 m Durchmesser · vier Angreifer, zwei Verteidiger"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-205",
+    "title": "Ausrollen",
+    "topic": "Verteidigen",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 4,
+    "playersMax": 8,
+    "duration": 15,
+    "fieldSize": "32 × 20 m",
+    "materials": "2 Bälle, 8 Hütchen, 2 Hütchentore, 4 Leibchen",
+    "organization": "Auf 32 × 20 m dribbelt der Angreifer aus einer Gasse auf ein Hütchentor, der Verteidiger steht seitlich versetzt vor ihm. Der Verteidiger bietet absichtlich eine Seite an und erobert den Ball, sobald der Angreifer dorthin wechselt.",
+    "steps": [
+      "Der Verteidiger stellt den Körper so, dass eine Seite der Gasse offen bleibt und die andere durch ihn gesperrt ist.",
+      "Der Angreifer sucht den Weg über die offene Seite und wird dort vom Verteidiger abgedrängt.",
+      "Der Verteidiger setzt im Moment des Seitenwechsels den Fuß dazwischen und erobert den Ball mit dem Spann.",
+      "Nach jeder Aktion von 15 Sekunden wechseln beide die Rolle, die Paare nutzen das Feld gleichzeitig."
+    ],
+    "coaching": [
+      "Die offene Seite bewusst anbieten und den Angreifer mit der Hüfte dorthin drücken.",
+      "Beim Wechsel des Angreifers den Abstand verkürzen und mit dem Fuß zugreifen.",
+      "Den eroberten Ball mit dem Außenrist aus der Gasse spielen."
+    ],
+    "easier": "Die Gasse ist nur zehn Meter lang und der Angreifer darf nicht dribbeln.",
+    "harder": "Der Angreifer darf beide Hütchentore anlaufen und der Verteidiger greift mit dem schwachen Fuß zu.",
+    "learningGoal": "Den Angreifer über eine angebotene Seite locken und im Moment des Seitenwechsels den Ball erobern.",
+    "successCriteria": "Der Verteidiger erobert in 2 Minuten mindestens 4 Bälle, davon 3 nach einem angebotenen Seitenwechsel.",
+    "intensity": "mittel",
+    "workRest": "6 × 90 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "cone-duel",
+      "caption": "Feld 32 × 20 m · Gasse mit zwei Hütchentoren · offene Seite wird angeboten"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-206",
+    "title": "Defensiv-Finale",
+    "topic": "Verteidigen",
+    "phase": "Abschluss",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "36 × 20 m",
+    "materials": "2 Bälle, 10 Hütchen, 2 Hütchentore, 6 Leibchen",
+    "organization": "Zwei Teams mit je drei bis sechs Spielern stehen sich auf 36 × 20 m gegenüber. Gezählt werden keine Treffer, sondern Balleroberungen; nach jeder Eroberung startet der Gegenangriff auf das andere Hütchentor.",
+    "steps": [
+      "Die Angreifer starten an der Mittellinie mit einem freien Ball und wollen bis an die gegnerische Grundlinie kommen.",
+      "Die verteidigende Mannschaft schiebt geschlossen und versucht, den Ball vor der eigenen Grundlinie zu erobern.",
+      "Eine Eroberung gibt einen Angriffspunkt, der anschließende Gegenangriff darf höchstens 15 Sekunden dauern.",
+      "Nach einer Eroberung wechseln die Teams die Rolle, sodass beide zehn Minuten lang verteidigen.",
+      "Wer am Ende die meisten Angriffspunkte hat, gewinnt das Defensiv-Finale."
+    ],
+    "coaching": [
+      "In der Schlussphase nicht spektakulär verteidigen, sondern den Ball vom eigenen Tor fernhalten.",
+      "Nach der Eroberung sofort den ersten freien Pass spielen, bevor der Gegner zurücksteht.",
+      "Die Kommandos laut geben, damit die Kette in den letzten Minuten zusammenbleibt."
+    ],
+    "easier": "Die Angreifer dürfen nicht dribbeln und die Verteidigung startet mit einem Spieler mehr.",
+    "harder": "Die Angreifer greifen mit einem zusätzlichen Anspieler an und müssen in 20 Sekunden abschließen.",
+    "learningGoal": "In der Schlussphase konsequent verteidigen und jede Balleroberung in einen Angriff umwandeln.",
+    "successCriteria": "In 10 Minuten mindestens 8 Angriffspunkte durch Balleroberungen und höchstens 2 Gegentreffer.",
+    "intensity": "hoch",
+    "workRest": "2 × 5 Min. Belastung, dazwischen 90 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Feld 36 × 20 m · zwei Hütchentore · Angriffspunkte nur durch Balleroberung"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  }
+]

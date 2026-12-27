@@ -1,0 +1,866 @@
+[
+  {
+    "id": "tk-001",
+    "title": "Dribbelampel",
+    "topic": "Dribbling",
+    "phase": "Einstieg",
+    "ageMin": 7,
+    "ageMax": 11,
+    "playersMin": 4,
+    "playersMax": 16,
+    "duration": 10,
+    "fieldSize": "24 × 16 m",
+    "materials": "1 Ball je Kind, 6 Hütchen, 4 Leibchen",
+    "organization": "Jedes Kind hat einen Ball im 24 × 16 m Feld; sechs Hütchen markieren die äußeren Ecken und Tore.",
+    "steps": [
+      "Der Trainer ruft Farben: Rot heißt Sohlenstopp, Gelb langsames Dribbeln, Grün Tempo.",
+      "Wer zu spät stoppt, führt eine Sohlenrolle vor und dribbelt danach weiter.",
+      "Alle 30 Sekunden wird die Kommandofolge gewechselt, nach zwei Minuten gilt nur noch Tempo mit einem Stopp.",
+      "Auf Rot wird fünf Sekunden am Platz gestanden und der Ball mit der Sohle bewegt."
+    ],
+    "coaching": [
+      "Den Ball bei Tempo eng führen und den Kopf heben.",
+      "Vor dem Stopp den Fuß unter den Ball nehmen."
+    ],
+    "easier": "Tempo auf Gehgeschwindigkeit begrenzen und nur zwei Farben nutzen.",
+    "harder": "Bei Rot mit der Sohle drehen und in die Gegenrichtung starten.",
+    "learningGoal": "Auf Signale des Trainers den Ball stoppen und die Richtung ändern.",
+    "successCriteria": "Mindestens 8 von 10 Stoppsignalen werden in höchstens 2 Sekunden umgesetzt.",
+    "intensity": "mittel",
+    "workRest": "4 × 90 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "dribble-grid",
+      "caption": "Feld 24 × 16 m · alle mit Ball · Kommandos vom Trainer"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-002",
+    "title": "Hütchentor-Sammler",
+    "topic": "Dribbling",
+    "phase": "Einstieg",
+    "ageMin": 6,
+    "ageMax": 9,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 8,
+    "fieldSize": "24 × 16 m",
+    "materials": "1 Ball je Kind, 12 Hütchen für 6 Hütchentore, 4 Leibchen",
+    "organization": "Sechs Hütchentore werden im Feld verteilt; alle Kinder dribbeln mit eigenem Ball und passieren so viele Tore wie möglich.",
+    "steps": [
+      "Jedes Kind dribbelt durch die Hütchentore und zählt laut mit; nach 40 Sekunden wird verglichen.",
+      "Nach dem Pfiff des Trainers wird die Richtung gewechselt; jedes Tor zählt nur in dieser Runde.",
+      "Nach zwei Runden wechselt die Torfarbe, durch die gedribbelt werden muss.",
+      "Wer stehen bleibt, um mitzuzählen, verliert den Ball an den Nächsten."
+    ],
+    "coaching": [
+      "Den Blick heben und freie Tore suchen.",
+      "Den Ball mit der Innenseite durch die Tore führen."
+    ],
+    "easier": "Tore breiter markieren und weniger Tore aufbauen.",
+    "harder": "Nur jedes zweite Tor zählen und Tore schmaler markieren.",
+    "learningGoal": "Mit engem Ball durch enge Tore dribbeln und die Tore zählen.",
+    "successCriteria": "In 40 Sekunden mindestens 5 Hütchentore dribbelnd passieren.",
+    "intensity": "niedrig",
+    "workRest": "4 × 40 Sek. Belastung, dazwischen 40 Sek. Pause",
+    "diagram": {
+      "layout": "dribble-gates",
+      "caption": "Feld 24 × 16 m · 6 Hütchentore · jedes Kind mit Ball"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-003",
+    "title": "Schatten-Dribbler",
+    "topic": "Dribbling",
+    "phase": "Einstieg",
+    "ageMin": 7,
+    "ageMax": 11,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 10,
+    "fieldSize": "24 × 16 m",
+    "materials": "1 Ball je Paar, 4 Hütchen, 4 Leibchen",
+    "organization": "Paare stehen hintereinander im 24 × 16 m Feld; der vordere Partner dribbelt, der hintere spiegelt jede Bewegung im Abstand von zwei Metern.",
+    "steps": [
+      "Der vordere Partner dribbelt mit Ball, der Schatten spiegelt jede Bewegung im Abstand von zwei Metern.",
+      "Nach 60 Sekunden wechseln die Partner die Rolle, nach zwei Minuten werden die Paare getauscht.",
+      "Der Trainer ruft Aufgaben wie Stopp, Finte und Richtungswechsel, beide führen sie gleichzeitig aus.",
+      "Wer den Ball verliert, stoppt und holt ihn; der Partner dribbelt derweil weiter."
+    ],
+    "coaching": [
+      "Im weiten Abstand Tempo, im engen Abstand Finte.",
+      "Den Ball mit der Sohle stoppen und die Richtung wechseln."
+    ],
+    "easier": "Der Schatten darf mit mehr Abstand und langsamer dribbeln.",
+    "harder": "Der Schatten muss mit der entgegengesetzten Fußseite dribbeln.",
+    "learningGoal": "Die Bewegung des Partners mit Ball spiegeln und Richtungswechsel erkennen.",
+    "successCriteria": "3 von 3 Signalaufgaben werden vom Schatten in unter 2 Sekunden gespiegelt.",
+    "intensity": "mittel",
+    "workRest": "4 × 90 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "dribble-grid",
+      "caption": "Feld 24 × 16 m · Paare hintereinander · Schatten-Dribbling"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-004",
+    "title": "Farbenjäger",
+    "topic": "Dribbling",
+    "phase": "Einstieg",
+    "ageMin": 6,
+    "ageMax": 10,
+    "playersMin": 4,
+    "playersMax": 16,
+    "duration": 8,
+    "fieldSize": "26 × 14 m",
+    "materials": "1 Ball je Kind, 8 Hütchen, 4 Leibchen",
+    "organization": "Vier Hütchenfarben sind im 26 × 14 m Feld verteilt. Jedes Kind hat einen Ball und sucht das Tor der gerufenen Farbe.",
+    "steps": [
+      "Der Trainer ruft eine Hütchenfarbe, alle dribbeln zum Tor dieser Farbe und zurück in die Feldmitte.",
+      "Nach drei Rufen wechselt der Trainer schneller; wer zuletzt ankommt, setzt eine Sohlenrolle ein.",
+      "Alle 40 Sekunden wird die Zuordnung der Farben getauscht.",
+      "Ein Rufen mit doppelter Farbe verlängert den Lauf einmal um die eigene Gruppe."
+    ],
+    "coaching": [
+      "Den Ball bei Wellenbewegung eng halten.",
+      "Vor dem Start die nächste Farbe suchen."
+    ],
+    "easier": "Nur zwei Farben verwenden und die Laufwege gerade halten.",
+    "harder": "Zwei Farben gleichzeitig rufen und nur die Farbe des Trainers zählt.",
+    "learningGoal": "Auf Farbkommandos mit Ball die Richtung wechseln und das Tempo steigern.",
+    "successCriteria": "8 von 10 Farbkommandos werden mit Ball in unter 3 Sekunden erreicht.",
+    "intensity": "mittel",
+    "workRest": "4 × 40 Sek. Belastung, dazwischen 40 Sek. Pause",
+    "diagram": {
+      "layout": "dribble-grid",
+      "caption": "Feld 26 × 14 m · Farbtore · jedes Kind mit Ball"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-005",
+    "title": "Gassenwechsel",
+    "topic": "Dribbling",
+    "phase": "Einstieg",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 4,
+    "playersMax": 16,
+    "duration": 10,
+    "fieldSize": "30 × 18 m",
+    "materials": "1 Ball je Spieler, 8 Hütchen, 4 Leibchen",
+    "organization": "Zwei Dribbelgassen werden mit Hütchen markiert; jeder Spieler hat einen Ball und dribbelt in der äußeren Gasse.",
+    "steps": [
+      "Zwei Dribbelgassen, der Trainer zeigt die Hand: Auf Zeichen wechselt jeder in die andere Gasse.",
+      "Der Wechsel darf nur mit Ball am Fuß geschehen; wer den Ball verliert, dreht eine Runde um die Hütchen.",
+      "Nach drei Wechseln wird die Gasse getauscht und Gegenverkehr erlaubt.",
+      "Der Trainer zeigt die Hand schneller, sobald die Gruppe den Wechsel beherrscht."
+    ],
+    "coaching": [
+      "Vor dem Wechsel den Schulterblick in die Zielgasse.",
+      "Mit der Außenseite am Hütchen vorbei und dann Tempo aufnehmen."
+    ],
+    "easier": "Gassen breit lassen und Wechsel im Gehen erlauben.",
+    "harder": "Wechsel nur mit der schwachen Fußseite und im Tempo.",
+    "learningGoal": "Aus dem Dribbling in die freie Gasse wechseln und Gegenverkehr erkennen.",
+    "successCriteria": "8 von 10 Wechseln gelingen in höchstens 2 Sekunden ohne Ballverlust.",
+    "intensity": "mittel",
+    "workRest": "5 × 90 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "slalom-lanes",
+      "caption": "Feld 30 × 18 m · zwei Dribbelgassen · Wechsel auf Zeichen"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-006",
+    "title": "Ballwächter-Dribbling",
+    "topic": "Dribbling",
+    "phase": "Einstieg",
+    "ageMin": 9,
+    "ageMax": 13,
+    "playersMin": 4,
+    "playersMax": 16,
+    "duration": 10,
+    "fieldSize": "26 × 18 m",
+    "materials": "1 Ball je Kind, 8 Hütchen, 4 Leibchen",
+    "organization": "Jedes Kind bewacht in einem Feld von 10 × 8 m sein Hütchen mit Ball; die übrigen versuchen, den Ball vom Hütchen zu schlagen.",
+    "steps": [
+      "Zwei Kinder bewachen mit einem Hütchen ihren Ball; die anderen versuchen, den Ball vom Hütchen zu schlagen.",
+      "Wer den Ball trifft, übernimmt die Wächterrolle; der Getroffene wird Jäger.",
+      "Alle 90 Sekunden wird das Feld getauscht und die Hütchen neu verteilt.",
+      "Ein Wächter, der seinen Ball 15 Sekunden schützt, gibt die Rolle freiwillig ab."
+    ],
+    "coaching": [
+      "Den Körper zwischen Ball und Jäger schieben.",
+      "Den Ball mit der Sohle aus der Gefahrenzone ziehen."
+    ],
+    "easier": "Nur zwei Jäger einsetzen und die Wächterzone kleiner machen.",
+    "harder": "Vier Jäger einsetzen und die Wächter müssen dribbeln statt stehen.",
+    "learningGoal": "Den Ball mit dem Körper schützen und gegen mehrere Gegner sichern.",
+    "successCriteria": "In 15 Sekunden bleibt der Ball gegen mindestens 3 Jäger im eigenen Besitz.",
+    "intensity": "hoch",
+    "workRest": "4 × 90 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "dribble-gates",
+      "caption": "Feld 26 × 18 m · Ballwächter an Hütchen · Jäger schlagen nach dem Ball"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-007",
+    "title": "Zugförmiges Dribbeln",
+    "topic": "Dribbling",
+    "phase": "Einstieg",
+    "ageMin": 7,
+    "ageMax": 11,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 10,
+    "fieldSize": "24 × 16 m",
+    "materials": "1 Ball je Kind, 10 Hütchen, 4 Leibchen",
+    "organization": "Die Kinder bilden einen Zug hintereinander und dribbeln über die Hütchenstationen; der erste gibt das Tempo vor.",
+    "steps": [
+      "Der erste der Reihe dribbelt über die Stationen, der Rest folgt in der Spur; nach zwei Runden übernimmt der zweite.",
+      "Die Stationen werden abwechselnd mit rechter und linker Innenseite durchlaufen.",
+      "Alle 60 Sekunden wechselt der Zugführer, nach drei Minuten wird die Spitze zur Mitte.",
+      "Reißt der Zug ab, muss die ganze Gruppe an der letzten Station neu starten."
+    ],
+    "coaching": [
+      "Den Abstand zur Spitze mit einem Blick über die Schulter halten.",
+      "An den Hütchen den Ball eng am Fuß führen."
+    ],
+    "easier": "Stationen weiter auseinanderstellen und langsameres Tempo.",
+    "harder": "Der Zugführer gibt ein Zeichen, auf das der ganze Zug den Fuß wechselt.",
+    "learningGoal": "Im Zug mit engem Ball über Stationen dribbeln und das Tempo halten.",
+    "successCriteria": "2 von 3 Runden ohne Abreißen des Zuges an den Stationen durchlaufen.",
+    "intensity": "niedrig",
+    "workRest": "4 × 60 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "slalom-lanes",
+      "caption": "Feld 24 × 16 m · Zug auf der Hütchenspur · jeder mit Ball"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-008",
+    "title": "Ball unter der Brücke",
+    "topic": "Dribbling",
+    "phase": "Einstieg",
+    "ageMin": 6,
+    "ageMax": 9,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 8,
+    "fieldSize": "24 × 16 m",
+    "materials": "1 Ball je Kind, 12 Hütchen für 5 Hütchentore, 4 Leibchen",
+    "organization": "Fünf Hütchentore stehen im Slalom hintereinander; jedes Kind dribbelt durch alle Tore und nimmt den Ball am Ende mit der Sohle auf.",
+    "steps": [
+      "Im Slalom durch fünf Hütchentore dribbeln und am Ende den Ball mit der Sohle in die Warteposition nehmen.",
+      "Nach der Warteposition dribbelt das Kind die Tore in umgekehrter Reihenfolge zurück.",
+      "Nach zwei Runden werden die Tore enger gestellt, nach drei Runden wechselt der Ballfuß.",
+      "Ein verpasstes Tor wird von vorn begonnen."
+    ],
+    "coaching": [
+      "Den Ball mit der Innenseite durch alle Tore führen.",
+      "Am Ende rechtzeitig stoppen, nicht bremsen müssen."
+    ],
+    "easier": "Tore breiter und weiter auseinander aufbauen.",
+    "harder": "Nur mit der Außenseite dribbeln und den Ball am Ende hochwerfen und stoppen.",
+    "learningGoal": "Durch enge Hütchentore dribbeln und den Ball am Ende sicher stoppen.",
+    "successCriteria": "3 von 4 Slalomläufen enden mit Sohlenstopp im Hütchenkreis.",
+    "intensity": "niedrig",
+    "workRest": "4 × 40 Sek. Belastung, dazwischen 40 Sek. Pause",
+    "diagram": {
+      "layout": "dribble-gates",
+      "caption": "Feld 24 × 16 m · 5 Hütchentore im Slalom · Sohlenstopp am Ende"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-009",
+    "title": "Tempostufen",
+    "topic": "Dribbling",
+    "phase": "Einstieg",
+    "ageMin": 14,
+    "ageMax": 18,
+    "playersMin": 4,
+    "playersMax": 16,
+    "duration": 12,
+    "fieldSize": "30 × 20 m",
+    "materials": "1 Ball je Spieler, 8 Hütchen, 4 Leibchen",
+    "organization": "Ein Parcours aus Hütchen liegt L-förmig über das Feld; jeder Spieler durchläuft ihn dreimal in steigendem Tempo.",
+    "steps": [
+      "Dreimal der gleiche Parcours: erst gehen, dann dribbeln, dann mit Tempo und Vorgabe nur Außenseite.",
+      "Zwischen den Durchgängen wird der Ball kurz hochgenommen und wieder aufgesetzt.",
+      "Nach jeder Stufe steigt die Frequenz; wer zu langsam ist, wiederholt die Stufe.",
+      "Zum Abschluss der dritten Stufe wird ein Sohlenstopp am letzten Hütchen verlangt."
+    ],
+    "coaching": [
+      "Im Tempo den Oberkörper leicht nach vorn neigen und den Ball dicht am Fuß halten.",
+      "Die Ballkontakte mit der Außenseite klein halten."
+    ],
+    "easier": "Nur zwei Stufen und gerade Laufwege.",
+    "harder": "Vierte Stufe mit einer Finte an zwei Hütchen.",
+    "learningGoal": "Dribbling im Tempo steigern und die gewählte Fußseite kontrolliert einsetzen.",
+    "successCriteria": "Alle drei Stufen werden ohne Ballverlust in höchstens 60 Sekunden durchlaufen.",
+    "intensity": "mittel",
+    "workRest": "4 × 60 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "dribble-gates",
+      "caption": "Feld 30 × 20 m · Parcours in drei Tempostufen · jeder mit Ball"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-010",
+    "title": "Kreuz-Dribbling",
+    "topic": "Dribbling",
+    "phase": "Einstieg",
+    "ageMin": 9,
+    "ageMax": 14,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 10,
+    "fieldSize": "26 × 18 m",
+    "materials": "1 Ball je Kind, 8 Hütchen, 4 Leibchen",
+    "organization": "Zwei Gruppen dribbeln kreuzweise durch die Mitte des Feldes; die Wege kreuzen sich, ohne dass die Bälle kollidieren.",
+    "steps": [
+      "Zwei Gruppen dribbeln kreuzweise durch die Mitte und weichen sich aus; nach drei Durchgängen ohne Berührung wird gewechselt.",
+      "Die Gruppe, die den Weg nicht sauber gelöst hat, beginnt die nächste Runde in der Mitte.",
+      "Alle 60 Sekunden wechselt die Laufrichtung; auf Pfiff wird nur noch mit der Sohle gedribbelt.",
+      "Ein verlorener Ball wird an der Mitte neu aufgenommen."
+    ],
+    "coaching": [
+      "Vor dem Kreuzen den Kopf heben und den freien Weg wählen.",
+      "Im Kreuzungsbereich den Ball eng führen und Tempo halten."
+    ],
+    "easier": "Wege um die Mitte herum führen und langsameres Tempo.",
+    "harder": "Im Kreuzungsbereich nur mit der Außenseite dribbeln.",
+    "learningGoal": "Beim Kreuzen mit anderen Dribblern den freien Weg finden und den Ball sichern.",
+    "successCriteria": "3 von 3 Durchgängen gelingen ohne Ballverlust im Kreuzungsbereich.",
+    "intensity": "mittel",
+    "workRest": "5 × 90 Sek. Belastung, dazwischen 30 Sek. Pause",
+    "diagram": {
+      "layout": "dribble-gates",
+      "caption": "Feld 26 × 18 m · zwei Gruppen kreuzen sich · jeder mit Ball"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-011",
+    "title": "Durchs Hütchentor zum Punkt",
+    "topic": "Dribbling",
+    "phase": "Hauptteil",
+    "ageMin": 8,
+    "ageMax": 13,
+    "playersMin": 2,
+    "playersMax": 4,
+    "duration": 12,
+    "fieldSize": "16 × 12 m",
+    "materials": "1 Ball je Paar, 4 Hütchen, 2 Leibchen",
+    "organization": "Zwei Hütchentore stehen sich gegenüber im 16 × 12 m Feld; das Paar spielt 1 gegen 1, der Angreifer muss durch das Hütchentor dribbeln.",
+    "steps": [
+      "Der Angreifer startet im Feld, der Verteidiger verteidigt die eigene Torlinie; das Hütchentor ist das weite Tor.",
+      "Der Angreifer muss durch das Hütchentor dribbeln; der Verteidiger darf erst nach drei Sekunden eingreifen.",
+      "Nach einem Punkt wechseln die Rollen, nach drei Durchgängen wechselt der Ballbesitz.",
+      "Ein Ballverlust an der Torlinie zählt für den Verteidiger als Punkt."
+    ],
+    "coaching": [
+      "Den Gegner mit Tempo auf eine Seite lenken und dann die Lücke suchen.",
+      "Mit der Sohle den Ball eng führen und den Torweg öffnen."
+    ],
+    "easier": "Hütchentor breiter markieren und dem Angreifer zwei Meter Vorsprung geben.",
+    "harder": "Hütchentor schmaler markieren und Verteidiger startet gleichzeitig.",
+    "learningGoal": "Im 1 gegen 1 mit Tempo durch das Hütchentor dribbeln.",
+    "successCriteria": "4 von 10 Angriffen enden mit einem Dribbling durch das Hütchentor.",
+    "intensity": "hoch",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "cone-duel",
+      "caption": "Feld 16 × 12 m · 1 gegen 1 · durch das Hütchentor dribbeln"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-012",
+    "title": "Gassen-Duell",
+    "topic": "Dribbling",
+    "phase": "Hauptteil",
+    "ageMin": 9,
+    "ageMax": 14,
+    "playersMin": 4,
+    "playersMax": 8,
+    "duration": 12,
+    "fieldSize": "20 × 14 m",
+    "materials": "2 Bälle, 6 Hütchen, 4 Leibchen",
+    "organization": "Zwei Angreifer spielen gegen einen Verteidiger in einer Gasse mit zwölf Meter Länge. Die Grundlinien ersetzen die Tore.",
+    "steps": [
+      "Zwei Angreifer gegen einen Verteidiger in der Gasse; wer durch die Grundlinie dribbelt, punktet.",
+      "Nach Balleroberung greift der Verteidiger sofort in die Gegenrichtung an.",
+      "Nach 25 Sekunden ohne Durchdribbeln wird die Situation abgebrochen und neu gestartet.",
+      "Nach zwei Minuten wird die Gasse um zwei Meter verengt."
+    ],
+    "coaching": [
+      "Den Verteidiger anlaufen und den freien Mann in der Gegenrichtung suchen.",
+      "Den Ball eng am Fuß führen und die Grundlinie nicht aus den Augen verlieren."
+    ],
+    "easier": "Gasse breiter machen und Verteidiger darf erst nach drei Sekunden eingreifen.",
+    "harder": "Gasse verengen und die Zeit auf 15 Sekunden begrenzen.",
+    "learningGoal": "In der Gasse unter Gegnerdruck mit Dribbling über die Grundlinie kommen.",
+    "successCriteria": "5 von 10 Aktionen enden mit einem Dribbling über die Grundlinie.",
+    "intensity": "hoch",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "cone-duel",
+      "caption": "Gasse 20 × 14 m · 2 gegen 1 · Grundlinie als Tor"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-013",
+    "title": "Richtungswechsel nach Signal",
+    "topic": "Dribbling",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 2,
+    "playersMax": 4,
+    "duration": 12,
+    "fieldSize": "16 × 12 m",
+    "materials": "1 Ball je Paar, 4 Hütchen, 2 Leibchen",
+    "organization": "Zwei Hütchentore stehen sich gegenüber im 16 × 12 m Feld. Die Paare spielen 1 gegen 1; der Trainer gibt nach drei Sekunden eine neue Richtung vor.",
+    "steps": [
+      "Der Angreifer startet mit Ball, der Verteidiger verteidigt das gegenüberliegende Hütchentor.",
+      "Nach drei Sekunden ruft der Trainer eine neue Richtung: Der Angreifer wechselt sofort, der Verteidiger muss umschalten.",
+      "Ein Treffer zählt nur, wenn der Angreifer nach dem Signal innerhalb von drei Sekunden durch das Hütchentor dribbelt.",
+      "Nach jedem Durchgang wechseln die Rollen, nach vier Durchgängen wechselt der Ballbesitz."
+    ],
+    "coaching": [
+      "Nach dem Signal zuerst den Ball sichern und dann die neue Richtung anlaufen.",
+      "Den Körper zwischen Ball und Verteidiger bringen, bevor die Richtung wechselt."
+    ],
+    "easier": "Signal erst nach fünf Sekunden geben und das Hütchentor breiter markieren.",
+    "harder": "Signal ohne Vorwarnung geben und nur einen Kontakt bis zum Torwechsel erlauben.",
+    "learningGoal": "Nach einem Richtungssignal den Ball sofort sichern und das freie Tor anlaufen.",
+    "successCriteria": "4 von 10 Angriffen enden nach dem Signal in höchstens 3 Sekunden mit einem Dribbling durchs Hütchentor.",
+    "intensity": "hoch",
+    "workRest": "6 × 45 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "cone-duel",
+      "caption": "Feld 16 × 12 m · 1 gegen 1 · Richtungssignal nach 3 Sekunden"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-014",
+    "title": "Dribbel-Turm",
+    "topic": "Dribbling",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 4,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "26 × 18 m",
+    "materials": "1 Ball je Spieler, 8 Hütchen, 2 Leibchen",
+    "organization": "Vier Hütchen bilden ein Quadrat von zwölf Meter Seitenlänge mit freiem Innenraum. Zwei Spieler verteidigen das Quadrat, die anderen dribbeln von außen hinein.",
+    "steps": [
+      "Wer den Ball in die Mitte dribbelt und dort stoppt, holt einen Punkt; die Verteidiger versuchen, den Ball vorher abzunehmen.",
+      "Nach einem Punkt dribbelt der Spieler zurück an den Rand und startet neu.",
+      "Nach Ballgewinn tauschen die Verteidiger mit dem Angreifer die Rolle.",
+      "Alle zwei Minuten wird das Quadrat um zwei Meter verkleinert."
+    ],
+    "coaching": [
+      "Den Ball beim Einlaufen mit der Sohle führen und den Verteidiger auf die falsche Seite ziehen.",
+      "Im Innenraum sofort stoppen und den Ball mit dem Körper abschirmen."
+    ],
+    "easier": "Quadrat auf 16 Meter vergrößern und nur einen Verteidiger einsetzen.",
+    "harder": "Quadrat auf zehn Meter verkleinern und drei Verteidiger einsetzen.",
+    "learningGoal": "Unter Gegnerdruck in den freien Innenraum dribbeln und den Ball dort stoppen.",
+    "successCriteria": "5 von 10 Einläufen enden mit einem kontrollierten Stopp im Innenraum.",
+    "intensity": "hoch",
+    "workRest": "5 × 90 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "dribble-gates",
+      "caption": "Quadrat 12 m · Innenraum · Dribbling und Stopp"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-015",
+    "title": "Stationen-Karussell Dribbling",
+    "topic": "Dribbling",
+    "phase": "Hauptteil",
+    "ageMin": 8,
+    "ageMax": 12,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 12,
+    "fieldSize": "28 × 18 m",
+    "materials": "1 Ball je Kind, 12 Hütchen, 4 Leibchen",
+    "organization": "Vier Dribbelstationen werden im Feld verteilt: Sohle, Finte, Slalom und Außenrist. Jede Gruppe besetzt eine Station und rückt nach 90 Sekunden weiter.",
+    "steps": [
+      "Vier Dribbelstationen: Sohle, Finte, Slalom und Außenrist; nach 90 Sekunden rückt jede Gruppe weiter.",
+      "An jeder Station wird die Aufgabe mit dem rechten und dem linken Fuß durchlaufen.",
+      "Nach zwei Runden wird die Station gewechselt, nach vier Runden tauscht die Gruppe die Richtung.",
+      "Wer eine Station nicht sauber löst, wiederholt sie einmal, bevor er weiterrückt."
+    ],
+    "coaching": [
+      "An jeder Station den Ball dicht am Fuß führen.",
+      "Vor dem Wechsel zur nächsten Station den Ball kontrolliert stoppen."
+    ],
+    "easier": "Nur zwei Stationen aufbauen und mit größeren Abständen arbeiten.",
+    "harder": "Vier Stationen mit engeren Hütchen und Zeitvorgabe von 60 Sekunden.",
+    "learningGoal": "Verschiedene Dribbeltechniken an Stationen sauber wechseln und den Ball kontrollieren.",
+    "successCriteria": "3 von 4 Stationen gelingen in 90 Sekunden ohne Ballverlust und mit höchstens einem Fehlversuch.",
+    "intensity": "mittel",
+    "workRest": "4 × 90 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "dribble-gates",
+      "caption": "Feld 28 × 18 m · vier Dribbelstationen · Wechsel nach 90 Sekunden"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-016",
+    "title": "Schutzschild",
+    "topic": "Dribbling",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 16,
+    "playersMin": 4,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "24 × 16 m",
+    "materials": "1 Ball je Paar, 4 Hütchen, 4 Leibchen",
+    "organization": "Paare spielen in einem Feld von 12 × 8 m 1 gegen 1 auf Ballbesitz. Der Ballbesitzer soll den Ball mit dem Körper abschirmen und nach drei Sekunden die Rolle wechseln.",
+    "steps": [
+      "Der Ballbesitzer dreht sich mit Ball vom Gegner weg und deckt ihn mit dem Körper; nach drei Sekunden Ballbesitzwechsel.",
+      "Der Gegner versucht, an den Ball zu kommen, ohne Foul zu spielen.",
+      "Gelungene drei Sekunden Abschirmen geben einen Punkt; danach wird neu aufgebaut.",
+      "Nach drei Durchgängen wird das Feld um zwei Meter verengt."
+    ],
+    "coaching": [
+      "Den Körper zwischen Ball und Gegner schieben und den Arm als Barriere nutzen.",
+      "Den Ball mit der Sohle bewegen und den Blick zum freien Raum heben."
+    ],
+    "easier": "Feld auf 16 × 10 m vergrößern und nur eine Annäherung des Gegners erlauben.",
+    "harder": "Feld auf 10 × 8 m verkleinern und die Abschirmzeit auf fünf Sekunden erhöhen.",
+    "learningGoal": "Den Ball mit dem Körper abschirmen und für drei Sekunden im Besitz halten.",
+    "successCriteria": "6 von 10 Ballbesitzen werden drei Sekunden lang ohne Ballverlust abgeschirmt.",
+    "intensity": "hoch",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "cone-duel",
+      "caption": "Feld 12 × 8 m · 1 gegen 1 · Ball abschirmen"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-017",
+    "title": "Zonen-Dribbler",
+    "topic": "Dribbling",
+    "phase": "Hauptteil",
+    "ageMin": 9,
+    "ageMax": 15,
+    "playersMin": 4,
+    "playersMax": 8,
+    "duration": 12,
+    "fieldSize": "24 × 16 m",
+    "materials": "1 Ball je Spieler, 6 Hütchen, 2 Leibchen",
+    "organization": "Zwei Verteidigungszonen mit je einem Verteidiger werden durch Hütchenlinien getrennt. Die Angreifer dribbeln kreuzweise durch beide Zonen.",
+    "steps": [
+      "Zwei Verteidigungszonen mit je einem Verteidiger; der Ballbesitzer muss beide Zonen durchdribbeln, die Laufwege laufen kreuzweise.",
+      "Wer in einer Zone den Ball verliert, tauscht mit dem Verteidiger dieser Zone.",
+      "Nach zwei Durchgängen wechseln die Verteidiger die Zone.",
+      "Nach 90 Sekunden wird die Zone um einen Meter verengt."
+    ],
+    "coaching": [
+      "Vor der Zone den Verteidiger anvisieren und die freie Seite bestimmen.",
+      "In der Zone den Ball eng führen und mit der Sohle die Richtung wechseln."
+    ],
+    "easier": "Zonen verbreitern und Verteidiger dürfen nur gehen.",
+    "harder": "Zonen enger machen und nur einen Kontakt pro Zone erlauben.",
+    "learningGoal": "Zwei Verteidigungszonen nacheinander durchdribbeln und die Lücke erkennen.",
+    "successCriteria": "4 von 10 Durchläufen durch beide Zonen gelingen ohne Ballverlust.",
+    "intensity": "hoch",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "three-zones",
+      "caption": "Feld 24 × 16 m · zwei Verteidigungszonen · Dribbling durch beide"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-018",
+    "title": "Dribbling mit Zeitfenster",
+    "topic": "Dribbling",
+    "phase": "Hauptteil",
+    "ageMin": 12,
+    "ageMax": 16,
+    "playersMin": 4,
+    "playersMax": 8,
+    "duration": 15,
+    "fieldSize": "30 × 20 m",
+    "materials": "1 Ball, 8 Hütchen, 4 Leibchen",
+    "organization": "Kleines Spiel auf zwei Hütchentore im 30 × 20 m Feld. Der Trainer zählt von acht herunter; in dieser Phase darf der Ballbesitz nur per Dribbling zurückgespielt werden.",
+    "steps": [
+      "Der Trainer zählt von acht herunter; in dieser Phase darf nur per Dribbling zurückgespielt werden, danach ist freies Spiel.",
+      "Ein Tor oder ein Dribbling über die Grundlinie beendet die Phase; der Ballbesitz wechselt.",
+      "Nach drei Phasen wird das Zeitfenster auf fünf Sekunden verkürzt.",
+      "Ein Rückpass im Zeitfenster gibt den Ball an den Gegner."
+    ],
+    "coaching": [
+      "Während des Zeitfensters den Ball eng am Fuß halten und die freie Seite suchen.",
+      "Nach dem Fenster sofort öffnen und den freien Mann anspielen."
+    ],
+    "easier": "Zeitfenster auf fünf Sekunden verkürzen und Dribbling mit zwei Kontakten erlauben.",
+    "harder": "Zeitfenster auf zehn Sekunden verlängern und nur die Außenseite dribbeln.",
+    "learningGoal": "Im Zeitfenster den Ball per Dribbling sichern und danach in den freien Raum spielen.",
+    "successCriteria": "6 von 10 Zeitfenstern werden ohne Ballverlust überstanden.",
+    "intensity": "hoch",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Kleines Spiel 30 × 20 m · Zeitfenster · nur Dribbling zurück"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-019",
+    "title": "Bodenschleuse",
+    "topic": "Dribbling",
+    "phase": "Hauptteil",
+    "ageMin": 7,
+    "ageMax": 11,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 10,
+    "fieldSize": "24 × 16 m",
+    "materials": "1 Ball je Kind, 10 Hütchen, 4 Leibchen",
+    "organization": "Zwei Hütchenreihen bilden eine enge Schleuse über zehn Meter. Alle Kinder dribbeln mit Ball nacheinander durch die Schleuse und bleiben dicht am Ball.",
+    "steps": [
+      "Zwischen zwei Hütchenreihen den Ball eng führen; eine Berührung der Bande gibt dem Gegner einen Punkt.",
+      "Nach jeder Schleusendurchfahrt wird die Seite gewechselt.",
+      "Nach zwei Durchgängen werden die Hütchen enger gestellt.",
+      "Wer die Bande berührt, startet die Schleuse einmal neu."
+    ],
+    "coaching": [
+      "Den Ball mit der Innenseite durch die Schleuse führen.",
+      "Die Füße locker halten und den Oberkörper über dem Ball."
+    ],
+    "easier": "Schleuse breiter bauen und im Gehen durchlaufen.",
+    "harder": "Schleuse enger bauen und mit der Außenseite dribbeln.",
+    "learningGoal": "Den Ball auf engem Raum kontrolliert durch eine schmale Gasse führen.",
+    "successCriteria": "3 von 4 Durchläufen durch die Schleuse gelingen ohne Berührung der Bande.",
+    "intensity": "niedrig",
+    "workRest": "4 × 45 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "slalom-lanes",
+      "caption": "Feld 24 × 16 m · enge Hütchenschleuse · Dribbling am Fuß"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-020",
+    "title": "Doppelter Haken",
+    "topic": "Dribbling",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 15,
+    "playersMin": 4,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "26 × 18 m",
+    "materials": "1 Ball je Paar, 4 Hütchen, 2 Leibchen",
+    "organization": "Paare spielen in einer Gasse von 16 Metern Länge 1 gegen 1. Der Angreifer muss vor dem Abschluss zweimal hintereinander die Richtung wechseln.",
+    "steps": [
+      "Der Angreifer soll zweimal hintereinander die Richtung wechseln; gelingt das, gilt der Abschluss auf das Hütchentor.",
+      "Der Verteidiger darf erst nach dem zweiten Haken eingreifen.",
+      "Nach jedem Durchgang wechseln die Rollen, nach vier Durchgängen wechselt der Ballbesitz.",
+      "Ein einfacher Haken zählt nicht; der Angreifer startet die Aktion neu."
+    ],
+    "coaching": [
+      "Den ersten Haken mit der Sohle, den zweiten mit der Außenseite einleiten.",
+      "Nach dem zweiten Haken sofort beschleunigen und den Abschluss suchen."
+    ],
+    "easier": "Gasse verbreitern und Verteidiger darf erst nach dem zweiten Haken kommen.",
+    "harder": "Gasse verengen und die Zeit auf fünf Sekunden begrenzen.",
+    "learningGoal": "Mit zwei aufeinanderfolgenden Haken den Gegner aus dem Gleichgewicht bringen und abschließen.",
+    "successCriteria": "5 von 10 Aktionen gelingen mit zwei Haken und einem Abschluss auf das Hütchentor.",
+    "intensity": "hoch",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "cone-duel",
+      "caption": "Gasse 16 m · 1 gegen 1 · zwei Haken vor dem Abschluss"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-021",
+    "title": "Dribbel-Endzone",
+    "topic": "Dribbling",
+    "phase": "Spielform",
+    "ageMin": 9,
+    "ageMax": 14,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "30 × 20 m",
+    "materials": "1 Ball, 8 Hütchen, 4 Leibchen",
+    "organization": "4 gegen 4 im 30 × 20 m Feld. Ziel ist es, den Ball dribbelnd in die gegnerische Endzone zu bringen; Ballverlust wechselt sofort die Richtung.",
+    "steps": [
+      "Zwei Teams, Ziel ist es, den Ball dribbelnd in die gegnerische Endzone zu bringen; Ballverlust wechselt sofort die Richtung.",
+      "Ein Punkt zählt nur, wenn der Ball im Fuß geführt die Endzone erreicht; Pässe in die Endzone zählen nicht.",
+      "Nach jedem Punkt startet das andere Team mit Ball an der eigenen Grundlinie.",
+      "Alle zwei Minuten wird die Endzone um zwei Meter verkleinert."
+    ],
+    "coaching": [
+      "Die Endzone mutig anlaufen und den Ball eng am Fuß halten.",
+      "Ohne Ball Breite schaffen und den Dribbler absichern."
+    ],
+    "easier": "Endzone vergrößern und Pässe in die Endzone zulassen.",
+    "harder": "Endzone verkleinern und den Dribbelweg in höchstens fünf Sekunden verlangen.",
+    "learningGoal": "Mit Dribbling die gegnerische Endzone erreichen und den Ball dabei sichern.",
+    "successCriteria": "Mindestens 4 Punkte in 4 Minuten über ein Dribbling in die Endzone.",
+    "intensity": "hoch",
+    "workRest": "4 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "endzone",
+      "caption": "4 gegen 4 · 30 × 20 m · Dribbling in die Endzone"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-022",
+    "title": "Dribbel-Überzahl",
+    "topic": "Dribbling",
+    "phase": "Spielform",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 18,
+    "fieldSize": "40 × 25 m",
+    "materials": "1 Ball, 8 Hütchen, 4 Leibchen",
+    "organization": "Spielform auf zwei Hütchentore im 40 × 25 m Feld. Nach jeder Balleroberung darf nur der Ballbesitzer dribbeln, die anderen schirmen und laufen.",
+    "steps": [
+      "Nach Balleroberung darf nur der Ballbesitzer dribbeln, die anderen schirmen; nach zwei Dribbling-Wegen öffnet sich das freie Spiel.",
+      "Ein Tor zählt nur, wenn der letzte Weg der Ballbesitzer selbst gedribbelt hat.",
+      "Nach jedem Tor beginnt das andere Team mit der Dribbelphase.",
+      "Nach drei Minuten wird die Dribbelphase auf einen Weg verkürzt."
+    ],
+    "coaching": [
+      "Den Dribbler mit Laufwegen absichern und Anspielstationen anbieten.",
+      "Den Ball im Dribbling eng führen, bis der Pass geöffnet ist."
+    ],
+    "easier": "Dribbelphase nach der ersten Eroberung aufheben und freies Spiel erlauben.",
+    "harder": "Dribbelphase über das ganze Feld verlangen und nur einen Kontakt nach dem Dribbling zulassen.",
+    "learningGoal": "Nach Balleroberung mit Dribbling Raum gewinnen und die Mitspieler einbinden.",
+    "successCriteria": "4 von 6 Balleroberungen führen zu einem Dribbling-Weg von mindestens 10 Metern.",
+    "intensity": "hoch",
+    "workRest": "4 × 2 Min. Belastung, dazwischen 75 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Spielform 40 × 25 m · Dribbelphase nach Balleroberung"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-023",
+    "title": "Hütchen-Weg-Diebe",
+    "topic": "Dribbling",
+    "phase": "Spielform",
+    "ageMin": 8,
+    "ageMax": 13,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "30 × 20 m",
+    "materials": "1 Ball je Kind, 12 Hütchen, 4 Leibchen",
+    "organization": "Zwei Teams dribbeln auf einem Feld von 30 × 20 m. In der Mitte liegen zwölf Hütchen; jede Mannschaft holt Hütchen zu ihrer Grundlinie.",
+    "steps": [
+      "Zwei Teams dribbeln je einen Ball und holen so viele Hütchen wie möglich aus der Mitte zu sich; eine Berührung des Gegenspielers kostet einen Punkt.",
+      "Ein Hütchen ist nur gesichert, wenn der Ball mit dem Fuß an der eigenen Grundlinie ankommt.",
+      "Berührt ein Spieler den Gegner, muss er ein Hütchen zurück in die Mitte legen.",
+      "Nach zwei Minuten wird gezählt, nach drei Runden wechseln die Teams die Seiten."
+    ],
+    "coaching": [
+      "Beim Holen den Ball mit dem Körper abschirmen.",
+      "Freie Wege suchen, statt frontal in den Gegner zu dribbeln."
+    ],
+    "easier": "Mitte mit mehr Hütchen bestücken und nur den Ball berühren lassen.",
+    "harder": "Mitte mit weniger Hütchen bestücken und zwei Hütchen gleichzeitig tragen lassen.",
+    "learningGoal": "Mit Ball Hütchen sichern, Gegnern ausweichen und den Ball abschirmen.",
+    "successCriteria": "In 2 Minuten mindestens 5 Hütchen ohne Gegnerberührung sichern.",
+    "intensity": "hoch",
+    "workRest": "4 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "dribble-gates",
+      "caption": "Spielfeld 30 × 20 m · 12 Hütchen in der Mitte · Dribbling zu den Grundlinien"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-024",
+    "title": "Slalom und Abschluss",
+    "topic": "Dribbling",
+    "phase": "Abschluss",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 12,
+    "fieldSize": "28 × 18 m",
+    "materials": "1 Ball je Spieler, 4 Hütchen, 2 Minitore",
+    "organization": "Vier Hütchen bilden einen Slalom vor dem Tor. Jeder Spieler dribbelt durch den Slalom und schließt im Anschluss auf eines der beiden Minitore ab; danach holt er den Ball und stellt sich hinten an.",
+    "steps": [
+      "Nach dem Slalom um vier Hütchen muss der Ball aufs Tor abgeschlossen werden; ein Lauf zählt nur mit Treffer.",
+      "Der Torwart zeigt vor dem Abschluss die Ecke; der Schütze visiert genau diese Ecke an.",
+      "Nach jedem Schuss den Ball holen und sich hinten anstellen.",
+      "Nach zwei Runden wird der Slalom enger gestellt und die Schussdistanz um zwei Meter verkürzt."
+    ],
+    "coaching": [
+      "Den Ball im Slalom eng führen und aus dem letzten Hütchen sprinten.",
+      "Vor dem Schuss kurz aufblicken und die Ecke ins Visier nehmen."
+    ],
+    "easier": "Slalom weiter stellen und Abschluss aus kürzerer Distanz ohne Torwart.",
+    "harder": "Slalom enger stellen und nur mit dem schwachen Fuß abschließen.",
+    "learningGoal": "Nach einem Slalom mit Tempo präzise auf das Tor abschließen.",
+    "successCriteria": "6 von 10 Läufen enden mit einem Treffer in die angezeigte Ecke.",
+    "intensity": "hoch",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "shooting",
+      "caption": "Feld 28 × 18 m · Slalom vor dem Tor · Abschluss aus der Bewegung"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  }
+]

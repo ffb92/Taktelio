@@ -1,0 +1,86 @@
+Torschuss|Einstieg|8|12|4|12|10|Torschuss-Aufwärmer|Zwei Tore, je ein Spieler schießt nach kurzem Dribbling, der Rest holt Bälle.
+Torschuss|Einstieg|10|15|4|12|12|Zielschuss-Fenster|Vier Hütchentore im Tor markieren; nur Treffer in den Fenstern zählen.
+Torschuss|Hauptteil|9|14|4|10|15|Torschuss nach Zuspiel|Anspieler in der Mitte, Abschluss in maximal zwei Kontakten aufs Tor.
+Torschuss|Hauptteil|10|15|4|10|15|Abschluss aus dem Lauf|Der Zuspieler spielt in den Lauf, der Schütze schießt in der Bewegung.
+Torschuss|Hauptteil|11|16|4|10|15|Doppelter Abschluss|Erster Schuss, sofortige Balljagd, zweiter Versuch als Nachschuss.
+Torschuss|Hauptteil|8|13|4|10|12|Schuss nach Finte|Der Angreifer zeigt eine Finte vor dem Tor und schießt dann mit dem anderen Fuß.
+Torschuss|Hauptteil|10|15|4|10|15|Querpass-Abschluss|Flacher Querpass vor dem Tor, Abschluss ohne Ballannahme.
+Torschuss|Hauptteil|11|16|4|10|15|Ferne Abschlüsse|Der Zuspieler legt zurück, der Schütze trifft aus 16 Metern.
+Torschuss|Hauptteil|12|18|6|10|18|Druck-Abschluss|Ein Verteidiger drängt, der Schütze muss unter Druck abschließen.
+Torschuss|Hauptteil|9|14|4|10|12|Trefferzonen-Schießen|Das Tor ist in drei Zonen geteilt; nur flache Schüsse in die Außenzonen zählen doppelt.
+Torschuss|Hauptteil|10|15|4|10|15|Dribbling plus Schuss|Drei Hütchen, Finte, Abschluss in einer fließenden Bewegung.
+Torschuss|Hauptteil|11|16|6|10|15|Schussduell|Angreifer gegen Torwart; der Angreifer darf einmal faken, danach muss er schießen.
+Torschuss|Hauptteil|12|18|6|12|18|Abschlusskette|Pass, Klatschen, Abschluss: die Kette läuft im Zwei-Takt bis zum Schuss.
+Torschuss|Hauptteil|8|13|4|10|12|Schusskraft|Schüsse aus dem Anlauf auf die Ober- und Unterecke, der Torwart zeigt die Seite.
+Torschuss|Hauptteil|9|15|4|10|15|Flanke-Abschluss|Der Außen spielt eine flache Flanke, der Stürmer schließt am ersten Pfosten ab.
+Torschuss|Hauptteil|10|15|4|12|15|Schuss nach Richtungswechsel|Dribbling quer, dann plötzlicher Abschluss mit dem Standbein.
+Torschuss|Hauptteil|11|16|4|10|15|Zwei-Tore-Torschuss|Zwei Tore versetzt; der Zuspieler wählt die Seite, der Schütze schießt auf das nähere Tor.
+Torschuss|Hauptteil|12|18|6|12|18|Volley-Abschluss|Halbhoher Zuspiel direkt per Volley aufs Tor.
+Torschuss|Spielform|9|14|6|12|15|Torschuss-Spiel|Kleine Spielform, Tore nach Pass in den Rückraum zählen doppelt.
+Torschuss|Spielform|10|16|8|16|18|Drei-Zonen-Abschluss|Der Abschluss muss aus der Mittelzone erfolgen, in den Außenzonen ist nur Aufbau erlaubt.
+Torschuss|Abschluss|9|14|4|12|12|Torschuss-Staffel|Zwei Gruppen schießen abwechselnd; wer trifft, holt den Ball, wer verfehlt, läuft eine Hütchenrunde.
+Torschuss|Abschluss|11|16|4|10|15|Wett-Schießen|Fünf Schüsse pro Spieler aus verschiedenen Positionen, die Trefferquote entscheidet.
+Torschuss|Abschluss|12|18|6|10|15|Abschluss-Duell|Zwei Spieler, ein Ball, ein Torwart: Wer zuerst am Ball ist, schießt, der andere verteidigt sofort.
+Torschuss|Abschluss|10|15|4|10|12|Distanz-Abschluss-Staffel|Der Schütze sucht sich eine Distanzzone, je weiter vom Tor, desto mehr Punkte.
+Flanken|Einstieg|10|15|4|12|10|Flanken-Aufwärmer|Zwei Außen flanken in den Strafraum, jeder zweite Spieler läuft ein.
+Flanken|Hauptteil|10|16|4|10|15|Grundlinienflanke|Dribbeln bis zur Grundlinie, Flanke in den Strafraum, zwei Angreifer besetzen ersten und zweiten Pfosten.
+Flanken|Hauptteil|11|16|4|10|15|Flanke aus dem Halbraum|Flanke von halblinks in den Rückraum, Abschluss per Direktschuss.
+Flanken|Hauptteil|12|18|6|12|18|Flanke gegen Gegner|Ein Verteidiger darf die Flanke stören, der Angreifer schließt im Sprint ab.
+Flanken|Hauptteil|10|15|4|10|15|Flanken-Wechsel|Erst von rechts, dann von links, der Stürmer ändert den Laufweg entsprechend.
+Flanken|Hauptteil|11|16|4|10|15|Flanke mit Finte|Außen dribbelt, bricht zur Grundlinie ab und flankt auf den zweiten Pfosten.
+Flanken|Spielform|11|16|8|16|18|Flügel-Überzahl|Tore zählen nur nach einer Flanke aus dem Flügelspiel, der Rest des Spiels bleibt frei.
+Flanken|Abschluss|10|15|4|10|15|Flanken-Wettbewerb|Fünf Flanken je Außenspieler, jede Flanke muss einen Abschluss finden; Punkte für Treffer.
+Kopfball|Hauptteil|12|15|4|10|12|Kopfball-Grundform|Der Partner wirft den Ball von oben zu, der Kopfball wird nach vorn gespielt.
+Kopfball|Hauptteil|13|16|4|10|12|Kopfball-Tennis|Zwei Teams werfen und köpfen über ein Seilband; der Ball darf den Boden nicht berühren.
+Kopfball|Hauptteil|14|18|6|12|15|Kopfball nach Flanke|Flanke von außen, Kopfball aus dem Lauf aufs Tor.
+Kopfball|Hauptteil|14|18|4|10|15|Kopfball unter Bedrängnis|Ein Verteidiger drängt, der Angreifer köpft kontrolliert nach vorn.
+Kopfball|Hauptteil|13|16|4|12|12|Kopfball-Zirkel|Vier Stationen: breit, lang, hoch, kurz; jede Station mit Wurf vom Partner.
+Kopfball|Spielform|14|18|8|16|18|Kopfball-Torspiel|Kopfballtore zählen doppelt; die Ausführung der Flanke bleibt frei.
+Ballhalten|Einstieg|12|18|5|6|12|Rondo als Aufwärmen|Vier außen, einer innen; Ballzirkulation in zwei Kontakten, Ballverlust wechselt die Rolle.
+Ballhalten|Einstieg|14|18|6|8|12|Ballgeschiebe|Zwei Teams halten den Ball in ihrer Hälfte; sobald der Ball in der anderen Hälfte gespielt ist, wechselt die Seite.
+Ballhalten|Hauptteil|8|13|5|8|12|Ball halten im Kasten|Ein Team hält den Ball in einem Rechteck, das andere versucht zu erobern; Erobern wechselt die Rolle.
+Ballhalten|Hauptteil|10|15|6|10|15|Sechser-Ballbesitz|Sechs Spieler im Kreis halten den Ball gegen zwei Verteidiger; nur zwei Kontakte erlaubt.
+Ballhalten|Hauptteil|11|16|7|10|15|Ballbesitz-Kette|Der Ball darf nicht zweimal hintereinander zum gleichen Spieler zurück.
+Ballhalten|Hauptteil|9|14|6|12|15|Katz und Maus mit Ball|Zwei Spieler jagen in der Hälfte, die anderen halten den Ball; Balleroberung bringt Rollentausch.
+Ballhalten|Hauptteil|12|18|8|12|18|Ballbesitz mit Orientierung|Der Ballbesitzer muss vor jedem Zuspiel den freien Mitspieler zeigen.
+Ballhalten|Hauptteil|10|16|6|12|15|Halten in der Zange|Zwei Defensivlinien setzen zu; der Ball muss über die Seitenlinie zurückgeführt werden.
+Ballhalten|Hauptteil|11|16|8|12|18|Zonen-Kontrolle|Der Ballbesitz darf nur in drei vorgegebenen Feldern gehalten werden.
+Ballhalten|Hauptteil|9|14|5|8|12|Trio-Ballhalten|3 gegen 1 im Sechseck; nach drei Pässen dreht sich der Ballbesitzer um die eigene Achse.
+Ballhalten|Hauptteil|12|18|8|12|18|Ballbesitz unter Druck|Zwei Spieler weniger im Feld; halten bis zehn Pässe erreicht sind.
+Ballhalten|Spielform|9|14|6|12|15|Ballbesitz-Spiel|Zwei Teams, der Punkt zählt nach zehn gelungenen Pässen in Folge.
+Ballhalten|Spielform|10|16|8|16|18|Überzahl-Ballbesitz|Ein Team hat zwei Anspieler mehr; nach einem Tor wechselt die Überzahl die Seite.
+Ballhalten|Spielform|12|18|8|16|20|Ballbesitz mit Toren|Ein Tor zählt nur, wenn der Angriff mindestens 30 Sekunden lang gehalten wurde.
+Ballhalten|Spielform|11|16|8|14|18|Zwei-Feld-Besitz|Der Ballbesitz muss in beiden Feldern gleichzeitig gehalten werden; Feldwechsel nur über den Trainer.
+Ballhalten|Hauptteil|10|15|6|10|15|Ballbesitz-Pendel|Die Teams halten einen Ballbesitz je 30 Sekunden; wer in dieser Zeit den Ball nicht verliert, punktet.
+Ballhalten|Hauptteil|11|16|6|12|15|Druckfest|Der Gegner greift sofort nach Balleroberung an; der Ballbesitzer muss fünf Sekunden überstehen.
+Ballhalten|Hauptteil|8|13|4|8|12|Halten im Kreis|Vier Spieler halten den Ball, der Verteidiger darf nur die Passlinien zustellen.
+Ballhalten|Hauptteil|10|15|7|10|15|Ballzirkulations-Kreis|Der Ball läuft durch alle Positionen, bevor ein Pass in die Tiefe erlaubt ist.
+Ballhalten|Abschluss|11|16|8|12|15|Ballbesitz-Finale|Letzte fünf Minuten im Spiel: Bei Ballbesitz über 30 Sekunden gibt es einen Extrapunkt.
+Freilaufen|Einstieg|8|12|4|12|10|Anbieten im Zickzack|Der Ballbesitzer passt nur in Laufrichtung; der Empfänger startet sofort wieder und hat drei Richtungen zur Wahl.
+Freilaufen|Einstieg|9|13|4|12|12|Freilaufen mit Namen-Ruf|Wer angespielt werden will, ruft seinen Namen und bietet sich im freien Raum an.
+Freilaufen|Hauptteil|9|14|4|12|12|Dreieck-Freilaufen|Drei Spieler bilden ein Dreieck; der Pass wird immer in den Lauf des freien Mannes gespielt.
+Freilaufen|Hauptteil|10|15|6|12|15|Freilauf-Doppelpass|Erst anbieten, dann klatschen lassen und sofort in die Tiefe starten.
+Freilaufen|Hauptteil|11|16|6|12|15|Hinterlaufen|Der Ball zirkuliert, bis freie Spieler hinter der Verteidigungslinie anlaufen.
+Freilaufen|Hauptteil|10|15|6|10|15|Anbieten in drei Höhen|Raum-Tiers im Feld: erste, zweite, dritte Höhe; der Pass wird stets in die nächsthöhere Reihe gespielt.
+Freilaufen|Hauptteil|8|13|4|12|12|Raum-Dribbler|Wer sich anbietet, kann den Ball auch dribbelnd in die freie Zone tragen.
+Freilaufen|Hauptteil|11|16|6|12|15|Bewegung ohne Ball|Drei Spieler ohne Ball laufen im Dreierzug, der Ballbesitzer spielt nur in den Lauf.
+Freilaufen|Hauptteil|12|18|8|16|18|Freilauf-Tor|Ein Tor zählt doppelt, wenn der letzte Pass in den Lauf kommt.
+Freilaufen|Hauptteil|10|15|4|10|15|Drehzahl|Der Ballbesitzer dreht sich zweimal um den Gegner und sucht dann den freien Mann.
+Freilaufen|Spielform|9|14|6|12|15|Freilauf-Spiel|Tore zählen nur nach Pass in den Lauf, sonst gibt es einen Freistoß für den Gegner.
+Freilaufen|Spielform|12|18|8|16|20|Läufer-Tor|Nur Spieler, die nach einem Lauf in der Endzone ankommen, dürfen abschließen.
+Überzahl|Einstieg|9|13|4|12|12|2 gegen 1 Aufwärmen|Zwei Angreifer gegen einen Verteidiger; die Grundlinie ersetzt das Tor.
+Überzahl|Hauptteil|8|13|3|4|12|2 gegen 1 auf die Grundlinie|Zwei Angreifer dribbeln über die Linie, der Verteidiger stört von der Mittelmarke.
+Überzahl|Hauptteil|10|15|3|4|12|2 gegen 1 mit Torabschluss|Zwei Angreifer spielen den Torwart an, ein Verteidiger stellt.
+Überzahl|Hauptteil|9|14|4|6|15|3 gegen 2 auf Tor|Drei Angreifer gegen zwei Verteidiger; nach Balleroberung wird umgeschaltet.
+Überzahl|Hauptteil|11|16|4|6|15|3 gegen 2 in der Breite|Der Verteidiger muss die Breite abdecken, die Angreifer spielen den freien Flügel an.
+Überzahl|Hauptteil|10|16|6|10|15|4 gegen 2 mit Rückpass|Die Angreifer kombinieren im Mittelfeld, der Rückpass in die Tiefe löst die Situation.
+Überzahl|Hauptteil|12|18|6|12|18|4 gegen 3|Überzahlspiel im Halbfeld mit Torabschluss.
+Überzahl|Hauptteil|11|16|6|10|15|Überzahl in der Box|Überzahl-Spiel um den Strafraum; in der Box darf nur abgeschlossen werden.
+Überzahl|Hauptteil|12|18|8|12|18|6 gegen 4|Aufbau mit zwei zusätzlichen Anspielern im Mittelfeld.
+Überzahl|Hauptteil|10|16|6|10|15|Dreierübung|Drei Angreifer gegen zwei Verteidiger plus Torwart; Ziel ist der Abschluss aus der Box.
+Überzahl|Hauptteil|12|18|6|12|15|Überzahl am Flügel|2 gegen 1 am Flügel; der Angreifer darf nur flanken.
+Überzahl|Spielform|9|14|6|12|15|Überzahl-Spiel|Ein Team spielt in Überzahl, nach Balleroberung tauschen die Rollen.
+Überzahl|Spielform|10|16|8|16|18|Wechselnde Überzahl|Der Trainer gibt alle zwei Minuten vor, wer in Überzahl spielt.
+Überzahl|Spielform|11|16|8|16|18|Endzonen-Überzahl|Zwei Angreifer dürfen in der Endzone freigespielt werden.
+Überzahl|Spielform|12|18|8|16|20|4 gegen 3 mit Torhüter|Überzahl gegen Unterzahl im Spiel aufs Tor, nach jedem Angriff Rolle wechseln.
+Überzahl|Abschluss|11|16|6|12|15|Überzahl zum Tor|Sechs Angriffe im 3 gegen 2, jeder Angriff startet aus der Mittellinie.

@@ -1,0 +1,866 @@
+[
+  {
+    "id": "tk-085",
+    "title": "Torschuss-Aufwärmer",
+    "topic": "Torschuss",
+    "phase": "Einstieg",
+    "ageMin": 8,
+    "ageMax": 12,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 10,
+    "fieldSize": "26 × 16 m",
+    "materials": "1 Ball je Spieler, 4 Hütchen, 2 Minitore",
+    "organization": "Zwei Minitore stehen an den Enden des 26 × 16 m Feldes. Je ein Spieler schießt nach kurzem Dribbling, der Rest holt die Bälle und stellt sich an.",
+    "steps": [
+      "Zwei Tore, je ein Spieler schießt nach kurzem Dribbling, der Rest holt Bälle.",
+      "Nach jedem Schuss wechselt der Schütze mit dem Ballholer die Rolle.",
+      "Nach zwei Runden wird die Dribbling-Strecke um zwei Meter verlängert.",
+      "Ein Schuss, der neben das Tor geht, zählt nicht."
+    ],
+    "coaching": [
+      "Den Ball vor dem Schuss kurz führen und mit der Innenseite abschließen.",
+      "Die Ecke anvisieren und nicht auf den Torwart schießen."
+    ],
+    "easier": "Aus kürzerer Distanz ohne Torwart schießen.",
+    "harder": "Den Ball mit dem schwachen Fuß und aus größerer Distanz abschließen.",
+    "learningGoal": "Nach kurzem Dribbling kontrolliert auf das Tor schießen.",
+    "successCriteria": "6 von 10 Schüssen treffen das Minitor.",
+    "intensity": "mittel",
+    "workRest": "4 × 60 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "shooting",
+      "caption": "Feld 26 × 16 m · Schuss nach kurzem Dribbling · zwei Minitore"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-086",
+    "title": "Zielschuss-Fenster",
+    "topic": "Torschuss",
+    "phase": "Einstieg",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 12,
+    "fieldSize": "28 × 18 m",
+    "materials": "1 Ball je Spieler, 4 Hütchen, 8 Hütchen für 4 Torfenster, 2 Minitore",
+    "organization": "Vor den Minitoren markieren Hütchen vier Ziel-Fenster. Jeder Spieler schießt aus dem Anlauf in eines der Fenster.",
+    "steps": [
+      "Vier Hütchentore im Tor markieren; nur Treffer in den Fenstern zählen.",
+      "Der Trainer ruft vor jedem Schuss ein Fenster auf.",
+      "Nach jedem Schuss den Ball holen und sich wieder anstellen.",
+      "Nach zwei Runden wird der Anlauf um zwei Meter verlängert."
+    ],
+    "coaching": [
+      "Das Fenster anvisieren, nicht das ganze Tor.",
+      "Je nach Winkel mit dem Spann oder der Innenseite abschließen."
+    ],
+    "easier": "Nur zwei Fenster markieren und aus kürzerer Distanz schießen.",
+    "harder": "Die Fenster enger markieren und nur mit dem schwachen Fuß schießen.",
+    "learningGoal": "Mit einem Anlauf gezielt in ein markiertes Torfenster schießen.",
+    "successCriteria": "5 von 10 Schüssen landen im gerufenen Fenster.",
+    "intensity": "mittel",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "shooting",
+      "caption": "Feld 28 × 18 m · vier Ziel-Fenster im Tor · Schuss aus dem Anlauf"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-087",
+    "title": "Torschuss nach Zuspiel",
+    "topic": "Torschuss",
+    "phase": "Hauptteil",
+    "ageMin": 9,
+    "ageMax": 14,
+    "playersMin": 4,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "24 × 16 m",
+    "materials": "1 Ball je Spieler, 4 Hütchen, 2 Minitore",
+    "organization": "Ein Anspieler steht in der Mitte vor dem Tor, der Schütze kommt von außen. Der Anspieler legt flach ab; der Schütze schließt in höchstens zwei Kontakten ab.",
+    "steps": [
+      "Anspieler in der Mitte, Abschluss in maximal zwei Kontakten aufs Tor.",
+      "Nach jedem Schuss wechselt der Schütze mit dem Anspieler die Rolle.",
+      "Der Torwart zeigt die Ecke, die anvisiert werden muss.",
+      "Nach drei Durchgängen wird der Anspieler weiter nach außen versetzt."
+    ],
+    "coaching": [
+      "Den Ball mit dem ersten Kontakt in Schussposition legen.",
+      "Der Anspieler spielt in den Lauf, nicht in den Rücken."
+    ],
+    "easier": "Ohne Torwart und aus kürzerer Distanz abschließen.",
+    "harder": "Den Zuspiel scharf spielen und in einem Kontakt abschließen.",
+    "learningGoal": "Einen Zuspiel in höchstens zwei Kontakten in einen gezielten Torschuss umwandeln.",
+    "successCriteria": "6 von 10 Abschlüssen gelingen in höchstens 2 Kontakten auf das Tor.",
+    "intensity": "hoch",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "shooting",
+      "caption": "Feld 24 × 16 m · Anspieler in der Mitte · Abschluss in zwei Kontakten"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-088",
+    "title": "Abschluss aus dem Lauf",
+    "topic": "Torschuss",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 4,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "24 × 16 m",
+    "materials": "1 Ball je Spieler, 4 Hütchen, 2 Minitore",
+    "organization": "Ein Zuspieler spielt einen Steilpass durch eine Hütchenlinie in den Lauf. Der Schütze nimmt den Ball mit einem Kontakt an und schließt in der Bewegung auf das Minitor ab.",
+    "steps": [
+      "Der Zuspieler spielt den Steilpass durch die Hütchenlinie in den Lauf.",
+      "Der Schütze schließt mit höchstens einem Kontakt in der Bewegung ab.",
+      "Der Torwart zeigt die Ecke; der Schütze visiert sie aus dem Lauf an.",
+      "Nach jedem Schuss den Ball holen und die Rolle tauschen."
+    ],
+    "coaching": [
+      "Den Schuss in der Bewegung mit dem ersten Kontakt setzen und nicht abstoppen.",
+      "Den Oberkörper über den Ball bringen und in die gezeigte Ecke zielen."
+    ],
+    "easier": "Den Steilpass durch eine breitere Lücke spielen und den Ball erst annehmen, dann schießen.",
+    "harder": "Die Hütchenlinie verengen und den Steilpass über 20 Meter spielen.",
+    "learningGoal": "Einen Steilpass in den Lauf direkt und in der Bewegung abschließen.",
+    "successCriteria": "5 von 10 Steilpässen enden mit einem Treffer in höchstens 1 Kontakt.",
+    "intensity": "hoch",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "shooting",
+      "caption": "Feld 24 × 16 m · Steilpass durch die Hütchenlinie · Direktabschluss"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-089",
+    "title": "Doppelter Abschluss",
+    "topic": "Torschuss",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 4,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "26 × 18 m",
+    "materials": "1 Ball je Paar, 4 Hütchen, 2 Minitore",
+    "organization": "Paare üben vor dem Tor: Der erste Schuss wird sofort nachgesetzt, der Schütze jagt den Abpraller und schließt ein zweites Mal ab.",
+    "steps": [
+      "Erster Schuss aus zehn Metern, sofortige Balljagd, zweiter Versuch als Nachschuss.",
+      "Der Torwart spielt den Abpraller absichtlich nach vorn ab.",
+      "Nach jedem Doppelversuch den Ball holen und die Rolle wechseln.",
+      "Nach zwei Runden wird der erste Schuss aus 14 Metern verlangt."
+    ],
+    "coaching": [
+      "Nach dem Schuss sofort nachsetzen und nicht stehen bleiben.",
+      "Den Nachschuss flach und in die freie Ecke schieben."
+    ],
+    "easier": "Ohne Torwart und den Abpraller vom Partner abprallen lassen.",
+    "harder": "Den ersten Schuss nur mit dem schwachen Fuß und den Nachschuss in einem Kontakt.",
+    "learningGoal": "Nach einem Schuss sofort nachsetzen und den Abpraller verwerten.",
+    "successCriteria": "5 von 10 Doppelversuchen enden mit einem Treffer im Nachschuss.",
+    "intensity": "hoch",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "shooting",
+      "caption": "Feld 26 × 18 m · erster Schuss und Nachschuss · Balljagd"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-090",
+    "title": "Schuss nach Finte",
+    "topic": "Torschuss",
+    "phase": "Hauptteil",
+    "ageMin": 8,
+    "ageMax": 13,
+    "playersMin": 4,
+    "playersMax": 10,
+    "duration": 12,
+    "fieldSize": "24 × 16 m",
+    "materials": "1 Ball je Paar, 4 Hütchen, 2 Minitore",
+    "organization": "Der Angreifer dribbelt auf das Tor zu, zeigt eine Finte und schließt mit dem anderen Fuß ab. Der Torwart zeigt die Ecke.",
+    "steps": [
+      "Der Angreifer zeigt eine Finte vor dem Tor und schießt dann mit dem anderen Fuß.",
+      "Der Torwart zeigt die Ecke, die getroffen werden soll.",
+      "Nach jedem Schuss den Ball holen und die Rolle tauschen.",
+      "Nach zwei Runden wird eine zweite Finte verlangt."
+    ],
+    "coaching": [
+      "Die Finte mit dem Körper andeuten und den Ball mit dem anderen Fuß mitnehmen.",
+      "Nach der Finte sofort abschließen und nicht zögern."
+    ],
+    "easier": "Ohne Torwart und die Finte im Stand üben.",
+    "harder": "Die Finte erst im Strafraum zeigen und mit einem Kontakt abschließen.",
+    "learningGoal": "Mit einer Finte den Torwart verlagernd und mit dem anderen Fuß abschließen.",
+    "successCriteria": "6 von 10 Abschlüssen nach Finte treffen das Tor.",
+    "intensity": "mittel",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "shooting",
+      "caption": "Feld 24 × 16 m · Finte vor dem Tor · Abschluss mit dem anderen Fuß"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-091",
+    "title": "Querpass-Abschluss",
+    "topic": "Torschuss",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 4,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "24 × 16 m",
+    "materials": "1 Ball je Paar, 4 Hütchen, 2 Minitore",
+    "organization": "Der Außen spielt einen flachen Querpass vor das Tor, der Stürmer schießt ohne Ballannahme direkt ab.",
+    "steps": [
+      "Flacher Querpass vor das Tor, Abschluss ohne Ballannahme.",
+      "Der Torwart zeigt die Ecke, der Schütze visiert sie an.",
+      "Nach jedem Abschluss wechseln die Rollen.",
+      "Nach zwei Runden wird der Querpass schärfer gespielt."
+    ],
+    "coaching": [
+      "Den Querpass in den Lauf des Stürmers spielen.",
+      "Den Körper über den Ball bringen und mit der Innenseite abschließen."
+    ],
+    "easier": "Den Querpass im Stand annehmen und dann schießen.",
+    "harder": "Den Querpass mit dem ersten Kontakt in den Abschluss übergehen.",
+    "learningGoal": "Einen flachen Querpass direkt und ohne Annahme verwerten.",
+    "successCriteria": "6 von 10 direkten Abschlüssen landen im Tor.",
+    "intensity": "hoch",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "shooting",
+      "caption": "Feld 24 × 16 m · flacher Querpass · Abschluss ohne Annahme"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-092",
+    "title": "Ferne Abschlüsse",
+    "topic": "Torschuss",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 4,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "30 × 20 m",
+    "materials": "1 Ball je Paar, 4 Hütchen, 2 Minitore",
+    "organization": "Der Zuspieler legt den Ball an der Strafraumgrenze zurück, der Schütze trifft aus 16 Metern auf das Tor.",
+    "steps": [
+      "Der Zuspieler legt zurück, der Schütze trifft aus 16 Metern.",
+      "Der Torwart zeigt die Ecke, der Schütze visiert sie an.",
+      "Nach jedem Schuss wechseln die Rollen.",
+      "Nach zwei Runden wird die Distanz um zwei Meter vergrößert."
+    ],
+    "coaching": [
+      "Den Ball mit dem Spann treffen und den Oberkörper über den Ball bringen.",
+      "Den Anlauf schräg nehmen und den Torwart vorher ansehen."
+    ],
+    "easier": "Aus 12 Metern schießen und den Ball im Stand annehmen.",
+    "harder": "Den Ball direkt aus dem Rückpass volley aus 16 Metern nehmen.",
+    "learningGoal": "Einen zurückgelegten Ball aus 16 Metern präzise auf das Tor schießen.",
+    "successCriteria": "5 von 10 Distanzschüssen treffen das Tor.",
+    "intensity": "hoch",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "shooting",
+      "caption": "Feld 30 × 20 m · Rückpass und Distanzschuss aus 16 Metern"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-093",
+    "title": "Druck-Abschluss",
+    "topic": "Torschuss",
+    "phase": "Hauptteil",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 6,
+    "playersMax": 10,
+    "duration": 18,
+    "fieldSize": "28 × 18 m",
+    "materials": "1 Ball je Paar, 4 Hütchen, 2 Leibchen, 2 Minitore",
+    "organization": "Ein Verteidiger drängt den Angreifer in der Zone vor dem Tor; trotzdem muss der Angreifer innerhalb von drei Sekunden abschließen.",
+    "steps": [
+      "Ein Verteidiger drängt, der Schütze muss unter Druck abschließen.",
+      "Der Angreifer darf höchstens drei Sekunden im Abschlussraum bleiben.",
+      "Nach jedem Durchgang tauschen die Spieler die Rolle.",
+      "Nach zwei Runden wird der Abschlussraum um zwei Meter verkleinert."
+    ],
+    "coaching": [
+      "Den Körper zwischen Ball und Verteidiger schieben und den Abschluss früh suchen.",
+      "Den Ball eng führen und aus der Drehung abschließen."
+    ],
+    "easier": "Den Verteidiger ohne Körperkontakt drängen lassen und die Zeit auf fünf Sekunden erhöhen.",
+    "harder": "Verteidiger darf direkt attackieren und der Schütze muss in zwei Kontakten abschließen.",
+    "learningGoal": "Unter Gegnerdruck innerhalb von drei Sekunden zum Abschluss kommen.",
+    "successCriteria": "5 von 10 Aktionen enden mit einem Abschluss innerhalb von 3 Sekunden.",
+    "intensity": "hoch",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 75 Sek. Pause",
+    "diagram": {
+      "layout": "shooting",
+      "caption": "Feld 28 × 18 m · Abschluss unter Druck in 3 Sekunden"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-094",
+    "title": "Trefferzonen-Schießen",
+    "topic": "Torschuss",
+    "phase": "Hauptteil",
+    "ageMin": 9,
+    "ageMax": 14,
+    "playersMin": 4,
+    "playersMax": 10,
+    "duration": 12,
+    "fieldSize": "24 × 16 m",
+    "materials": "1 Ball je Spieler, 4 Hütchen, 2 Minitore",
+    "organization": "Das Tor ist in drei Zonen geteilt: zwei Außenzonen und eine Mitte. Der Schütze sammelt Punkte, je nachdem, in welcher Zone er trifft.",
+    "steps": [
+      "Das Tor ist in drei Zonen geteilt; nur flache Schüsse in die Außenzonen zählen doppelt.",
+      "Ein Treffer in die Mitte zählt einen Punkt, ein Treffer außen zwei.",
+      "Nach fünf Schüssen wird gezählt und die Rolle getauscht.",
+      "Nach zwei Runden wird die Mitte der Zone verkleinert."
+    ],
+    "coaching": [
+      "Den Torwart mit dem Blick festlegen und in die Außenzonen zielen.",
+      "Flach mit der Innenseite schießen."
+    ],
+    "easier": "Nur zwei Zonen verwenden und aus kürzerer Distanz schießen.",
+    "harder": "Die Außenzonen schmaler markieren und nur mit dem schwachen Fuß schießen.",
+    "learningGoal": "Gezielt in die Außenzonen des Tores schießen.",
+    "successCriteria": "5 von 10 Schüssen landen in einer Außenzone.",
+    "intensity": "mittel",
+    "workRest": "5 × 45 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "shooting",
+      "caption": "Feld 24 × 16 m · drei Torzonen · Außenzonen zählen doppelt"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-095",
+    "title": "Dribbling plus Schuss",
+    "topic": "Torschuss",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 4,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "24 × 16 m",
+    "materials": "1 Ball je Spieler, 6 Hütchen, 2 Minitore",
+    "organization": "Der Spieler dribbelt durch drei Hütchen, zeigt eine Finte und schließt in einer fließenden Bewegung auf das Tor ab.",
+    "steps": [
+      "Drei Hütchen, Finte, Abschluss in einer fließenden Bewegung.",
+      "Der Torwart zeigt die Ecke, der Schütze visiert sie an.",
+      "Nach jedem Schuss den Ball holen und sich hinten anstellen.",
+      "Nach zwei Runden wird die Fintenstelle um ein Hütchen verschoben."
+    ],
+    "coaching": [
+      "Den Ball beim Dribbling eng führen und die Finte mit dem Körper einleiten.",
+      "Ohne Stopp vom Dribbling in den Schuss übergehen."
+    ],
+    "easier": "Die Finte im Stand üben und aus kürzerer Distanz schießen.",
+    "harder": "Das Dribbling im Sprint ausführen und mit einem Kontakt abschließen.",
+    "learningGoal": "Vom Dribbling ohne Stopp in den Torschuss übergehen.",
+    "successCriteria": "6 von 10 Aktionen enden mit einem Treffer in höchstens 2 Kontakten nach dem letzten Hütchen.",
+    "intensity": "hoch",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "shooting",
+      "caption": "Feld 24 × 16 m · drei Hütchen, Finte, Abschluss in einer Bewegung"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-096",
+    "title": "Schussduell",
+    "topic": "Torschuss",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 6,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "24 × 16 m",
+    "materials": "1 Ball je Paar, 4 Hütchen, 2 Minitore",
+    "organization": "Angreifer und Torwart stehen sich in einem Duell gegenüber. Der Angreifer darf einmal faken, danach muss er schießen.",
+    "steps": [
+      "Angreifer gegen Torwart; der Angreifer darf einmal faken, danach muss er schießen.",
+      "Der Torwart darf den Winkel verkürzen, aber nicht vorher in den Angreifer laufen.",
+      "Nach jedem Duell tauschen beide die Rolle.",
+      "Nach zwei Runden wird der Angriff aus dem Dribbling gestartet."
+    ],
+    "coaching": [
+      "Den Torwart mit dem ersten Fake festlegen und dann in die freie Ecke schießen.",
+      "Den Schuss nicht unnötig stark, sondern platziert ansetzen."
+    ],
+    "easier": "Der Torwart bleibt auf der Linie und der Angreifer darf zweimal faken.",
+    "harder": "Der Torwart darf den Winkel verkürzen und der Angreifer muss mit dem ersten Kontakt abschließen.",
+    "learningGoal": "Den Torwart mit einem Fake verlagernd und gezielt abschließen.",
+    "successCriteria": "5 von 10 Duelle enden mit einem Treffer.",
+    "intensity": "hoch",
+    "workRest": "5 × 45 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "shooting",
+      "caption": "Feld 24 × 16 m · Angreifer gegen Torwart · ein Fake, dann Schuss"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-097",
+    "title": "Abschlusskette",
+    "topic": "Torschuss",
+    "phase": "Hauptteil",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 18,
+    "fieldSize": "30 × 20 m",
+    "materials": "2 Bälle, 6 Hütchen, 4 Leibchen, 2 Minitore",
+    "organization": "Ein Zuspieler passt, ein Klatschspieler lässt zurück, der Läufer schließt ab. Die Kette läuft im Zwei-Takt bis zum Schuss.",
+    "steps": [
+      "Pass, Klatschen, Abschluss: die Kette läuft im Zwei-Takt bis zum Schuss.",
+      "Nach jedem Durchgang rückt jeder Spieler eine Position weiter.",
+      "Nach zwei Runden wird der Klatsch in einem Kontakt gespielt.",
+      "Nach drei Runden wird die Distanz des letzten Passes um drei Meter vergrößert."
+    ],
+    "coaching": [
+      "Den Klatsch flach in den Lauf des Schützen spielen.",
+      "Den Abschluss in der Bewegung suchen und nicht annehmen."
+    ],
+    "easier": "Den Klatsch mit zwei Kontakten und den Abschluss aus kürzerer Distanz.",
+    "harder": "Den Klatsch in einem Kontakt und den Abschluss direkt aus dem Lauf.",
+    "learningGoal": "Über eine Pass-Klatsch-Kette in den Torschuss kommen.",
+    "successCriteria": "6 von 10 Ketten enden mit einem Treffer in höchstens 2 Kontakten nach dem Klatsch.",
+    "intensity": "hoch",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "y-pass",
+      "caption": "Feld 30 × 20 m · Pass, Klatschen, Abschluss im Zwei-Takt"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-098",
+    "title": "Schusskraft",
+    "topic": "Torschuss",
+    "phase": "Hauptteil",
+    "ageMin": 8,
+    "ageMax": 13,
+    "playersMin": 4,
+    "playersMax": 10,
+    "duration": 12,
+    "fieldSize": "24 × 16 m",
+    "materials": "1 Ball je Spieler, 4 Hütchen, 2 Minitore",
+    "organization": "Der Spieler nimmt Anlauf und schießt auf die vom Torwart gezeigte Ecke. Der Fokus liegt auf einem harten, platzierten Schuss.",
+    "steps": [
+      "Schüsse aus dem Anlauf auf die Ober- und Unterecke, der Torwart zeigt die Seite.",
+      "Nach jedem Schuss den Ball holen und sich anstellen.",
+      "Nach zwei Runden wird die Distanz um zwei Meter vergrößert.",
+      "Der Torwart zeigt die Ecke erst, bevor der Schütze anläuft."
+    ],
+    "coaching": [
+      "Mit dem Spann schießen und den Oberkörper über den Ball bringen.",
+      "Den Blick kurz heben, die Ecke anvisieren und dann schließen."
+    ],
+    "easier": "Ohne Torwart und aus kürzerer Distanz schießen.",
+    "harder": "Aus größerer Distanz schießen und nur mit dem schwachen Fuß.",
+    "learningGoal": "Einen Schuss aus dem Anlauf mit Kraft und Ziel in die gezeigte Ecke setzen.",
+    "successCriteria": "5 von 10 Schüssen landen in der gezeigten Ecke.",
+    "intensity": "mittel",
+    "workRest": "5 × 45 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "shooting",
+      "caption": "Feld 24 × 16 m · Schusskraft aus dem Anlauf · Ecke vom Torwart gezeigt"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-099",
+    "title": "Flanke-Abschluss",
+    "topic": "Torschuss",
+    "phase": "Hauptteil",
+    "ageMin": 9,
+    "ageMax": 15,
+    "playersMin": 4,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "28 × 18 m",
+    "materials": "1 Ball je Spieler, 4 Hütchen, 1 Tor mit Torwart",
+    "organization": "Der Außenspieler spielt mit dem Stürmer einen Doppelpass und flankt dann flach von der Strafraumgrenze; der Stürmer schließt nach dem Doppelpass am ersten Pfosten ab.",
+    "steps": [
+      "Doppelpass zwischen Außen und Stürmer, dann flache Flanke von der Strafraumgrenze.",
+      "Der Stürmer startet nach dem Doppelpass in den Strafraum und schließt am ersten Pfosten ab.",
+      "Nach jedem Abschluss wechseln beide die Rolle.",
+      "Nach zwei Runden wird der Doppelpass auf der anderen Seite gespielt."
+    ],
+    "coaching": [
+      "Den Doppelpass flach in den Lauf des Außenspielers spielen.",
+      "Der Stürmer startet, sobald der Außen austritt, und bleibt am ersten Pfosten."
+    ],
+    "easier": "Ohne Doppelpass und mit ruhendem Ball flanken.",
+    "harder": "Mit einem Verteidiger, der den Doppelpass stören darf.",
+    "learningGoal": "Über einen Doppelpass auf den Flügel kommen und die flache Flanke am ersten Pfosten verwerten.",
+    "successCriteria": "5 von 10 Aktionen enden mit einem Abschluss nach Doppelpass und Flanke.",
+    "intensity": "hoch",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "flank",
+      "caption": "Feld 28 × 18 m · Doppelpass mit dem Außen · flache Flanke"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-100",
+    "title": "Schuss nach Richtungswechsel",
+    "topic": "Torschuss",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "28 × 18 m",
+    "materials": "1 Ball je Spieler, 6 Hütchen, 2 Minitore",
+    "organization": "Der Angreifer bekommt den Ball mit dem Rücken zum Tor, dreht sich um 180 Grad und schließt mit dem Standbein ab.",
+    "steps": [
+      "Der Zuspieler passt in den Fuß des Angreifers, der mit dem Rücken zum Tor steht.",
+      "Der Angreifer dreht sich über die Außenseite, wechselt die Richtung und schließt mit dem Standbein ab.",
+      "Der Torwart zeigt die Ecke, der Schütze visiert sie an.",
+      "Nach jedem Schuss den Ball holen und die Rolle tauschen."
+    ],
+    "coaching": [
+      "Den ersten Kontakt als Drehpunkt nutzen und den Körper zwischen Ball und Gegner bringen.",
+      "Ohne Vorwarnung mit dem Standbein schießen und nicht zurücklehnen."
+    ],
+    "easier": "Ohne Gegenspieler im Rücken drehen und mit dem starken Fuß abschließen.",
+    "harder": "Mit einem Verteidiger im Rücken drehen und nur mit dem Standbein schießen.",
+    "learningGoal": "Aus der Drehung mit dem Standbein überraschend auf das Tor schließen.",
+    "successCriteria": "5 von 10 Dreh-Abschlüssen landen im Tor.",
+    "intensity": "hoch",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "shooting",
+      "caption": "Feld 28 × 18 m · Drehung um 180 Grad · Abschluss mit dem Standbein"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-101",
+    "title": "Zwei-Tore-Torschuss",
+    "topic": "Torschuss",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 4,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "28 × 18 m",
+    "materials": "1 Ball je Spieler, 6 Hütchen, 2 Minitore",
+    "organization": "Zwei Minitore stehen versetzt vor dem Angreifer. Der Zuspieler entscheidet, auf welches Tor abgeschlossen wird, und der Schütze reagiert auf das Signal.",
+    "steps": [
+      "Zwei Tore versetzt; der Zuspieler wählt die Seite, der Schütze schießt auf das nähere Tor.",
+      "Der Zuspieler zeigt die Seite mit einer Hand an, bevor er passt.",
+      "Nach jedem Schuss wechseln die Rollen.",
+      "Nach zwei Runden wird der Abstand der Tore vergrößert."
+    ],
+    "coaching": [
+      "Vor dem Schuss das Signal lesen und das nähere Tor anvisieren.",
+      "Den Laufwinkel zum gewählten Tor früh öffnen."
+    ],
+    "easier": "Die Seite vorher ansagen und aus kürzerer Distanz abschließen.",
+    "harder": "Das Signal erst während des Zuspiels zeigen und mit einem Kontakt abschließen.",
+    "learningGoal": "Auf ein Signal hin das richtige von zwei Toren anvisieren und treffen.",
+    "successCriteria": "6 von 10 Abschlüssen landen im gewählten Tor.",
+    "intensity": "mittel",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Feld 28 × 18 m · zwei versetzte Minitore · Zuspieler wählt die Seite"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-102",
+    "title": "Volley-Abschluss",
+    "topic": "Torschuss",
+    "phase": "Hauptteil",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 18,
+    "fieldSize": "30 × 20 m",
+    "materials": "2 Bälle, 4 Hütchen, 4 Leibchen, 1 Tor mit Torwart",
+    "organization": "Der Zuspieler flankt halbhoch in den Strafraum; der Schütze nimmt den Ball direkt aus der Luft per Volley ab.",
+    "steps": [
+      "Halbhoher Zuspiel direkt per Volley aufs Tor.",
+      "Der Torwart zeigt die Ecke, der Schütze visiert sie an.",
+      "Nach jedem Abschluss wechseln die Spieler die Rolle.",
+      "Nach zwei Runden wird die Flanke höher und schneller gespielt."
+    ],
+    "coaching": [
+      "Im Moment des Schusses das Knie über den Ball bringen und den Spann anspannen.",
+      "Die Schulter öffnen und den Schuss flach halten."
+    ],
+    "easier": "Den Ball einmal annehmen lassen und dann schießen.",
+    "harder": "Den Volley in die obere Ecke verlangen und die Flanke schärfer spielen.",
+    "learningGoal": "Einen halbhohen Zuspiel direkt per Volley auf das Tor bringen.",
+    "successCriteria": "5 von 10 Volley-Abschlüssen treffen das Tor.",
+    "intensity": "hoch",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "shooting",
+      "caption": "Feld 30 × 20 m · halbhohe Flanke · Volley-Abschluss"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-103",
+    "title": "Torschuss-Spiel",
+    "topic": "Torschuss",
+    "phase": "Spielform",
+    "ageMin": 9,
+    "ageMax": 14,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "30 × 20 m",
+    "materials": "1 Ball, 8 Hütchen, 4 Leibchen, 2 Minitore",
+    "organization": "Kleine Spielform 4 gegen 4 auf zwei Minitore. Tore nach Pass in den Rückraum zählen doppelt, alle anderen einfach.",
+    "steps": [
+      "Kleine Spielform, Tore nach Pass in den Rückraum zählen doppelt.",
+      "Nach jedem Tor wechselt der Ballbesitz.",
+      "Alle zwei Minuten wird das Doppeltor abgeschafft und wieder eingeführt.",
+      "Ein Rückraumtor gilt nur, wenn der Rückpass flach gespielt wurde."
+    ],
+    "coaching": [
+      "Den Rückraum anlaufen und den Ball flach zurücklegen.",
+      "Nach dem Rückpass sofort in den Abschluss gehen."
+    ],
+    "easier": "Rückraumtore dreifach zählen und das Feld vergrößern.",
+    "harder": "Nur Rückraumtore zählen und das Feld verkleinern.",
+    "learningGoal": "In der Spielform den Rückraum anlaufen und aus dem Rückpass abschließen.",
+    "successCriteria": "Mindestens 4 von 8 Toren fallen nach einem Rückpass.",
+    "intensity": "hoch",
+    "workRest": "4 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Kleine Spielform 30 × 20 m · Rückraumtore zählen doppelt"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-104",
+    "title": "Drei-Zonen-Abschluss",
+    "topic": "Torschuss",
+    "phase": "Spielform",
+    "ageMin": 10,
+    "ageMax": 16,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 18,
+    "fieldSize": "36 × 22 m",
+    "materials": "1 Ball, 8 Hütchen, 4 Leibchen, 2 Minitore",
+    "organization": "Spielform 5 gegen 5 im 36 × 22 m Feld mit drei Zonen. Der Abschluss muss aus der Mittelzone erfolgen, in den Außenzonen ist nur Aufbau erlaubt.",
+    "steps": [
+      "Der Abschluss muss aus der Mittelzone erfolgen, in den Außenzonen ist nur Aufbau erlaubt.",
+      "Ein Treffer aus einer Außenzone zählt nicht.",
+      "Nach jedem Tor wechselt der Ballbesitz.",
+      "Alle zwei Minuten wird die Mittelzone um zwei Meter verbreitert."
+    ],
+    "coaching": [
+      "In der Mittelzone den Abschluss suchen und nicht weiter nach außen spielen.",
+      "Aus den Außenzonen den Ball flach in die Mitte bringen."
+    ],
+    "easier": "Die Mittelzone verbreitern und Abschlüsse aus allen Zonen zulassen.",
+    "harder": "Die Mittelzone verengen und nur Abschlüsse aus der Mittelzone zulassen.",
+    "learningGoal": "In der Spielform den Ball in die Mittelzone bringen und von dort abschließen.",
+    "successCriteria": "Mindestens 4 von 6 Toren fallen aus der Mittelzone.",
+    "intensity": "hoch",
+    "workRest": "4 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "three-zones",
+      "caption": "Spielform 36 × 22 m · Abschluss nur aus der Mittelzone"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-105",
+    "title": "Torschuss-Staffel",
+    "topic": "Torschuss",
+    "phase": "Abschluss",
+    "ageMin": 9,
+    "ageMax": 14,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 12,
+    "fieldSize": "26 × 18 m",
+    "materials": "2 Bälle, 4 Hütchen, 2 Minitore",
+    "organization": "Zwei Gruppen schießen abwechselnd aus zehn Metern. Wer trifft, holt den Ball, wer verfehlt, läuft eine Hütchenrunde.",
+    "steps": [
+      "Zwei Gruppen schießen abwechselnd; wer trifft, holt den Ball, wer verfehlt, läuft eine Hütchenrunde.",
+      "Nach fünf Schüssen wird die Gruppe gewechselt.",
+      "Nach zwei Runden wird die Distanz um zwei Meter vergrößert.",
+      "Jeder Spieler schießt zwei Schüsse, danach rückt er weiter."
+    ],
+    "coaching": [
+      "Den Ball vor dem Schuss kurz führen und mit der Innenseite schießen.",
+      "Die Ecke anvisieren und ruhig bleiben."
+    ],
+    "easier": "Aus kürzerer Distanz ohne Torwart schießen.",
+    "harder": "Aus 14 Metern mit dem schwachen Fuß schießen.",
+    "learningGoal": "Im Staffelwettkampf mit Druck präzise auf das Tor schießen.",
+    "successCriteria": "5 von 10 Staffelschüssen landen im Tor.",
+    "intensity": "mittel",
+    "workRest": "5 × 45 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "shooting",
+      "caption": "Feld 26 × 18 m · Torschuss-Staffel · zwei Gruppen"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-106",
+    "title": "Wett-Schießen",
+    "topic": "Torschuss",
+    "phase": "Abschluss",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 4,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "28 × 18 m",
+    "materials": "2 Bälle, 6 Hütchen, 2 Minitore",
+    "organization": "Jeder Spieler schießt fünfmal aus verschiedenen Positionen: frontal, halbrechts, halblinks, aus der Drehung und aus der Distanz. Die Trefferquote entscheidet.",
+    "steps": [
+      "Fünf Schüsse pro Spieler aus verschiedenen Positionen, die Trefferquote entscheidet.",
+      "Nach fünf Schüssen wird gewechselt, wer die meisten Treffer hat.",
+      "Bei Gleichstand gibt es einen Entscheidungsschuss aus 12 Metern.",
+      "Nach zwei Runden werden die Positionen getauscht."
+    ],
+    "coaching": [
+      "Bei jeder Position zuerst den Torwart anvisieren und dann die Ecke wählen.",
+      "Den Oberkörper ruhig halten und den Fuß fest anspannen."
+    ],
+    "easier": "Vier Positionen und einen Schuss aus kurzer Distanz ohne Torwart.",
+    "harder": "Nur drei Schüsse je Spieler und eine Position aus 16 Metern.",
+    "learningGoal": "Aus verschiedenen Winkeln und Distanzen sicher auf das Tor schießen.",
+    "successCriteria": "Mindestens 3 von 5 Schüssen treffen das Tor.",
+    "intensity": "mittel",
+    "workRest": "5 × 60 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "shooting",
+      "caption": "Feld 28 × 18 m · Wett-Schießen · fünf Positionen pro Spieler"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-107",
+    "title": "Abschluss-Duell",
+    "topic": "Torschuss",
+    "phase": "Abschluss",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 6,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "24 × 16 m",
+    "materials": "1 Ball, 4 Hütchen, 2 Minitore",
+    "organization": "Zwei Spieler starten gleichzeitig auf einen Ball vor dem Tor. Wer zuerst am Ball ist, schießt; der andere verteidigt sofort.",
+    "steps": [
+      "Zwei Spieler, ein Ball, ein Torwart: Wer zuerst am Ball ist, schießt, der andere verteidigt sofort.",
+      "Nach jedem Duell wird gewechselt, nach drei Durchgängen wird der Abstand zum Tor vergrößert.",
+      "Ein Tor zählt für den Schützen, ein Ballgewinn für den Verteidiger als Punkt.",
+      "Fouls geben dem Angreifer einen Freischuss."
+    ],
+    "coaching": [
+      "Den ersten Schritt zum Ball machen und den Körper abschirmen.",
+      "Nach dem Ballgewinn sofort in Richtung Tor abschließen."
+    ],
+    "easier": "Ohne Torwart und mit Vorsprung für den Angreifer.",
+    "harder": "Der Verteidiger startet näher am Ball und der Angreifer muss in zwei Kontakten abschließen.",
+    "learningGoal": "Im Duell um den Ball zuerst da sein und sofort abschließen.",
+    "successCriteria": "4 von 10 Duellen enden mit einem Treffer.",
+    "intensity": "hoch",
+    "workRest": "5 × 45 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "shooting",
+      "caption": "Feld 24 × 16 m · Abschluss-Duell · Startsignal auf den Ball"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-108",
+    "title": "Distanz-Abschluss-Staffel",
+    "topic": "Torschuss",
+    "phase": "Abschluss",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 4,
+    "playersMax": 10,
+    "duration": 12,
+    "fieldSize": "28 × 18 m",
+    "materials": "2 Bälle, 6 Hütchen, 2 Minitore",
+    "organization": "Drei Distanzzonen sind mit Hütchen markiert: acht, zwölf und 16 Meter. Der Schütze wählt eine Zone, je weiter vom Tor, desto mehr Punkte.",
+    "steps": [
+      "Der Schütze sucht sich eine Distanzzone, je weiter vom Tor, desto mehr Punkte.",
+      "Nach jedem Schuss den Ball holen und sich hinten anstellen.",
+      "Nach drei Schüssen wird die Zone gewechselt.",
+      "Nach zwei Runden zählt die fernste Zone doppelt."
+    ],
+    "coaching": [
+      "Die Distanz zur eigenen Fähigkeit passend wählen.",
+      "Den Ball mit dem Spann treffen und den Oberkörper über den Ball bringen."
+    ],
+    "easier": "Nur zwei Distanzzonen nutzen und ohne Torwart schießen.",
+    "harder": "Nur die fernste Zone zulassen und mit dem schwachen Fuß schießen.",
+    "learningGoal": "Aus verschiedenen Distanzen gezielt auf das Tor schießen.",
+    "successCriteria": "Jeder Spieler holt aus 3 Zonen mindestens 4 Punkte.",
+    "intensity": "mittel",
+    "workRest": "5 × 45 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "shooting",
+      "caption": "Feld 28 × 18 m · drei Distanzzonen · je weiter, desto mehr Punkte"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  }
+]

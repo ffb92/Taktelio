@@ -1,0 +1,300 @@
+[
+  {
+    "id": "tk-269",
+    "title": "Torwart-Aufwärmen",
+    "topic": "Torwart",
+    "phase": "Einstieg",
+    "ageMin": 9,
+    "ageMax": 14,
+    "playersMin": 2,
+    "playersMax": 4,
+    "duration": 10,
+    "fieldSize": "20 × 15 m",
+    "materials": "1 Ball, 1 Tor mit Torwart, 4 Hütchen",
+    "organization": "Vor dem Tor im Feld 20 × 15 m wärmt sich der Torwart auf. Ein Partner wirft Bälle aus kurzer Distanz, der Torwart fängt sie über dem Kopf und spielt flach zurück.",
+    "steps": [
+      "Der Partner wirft den Ball mit beiden Händen auf Brusthöhe, der Torwart fängt ihn sicher über dem Kopf.",
+      "Nach jedem Fang spielt der Torwart den Ball flach mit der Hand zurück in den Lauf des Partners.",
+      "Nach fünf Fängen wechselt der Partner; nach zwei Runden werden auch Bälle flach auf den Boden geworfen.",
+      "Der Torwart bewegt sich zwischen den beiden Hütchen und nimmt für jeden Ball eine neue Grundposition ein."
+    ],
+    "coaching": [
+      "Hände beim Fangen früh und offen ausstrecken, den Ball mit den Fingerkuppen umschließen.",
+      "Nach dem Fang den Ball kurz an den Körper nehmen und den Partner flach anvisieren.",
+      "Die Füße vor dem Wurf in die Breite stellen und die Entfernung im Blick behalten."
+    ],
+    "easier": "Bälle direkt in die Hände des Torwarts werfen und den Rückpass mit der Hand zulassen.",
+    "harder": "Der Partner wirft links und rechts an die Torseiten, der Torwart muss sich jeweils abstoppen.",
+    "learningGoal": "Bälle sicher fangen und aus der Bewegung flach zurück zum Partner spielen.",
+    "successCriteria": "8 von 10 Bällen werden im Stand über dem Kopf gefangen und flach zurückgespielt.",
+    "intensity": "niedrig",
+    "workRest": "4 × 90 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "shooting",
+      "caption": "Feld 20 × 15 m · Torwart-Aufwärmen im Tor · Partner wirft aus kurzer Distanz"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-270",
+    "title": "Ballkette fangen",
+    "topic": "Torwart",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 2,
+    "playersMax": 4,
+    "duration": 12,
+    "fieldSize": "24 × 16 m",
+    "materials": "2 Bälle, 1 Tor mit Torwart, 4 Hütchen",
+    "organization": "Zwei Partner stehen links und rechts neben dem Tor auf dem Feld 24 × 16 m. Jeder hat einen Ball und wirft abwechselnd; der Torwart fängt und gibt den Ball an den anderen Partner zurück.",
+    "steps": [
+      "Die Partner werfen im gleichmäßigen Takt abwechselnd von links und rechts auf den Torwart.",
+      "Der Torwart fängt den Ball mit beiden Händen und gibt ihn mit der Hand flach an den Partner zurück, der gerade frei ist.",
+      "Nach zehn Fängen wird der Abstand um zwei Meter vergrößert; nach zwei Runden wechselt der Torwart.",
+      "Fällt ein Ball, wird der Durchgang an dieser Stelle mit einem neuen Wurf wieder aufgenommen."
+    ],
+    "coaching": [
+      "Vor jedem Wurf die Hüfte zum Werfer öffnen und die Füße schulterbreit setzen.",
+      "Den Ball beim Fangen vor dem Körper annehmen und mit den Händen Richtung Ziel drehen.",
+      "Den Partner anvisieren, der den nächsten Wurf ansetzt, damit die Kette nicht stockt."
+    ],
+    "easier": "Die Partner werfen nur von einer Seite und der Torwart darf den Ball rollen lassen.",
+    "harder": "Die Partner werfen in unregelmäßigem Takt und der Torwart muss den Ball in einem Kontakt zurückgeben.",
+    "learningGoal": "Bälle aus beiden Richtungen fangen und die Kette schnell wieder schließen.",
+    "successCriteria": "In 2 Minuten 20 Fänge in Folge ohne Ballverlust auf beiden Seiten.",
+    "intensity": "mittel",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "shooting",
+      "caption": "Feld 24 × 16 m · Ballkette von links und rechts · Torwart fängt und gibt zurück"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-271",
+    "title": "Flach halten",
+    "topic": "Torwart",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 4,
+    "playersMax": 8,
+    "duration": 15,
+    "fieldSize": "30 × 20 m",
+    "materials": "2 Bälle, 1 Tor mit Torwart, 4 Hütchen, 2 Leibchen",
+    "organization": "Vor dem Tor auf dem Feld 30 × 20 m schießen vier Spieler aus zehn Metern flach aufs Tor. Der Torwart pariert mit Hand oder Fuß und sichert den Abpraller; zwei Spieler stehen als Nachschussstation bereit.",
+    "steps": [
+      "Der erste Spieler schießt flach aus zehn Metern auf die linke Torecke.",
+      "Der Torwart geht mit einem Schritt in den Schuss, pariert mit der Hand oder dem Fuß und sichert den Abpraller sofort.",
+      "Nach dem Abpraller schließt der Nachschussspieler aus kurzer Distanz ab, der Torwart reagiert auf den zweiten Ball.",
+      "Nach fünf Schüssen wechselt der Schütze; nach drei Runden tauscht der Torwart mit einem Feldspieler."
+    ],
+    "coaching": [
+      "Den Körper vor dem Schuss klein machen und die Hand der Ballseite früh öffnen.",
+      "Nicht nach dem Ball greifen, sondern den Körper hinter den Schuss schieben.",
+      "Den Abpraller nicht liegen lassen, sondern sofort mit der Hand sichern."
+    ],
+    "easier": "Die Schüsse nur auf die Mitte schießen und dem Torwart drei Sekunden Zeit zum Reagieren lassen.",
+    "harder": "Die Schüsse kommen abwechselnd hart in die Ecken und der Nachschuss muss direkt genommen werden.",
+    "learningGoal": "Flache Schüsse mit Hand oder Fuß parieren und den Abpraller sichern.",
+    "successCriteria": "7 von 10 flachen Schüssen werden pariert, davon 5 ohne Abpraller vor dem Tor.",
+    "intensity": "mittel",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "shooting",
+      "caption": "Feld 30 × 20 m · flache Schüsse aus 10 m · Abpraller sichern"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-272",
+    "title": "Herausspielen",
+    "topic": "Torwart",
+    "phase": "Hauptteil",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 4,
+    "playersMax": 8,
+    "duration": 15,
+    "fieldSize": "36 × 24 m",
+    "materials": "2 Bälle, 1 Tor mit Torwart, 6 Hütchen, 2 Leibchen",
+    "organization": "Auf dem Feld 36 × 24 m wird ein Tor mit Torwart verteidigt; davor markieren sechs Hütchen drei Ausgangspositionen. Der Torwart startet im Tor, ein Spieler spielt den Ball in den Lauf vor die Kette.",
+    "steps": [
+      "Der Übungsspieler schiebt den Ball aus zwölf Metern in die Gasse vor dem Tor, der Torwart kommt heraus.",
+      "Der Torwart nimmt den Ball im Lauf mit der Innenseite an und spielt ihn in den Fuß des nächsten Spielers.",
+      "Der Spieler, der angelaufen ist, geht als Nächstes ins Tor; der Torwart wird Feldspieler.",
+      "Nach drei Durchgängen wird der Ball von der linken Seite gespielt, danach von der rechten."
+    ],
+    "coaching": [
+      "Den Ball im Lauf annehmen und den Körper zwischen Gegner und Ball bringen.",
+      "Den Pass in den Fuß des freien Spielers spielen, nicht in den Raum.",
+      "Nach dem Pass sofort wieder das Tor einnehmen und die Grundposition finden."
+    ],
+    "easier": "Den Ball im Gehen annehmen und den Pass aus kurzer Distanz ohne Gegner spielen.",
+    "harder": "Der Torwart muss mit einem Kontakt spielen und der Gegenspieler läuft mit an.",
+    "learningGoal": "Aus dem Tor heraustreten, den Ball im Lauf sichern und zurück ins Spiel spielen.",
+    "successCriteria": "6 von 8 herausgespielten Bällen erreichen den freien Mitspieler in höchstens 2 Kontakten.",
+    "intensity": "mittel",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "shooting",
+      "caption": "Feld 36 × 24 m · Torwart kommt heraus und spielt im Lauf zurück"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-273",
+    "title": "Abwurf nach Fang",
+    "topic": "Torwart",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 4,
+    "playersMax": 8,
+    "duration": 15,
+    "fieldSize": "32 × 20 m",
+    "materials": "2 Bälle, 1 Tor mit Torwart, 6 Hütchen, 4 Leibchen",
+    "organization": "Im Feld 32 × 20 m steht ein Tor mit Torwart; zwei Außenspieler sind mit Hütchen markiert. Der Torwart fängt einen Ball und eröffnet den Angriff per Abwurf oder Faustwurf auf die Außen.",
+    "steps": [
+      "Der Torwart fängt einen hohen Ball von einem Zuspieler und bringt ihn mit beiden Händen vor die Brust.",
+      "Mit einem schnellen Schritt nach vorn wirft er den Ball auf den freien Außen, der sich in die Gasse anbietet.",
+      "Der Außen nimmt den Abwurf mit dem ersten Kontakt an und spielt zurück auf den Torwart oder in die Tiefe.",
+      "Nach jedem Abwurf wechselt der Torwart mit dem nächsten Feldspieler; nach drei Runden wechseln die Außen die Seiten."
+    ],
+    "coaching": [
+      "Den Ball nach dem Fang nicht zu lange halten, sondern den nächsten Angriff sofort einleiten.",
+      "Den Abwurf über die Schulter des Werfers spielen und den Außen in den Lauf treffen.",
+      "Beim Faustwurf den Ball sauber treffen und nicht in den Rücken des Mitspielers werfen."
+    ],
+    "easier": "Den Abwurf im Stand ausführen und den Außen drei Meter näher stellen.",
+    "harder": "Der Abwurf muss in den Lauf des Außen gehen und der Torwart hat nur zwei Sekunden nach dem Fang.",
+    "learningGoal": "Nach dem Fang sofort mit Abwurf oder Faustwurf den Angriff eröffnen.",
+    "successCriteria": "7 von 10 Abwürfen erreichen den Außen im Lauf, davon 4 in unter 3 Sekunden nach dem Fang.",
+    "intensity": "mittel",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "three-zones",
+      "caption": "Feld 32 × 20 m · Torwart fängt und eröffnet per Abwurf auf die Außen"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-274",
+    "title": "Torwart-Fußspiel",
+    "topic": "Torwart",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 4,
+    "playersMax": 8,
+    "duration": 15,
+    "fieldSize": "40 × 28 m",
+    "materials": "2 Bälle, 1 Tor mit Torwart, 8 Hütchen, 2 Leibchen",
+    "organization": "Der Torwart steht im Tor am Feldrand, zwei Außenpositionen sind auf dem Feld 40 × 28 m mit Hütchen markiert. Von dort spielt der Torwart angepasste Bälle über zwanzig Meter auf beide Außenspieler.",
+    "steps": [
+      "Der Torwart spielt den Ball flach aus der Hand oder mit dem Fuß über zwanzig Meter auf die linke Außenposition.",
+      "Der Außenspieler nimmt an, dribbelt zwei Meter und spielt den Ball in den Lauf der rechten Außenposition.",
+      "Nach jedem Wechsel wird die Seite getauscht; der Torwart muss den Ball mit dem schwachen Fuß spielen.",
+      "Nach fünf Durchgängen wechselt der Torwart mit einem Außenspieler."
+    ],
+    "coaching": [
+      "Den Ball mit der Innenseite flach und auf den Fuß des Außen spielen, nicht in den Rücken.",
+      "Vor dem Pass den Körper zum Ziel öffnen und den Fuß unter den Ball setzen.",
+      "Den Ball so stark spielen, dass der Außen ihn in der Bewegung annehmen kann."
+    ],
+    "easier": "Die Distanz auf zwölf Meter verkürzen und den Ball im Stand spielen.",
+    "harder": "Der Torwart spielt nur mit dem schwachen Fuß und der Außen muss den Ball direkt zurückgeben.",
+    "learningGoal": "Angepasste Bälle über zwanzig Meter auf beide Außenpositionen spielen.",
+    "successCriteria": "7 von 10 langen Bällen kommen beim Außen im Lauf an und bleiben im Feld.",
+    "intensity": "mittel",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "three-zones",
+      "caption": "Feld 40 × 28 m · Torwart spielt Bälle über 20 m auf beide Außen"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-275",
+    "title": "Torwart-Spielform",
+    "topic": "Torwart",
+    "phase": "Spielform",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 18,
+    "fieldSize": "45 × 30 m",
+    "materials": "2 Bälle, 2 Tore mit Torwart, 8 Hütchen, 2 Leibchen",
+    "organization": "Spielform auf dem Feld 45 × 30 m mit zwei Toren und Torhütern. Gespielt wird sechs gegen sechs; nach einem Ballgewinn des Torwarts läuft eine verkürzte Spielzeit von zehn Sekunden.",
+    "steps": [
+      "Beide Mannschaften spielen auf zwei Tore mit Torhütern; Tore zählen nur nach einem Angriff über die Außen.",
+      "Nach einem Ballgewinn des Torwarts läuft die verkürzte Spielzeit: Der Angriff muss in zehn Sekunden zum Abschluss kommen.",
+      "Ein Tor in der verkürzten Spielzeit zählt doppelt; ein Ballverlust beendet die Zeit sofort.",
+      "Nach fünf Minuten tauschen die Torhüter und die Mannschaften wechseln die Seiten.",
+      "Nach zehn Minuten wird das Mittelfeld verkleinert, damit der Torwart mehr Abschlüsse bekommt."
+    ],
+    "coaching": [
+      "Den Torwart als ersten Angreifer nutzen und den Ball schnell nach vorn tragen.",
+      "Nach dem Ballgewinn sofort die Tiefe suchen, statt hinten zu sichern.",
+      "Den Torwart laut anspielen und ihm die freie Seite zeigen."
+    ],
+    "easier": "Die verkürzte Spielzeit auf fünfzehn Sekunden verlängern und die Tore ohne Torwart bespielen.",
+    "harder": "Die verkürzte Zeit auf sechs Sekunden senken und Tore nur aus dem direkten Gegenangriff zählen lassen.",
+    "learningGoal": "Den Torwart als Aufbauspieler einbinden und schnelle Gegenangriffe einleiten.",
+    "successCriteria": "In 18 Minuten fallen mindestens 6 Tore, davon 3 über den Torwart eingeleitet.",
+    "intensity": "hoch",
+    "workRest": "4 × 4 Min. Belastung, dazwischen 90 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Feld 45 × 30 m · Spielform mit Torhütern · verkürzte Spielzeit nach Ballgewinn"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-276",
+    "title": "Wurfparade",
+    "topic": "Torwart",
+    "phase": "Hauptteil",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 4,
+    "playersMax": 8,
+    "duration": 12,
+    "fieldSize": "30 × 20 m",
+    "materials": "2 Bälle, 1 Tor mit Torwart, 6 Hütchen, 2 Leibchen",
+    "organization": "Auf dem Feld 30 × 20 m stehen sechs Hütchen im Halbkreis vor dem Tor; zwei Werfer wechseln sich ab. Aus kurzer Distanz werfen sie aufs Tor, der Torwart pariert und verteilt den Ball danach an den zweiten Werfer.",
+    "steps": [
+      "Der erste Werfer wirft aus sechs Metern mit einer Hand auf die linke Torecke.",
+      "Der Torwart pariert mit der Hand und gibt den Ball sofort an den zweiten Werfer weiter.",
+      "Der zweite Werfer wirft aus dem Winkel von rechts; der Torwart muss den Abpraller zuerst sichern.",
+      "Nach zehn Würfen wechselt der Werfer; nach zwei Runden wirft der Werfer aus acht Metern.",
+      "Ein gehaltener Ball ohne Abpraller gibt dem Torwart einen Punkt."
+    ],
+    "coaching": [
+      "Vor dem Wurf die Hände hoch nehmen und die Füße schulterbreit setzen.",
+      "Den Oberkörper leicht nach vorn beugen und den Ball mit den Handflächen abwehren.",
+      "Nach der Parade den Ball sofort kontrollieren und den freien Werfer anspielen."
+    ],
+    "easier": "Die Würfe nur auf die Mitte werfen und dem Torwart die Abwehr mit beiden Händen erlauben.",
+    "harder": "Die Würfe kommen hart und tief in die Ecken; der Torwart muss den Abpraller ohne zweiten Kontakt sichern.",
+    "learningGoal": "Würfe aus kurzer Distanz parieren und den Ball danach schnell wieder verteilen.",
+    "successCriteria": "7 von 10 Würfen pariert, davon 4 mit anschließender Verteilung zum zweiten Werfer.",
+    "intensity": "hoch",
+    "workRest": "5 × 90 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "shooting",
+      "caption": "Feld 30 × 20 m · Wurfparade aus kurzer Distanz · Abpraller verteilen"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  }
+]

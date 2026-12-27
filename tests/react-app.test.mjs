@@ -525,6 +525,9 @@ test('a coach can create an own exercise in the library',async()=>{
   fireEvent.change(document.getElementById('ex-title'),{target:{value:'Passdreieck'}});
   fireEvent.change(document.getElementById('ex-topic'),{target:{value:'Passen'}});
   fireEvent.change(document.getElementById('ex-organization'),{target:{value:'Dreieck aufbauen'}});
+  fireEvent.change(document.getElementById('ex-learning-goal'),{target:{value:'Den Ball im Dreieck sicher laufen lassen'}});
+  fireEvent.change(document.getElementById('ex-success-criteria'),{target:{value:'8 von 10 Pässen in 2 Minuten'}});
+  fireEvent.change(document.getElementById('ex-work-rest'),{target:{value:'4 × 2 Min. Belastung, 60 Sek. Pause'}});
   fireEvent.change(screen.getByLabelText('Ablauf 1'),{target:{value:'Passen und freilaufen'}});
   await waitFor(()=>assert.equal(screen.getByRole('button',{name:'Übung speichern'}).disabled,false));
   fireEvent.click(screen.getByRole('button',{name:'Übung speichern'}));
@@ -551,6 +554,9 @@ test('the exercise form blocks impossible ranges before sending',async()=>{
   fireEvent.change(document.getElementById('ex-title'),{target:{value:'Passdreieck'}});
   fireEvent.change(document.getElementById('ex-topic'),{target:{value:'Passen'}});
   fireEvent.change(document.getElementById('ex-organization'),{target:{value:'Dreieck aufbauen'}});
+  fireEvent.change(document.getElementById('ex-learning-goal'),{target:{value:'Den Ball im Dreieck sicher laufen lassen'}});
+  fireEvent.change(document.getElementById('ex-success-criteria'),{target:{value:'8 von 10 Pässen in 2 Minuten'}});
+  fireEvent.change(document.getElementById('ex-work-rest'),{target:{value:'4 × 2 Min. Belastung, 60 Sek. Pause'}});
   fireEvent.change(screen.getByLabelText('Ablauf 1'),{target:{value:'Passen und freilaufen'}});
   const saveButton=()=>screen.getByRole('button',{name:'Übung speichern'});
   assert.equal(saveButton().disabled,false);
@@ -579,7 +585,7 @@ test('the exercise form blocks impossible ranges before sending',async()=>{
   assert.equal(writes,0);
  }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
 });
-const ownLibraryExercise={id:'ex-'+'a'.repeat(24),mine:true,scope:'workspace',title:'Passdreieck',topic:'Passen',phase:'Hauptteil',ageMin:9,ageMax:13,playersMin:6,playersMax:12,duration:15,fieldSize:'20 x 20 m',materials:'Bälle',organization:'Dreieck aufbauen',steps:['Passen und freilaufen'],coaching:['Anbieten'],easier:'Mehr Raum',harder:'Weniger Kontakte',version:1,status:'unreviewed',origin:'Eigener Übungsentwurf'};
+const ownLibraryExercise={id:'ex-'+'a'.repeat(24),mine:true,scope:'workspace',title:'Passdreieck',topic:'Passen',phase:'Hauptteil',ageMin:9,ageMax:13,playersMin:6,playersMax:12,duration:15,fieldSize:'20 x 20 m',materials:'Bälle',organization:'Dreieck aufbauen',steps:['Passen und freilaufen'],coaching:['Anbieten'],easier:'Mehr Raum',harder:'Weniger Kontakte',learningGoal:'Den Ball im Dreieck sicher laufen lassen',successCriteria:'8 von 10 Pässen in 2 Minuten',intensity:'mittel',workRest:'4 × 2 Min. Belastung, 60 Sek. Pause',diagram:{caption:'Dreieck',objects:[],arrows:[]},version:1};
 function libraryBackend(catalog,onWrite){
  return async(path,options={})=>{
   if(path==='/api/status')return Response.json({ready:true,message:'0 von 10'});

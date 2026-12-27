@@ -1,10 +1,16 @@
 import {object,string,array,integer,point,matches} from './training-plan.mjs';
 import {ageRule,blockRuleIssues} from './age-rules.mjs';
 
+// Feste Schwerpunktliste des Übungskatalogs und der Übungsentwürfe.
+export const EXERCISE_TOPICS=['Dribbling','Ballgefühl','Passspiel','Ballannahme','Torschuss','Flanken','Kopfball','Ballhalten','Freilaufen','Überzahl','Spielaufbau','Spielverlagerung','Verteidigen','Pressing','Umschalten','Spielform','Standards','Torwart','Koordination','Schnelligkeit'];
+export const INTENSITIES=['niedrig','mittel','hoch'];
+// Untergrenzen der Textfelder, die auch Katalog, Vereinsspeicher und Formular prüfen.
+export const EXERCISE_TEXT_LIMITS={learningGoal:[5,300],successCriteria:[12,300],workRest:[3,300]};
+
 // Ein einzelner Übungsentwurf. Gleiche Felder wie im Planblock, aber mit
 // Alters- und Teilnehmerbereich statt fester Einheit.
 export const exerciseSchema=object({
- title:string,topic:string,
+ title:string,topic:{type:'string',enum:EXERCISE_TOPICS},
  phase:{type:'string',enum:['Einstieg','Hauptteil','Spielform','Abschluss']},
  ageMin:integer(5,18),ageMax:integer(5,18),
  playersMin:integer(1,40),playersMax:integer(1,40),
@@ -13,6 +19,10 @@ export const exerciseSchema=object({
  steps:array(string,1,8),
  coaching:array(string,1,5),
  easier:string,harder:string,
+ learningGoal:{type:'string',minLength:EXERCISE_TEXT_LIMITS.learningGoal[0],maxLength:EXERCISE_TEXT_LIMITS.learningGoal[1]},
+ successCriteria:{type:'string',minLength:EXERCISE_TEXT_LIMITS.successCriteria[0],maxLength:EXERCISE_TEXT_LIMITS.successCriteria[1]},
+ intensity:{type:'string',enum:INTENSITIES},
+ workRest:{type:'string',minLength:EXERCISE_TEXT_LIMITS.workRest[0],maxLength:EXERCISE_TEXT_LIMITS.workRest[1]},
  diagram:object({
   caption:string,
   objects:array(point,0,60),

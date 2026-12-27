@@ -113,9 +113,10 @@ export async function extendSeries(ctx,{now=Date.now()}={}){
 export async function endSeries(ctx,{id,fromDate}){
  if(!isUuid(id)||!addDays(fromDate,0))throw problem(400,'Ungültige Serie oder ungültiges Datum.');
  const path=seriesPath(ctx,id);
- const [series]=await cloudQuery(ctx,path+'&select=id,team_id,starts_on,ends_on');
+ const [series]=await cloudQuery(ctx,path+'&select=id,team_id,starts_on,ends_on,time_zone');
  if(!series)throw problem(404,'Serie nicht gefunden.');
  if(!canManage(ctx,await coachedTeams(ctx),series.team_id))throw problem(403,'Keine Berechtigung für diese Mannschaft.');
+ if(fromDate<localDate(Date.now(),series.time_zone))throw problem(400,'Eine Serie kann nur ab heute beendet werden.');
  const events=eventsPath(ctx,id);
  if(fromDate<=series.starts_on){
   const rows=await cloudQuery(ctx,events+'&select=id');

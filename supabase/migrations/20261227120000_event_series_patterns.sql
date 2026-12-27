@@ -14,6 +14,10 @@ alter table public.event_series
  add column day_of_month smallint,
  add column materialized_until date,
  add column client_request_id uuid;
+-- Ein Coach darf keinen fremden Einzeltermin an eine Serie hängen und ihn
+-- danach über das Serien-Löschrecht entfernen. series_status bleibt änderbar.
+revoke update(series_id,series_date) on public.events from authenticated;
+grant update(series_status) on public.events to authenticated;
 update public.event_series set weekdays=array[weekday];
 alter table public.event_series drop column weekday;
 

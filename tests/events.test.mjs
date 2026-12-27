@@ -424,10 +424,12 @@ test('extension skips ended, expired and uncoached series, even with no visible 
  });
 });
 
-test('a second coach ends a series from the second slot, then removes the first by cascade',async()=>{
+test('a second coach ends a series from the second slot, then removes the first by cascade',async t=>{
+ t.mock.method(Date,'now',()=>Date.parse('2027-01-03T12:00:00Z'));
  const series=[{...rule}],eventGet=[{...occurrence},{...occurrence,id:crypto.randomUUID(),series_date:'2027-01-07',series_status:'modified'},{...occurrence,id:crypto.randomUUID(),series_date:'2027-01-11',series_status:'cancelled'}];
  await withStub({series,eventGet,teamMembers:[coach]},async calls=>{
   const end=fromDate=>seriesRequest({action:'end',id:seriesId,fromDate});
+  assert.equal((await end('2027-01-02')).status,400);
   assert.deepEqual(await (await end('2027-01-07')).json(),{ok:true,removed:2});
   assert.deepEqual(eventGet,[occurrence]);
   assert.equal(series[0].ends_on,'2027-01-06');

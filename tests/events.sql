@@ -263,6 +263,14 @@ do $$ declare changed int; remaining int; begin
  if remaining<>2 then raise exception 'TEST: events did not survive plan deletion %',remaining;end if;
 end $$;
 
+-- Serienspalten sind nicht per Update missbrauchbar: series_id/series_date
+-- gesperrt, series_status änderbar.
+do $$ begin
+ if has_column_privilege('authenticated','public.events','series_id','UPDATE')
+  or has_column_privilege('authenticated','public.events','series_date','UPDATE') then raise exception 'TEST: series columns updatable';end if;
+ if not has_column_privilege('authenticated','public.events','series_status','UPDATE') then raise exception 'TEST: series status not updatable';end if;
+end $$;
+
 reset role;
 rollback;
 select 'Teams, player invitations, event visibility, attendance responses, roster privacy and team coach scope passed; transaction rolled back' as result;

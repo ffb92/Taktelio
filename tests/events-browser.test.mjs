@@ -49,7 +49,11 @@ function backend({role='trainer',events=[],plans=[]}={}){
    }
    const target=state.events.find(e=>e.id===body.id);
    if(!target)return Response.json({error:'Termin nicht gefunden.'},{status:404});
-   if(body.action==='update')Object.assign(target,{myTrainingPlan:planOf(body.trainingPlanId),startsAt:body.startsAt,location:body.location,title:body.title,notes:body.notes,endsAt:body.endsAt,meetAt:body.meetAt,responseDeadline:body.responseDeadline,kind:body.kind});
+   if(body.action==='update'){
+    // Wie der Server: fehlt trainingPlanId, bleibt der bestehende Bezug stehen.
+    const plan=body.trainingPlanId===undefined?target.myTrainingPlan:planOf(body.trainingPlanId);
+    Object.assign(target,{myTrainingPlan:plan,startsAt:body.startsAt,location:body.location,title:body.title,notes:body.notes,endsAt:body.endsAt,meetAt:body.meetAt,responseDeadline:body.responseDeadline,kind:body.kind});
+   }
    if(body.action==='cancel')target.cancelledAt=body.cancelled?new Date().toISOString():null;
    if(body.action==='delete')state.events=state.events.filter(e=>e.id!==body.id);
    return Response.json({ok:true,event:{id:target.id}});
@@ -281,5 +285,22 @@ test('P6: a player sees the event without any hint of the coach plan',async()=>{
   assert.equal(within(dialog).queryByText('Deine Einheit'),null);
   assert.equal(within(dialog).queryByText('Geheim'),null);
   assert.equal(within(dialog).queryByRole('button',{name:'Plan öffnen'}),null);
+ }finally{cleanup();globalThis.fetch=originalFetch}
+});
+
+test('P6: editing an event without an own plan link leaves a foreign link untouched',async()=>{
+ const event={id:'cdcdcdcd-cdcd-4dcd-8dcd-cdcdcdcdcdcd',teamId:team.id,teamName:'U13',kind:'training',title:'Training mit fremdem Plan',startsAt:new Date(Date.now()+2*86400000).toISOString(),endsAt:null,meetAt:null,location:'Platz',notes:'',responseDeadline:null,cancelledAt:null,canManage:true,myUserId:'admin-1',myTeamRole:null,myResponse:null,myTrainingPlan:null,summary:{accepted:0,declined:0,maybe:0,open:1,total:1},roster:[{userId:'coach-1',name:'Trainer',teamRole:'coach'}],responses:[]};
+ const state=backend({role:'admin',events:[event],plans:[{id:'99999999-9999-4999-8999-999999999999',title:'Eigene Einheit'}]});
+ try{
+  await mount();
+  await screen.findByText('Training mit fremdem Plan');
+  fireEvent.click(screen.getByText('Training mit fremdem Plan'));
+  await screen.findByRole('button',{name:'Bearbeiten'});
+  fireEvent.click(screen.getByRole('button',{name:'Bearbeiten'}));
+  const dialog=await screen.findByRole('dialog');
+  fireEvent.change(within(dialog).getByLabelText('Titel'),{target:{value:'Training umbenannt'}});
+  fireEvent.click(within(dialog).getByRole('button',{name:'Änderungen speichern'}));
+  await waitFor(()=>assert.equal(state.events[0].title,'Training umbenannt'));
+  assert.equal('trainingPlanId' in state.writes.at(-1),false);
  }finally{cleanup();globalThis.fetch=originalFetch}
 });

@@ -56,10 +56,10 @@ Für die erste Version ist dieser vollständige Ablauf wichtiger als zusätzlich
 | Bibliothek | 300 gemeinsame Übungsentwürfe (20 Übungsfamilien, altersgerechte Varianten aus `scripts/catalog-generate.mjs`), Suche, Filter, Detailansicht, Übernahme eigener Entwürfe; eigene Übungen anlegen, bearbeiten und löschen (nur die erstellende Person, Status bleibt ungeprüft) sowie eine einzelne Übung mit KI entwerfen und vor dem Speichern prüfen | Alle Übungen fachlich ungeprüft; kein redaktioneller Freigabeprozess |
 | Gespeicherte Einheiten | Speichern, Liste, Suche über Titel, Ziel, Altersgruppe und Mannschaft, Kopieren, Öffnen (auch einzeln aus einem Termin), Löschen und eigene lokale Entwürfe; wahlweise Freigabe für eine Mannschaft, dann für alle ihre Trainer sichtbar; beim Öffnen geteilter Einheiten nur Lesen und Drucken | Kein Kalender und keine Datumszuordnung; Prototyp-Entwürfe aus der SC27-Version unter dem alten Browserschlüssel werden nicht mehr übernommen |
 | Ausgabe | Druckansicht über den Browser, dadurch PDF über den Druckdialog möglich | Kein eigener PDF-Export und kein Freigabelink |
-| Mannschaften und Termine | Mannschaften mit Trainerzuordnung (`team_members` mit `coach`/`player`); Termine (Training, Spiel, sonstiges) mit Datum, Ort, Zu- und Absage, Vielleicht, Rückmeldefrist, Absage und optionalem Bezug auf eine persönliche Einheit; Einladung per Link mit Mannschaftsbindung | Keine Wiederholungen, Erinnerungen oder Nominierung; Elternzugang zurückgestellt (E1) |
+| Mannschaften und Termine | Mannschaften mit Trainerzuordnung (`team_members` mit `coach`/`player`); Termine (Training, Spiel, sonstiges) mit Datum, Ort, Zu- und Absage, Vielleicht, Rückmeldefrist, Absage, optionalem Bezug auf eine persönliche Einheit, E-Mail bei Anlegen/Änderung/Absage (im Profil abschaltbar) und Erinnerung an offene Spieler per E-Mail (höchstens einmal je Person und Tag); Einladung per Link mit Mannschaftsbindung | Keine Wiederholungen in der Oberfläche (Serien-Datenmodell liegt in der Datenbank, ohne API und Bedienung); keine Nominierung; Elternzugang zurückgestellt (E1) |
 | KI-Schutz | Serverprüfung, Kontingente, Budget, Begrenzung laufender Anfragen und idempotente Wiederholung | Betriebskonfiguration; noch kein beschlossenes Geschäftsmodell |
 | Technik | React/Vite, Tailwind CSS und shadcn/ui, serverseitige API, Supabase, Vercel-Konfiguration und getrennt konfigurierbares Testprojekt | Deployment, Domain, API und Datenbankanbindung geprüft; Anmeldung, Passwort-Reset, Einladung und KI-Planung am 14. November 2026 manuell bestätigt |
-| Qualität | Gemeinsamer Datenvertrag, 422 bestandene Tests, Datenbanktests, ESLint und Typecheck (`shared`, `worker`, `api`), Node-22-Build und lokale Browserprüfung | CI läuft bei Push und Pull Request mit Lint, Typecheck, Tests und Build; kein Typecheck über `src` und kein vollständiger Browser-Abnahmetest |
+| Qualität | Gemeinsamer Datenvertrag, 428 bestandene Tests (Stand 27.12.2026), Datenbanktests, ESLint und Typecheck (`shared`, `worker`, `api`), Node-22-Build und lokale Browserprüfung | CI läuft bei Push und Pull Request mit Lint, Typecheck, Tests und Build; kein Typecheck über `src` und kein vollständiger Browser-Abnahmetest |
 | Weitere Module | Navigationsplatzhalter für Social Media, Scouting sowie Taktik mit Taktikboard und Aufstellung | Keine fertigen Funktionen |
 
 ## 5. Anforderungen an die erste nutzbare Version
@@ -129,7 +129,7 @@ Grundlage der obigen Trainingspakete ist die Durchsicht des bestehenden Plans: E
 
 - Native Apps und App-Store-Veröffentlichung.
 - Mannschaftsvorlagen mit dauerhaft gespeicherten Rahmenbedingungen.
-- Kalender mit Wochen- und Monatsansicht, Wochenplanung und Trainingshistorie (Grundtermine mit Zu- und Absage bestehen bereits).
+- Kalender mit Monatsansicht, Wochenplanung und Trainingshistorie (Termine bestehen bereits in Liste und Wochenansicht).
 - Direktes Bearbeiten, Austauschen und Umordnen einzelner Übungsblöcke.
 - Planfreigabe an Co-Trainer, gemeinsame Bearbeitung und Vereinsvorlagen.
 - Installierbarkeit, Offline-Speicherung und Verhalten auf gemeinsam genutzten Geräten.

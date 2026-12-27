@@ -73,11 +73,15 @@ function EventForm({workspaceId,teams,event,plans,onSaved,onClose}){
  const field=(key,value)=>setForm(old=>({...old,[key]:value}));
  async function submit(e){
   e.preventDefault();setBusy(true);
+  // Der Planbezug ist persönlich. Sieht jemand beim Bearbeiten keinen eigenen
+  // Bezug (Termin eines anderen Trainers), bleibt das Feld ungesetzt, damit
+  // die Verknüpfung des anderen nicht gelöscht wird. Eine eigene Auswahl oder
+  // das Leeren des eigenen Bezugs sendet weiterhin einen Wert.
+  const planField=editing&&!event.myTrainingPlan&&!form.trainingPlanId?{}:{trainingPlanId:form.trainingPlanId||null};
   try{
    await apiFetch('/api/events',{workspaceId,body:{
     action:editing?'update':'create',...(editing?{id:event.id}:{}),...(editing?{}:{requestId}),
-    // Der eigene Planbezug ist optional; eine leere Auswahl entfernt ihn gezielt.
-    trainingPlanId:form.trainingPlanId||null,
+    ...planField,
     teamId:form.teamId,kind:form.kind,title:form.title,
     startsAt:isoFromLocal(form.startsAt),endsAt:isoFromLocal(form.endsAt)||null,
     meetAt:isoFromLocal(form.meetAt)||null,responseDeadline:isoFromLocal(form.responseDeadline)||null,

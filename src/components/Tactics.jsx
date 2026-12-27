@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {ArrowLeft,CircleAlert,FolderOpen,Info,LoaderCircle,PenTool,Pencil,Plus,Printer,RefreshCw,Share2,Trash2,Users} from 'lucide-react';
+import {ArrowLeft,CircleAlert,FolderOpen,Info,LoaderCircle,PenTool,Pencil,Pin,PinOff,Plus,Printer,RefreshCw,Share2,Trash2,Users} from 'lucide-react';
 import TacticBoardEditor from './TacticBoardEditor.jsx';
 import LineupEditor from './LineupEditor.jsx';
 import EmptyPitch from './EmptyPitch.jsx';
@@ -28,6 +28,10 @@ function dateText(value){
 const nameOf=entry=>typeof entry?.name==='string'&&entry.name.trim()?entry.name.trim():'Unbenannt';
 const teamNameOf=entry=>typeof entry?.teamName==='string'&&entry.teamName.trim()?entry.teamName.trim():'Privat';
 const formationOf=entry=>TACTIC_FORMATIONS.includes(entry?.formation)?entry.formation:'4-4-2';
+// Angeheftete zuerst; sonst wie geliefert (zuletzt geändert zuerst).
+const sortEntries=items=>[...items].sort((a,b)=>
+ Number(!!b?.pinned)-Number(!!a?.pinned)
+ ||(Date.parse(b?.updatedAt)||0)-(Date.parse(a?.updatedAt)||0));
 
 function metaLine(entry){
  const date=dateText(entry?.updatedAt);
@@ -128,7 +132,7 @@ export default function Tactics({workspaceId}){
    .then(data=>{
     if(controller.signal.aborted)return;
     const items=Array.isArray(data?.[active.key])?data[active.key]:[];
-    setList({status:'ready',items,error:''});
+    setList({status:'ready',items:sortEntries(items),error:''});
     setCounts(old=>({...old,[tab]:items.length}));
    })
    .catch(error=>{
@@ -189,6 +193,20 @@ export default function Tactics({workspaceId}){
    reloadList();
   }catch(error){
    notify.error(error?.message||'Der Eintrag konnte nicht umbenannt werden.');
+  }finally{setBusy(false)}
+ }
+
+ async function togglePin(entry){
+  if(busy)return;
+  const active=TABS.find(item=>item.id===tab)||TABS[0];
+  const next=!entry.pinned;
+  setBusy(true);
+  try{
+   await apiFetch(active.endpoint+'?id='+encodeURIComponent(entry.id),{workspaceId,method:'PATCH',body:{pinned:next}});
+   notify.success(next?'Eintrag angeheftet.':'Eintrag gelöst.');
+   reloadList();
+  }catch(error){
+   notify.error(error?.message||'Eintrag konnte nicht angeheftet werden.');
   }finally{setBusy(false)}
  }
 
@@ -292,13 +310,15 @@ export default function Tactics({workspaceId}){
            <h4 className="truncate font-display text-xl font-semibold leading-tight">{nameOf(entry)}</h4>
            <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
             {meta.map((part,index)=><span key={part} className="inline-flex items-center gap-x-1.5"><span>{part}</span>{index<meta.length-1&&<span aria-hidden="true">·</span>}</span>)}
+            {entry.pinned&&<Badge variant="secondary"><Pin aria-hidden="true"/>Angeheftet</Badge>}
             {!own&&<Badge className="bg-[#e7f4c4] text-[#1f3810]">Geteilt</Badge>}
            </p>
           </>}
        </div>
       </div>
       {!isRenaming&&<div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0 sm:items-center">
-       <Button type="button" variant="outline" size="sm" className="col-span-2 min-h-11 sm:col-span-1" disabled={busy||openId===entry.id} onClick={()=>openEntry(entry)}><FolderOpen/>Öffnen</Button>
+       {own&&<Button type="button" variant={entry.pinned?'default':'outline'} size="sm" className="col-span-1 min-h-11 sm:px-2.5" aria-pressed={!!entry.pinned} aria-label={entry.pinned?'Anpinnen lösen':'Anpinnen'} title={entry.pinned?'Anpinnen lösen':'Anpinnen'} disabled={busy} onClick={()=>togglePin(entry)}>{entry.pinned?<PinOff/>:<Pin/>}</Button>}
+       <Button type="button" variant="outline" size="sm" className={cn('min-h-11 sm:col-span-1',own?'col-span-1':'col-span-2')} disabled={busy||openId===entry.id} onClick={()=>openEntry(entry)}><FolderOpen/>Öffnen</Button>
        {own&&<Button type="button" variant="ghost" size="sm" className="col-span-1 min-h-11" disabled={busy} onClick={()=>startRename(entry)}><Pencil/>Umbenennen</Button>}
        {own&&<Button type="button" variant="ghost" size="sm" className="col-span-1 min-h-11 text-destructive hover:text-destructive" disabled={busy} onClick={()=>deleteEntry(entry)}><Trash2/>Löschen</Button>}
       </div>}

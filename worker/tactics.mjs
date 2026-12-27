@@ -50,6 +50,8 @@ function toItem(row,kind,ctx,teamNames){
   updatedAt:row.updated_at,
   createdBy:row.created_by,
   isOwner:row.created_by===ctx.user.id,
+  pinned:!!row.pinned_at,
+  pinnedAt:row.pinned_at??null,
  };
 }
 
@@ -65,13 +67,13 @@ function failure(error){
  return json({error:SAVE_FAILED},500);
 }
 
-const LIST_FIELDS='id,name,team_id,formation,updated_at,created_by';
+const LIST_FIELDS='id,name,team_id,formation,updated_at,created_by,pinned_at';
 const OWNER_FIELDS='id,created_by';
 
 export async function tacticsApi(request){
  const url=new URL(request.url),method=request.method;
  try{
-  if(!['GET','POST','PUT','DELETE'].includes(method))return json({error:'Methode nicht erlaubt.'},405);
+  if(!['GET','POST','PUT','PATCH','DELETE'].includes(method))return json({error:'Methode nicht erlaubt.'},405);
   const kind=kindFor(url.pathname);
   if(!kind)return json({error:'Nicht gefunden.'},404);
   if(method!=='GET'&&!sameOrigin(request))return json({error:'Anfrage nicht erlaubt.'},403);
@@ -103,7 +105,27 @@ export async function tacticsApi(request){
     return json({[kind.itemKey]:toEntry(rows[0],kind,ctx,teamNames)});
    }
    const rows=await cloudQuery(ctx,kind.table+'?workspace_id=eq.'+ctx.workspaceId+'&select='+LIST_FIELDS+'&order=updated_at.desc');
-   return json({[kind.listKey]:(rows||[]).map(row=>toItem(row,kind,ctx,teamNames))});
+   // Angeheftete zuerst, innerhalb der Gruppen die zuletzt geänderten.
+   const sorted=(rows||[]).slice().sort((a,b)=>
+    Number(!!b.pinned_at)-Number(!!a.pinned_at)
+    ||(Date.parse(b.updated_at)||0)-(Date.parse(a.updated_at)||0));
+   return json({[kind.listKey]:sorted.map(row=>toItem(row,kind,ctx,teamNames))});
+  }
+
+  if(method==='PATCH'){
+   const id=url.searchParams.get('id');
+   if(!isUuid(id))return json({error:'Ungültige Anfrage.'},400);
+   const parsed=await body(request);
+   if(parsed.error)return parsed.error;
+   if(typeof parsed.value.pinned!=='boolean')return json({error:'Ungültige Anfrage.'},400);
+   const rows=await cloudQuery(ctx,kind.table+'?id=eq.'+id+'&workspace_id=eq.'+ctx.workspaceId+'&select='+OWNER_FIELDS);
+   if(!rows?.length)return json({error:NOT_FOUND},404);
+   if(rows[0].created_by!==ctx.user.id)return json({error:NOT_OWNER},403);
+   const updated=await cloudQuery(ctx,kind.table+'?id=eq.'+id+'&workspace_id=eq.'+ctx.workspaceId,'PATCH',{
+    pinned_at:parsed.value.pinned?new Date().toISOString():null,
+   });
+   if(!updated?.length)return json({error:NOT_FOUND},404);
+   return json({[kind.itemKey]:toEntry(updated[0],kind,ctx,teamNames)});
   }
 
   if(method==='DELETE'){

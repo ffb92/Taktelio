@@ -459,6 +459,13 @@ function pageBackend({boards=[],lineups=[],details={}}={}){
    state[key]=list.map(entry=>entry.id===body.id?next:entry);
    return Response.json(kind==='board'?{board:next}:{lineup:next});
   }
+  if(method==='PATCH'){
+   const id=decodeURIComponent(url.slice(base.length+4));
+   const list=state[key];
+   const next={...(list.find(entry=>entry.id===id)||{}),pinned:!!body.pinned};
+   state[key]=list.map(entry=>entry.id===id?next:entry);
+   return Response.json(kind==='board'?{board:next}:{lineup:next});
+  }
   if(method==='DELETE'){
    const id=decodeURIComponent(url.slice(base.length+4));
    state[key]=state[key].filter(entry=>entry.id!==id);
@@ -501,6 +508,52 @@ test('the tactics page shows both tabs and lists own and shared boards with acti
   const listCall=state.requests.find(request=>request.path==='/api/tactics/boards'&&request.method==='GET');
   assert.ok(listCall);
   assert.equal(listCall.headers['x-workspace-id'],workspaceId);
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('eigene Eintraege lassen sich anheften und stehen danach oben',async()=>{
+ const newer={...ownBoardRow,id:'board-new',name:'Neuer Entwurf',updatedAt:'2026-12-27T10:00:00.000Z'};
+ const state=pageBackend({boards:[newer,ownBoardRow,sharedBoardRow],details:{[ownBoardRow.id]:ownBoardDetail},lineups:[ownLineupRow]});
+ try{
+  mountTactics();
+  await screen.findByText('Außenbahn überladen');
+  assert.equal(screen.getAllByRole('button',{name:'Anpinnen'}).length,2);
+  assert.equal(screen.queryByRole('button',{name:'Anpinnen lösen'}),null);
+  fireEvent.click(screen.getAllByRole('button',{name:'Anpinnen'})[1]);
+  await screen.findByText('Eintrag angeheftet.');
+  const patch=state.requests.find(request=>request.method==='PATCH');
+  assert.equal(patch.path,'/api/tactics/boards?id='+ownBoardRow.id);
+  assert.deepEqual(patch.body,{pinned:true});
+  await screen.findByText('Angeheftet');
+  const headings=screen.getAllByRole('heading',{level:4}).map(node=>node.textContent);
+  assert.equal(headings[0],'Außenbahn überladen');
+  assert.equal(screen.getAllByText('Geteilt').length,1);
+
+  fireEvent.click(screen.getByRole('button',{name:'Anpinnen lösen'}));
+  await screen.findByText('Eintrag gelöst.');
+  const patches=state.requests.filter(request=>request.method==='PATCH');
+  assert.equal(patches.length,2);
+  assert.deepEqual(patches[1].body,{pinned:false});
+  await new Promise(resolve=>setTimeout(resolve,100));
+  assert.equal(screen.queryByText('Angeheftet'),null);
+  const after=screen.getAllByRole('heading',{level:4}).map(node=>node.textContent);
+  assert.equal(after[0],'Neuer Entwurf');
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('das Anheften einer Aufstellung nutzt den Lineup-Endpunkt',async()=>{
+ const state=pageBackend({boards:[],lineups:[ownLineupRow],details:{[ownLineupRow.id]:ownLineupDetail}});
+ try{
+  mountTactics();
+  await screen.findByRole('button',{name:/Taktikboard/});
+  fireEvent.click(screen.getByRole('button',{name:/Aufstellung/}));
+  await screen.findByText('Startelf Spieltag 12');
+  fireEvent.click(screen.getByRole('button',{name:'Anpinnen'}));
+  await waitFor(()=>assert.ok(state.requests.some(request=>request.method==='PATCH')));
+  const patch=state.requests.find(request=>request.method==='PATCH');
+  assert.equal(patch.path,'/api/tactics/lineups?id='+ownLineupRow.id);
+  assert.deepEqual(patch.body,{pinned:true});
+  await screen.findByText('Angeheftet');
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
 

@@ -97,7 +97,7 @@ test('GET /api/tactics/boards liefert sichtbare Bretter mit isOwner und teamName
   assert.equal(data.boards[1].teamName,'C-Jugend');
   assert.equal(Object.hasOwn(data.boards[0],'diagram'),false);
   assert.equal(Object.hasOwn(data.boards[0],'slots'),false);
-  assert.deepEqual(Object.keys(data.boards[0]).sort(),['createdBy','formation','id','isOwner','name','teamId','teamName','updatedAt'].sort());
+  assert.deepEqual(Object.keys(data.boards[0]).sort(),['createdBy','formation','id','isOwner','name','teamId','teamName','updatedAt','pinned','pinnedAt'].sort());
   const list=calls.find(c=>c.method==='GET'&&c.url.includes('/rest/v1/tactic_boards'));
   assert.ok(list.url.includes('workspace_id=eq.'+ws));
   assert.ok(list.url.includes('order=updated_at.desc'));
@@ -270,7 +270,7 @@ test('Spielerrolle erhaelt auf allen Endpunkten 403, auch ueber api()',async()=>
 
 test('Methoden, Pfade und fremde Origins werden vor jedem Datenbankzugriff abgewiesen',async()=>{
  await withStub({role:'trainer',coached:[teamA]},async calls=>{
-  for(const method of ['PATCH','HEAD','OPTIONS']){
+  for(const method of ['HEAD','OPTIONS']){
    const response=await tacticsApi(req('/api/tactics/boards',undefined,{method}));
    assert.equal(response.status,405,method);
    assert.equal((await response.json()).error,'Methode nicht erlaubt.');
@@ -284,6 +284,51 @@ test('Methoden, Pfade und fremde Origins werden vor jedem Datenbankzugriff abgew
   assert.equal(foreignDelete.status,403);
   assert.equal((await foreignDelete.json()).error,'Anfrage nicht erlaubt.');
   assert.equal(calls.filter(c=>c.url.includes('/rest/v1/')).length,0);
+ });
+});
+
+test('Anheften setzt pinned_at nur am eigenen Eintrag und die Liste zeigt Angeheftete zuerst',async()=>{
+ const pinned=board({id:'66666666-6666-4666-8666-666666666666',name:'Fixiert',pinned_at:'2026-12-20T10:00:00.000Z',updated_at:'2026-12-20T10:00:00.000Z'});
+ const newest=board({id:boardId,name:'Neu',updated_at:'2026-12-27T10:00:00.000Z'});
+ const older=board({id:'77777777-7777-4777-8777-777777777777',name:'Alt',updated_at:'2026-12-21T10:00:00.000Z'});
+ await withStub({listRows:[newest,older,pinned]},async()=>{
+  const response=await tacticsApi(req('/api/tactics/boards'));
+  const data=await response.json();
+  assert.deepEqual(data.boards.map(item=>item.name),['Fixiert','Neu','Alt']);
+  assert.deepEqual(data.boards.map(item=>item.pinned),[true,false,false]);
+  assert.equal(data.boards[0].pinnedAt,'2026-12-20T10:00:00.000Z');
+ });
+ await withStub({getRows:[{id:boardId,created_by:'user-a'}],patchRows:[board({pinned_at:'2026-12-27T15:00:00.000Z'})]},async calls=>{
+  const response=await tacticsApi(req('/api/tactics/boards?id='+boardId,{pinned:true},{method:'PATCH'}));
+  assert.equal(response.status,200);
+  const data=await response.json();
+  assert.equal(data.board.pinned,true);
+  const call=calls.find(entry=>entry.method==='PATCH'&&entry.url.includes('/rest/v1/tactic_boards'));
+  assert.ok(call);
+  assert.equal(typeof call.body.pinned_at,'string');
+  assert.ok(!('updated_at' in call.body));
+ });
+ await withStub({getRows:[{id:lineupId,created_by:'user-a'}],patchRows:[lineup({pinned_at:null})]},async calls=>{
+  const response=await tacticsApi(req('/api/tactics/lineups?id='+lineupId,{pinned:false},{method:'PATCH'}));
+  assert.equal(response.status,200);
+  assert.equal((await response.json()).lineup.pinned,false);
+  const call=calls.find(entry=>entry.method==='PATCH');
+  assert.equal(call.body.pinned_at,null);
+ });
+ await withStub({},async calls=>{
+  assert.equal((await tacticsApi(req('/api/tactics/boards',{pinned:true},{method:'PATCH'}))).status,400);
+  assert.equal((await tacticsApi(req('/api/tactics/boards?id='+boardId,{pinned:'ja'},{method:'PATCH'}))).status,400);
+  assert.equal(calls.filter(c=>c.method==='PATCH').length,0);
+ });
+ await withStub({getRows:[{id:boardId,created_by:'user-b'}]},async calls=>{
+  const response=await tacticsApi(req('/api/tactics/boards?id='+boardId,{pinned:true},{method:'PATCH'}));
+  assert.equal(response.status,403);
+  assert.equal((await response.json()).error,NOT_OWNER);
+  assert.equal(calls.filter(c=>c.method==='PATCH').length,0);
+ });
+ await withStub({},async()=>{
+  const foreign=await tacticsApi(req('/api/tactics/boards?id='+boardId,{pinned:true},{method:'PATCH',from:'https://evil.example'}));
+  assert.equal(foreign.status,403);
  });
 });
 

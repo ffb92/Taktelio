@@ -14,12 +14,12 @@ do $$ declare cols text; n int; begin
  end if;
  select string_agg(column_name,',' order by column_name) into cols
   from information_schema.columns where table_schema='public' and table_name='tactic_boards';
- if cols<>'created_at,created_by,diagram,formation,id,name,team_id,updated_at,workspace_id' then
+ if cols<>'created_at,created_by,diagram,formation,id,name,pinned_at,team_id,updated_at,workspace_id' then
   raise exception 'TEST: unerwartete Spalten tactic_boards %',cols;
  end if;
  select string_agg(column_name,',' order by column_name) into cols
   from information_schema.columns where table_schema='public' and table_name='lineups';
- if cols<>'created_at,created_by,formation,id,name,slots,team_id,updated_at,workspace_id' then
+ if cols<>'created_at,created_by,formation,id,name,pinned_at,slots,team_id,updated_at,workspace_id' then
   raise exception 'TEST: unerwartete Spalten lineups %',cols;
  end if;
  select count(*) into n from pg_tables where schemaname='public' and tablename in('tactic_boards','lineups') and rowsecurity;
@@ -177,6 +177,13 @@ do $$ declare n int; begin
  if n<>0 then raise exception 'TEST: other coach saw board after team deletion';end if;
  select count(*) into n from public.lineups where id=current_setting('test.lineup_private')::uuid;
  if n<>0 then raise exception 'TEST: other coach saw private lineup after team deletion';end if;
+end $$;
+
+-- Anheften ist erlaubt, bleibt aber auf die eigenen Einträge begrenzt:
+-- Spaltenrecht vorhanden, fremde Zeilen verhindert die Update-Policy.
+do $$ begin
+ if not has_column_privilege('authenticated','public.tactic_boards','pinned_at','UPDATE')
+  or not has_column_privilege('authenticated','public.lineups','pinned_at','UPDATE') then raise exception 'TEST: pinned_at not updatable';end if;
 end $$;
 
 reset role;

@@ -307,9 +307,71 @@ test('P5: a player answers two games separately and the trainer sees what is ope
   assert.equal(state.responds[0].eventId,events[0].id);
   assert.equal(state.responds[0].status,'accepted');
   fireEvent.click(within(cards[1]).getByRole('button',{name:/Absage/}));
+  // Absage fragt zuerst nach einem Grund.
+  const reasonDialog=await screen.findByRole('dialog');
+  assert.equal(state.responds.length,1);
+  fireEvent.change(within(reasonDialog).getByLabelText('Grund'),{target:{value:'Bin krank'}});
+  fireEvent.click(within(reasonDialog).getByRole('button',{name:'Absage senden'}));
   await waitFor(()=>assert.equal(state.responds.length,2));
   assert.equal(state.responds[1].eventId,events[1].id);
   assert.equal(state.responds[1].status,'declined');
+  assert.equal(state.responds[1].note,'Bin krank');
+ }finally{cleanup();globalThis.fetch=originalFetch}
+});
+
+test('P5: maybe asks for an optional reason and cancelling sends nothing',async()=>{
+ const event={id:'10101010-1010-4010-8010-101010101010',teamId:team.id,teamName:'U13',kind:'training',title:'Training offen',startsAt:new Date(Date.now()+2*86400000).toISOString(),endsAt:null,meetAt:null,location:'Platz',notes:'',responseDeadline:null,cancelledAt:null,canManage:false,myUserId:'p1',myTeamRole:'player',myResponse:null,myTrainingPlan:null,summary:{accepted:0,declined:0,maybe:0,open:1,total:1},roster:[{userId:'p1',name:'Pia',teamRole:'player'}],responses:[]};
+ const state=backend({role:'player',events:[event]});
+ try{
+  await mount({manage:false});
+  await screen.findByText('Training offen');
+  const group=screen.getByRole('group',{name:'Deine Rückmeldung'});
+  fireEvent.click(within(group).getByRole('button',{name:/Vielleicht/}));
+  const dialog=await screen.findByRole('dialog');
+  assert.ok(within(dialog).getByText('Grund für Vielleicht'));
+  fireEvent.click(within(dialog).getByRole('button',{name:'Abbrechen'}));
+  await waitFor(()=>assert.equal(screen.queryByRole('dialog'),null));
+  assert.equal(state.responds.length,0);
+  // Ohne Eingabe lässt sich Vielleicht trotzdem senden.
+  fireEvent.click(within(group).getByRole('button',{name:/Vielleicht/}));
+  const second=await screen.findByRole('dialog');
+  fireEvent.click(within(second).getByRole('button',{name:'Vielleicht senden'}));
+  await waitFor(()=>assert.equal(state.responds.length,1));
+  assert.equal(state.responds[0].status,'maybe');
+  assert.equal(state.responds[0].note,'');
+ }finally{cleanup();globalThis.fetch=originalFetch}
+});
+
+test('P5: an existing note can be saved without changing the response',async()=>{
+ const event={id:'12121212-1212-4212-8212-121212121212',teamId:team.id,teamName:'U13',kind:'training',title:'Training mit Hinweis',startsAt:new Date(Date.now()+2*86400000).toISOString(),endsAt:null,meetAt:null,location:'Platz',notes:'',responseDeadline:null,cancelledAt:null,canManage:false,myUserId:'p1',myTeamRole:'player',myResponse:{status:'accepted',note:'',updatedAt:new Date().toISOString()},myTrainingPlan:null,summary:{accepted:1,declined:0,maybe:0,open:0,total:1},roster:[{userId:'p1',name:'Pia',teamRole:'player'}],responses:[{userId:'p1',name:'Pia',status:'accepted',note:''}]};
+ const state=backend({role:'player',events:[event]});
+ try{
+  await mount({manage:false});
+  await screen.findByText('Training mit Hinweis');
+  fireEvent.click(screen.getByText('Training mit Hinweis'));
+  const dialog=await screen.findByRole('dialog');
+  const save=within(dialog).getByRole('button',{name:'Hinweis speichern'});
+  assert.equal(save.disabled,true);
+  fireEvent.change(within(dialog).getByLabelText('Hinweis zur Rückmeldung'),{target:{value:'Komme 10 Minuten später'}});
+  assert.equal(save.disabled,false);
+  fireEvent.click(save);
+  await waitFor(()=>assert.equal(state.responds.length,1));
+  assert.equal(state.responds[0].status,'accepted');
+  assert.equal(state.responds[0].note,'Komme 10 Minuten später');
+  await screen.findByText('Hinweis gespeichert.');
+ }finally{cleanup();globalThis.fetch=originalFetch}
+});
+
+test('P5: the trainer sees the reason a player gave',async()=>{
+ const event={id:'13131313-1313-4313-8313-131313131313',teamId:team.id,teamName:'U13',kind:'match',title:'Spiel mit Grund',startsAt:new Date(Date.now()+2*86400000).toISOString(),endsAt:null,meetAt:null,location:'Platz',notes:'',responseDeadline:null,cancelledAt:null,canManage:true,myUserId:'coach-1',myTeamRole:'coach',myResponse:null,myTrainingPlan:null,summary:{accepted:0,declined:1,maybe:0,open:0,total:1},roster:[{userId:'p2',name:'Bea',teamRole:'player'}],responses:[{userId:'p2',name:'Bea',status:'declined',note:'Krank'}]};
+ backend({events:[event]});
+ try{
+  await mount();
+  await screen.findByText('Spiel mit Grund');
+  fireEvent.click(screen.getByText('Spiel mit Grund'));
+  const dialog=await screen.findByRole('dialog');
+  await within(dialog).findByText('Anwesenheit');
+  assert.ok(within(dialog).getByText('Krank'));
  }finally{cleanup();globalThis.fetch=originalFetch}
 });
 

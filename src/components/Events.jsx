@@ -47,19 +47,39 @@ function isPast(event){
 
 const RESPONSES=[['accepted','Zusage',Check],['maybe','Vielleicht',HelpCircle],['declined','Absage',X]];
 
-function ResponseButtons({event,onRespond,busy,compact=false}){
+function ResponseButtons({event,onRespond,busy,compact=false,note=''}){
  const disabled=busy||!!event.cancelledAt;
  const deadline=Date.parse(event.responseDeadline||event.startsAt);
  const closed=!disabled&&Date.now()>=deadline;
+ // Vielleicht und Absage fragen nach einem Grund, Zusage antwortet direkt.
+ const [pending,setPending]=useState(null);
+ function choose(status){
+  if(status==='accepted'){onRespond(event,'accepted',note);return;}
+  setPending({status,reason:event.myResponse?.note||note||''});
+ }
  return <div className="inline-flex flex-wrap items-center gap-0.5 rounded-lg border border-border bg-background/60 p-1" role="group" aria-label="Deine Rückmeldung">
   {RESPONSES.map(([status,label,Icon])=>{
    const active=event.myResponse?.status===status;
-   return <button key={status} type="button" disabled={disabled||closed} aria-pressed={active} onClick={()=>onRespond(event,status)} className={cn('inline-flex min-h-9 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50',active?(status==='declined'?'bg-destructive text-destructive-foreground':'bg-primary text-primary-foreground'):status==='declined'?'text-muted-foreground hover:bg-destructive/10 hover:text-destructive':'text-muted-foreground hover:bg-card hover:text-foreground')}>
+   return <button key={status} type="button" disabled={disabled||closed} aria-pressed={active} onClick={()=>choose(status)} className={cn('inline-flex min-h-9 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50',active?(status==='declined'?'bg-destructive text-destructive-foreground':'bg-primary text-primary-foreground'):status==='declined'?'text-muted-foreground hover:bg-destructive/10 hover:text-destructive':'text-muted-foreground hover:bg-card hover:text-foreground')}>
     <Icon className="size-3.5"/>{label}
     {!compact&&event.summary[status]?<span className={cn('ml-0.5 tabular-nums',active?'text-white/75':'text-muted-foreground/75')}>{event.summary[status]}</span>:null}
    </button>;
   })}
   {closed&&<span className="px-1 text-xs text-muted-foreground">Rückmeldung geschlossen</span>}
+  {pending&&<Dialog open onOpenChange={open=>{if(!open&&!busy)setPending(null)}}>
+   <DialogContent className="sm:max-w-md">
+    <DialogHeader>
+     <DialogTitle>{pending.status==='declined'?'Grund für die Absage':'Grund für Vielleicht'}</DialogTitle>
+     <DialogDescription>Dein Trainer sieht die Angabe zusammen mit deiner Rückmeldung. Du kannst das Feld leer lassen.</DialogDescription>
+    </DialogHeader>
+    <Label htmlFor="event-reason" className="sr-only">Grund</Label>
+    <Textarea id="event-reason" rows={3} maxLength={500} value={pending.reason} onChange={e=>setPending(old=>({...old,reason:e.target.value}))} placeholder={pending.status==='declined'?'Zum Beispiel krank oder Termin überschneidet sich':'Zum Beispiel weiß ich noch nicht, ob ich es schaffe'}/>
+    <DialogFooter>
+     <Button type="button" variant="outline" disabled={!!busy} onClick={()=>setPending(null)}>Abbrechen</Button>
+     <Button type="button" variant={pending.status==='declined'?'destructive':'default'} disabled={!!busy} onClick={()=>{const {status,reason}=pending;setPending(null);onRespond(event,status,reason)}}>{pending.status==='declined'?'Absage senden':'Vielleicht senden'}</Button>
+    </DialogFooter>
+   </DialogContent>
+  </Dialog>}
  </div>;
 }
 
@@ -286,9 +306,15 @@ function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onClose}){
  useEffect(()=>{
   loadImages({team:event.teamId},workspaceId).then(d=>setTeamImage(d?.team||null)).catch(()=>{});
  },[event.teamId,workspaceId]);
- async function respond(status){
+ async function respond(status,text=note){
   setBusy(status);
-  try{await apiFetch('/api/events/respond',{workspaceId,body:{eventId:event.id,status,note}});onChanged()}
+  try{await apiFetch('/api/events/respond',{workspaceId,body:{eventId:event.id,status,note:text}});setNote(text);await onChanged()}
+  catch(error){notify.error(error.message)}finally{setBusy('')}
+ }
+ async function saveNote(){
+  if(!event.myResponse?.status)return;
+  setBusy('note');
+  try{await apiFetch('/api/events/respond',{workspaceId,body:{eventId:event.id,status:event.myResponse.status,note}});notify.success('Hinweis gespeichert.');await onChanged()}
   catch(error){notify.error(error.message)}finally{setBusy('')}
  }
  async function manage(action,name){
@@ -306,8 +332,11 @@ function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onClose}){
    await onChanged('series-end');
   }catch(error){notify.error(error.message)}finally{setBusy('')}
  }
- const responded=new Map((event.responses||[]).map(r=>[r.userId,r.status]));
- const people=(event.roster||[]).map(person=>({...person,status:responded.get(person.userId)||null}));
+ const responded=new Map((event.responses||[]).map(r=>[r.userId,r]));
+ const people=(event.roster||[]).map(person=>{
+  const response=responded.get(person.userId);
+  return {...person,status:response?.status||null,note:response?.note||''};
+ });
  const order={accepted:0,maybe:1,null:2,declined:3};
  people.sort((a,b)=>(order[a.status]??2)-(order[b.status]??2)||a.name.localeCompare(b.name,'de'));
  const deadline=Date.parse(event.responseDeadline||event.startsAt);
@@ -342,10 +371,13 @@ function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onClose}){
 
    {!event.cancelledAt&&(event.myTeamRole==='player'?<div className="space-y-2.5 rounded-lg border border-border bg-background/35 px-4 py-4">
     <p className="text-sm font-medium">Deine Rückmeldung</p>
-    <ResponseButtons event={event} busy={!!busy} onRespond={(_,status)=>respond(status)}/>
+    <ResponseButtons event={event} busy={!!busy} note={note} onRespond={(_,status,text)=>respond(status,text)}/>
     <Label htmlFor="event-response-note" className="sr-only">Hinweis zur Rückmeldung</Label>
-    <Input id="event-response-note" maxLength={500} value={note} onChange={e=>setNote(e.target.value)} placeholder="Optionaler Hinweis, zum Beispiel spätere Ankunft"/>
-    <p className="text-xs text-muted-foreground">{Date.now()>=deadline?'Die Rückmeldefrist ist abgelaufen.':event.responseDeadline?`Rückmeldung bis ${dateFmt.format(new Date(event.responseDeadline))} um ${timeFmt.format(new Date(event.responseDeadline))} Uhr.`:'Rückmeldung bis zum Beginn möglich.'} Der Hinweis wird mit deiner Rückmeldung gespeichert.</p>
+    <div className="flex flex-wrap items-center gap-2">
+     <Input id="event-response-note" className="min-w-0 flex-1" maxLength={500} value={note} onChange={e=>setNote(e.target.value)} placeholder="Optionaler Hinweis, zum Beispiel spätere Ankunft"/>
+     <Button type="button" variant="outline" className="min-h-11 shrink-0" disabled={!!busy||!event.myResponse||note===(event.myResponse.note||'')} onClick={saveNote}>Hinweis speichern</Button>
+    </div>
+    <p className="text-xs text-muted-foreground">{Date.now()>=deadline?'Die Rückmeldefrist ist abgelaufen.':event.responseDeadline?`Rückmeldung bis ${dateFmt.format(new Date(event.responseDeadline))} um ${timeFmt.format(new Date(event.responseDeadline))} Uhr.`:'Rückmeldung bis zum Beginn möglich.'} {event.myResponse?'Der Hinweis wird mit „Hinweis speichern“ übernommen oder mit deiner nächsten Rückmeldung gesendet.':'Der Hinweis wird mit deiner Rückmeldung gespeichert.'}</p>
    </div>:(event.myTeamRole==='coach'?<p className="rounded-lg border border-border bg-background/45 px-4 py-3 text-sm leading-relaxed text-muted-foreground">Du betreust {event.teamName}. Die Rückmeldungen der Spieler siehst du unten.</p>:<p className="rounded-lg border border-border bg-background/45 px-4 py-3 text-sm leading-relaxed text-muted-foreground">Du gehörst nicht zur Mannschaft {event.teamName}. Nur Teilnehmende können zu- oder absagen; die Antworten siehst du unten.</p>))}
 
    <OpenReminder workspaceId={workspaceId} event={event}/>
@@ -359,7 +391,10 @@ function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onClose}){
      {people.map(person=><div key={person.userId} className="flex items-center justify-between gap-3 px-3 py-2.5">
       <span className="flex min-w-0 items-center gap-2">
        {person.image&&<img src={person.image} alt="" width="24" height="24" className="size-6 shrink-0 rounded-full object-cover"/>}
-       <span className="min-w-0 truncate text-sm">{person.name}{person.userId===event.myUserId?' (du)':''}{person.phone&&<a href={'tel:'+person.phone.replace(/[^+0-9]/g,'')} className="ml-2 text-xs font-normal text-muted-foreground underline-offset-2 hover:underline">{person.phone}</a>}</span>
+       <span className="min-w-0 text-sm">
+        <span className="block truncate">{person.name}{person.userId===event.myUserId?' (du)':''}{person.phone&&<a href={'tel:'+person.phone.replace(/[^+0-9]/g,'')} className="ml-2 text-xs font-normal text-muted-foreground underline-offset-2 hover:underline">{person.phone}</a>}</span>
+        {person.note&&(event.canManage||person.userId===event.myUserId)&&<span className="mt-0.5 block whitespace-pre-line break-words text-xs text-muted-foreground">{person.note}</span>}
+       </span>
       </span>
       <Badge variant={person.status==='accepted'?'default':person.status==='declined'?'destructive':'secondary'}>{person.deleted?'Gelöscht':person.status?RESPONSE_LABELS[person.status]:'Offen'}</Badge>
      </div>)}
@@ -453,8 +488,8 @@ export default function Events({workspaceId,onOpenPlan}){
  // so bleibt der offene Detaildialog auch außerhalb des Listenfensters aktuell.
  const updateWeekEvent=useCallback(event=>setWeekEvent(event),[]);
 
- async function respond(event,status){
-  try{await apiFetch('/api/events/respond',{workspaceId,body:{eventId:event.id,status,note:event.myResponse?.note||''}});await load()}
+ async function respond(event,status,note){
+  try{await apiFetch('/api/events/respond',{workspaceId,body:{eventId:event.id,status,note:note??event.myResponse?.note??''}});await load()}
   catch(error){notify.error(error.message)}
  }
  async function refresh(close){

@@ -21,21 +21,21 @@ Die Bild-Assets unter `public/images/` wurden mit fal AI erzeugt: das Login-Foto
 
 Für eine getrennte Testumgebung `.env.example` nach `.env.local` kopieren und `SUPABASE_URL` sowie `SUPABASE_PUBLISHABLE_KEY` gemeinsam auf ein separates Supabase-Projekt setzen. Beide Werte sind ausschließlich serverseitig; ohne diese Angaben bleibt das bestehende Taktelio-Projekt aktiv. KI-Schlüssel sind für Tests, Build und die Anmeldeseite nicht erforderlich. Der lokale API-Adapter befindet sich in `scripts/dev-api.mjs`.
 
-## Scouting-Prototyp (Beobachtungen)
+## Scouting
 
-Prototyp des Scouting-Moduls: Spielbeobachtungen mit Datum, Gegner und Freitext. Datenmodell, Schnittstelle, Rechte und Aufbewahrung stehen in [docs/scouting-beobachtungen-spezifikation.md](docs/scouting-beobachtungen-spezifikation.md), die Oberfläche folgt dem UI-Konzept unter `docs/design/scouting/`.
+Spieler-Notizblock für Trainer: je beobachtetem Spieler ein Profil mit Name, Geburtsjahr, Position, Fuß, Größe, aktuellem Verein und Mannschaft, Telefon, E-Mail, Social Media, Status, Bewertung 1–5 und Quelle, dazu beliebig viele datierte Notizen mit Datum, Gegner und Freitext. Einträge sieht und ändert nur der Ersteller; er kann einen Spieler für eine seiner Mannschaften teilen, dann lesen die Trainer dieser Mannschaft und die Vereinsadministration mit. Keine automatische Löschung; Spieler sehen das Modul nicht.
+
+Zweck, gespeicherte Daten, Sichtbarkeit und Löschung stehen in [docs/scouting-datenschutz.md](docs/scouting-datenschutz.md), Datenmodell, Schnittstelle, Rechte und Oberfläche im [Designdokument](docs/superpowers/specs/2026-12-27-scouting-spieler-design.md).
 
 Lokal starten:
 
-1. Migration `supabase/migrations/20261219090000_scouting_observations.sql` in das Supabase-Projekt einspielen, auf das `.env.local` zeigt (Supabase CLI oder SQL-Editor). In Produktion erst nach Freigabe; ohne die Migration antworten die Scouting-Endpunkte mit 503 und dem Hinweis, dass das Modul noch nicht freigeschaltet ist.
+1. Die Migrationen `supabase/migrations/20261227180000_scouting_players.sql` und `supabase/migrations/20261227181000_scouting_account.sql` mit dem normalen Migrations-Runner einspielen (`node scripts/apply-migrations.mjs`). Ein Freigabeschalter ist nicht nötig; ohne die Migrationen antworten die Scouting-Endpunkte mit 503 und dem Hinweis, dass das Modul noch nicht freigeschaltet ist.
 2. `.env.local` mit `SUPABASE_URL` und `SUPABASE_PUBLISHABLE_KEY` dieses Projekts füllen (siehe `.env.example`).
 3. `npm ci`, dann `npm run dev` und `http://localhost:5173` öffnen.
-4. Als Trainer mit `coach`-Zeile für eine Mannschaft oder als `owner`/`admin` anmelden und in der Navigation „Scouting“ öffnen. Andere Rollen sehen die Meldung, dass Scouting Trainern der Mannschaft und der Vereinsadministration vorbehalten ist.
-5. Beobachtung erfassen (Datum ist mit heute vorbelegt, Gegner und Freitext sind optional), in der Liste wiederfinden, nach Gegner filtern, im Freitext suchen, öffnen, bearbeiten und löschen. Die Einträge liegen in `public.scouting_observations` und bleiben nach einem Neuladen erhalten.
+4. Als Trainer, `owner` oder `admin` anmelden und in der Navigation „Scouting“ öffnen; Spieler sehen den Menüpunkt nicht.
+5. Spieler anlegen, Notizen mit Datum, Gegner und Freitext erfassen, in der Liste suchen und nach Status filtern, öffnen, bearbeiten, teilen und löschen. Die Einträge liegen in `public.scouting_players` und `public.scouting_notes` und bleiben nach einem Neuladen erhalten.
 
-Automatische Prüfungen: `npm test` enthält `tests/scouting.sql` (PGlite: Spalten, Trigger, Frist, Rechte, Suche, Löschfunktion, Kontolöschung), `tests/scouting.test.mjs` (API mit simuliertem PostgREST), `tests/scouting-ui.test.mjs` (Formular, Liste, Suche, Filter, Detail, Bearbeiten, Löschen) und `tests/purge-scouting.test.mjs`.
-
-Aufräumjob für abgelaufene Beobachtungen: `node scripts/purge-scouting.mjs --verbose` mit `TAKTELIO_SUPABASE_URL` und `TAKTELIO_SERVICE_ROLE_KEY` in der Umgebung. Log und Host-Einrichtung stehen in [docs/runbook-backup-restore.md](docs/runbook-backup-restore.md), Abschnitt 9; Cron-Job und Secret-Datei sind Host-Aktionen und noch nicht eingerichtet.
+Automatische Prüfungen: `npm test` enthält `tests/scouting.sql` (PGlite: Spalten, Grenzen, Rechte, Teilung, Kaskaden, Kontolöschung), `tests/scouting.test.mjs` (gemeinsame Regeln), `tests/scouting-api.test.mjs` (API mit simuliertem PostgREST) und `tests/scouting-ui.test.mjs` (Liste, Suche, Filter, Detail, Formulare, Teilen, Löschen).
 
 ## Struktur
 

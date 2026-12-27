@@ -462,10 +462,11 @@ test('Wochenansicht: without a team the existing hint cards replace the grid',as
 });
 
 test('Wochenansicht: helper formats week ranges, times and the day order',()=>{
- assert.equal(formatWeekRange({startDate:'2026-12-14',endDate:'2026-12-20'}),'14.–20. Dezember 2026');
- assert.equal(formatWeekRange({startDate:'2026-12-28',endDate:'2027-01-03'}),'28. Dezember 2026 – 3. Januar 2027');
- assert.equal(formatWeekRange({startDate:'2026-11-30',endDate:'2026-12-06'}),'30. November 2026 – 6. Dezember 2026');
- assert.equal(formatWeekRange({startDate:'2027-02-01',endDate:'2027-02-07'}),'1.–7. Februar 2027');
+ assert.equal(formatWeekRange({startDate:'2026-12-14',endDate:'2026-12-20'}),'14.–20.12.2026');
+ assert.equal(formatWeekRange({startDate:'2026-12-28',endDate:'2027-01-03'}),'28.12.2026–03.01.2027');
+ assert.equal(formatWeekRange({startDate:'2026-11-30',endDate:'2026-12-06'}),'30.11.–06.12.2026');
+ assert.equal(formatWeekRange({startDate:'2027-02-01',endDate:'2027-02-07'}),'01.–07.02.2027');
+ assert.equal(formatWeekRange({startDate:'2027-01-25',endDate:'2027-01-31'}),'25.–31.01.2027');
  assert.equal(timeLabel({startsAt:'2026-12-14T16:30:00.000Z',endsAt:'2026-12-14T18:00:00.000Z'},'Europe/Berlin'),'17:30–19:00');
  assert.equal(timeLabel({startsAt:'2026-12-14T16:30:00.000Z',endsAt:null},'Europe/Berlin'),'17:30');
  assert.equal(timeLabel({startsAt:'2026-12-14T16:30:00.000Z',allDay:true},'Europe/Berlin'),'Ganztägig');

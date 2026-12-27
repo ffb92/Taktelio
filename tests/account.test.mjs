@@ -34,7 +34,7 @@ function backend({user=own,rpc={},storage,authAdmin}={}){
   if(target.pathname==='/rest/v1/rpc/soft_delete_account')
    return rpc.softDelete?rpc.softDelete(calls.at(-1)):new Response(null,{status:204});
   if(target.pathname==='/rest/v1/rpc/purge_account_data')
-   return rpc.purge?rpc.purge(calls.at(-1)):Response.json({ok:true,userId:own.id,emailFound:true,counts:{memberships:1}});
+   return rpc.purge?rpc.purge(calls.at(-1)):Response.json({ok:true,userId:own.id,emailFound:true,counts:{memberships:1,tactic_boards:2,lineups:3}});
   if(target.pathname.startsWith('/storage/v1/object/avatars/'))
    return storage?storage(calls.at(-1)):new Response(null,{status:200});
   if(target.pathname.startsWith('/auth/v1/admin/users/'))
@@ -118,6 +118,9 @@ test('hard deletion runs in order, uses the service role only for purge/storage/
   }
   assert.equal(avatar.method,'DELETE');
   assert.equal(admin.method,'DELETE');
+  const successLog=stub.lines.filter(([level])=>level==='info').map(([,line])=>line).join('\n');
+  assert.match(successLog,/"tactic_boards":2/);
+  assert.match(successLog,/"lineups":3/);
  }finally{stub.restore()}
 });
 

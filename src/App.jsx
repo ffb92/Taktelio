@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useState} from 'react';
-import {LoaderCircle,Info,PenTool,LayoutGrid,Users,Megaphone,Search} from 'lucide-react';
+import {LoaderCircle,Info,Megaphone,Search} from 'lucide-react';
 import {apiFetch,startSession,storage} from './lib/api.js';
 import ResetPassword from './components/ResetPassword.jsx';
 import Auth from './components/Auth.jsx';
@@ -12,6 +12,7 @@ import Training from './components/Training.jsx';
 import Events from './components/Events.jsx';
 import Scouting from './components/Scouting.jsx';
 import AppShell from './components/AppShell.jsx';
+import Tactics from './components/Tactics.jsx';
 import InfoPage from './components/InfoPage.jsx';
 import {publicPage} from './lib/support.js';
 import {Badge} from '@/components/ui/badge';
@@ -38,27 +39,6 @@ function Notice({children}){
 }
 
 function ComingSoon({module}){
-  if(module==='taktik')return <Card className="overflow-hidden">
-    <div className="flex flex-col items-center px-6 py-14 text-center">
-      <span className="grid size-14 place-items-center rounded-xl bg-sidebar text-brand-lime ring-1 ring-inset ring-white/10"><PenTool className="size-6"/></span>
-      <h2 className="mt-5 font-display text-[2.4rem] font-semibold leading-[0.95]">Taktik und Aufstellung.</h2>
-      <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">Zwei Werkzeuge für den Spieltag entstehen hier. Sie sind noch nicht verfügbar.</p>
-      <div className="mt-8 grid w-full max-w-lg gap-3 text-left sm:grid-cols-2">
-        <div className="rounded-xl border border-border bg-background/55 px-4 py-4">
-          <LayoutGrid className="size-5 text-primary"/>
-          <p className="mt-3 text-sm font-semibold">Taktikboard</p>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Spielzüge auf dem Feld zeichnen, Laufwege und Pässe darstellen.</p>
-          <Badge variant="outline" className="mt-3">Demnächst verfügbar</Badge>
-        </div>
-        <div className="rounded-xl border border-border bg-background/55 px-4 py-4">
-          <Users className="size-5 text-primary"/>
-          <p className="mt-3 text-sm font-semibold">Aufstellung</p>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Formation wählen und Spieler auf ihre Positionen setzen.</p>
-          <Badge variant="outline" className="mt-3">Demnächst verfügbar</Badge>
-        </div>
-      </div>
-    </div>
-  </Card>;
   const social=module==='social';
   const Icon=social?Megaphone:Search;
   return <Card className="overflow-hidden">
@@ -135,7 +115,8 @@ function TaktelioApp(){
             : currentPage==='mannschaft'
               ? <TeamsPage key={workspaceId} workspaceId={workspaceId}/>
               : null}
-    {navigation&&['social','taktik'].includes(currentPage)&&<ComingSoon module={currentPage}/>}
+    {navigation&&currentPage==='social'&&<ComingSoon module="social"/>}
+    {navigation&&currentPage==='taktik'&&role!=='player'&&<Tactics key={workspaceId} workspaceId={workspaceId} userId={user.id}/>}
     {navigation&&currentPage==='scouting'&&<Scouting key={workspaceId} workspaceId={workspaceId}/>}
     {navigation&&currentPage==='events'&&<Events key={user.id+':'+workspaceId} workspaceId={workspaceId} onOpenPlan={id=>{setOpenPlanId(id);setPage('training')}}/>}
     {navigation&&role!=='player'&&<div hidden={currentPage!=='training'}><Training key={user.id+':'+workspaceId} userId={user.id} workspaceId={workspaceId} openPlanId={openPlanId} onPlanOpened={()=>setOpenPlanId(null)} onBusy={setBusy}/></div>}

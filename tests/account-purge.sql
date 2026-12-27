@@ -29,6 +29,16 @@ insert into public.training_plans(id,workspace_id,created_by,payload,team_id) va
 ('72000000-0000-4000-8000-000000000001',current_setting('test.wid')::uuid,'70000000-0000-4000-8000-000000000002','{"title":"TRAINERPLAN"}','71000000-0000-4000-8000-000000000001'),
 ('72000000-0000-4000-8000-000000000002',current_setting('test.wid')::uuid,'70000000-0000-4000-8000-000000000001','{"title":"OWNERPLAN"}',null);
 
+-- Taktikbretter und Aufstellungen: je eines des Ziels (verschwindet) und des
+-- Inhabers (bleibt).
+insert into public.tactic_boards(id,workspace_id,created_by,name,team_id,formation,diagram) values
+('76000000-0000-4000-8000-000000000001',current_setting('test.wid')::uuid,'70000000-0000-4000-8000-000000000002','Brett Trainer','71000000-0000-4000-8000-000000000001','4-4-2','{"objects":[],"arrows":[]}'::jsonb),
+('76000000-0000-4000-8000-000000000002',current_setting('test.wid')::uuid,'70000000-0000-4000-8000-000000000001','Brett Inhaber',null,'4-3-3','{"objects":[],"arrows":[]}'::jsonb);
+
+insert into public.lineups(id,workspace_id,created_by,name,team_id,formation,slots) values
+('77000000-0000-4000-8000-000000000001',current_setting('test.wid')::uuid,'70000000-0000-4000-8000-000000000002','Aufstellung Trainer','71000000-0000-4000-8000-000000000001','4-4-2','[{},{},{},{},{},{},{},{},{},{},{}]'::jsonb),
+('77000000-0000-4000-8000-000000000002',current_setting('test.wid')::uuid,'70000000-0000-4000-8000-000000000001','Aufstellung Inhaber',null,'3-5-2','[{},{},{},{},{},{},{},{},{},{},{}]'::jsonb);
+
 -- Trigger event_plan_ownership prüft auth.uid() gegen den Plan-Ersteller.
 select set_config('request.jwt.claims','{"sub":"70000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
 insert into public.events(id,workspace_id,team_id,created_by,kind,title,starts_at,training_plan_id) values
@@ -120,6 +130,7 @@ do $$ declare r jsonb:=current_setting('test.purge')::jsonb; c jsonb; begin
  c:=r->'counts';
  if (c->>'event_responses')::int<>1 or (c->>'team_members')::int<>1 or (c->>'memberships')::int<>1
   or (c->>'notification_preferences')::int<>1 or (c->>'training_plans')::int<>1
+  or (c->>'tactic_boards')::int<>1 or (c->>'lineups')::int<>1
   or (c->>'exercises')::int<>2 or (c->>'teams')::int<>1 or (c->>'events')::int<>1
   or (c->>'event_series')::int<>1 or (c->>'exercise_reports')::int<>1
   or (c->>'club_invitations_creator')::int<>2 or (c->>'club_invitations_accepted_by')::int<>1
@@ -150,6 +161,16 @@ do $$ declare n int; txt text; begin
  if n<>0 then raise exception 'TEST: target training plan remains'; end if;
  select count(*) into n from public.training_plans where id='72000000-0000-4000-8000-000000000002';
  if n<>1 then raise exception 'TEST: owner training plan lost'; end if;
+
+ -- Taktikbretter und Aufstellungen des Ziels gelöscht, die des Inhabers bleiben.
+ select count(*) into n from public.tactic_boards where created_by='70000000-0000-4000-8000-000000000002';
+ if n<>0 then raise exception 'TEST: target tactic boards remain (%)',n; end if;
+ select count(*) into n from public.lineups where created_by='70000000-0000-4000-8000-000000000002';
+ if n<>0 then raise exception 'TEST: target lineups remain (%)',n; end if;
+ select count(*) into n from public.tactic_boards where id='76000000-0000-4000-8000-000000000002' and name='Brett Inhaber';
+ if n<>1 then raise exception 'TEST: owner tactic board lost'; end if;
+ select count(*) into n from public.lineups where id='77000000-0000-4000-8000-000000000002' and name='Aufstellung Inhaber';
+ if n<>1 then raise exception 'TEST: owner lineup lost'; end if;
  select count(*) into n from public.events where id='73000000-0000-4000-8000-000000000001' and created_by is null and training_plan_id is null and title='Training Purge';
  if n<>1 then raise exception 'TEST: event not anonymized or plan not unlinked'; end if;
  select count(*) into n from public.event_series where id='74000000-0000-4000-8000-000000000001' and created_by is null;

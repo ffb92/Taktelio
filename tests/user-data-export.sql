@@ -39,6 +39,15 @@ insert into public.training_plans(id,workspace_id,created_by,payload,created_at,
 ('61000000-0000-4000-8000-000000000001',current_setting('test.wid')::uuid,'60000000-0000-4000-8000-000000000001','{"title":"Plan A","summary":"Eigener Plan"}'::jsonb,'2026-12-01T10:00:00Z','2026-12-02T10:00:00Z'),
 ('61000000-0000-4000-8000-000000000002',current_setting('test.wid')::uuid,'60000000-0000-4000-8000-000000000002','{"title":"Plan B","summary":"Fremder Plan"}'::jsonb,'2026-12-03T10:00:00Z','2026-12-03T10:00:00Z');
 
+-- Taktikbretter und Aufstellungen: je eines von A und von B.
+insert into public.tactic_boards(id,workspace_id,created_by,name,team_id,formation,diagram,created_at,updated_at) values
+('64000000-0000-4000-8000-000000000001',current_setting('test.wid')::uuid,'60000000-0000-4000-8000-000000000001','Brett A',current_setting('test.team')::uuid,'4-4-2','{"objects":[],"arrows":[]}'::jsonb,'2026-12-04T10:00:00Z','2026-12-04T10:00:00Z'),
+('64000000-0000-4000-8000-000000000002',current_setting('test.wid')::uuid,'60000000-0000-4000-8000-000000000002','Brett B',current_setting('test.team')::uuid,'4-3-3','{"objects":[],"arrows":[]}'::jsonb,'2026-12-04T11:00:00Z','2026-12-04T11:00:00Z');
+
+insert into public.lineups(id,workspace_id,created_by,name,team_id,formation,slots,created_at,updated_at) values
+('65000000-0000-4000-8000-000000000001',current_setting('test.wid')::uuid,'60000000-0000-4000-8000-000000000001','Aufstellung A',current_setting('test.team')::uuid,'4-4-2','[{},{},{},{},{},{},{},{},{},{},{}]'::jsonb,'2026-12-04T10:00:00Z','2026-12-04T10:00:00Z'),
+('65000000-0000-4000-8000-000000000002',current_setting('test.wid')::uuid,'60000000-0000-4000-8000-000000000002','Aufstellung B',current_setting('test.team')::uuid,'3-5-2','[{},{},{},{},{},{},{},{},{},{},{}]'::jsonb,'2026-12-04T11:00:00Z','2026-12-04T11:00:00Z');
+
 insert into public.exercises(id,workspace_id,created_by,payload) values
 ('ex-aaaaaaaaaaaaaaaaaaaaaaaa',current_setting('test.wid')::uuid,'60000000-0000-4000-8000-000000000001','{"title":"Übung A","status":"unreviewed"}'::jsonb),
 ('ex-bbbbbbbbbbbbbbbbbbbbbbbb',current_setting('test.wid')::uuid,'60000000-0000-4000-8000-000000000002','{"title":"Übung B","status":"unreviewed"}'::jsonb);
@@ -83,6 +92,8 @@ do $$ declare r jsonb; txt text; begin
  if jsonb_array_length(r->'teams')<>1 or r->'teams'->0->>'teamName'<>'U13 Export' then raise exception 'TEST: teams %',r->'teams'; end if;
  if jsonb_array_length(r->'clubInvitations')<>0 then raise exception 'TEST: A sees own sent invitations %',r->'clubInvitations'; end if;
  if jsonb_array_length(r->'trainingPlans')<>1 or r->'trainingPlans'->0->>'payload' not like '%Plan A%' then raise exception 'TEST: plans %',r->'trainingPlans'; end if;
+ if jsonb_typeof(r->'tacticBoards') is distinct from 'array' or jsonb_array_length(r->'tacticBoards')<>1 or r->'tacticBoards'->0->>'name'<>'Brett A' or r->'tacticBoards'->0->>'formation'<>'4-4-2' then raise exception 'TEST: boards %',r->'tacticBoards'; end if;
+ if jsonb_typeof(r->'lineups') is distinct from 'array' or jsonb_array_length(r->'lineups')<>1 or r->'lineups'->0->>'name'<>'Aufstellung A' or r->'lineups'->0->>'formation'<>'4-4-2' then raise exception 'TEST: lineups %',r->'lineups'; end if;
  if jsonb_array_length(r->'exercises')<>1 or r->'exercises'->0->>'id'<>'ex-aaaaaaaaaaaaaaaaaaaaaaaa' then raise exception 'TEST: exercises %',r->'exercises'; end if;
  if jsonb_array_length(r->'events')<>1 or r->'events'->0->>'title'<>'Training A' then raise exception 'TEST: events %',r->'events'; end if;
  if jsonb_array_length(r->'eventSeries')<>1 or r->'eventSeries'->0->>'title'<>'Serie A' then raise exception 'TEST: series %',r->'eventSeries'; end if;
@@ -92,6 +103,7 @@ do $$ declare r jsonb; txt text; begin
  if jsonb_array_length(r->'emailLog')<>1 or r->'emailLog'->0->>'template'<>'event_created' then raise exception 'TEST: mail log %',r->'emailLog'; end if;
  if r->'avatar'->>'updatedAt' is null then raise exception 'TEST: avatar missing %',r->'avatar'; end if;
  if position('Fremder Plan' in txt)>0 or position('Übung B' in txt)>0 or position('Training B' in txt)>0 or position('Serie B' in txt)>0 then raise exception 'TEST: foreign content in A export'; end if;
+ if position('Brett B' in txt)>0 or position('Aufstellung B' in txt)>0 then raise exception 'TEST: foreign tactics in A export'; end if;
  if position('B-ANTWORT' in txt)>0 or position('P-ANTWORT' in txt)>0 then raise exception 'TEST: foreign responses in A export'; end if;
  if position('MELDUNG-B' in txt)>0 or position('kontakt-b@example.invalid' in txt)>0 then raise exception 'TEST: foreign report in A export'; end if;
  if position('coach-b@example.invalid' in txt)>0 or position('dritte-x@example.invalid' in txt)>0 or position('player-p@example.invalid' in txt)>0 then raise exception 'TEST: foreign email in A export'; end if;
@@ -107,6 +119,8 @@ do $$ declare r jsonb; txt text; begin
  if jsonb_array_length(r->'memberships')<>1 or r->'memberships'->0->>'role'<>'trainer' then raise exception 'TEST: B memberships %',r->'memberships'; end if;
  if jsonb_array_length(r->'clubInvitations')<>1 or r->'clubInvitations'->0->>'invitedEmail'<>'coach-b@example.invalid' or r->'clubInvitations'->0->>'acceptedAt' is null then raise exception 'TEST: B invitations %',r->'clubInvitations'; end if;
  if jsonb_array_length(r->'trainingPlans')<>1 or r->'trainingPlans'->0->>'payload' not like '%Plan B%' then raise exception 'TEST: B plans %',r->'trainingPlans'; end if;
+ if jsonb_typeof(r->'tacticBoards') is distinct from 'array' or jsonb_array_length(r->'tacticBoards')<>1 or r->'tacticBoards'->0->>'name'<>'Brett B' then raise exception 'TEST: B boards %',r->'tacticBoards'; end if;
+ if jsonb_typeof(r->'lineups') is distinct from 'array' or jsonb_array_length(r->'lineups')<>1 or r->'lineups'->0->>'name'<>'Aufstellung B' then raise exception 'TEST: B lineups %',r->'lineups'; end if;
  if jsonb_array_length(r->'exercises')<>1 or r->'exercises'->0->>'id'<>'ex-bbbbbbbbbbbbbbbbbbbbbbbb' then raise exception 'TEST: B exercises %',r->'exercises'; end if;
  if jsonb_array_length(r->'events')<>1 or r->'events'->0->>'title'<>'Training B' then raise exception 'TEST: B events %',r->'events'; end if;
  if jsonb_array_length(r->'eventSeries')<>1 or r->'eventSeries'->0->>'title'<>'Serie B' then raise exception 'TEST: B series %',r->'eventSeries'; end if;
@@ -115,6 +129,7 @@ do $$ declare r jsonb; txt text; begin
  if jsonb_array_length(r->'emailLog')<>1 or r->'emailLog'->0->>'template'<>'event_created' then raise exception 'TEST: B mail log %',r->'emailLog'; end if;
  if r->'avatar'->>'updatedAt' is not null then raise exception 'TEST: B avatar %',r->'avatar'; end if;
  if position('Plan A' in txt)>0 or position('Übung A' in txt)>0 or position('Serie A' in txt)>0 or position('MELDUNG-A' in txt)>0 or position('A-ANTWORT' in txt)>0 or position('P-ANTWORT' in txt)>0 then raise exception 'TEST: A content in B export'; end if;
+ if position('Brett A' in txt)>0 or position('Aufstellung A' in txt)>0 then raise exception 'TEST: A tactics in B export'; end if;
  if position('coach-a@example.invalid' in txt)>0 or position('dritte-x@example.invalid' in txt)>0 then raise exception 'TEST: foreign email in B export'; end if;
 end $$;
 
@@ -124,6 +139,7 @@ do $$ declare r jsonb; begin
  r:=public.export_user_data();
  if jsonb_array_length(r->'eventResponses')<>1 or r->'eventResponses'->0->>'note'<>'P-ANTWORT' then raise exception 'TEST: P responses %',r->'eventResponses'; end if;
  if jsonb_array_length(r->'trainingPlans')<>0 or jsonb_array_length(r->'exercises')<>0 or jsonb_array_length(r->'exerciseReports')<>0 then raise exception 'TEST: P has foreign content'; end if;
+ if jsonb_typeof(r->'tacticBoards') is distinct from 'array' or jsonb_array_length(r->'tacticBoards')<>0 or jsonb_typeof(r->'lineups') is distinct from 'array' or jsonb_array_length(r->'lineups')<>0 then raise exception 'TEST: P has tactics content %/%',r->'tacticBoards',r->'lineups'; end if;
  if jsonb_array_length(r->'clubInvitations')<>1 or r->'clubInvitations'->0->>'invitedEmail'<>'player-p@example.invalid' then raise exception 'TEST: P invitations %',r->'clubInvitations'; end if;
 end $$;
 

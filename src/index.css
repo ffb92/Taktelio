@@ -212,6 +212,35 @@
   }
 }
 
+/* Druck der Taktikseite: printSvg hängt .tactic-print an body. Nur solange
+   dieser Bereich im Dokument steht, wird alles andere ausgeblendet; andere
+   Seiten drucken unverändert. !important nötig, weil body:has(.tactic-print) *
+   (0,1,1) sonst die Kinder von .tactic-print (0,1,0) überschreibt. */
+@media print {
+  body:has(.tactic-print) * {
+    visibility: hidden;
+  }
+
+  .tactic-print,
+  .tactic-print * {
+    visibility: visible !important;
+  }
+
+  .tactic-print {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    background: #fff;
+  }
+
+  .tactic-print svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 100vh;
+  }
+}
+
 @media (max-width: 767px) {
   [data-slot="input"],
   [data-slot="native-select"] {

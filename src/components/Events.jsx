@@ -83,7 +83,7 @@ function ResponseButtons({event,onRespond,busy,compact=false,note=''}){
  </div>;
 }
 
-function EventForm({workspaceId,teams,event,plans,onSaved,onClose}){
+function EventForm({workspaceId,teams,event,plans,boards=[],lineups=[],onSaved,onClose}){
  const editing=!!event;
  const [form,setForm]=useState(()=>({
   teamId:event?.teamId||teams[0]?.id||'',
@@ -96,6 +96,8 @@ function EventForm({workspaceId,teams,event,plans,onSaved,onClose}){
   location:event?.location||'',
   notes:event?.notes||'',
   trainingPlanId:event?.myTrainingPlan?.id||'',
+  lineupId:event?.lineup?.id||'',
+  tacticBoardId:event?.tacticBoard?.id||'',
   repeatOn:false,frequency:'weekly',weekdays:null,dayOfMonth:null,endsOn:'',
  }));
  const repeating=!editing&&form.repeatOn;
@@ -123,10 +125,14 @@ function EventForm({workspaceId,teams,event,plans,onSaved,onClose}){
   // die Verknüpfung des anderen nicht gelöscht wird. Eine eigene Auswahl oder
   // das Leeren des eigenen Bezugs sendet weiterhin einen Wert.
   const planField=editing&&!event.myTrainingPlan&&!form.trainingPlanId?{}:{trainingPlanId:form.trainingPlanId||null};
+  // Sichtbaren Verknüpfungen fehlen fremde private Einträge; wer sie nicht
+  // sieht, darf sie beim Bearbeiten auch nicht versehentlich entfernen.
+  const lineupField=editing&&!event.lineup&&!form.lineupId?{}:{lineupId:form.lineupId||null};
+  const boardField=editing&&!event.tacticBoard&&!form.tacticBoardId?{}:{tacticBoardId:form.tacticBoardId||null};
   try{
    await apiFetch('/api/events',{workspaceId,body:{
     action:editing?'update':'create',...(editing?{id:event.id}:{}),...(editing?{}:{requestId}),
-    ...(repeating?{repeat}:planField),
+    ...(repeating?{repeat}:{...planField,...lineupField,...boardField}),
     teamId:form.teamId,kind:form.kind,title:form.title,
     startsAt:isoFromLocal(form.startsAt),endsAt:isoFromLocal(form.endsAt)||null,
     meetAt:isoFromLocal(form.meetAt)||null,responseDeadline:isoFromLocal(form.responseDeadline)||null,
@@ -191,6 +197,23 @@ function EventForm({workspaceId,teams,event,plans,onSaved,onClose}){
       {plans.map(plan=><option key={plan.id} value={plan.id}>{plan.title}</option>)}
      </NativeSelect>
      <p className="mt-1 text-xs text-muted-foreground">Nur du siehst diese Verknüpfung. Mitspieler sehen den Plan nicht.</p>
+    </div>}
+    {!repeating&&<div className="grid gap-3 sm:grid-cols-2">
+     <div>
+      <Label htmlFor="event-lineup" className="mb-1.5">Aufstellung <span className="font-normal text-muted-foreground">(optional)</span></Label>
+      <NativeSelect id="event-lineup" value={form.lineupId} onChange={e=>field('lineupId',e.target.value)}>
+       <option value="">Keine Aufstellung</option>
+       {lineups.map(entry=><option key={entry.id} value={entry.id}>{entry.name}</option>)}
+      </NativeSelect>
+     </div>
+     <div>
+      <Label htmlFor="event-board" className="mb-1.5">Taktikboard <span className="font-normal text-muted-foreground">(optional)</span></Label>
+      <NativeSelect id="event-board" value={form.tacticBoardId} onChange={e=>field('tacticBoardId',e.target.value)}>
+       <option value="">Kein Taktikboard</option>
+       {boards.map(entry=><option key={entry.id} value={entry.id}>{entry.name}</option>)}
+      </NativeSelect>
+     </div>
+     <p className="text-xs text-muted-foreground sm:col-span-2">Wird am Termin angeheftet und ist für die Trainer der Mannschaft sichtbar.</p>
     </div>}
     <div><Label htmlFor="event-notes" className="mb-1.5">Hinweise</Label><Textarea id="event-notes" rows={3} maxLength={2000} placeholder="Treffpunkt, Ausrüstung oder organisatorische Hinweise" value={form.notes} onChange={e=>field('notes',e.target.value)}/></div>
     
@@ -298,7 +321,7 @@ function OpenReminder({workspaceId,event}){
  </div>;
 }
 
-function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onClose}){
+function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onOpenTactic,onClose}){
  const [note,setNote]=useState(event.myResponse?.note||''),[busy,setBusy]=useState('');
  const [seriesStep,setSeriesStep]=useState(null);
  const rule=event.series&&seriesLabel(event.series);
@@ -369,6 +392,18 @@ function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onClose}){
     <Button variant="outline" className="min-h-11 shrink-0" onClick={()=>onOpenPlan(event.myTrainingPlan.id)}><ClipboardList/>Plan öffnen</Button>
    </div>}
 
+   {(event.lineup||event.tacticBoard)&&<div className="space-y-3 rounded-lg border border-border bg-background/45 px-4 py-3">
+    <p className="text-xs font-medium text-muted-foreground">Aufstellung und Taktik</p>
+    {event.lineup&&<div className="flex flex-wrap items-center justify-between gap-2">
+     <span className="min-w-0 text-sm"><span className="block text-xs text-muted-foreground">Aufstellung</span><span className="block truncate font-semibold">{event.lineup.name}</span></span>
+     <Button variant="outline" className="min-h-11 shrink-0" onClick={()=>onOpenTactic?.('lineup',event.lineup.id)}><Users/>Öffnen</Button>
+    </div>}
+    {event.tacticBoard&&<div className="flex flex-wrap items-center justify-between gap-2">
+     <span className="min-w-0 text-sm"><span className="block text-xs text-muted-foreground">Taktikboard</span><span className="block truncate font-semibold">{event.tacticBoard.name}</span></span>
+     <Button variant="outline" className="min-h-11 shrink-0" onClick={()=>onOpenTactic?.('board',event.tacticBoard.id)}><ClipboardList/>Öffnen</Button>
+    </div>}
+   </div>}
+
    {!event.cancelledAt&&(event.myTeamRole==='player'?<div className="space-y-2.5 rounded-lg border border-border bg-background/35 px-4 py-4">
     <p className="text-sm font-medium">Deine Rückmeldung</p>
     <ResponseButtons event={event} busy={!!busy} note={note} onRespond={(_,status,text)=>respond(status,text)}/>
@@ -431,8 +466,8 @@ function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onClose}){
  </Dialog>;
 }
 
-export default function Events({workspaceId,onOpenPlan}){
- const [events,setEvents]=useState([]),[teams,setTeams]=useState([]),[plans,setPlans]=useState([]),[loading,setLoading]=useState(true),[filter,setFilter]=useState('all'),[selectedId,setSelectedId]=useState(null),[formOpen,setFormOpen]=useState(false),[editing,setEditing]=useState(null),[canManage,setCanManage]=useState(false);
+export default function Events({workspaceId,onOpenPlan,onOpenTactic}){
+ const [events,setEvents]=useState([]),[teams,setTeams]=useState([]),[plans,setPlans]=useState([]),[tactics,setTactics]=useState({boards:[],lineups:[]}),[loading,setLoading]=useState(true),[filter,setFilter]=useState('all'),[selectedId,setSelectedId]=useState(null),[formOpen,setFormOpen]=useState(false),[editing,setEditing]=useState(null),[canManage,setCanManage]=useState(false);
  // Ansicht „Liste“ oder „Woche“; die Wahl bleibt auf diesem Gerät gespeichert.
  const [view,setView]=useState(()=>storage.get('taktelio.events.view')==='week'?'week':'list');
  // Anzahl der Termine in der angezeigten Woche (nach Filter) für die Pill.
@@ -468,6 +503,23 @@ export default function Events({workspaceId,onOpenPlan}){
  // Eigene gespeicherte Einheiten für den optionalen Planbezug. Die Liste ist
  // durch die Datenbankregeln auf den eigenen Bestand begrenzt.
  useEffect(()=>{const controller=new AbortController();apiFetch('/api/storage',{workspaceId,signal:controller.signal}).then(d=>setPlans((d.records||[]).map(r=>({id:r.id,title:typeof r.payload?.plan?.title==='string'?r.payload.plan.title:'Eigene Einheit'})))).catch(()=>{});return()=>controller.abort()},[workspaceId]);
+ // Sichtbare Taktikbretter und Aufstellungen für die Verknüpfung am Termin;
+ // Fehler oder Spielerrolle lassen die Listen leer.
+ useEffect(()=>{
+  if(!canManage)return undefined;
+  const controller=new AbortController(),{signal}=controller;
+  Promise.all([
+   apiFetch('/api/tactics/boards',{workspaceId,signal}),
+   apiFetch('/api/tactics/lineups',{workspaceId,signal}),
+  ]).then(([boardData,lineupData])=>{
+   if(signal.aborted)return;
+   setTactics({
+    boards:(Array.isArray(boardData?.boards)?boardData.boards:[]).map(entry=>({id:entry.id,name:entry.name})),
+    lineups:(Array.isArray(lineupData?.lineups)?lineupData.lineups:[]).map(entry=>({id:entry.id,name:entry.name})),
+   });
+  }).catch(()=>{});
+  return()=>controller.abort();
+ },[canManage,workspaceId]);
 
  const visibleTeams=useMemo(()=>canManage?teams:teams.filter(t=>t.myRole),[teams,canManage]);
  const filtered=useMemo(()=>filter==='all'?events:events.filter(e=>e.teamId===filter),[events,filter]);
@@ -593,7 +645,7 @@ export default function Events({workspaceId,onOpenPlan}){
   </details>}
   </>}
 
-  {selected&&<EventDetail key={selected.id} workspaceId={workspaceId} event={selected} onChanged={refresh} onEdit={()=>openEdit(selected)} onOpenPlan={id=>{setSelectedId(null);onOpenPlan?.(id)}} onClose={()=>setSelectedId(null)}/>}
-  {formOpen&&<EventForm workspaceId={workspaceId} teams={teams} event={editing} plans={plans} onSaved={async()=>{setFormOpen(false);setEditing(null);await load();setWeekReload(value=>value+1)}} onClose={()=>{setFormOpen(false);setEditing(null)}}/>}
+  {selected&&<EventDetail key={selected.id} workspaceId={workspaceId} event={selected} onChanged={refresh} onEdit={()=>openEdit(selected)} onOpenPlan={id=>{setSelectedId(null);onOpenPlan?.(id)}} onOpenTactic={(kind,id)=>{setSelectedId(null);onOpenTactic?.(kind,id)}} onClose={()=>setSelectedId(null)}/>}
+  {formOpen&&<EventForm workspaceId={workspaceId} teams={teams} event={editing} plans={plans} boards={tactics.boards} lineups={tactics.lineups} onSaved={async()=>{setFormOpen(false);setEditing(null);await load();setWeekReload(value=>value+1)}} onClose={()=>{setFormOpen(false);setEditing(null)}}/>}
  </section>;
 }

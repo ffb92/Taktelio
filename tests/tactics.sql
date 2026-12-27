@@ -153,6 +153,33 @@ do $$ declare n int; bname text; begin
  if n<>1 then raise exception 'TEST: owner of lineup cannot see it';end if;
 end $$;
 
+-- Termine verknüpfen Aufstellung und Taktikboard; fremde Einträge werden
+-- abgewiesen, und das Löschen des Eintrags leert nur die Verknüpfung.
+do $$ declare board2 uuid; lineup2 uuid; link_event uuid; remaining int; begin
+ insert into public.tactic_boards(workspace_id,created_by,name,team_id,formation,diagram)
+  values(current_setting('test.club')::uuid,'81000000-0000-4000-8000-000000000002','Spielbrett',current_setting('test.team_a')::uuid,'4-4-2','{"objects":[],"arrows":[]}'::jsonb)
+  returning id into board2;
+ insert into public.lineups(workspace_id,created_by,name,team_id,formation,slots)
+  values(current_setting('test.club')::uuid,'81000000-0000-4000-8000-000000000002','Spielaufstellung',current_setting('test.team_a')::uuid,'4-4-2','[{},{},{},{},{},{},{},{},{},{},{}]'::jsonb)
+  returning id into lineup2;
+ insert into public.events(workspace_id,team_id,created_by,kind,title,starts_at,tactic_board_id,lineup_id)
+  values(current_setting('test.club')::uuid,current_setting('test.team_a')::uuid,'81000000-0000-4000-8000-000000000002','match','Spiel mit Taktik',now()+interval '3 days',board2,lineup2)
+  returning id into link_event;
+ delete from public.tactic_boards where id=board2;
+ select count(*) into remaining from public.events where id=link_event and tactic_board_id is null and lineup_id=lineup2;
+ if remaining<>1 then raise exception 'TEST: event link not cleared on board delete';end if;
+end $$;
+select set_config('request.jwt.claims','{"sub":"81000000-0000-4000-8000-000000000003","role":"authenticated"}',false);
+do $$ declare failed boolean:=false; begin
+ begin insert into public.events(workspace_id,team_id,created_by,kind,title,starts_at,lineup_id)
+  values(current_setting('test.club')::uuid,current_setting('test.team_b')::uuid,'81000000-0000-4000-8000-000000000003','training','Fremde Aufstellung',now()+interval '4 days',current_setting('test.lineup_private')::uuid);
+ exception when others then
+  if sqlerrm like '%Aufstellung nicht gefunden%' then failed:=true; else raise;end if;
+ end;
+ if not failed then raise exception 'TEST: foreign lineup linked';end if;
+end $$;
+select set_config('request.jwt.claims','{"sub":"81000000-0000-4000-8000-000000000002","role":"authenticated"}',false);
+
 -- Inhaber löscht die Mannschaft U13: das Brett bleibt privat beim Ersteller.
 select set_config('request.jwt.claims','{"sub":"81000000-0000-4000-8000-000000000001","role":"authenticated"}',false);
 do $$ declare n int; begin

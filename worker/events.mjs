@@ -16,7 +16,7 @@ async function body(request,limit=8000){
  if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Ungültige Anfrage.');
  return value;
 }
-const EVENT_FIELDS='id,workspace_id,team_id,created_by,kind,title,starts_at,ends_at,meet_at,location,notes,response_deadline,cancelled_at,created_at,updated_at,training_plan_id,series_id,series_date,series_status';
+const EVENT_FIELDS='id,workspace_id,team_id,created_by,kind,title,starts_at,ends_at,meet_at,location,notes,response_deadline,cancelled_at,created_at,updated_at,training_plan_id,tactic_board_id,lineup_id,series_id,series_date,series_status';
 const DAY=86400000;
 const uuidPattern=/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 
@@ -59,15 +59,38 @@ async function ownPlan(ctx,planId){
  const rows=await cloudQuery(ctx,'training_plans?id=eq.'+planId+'&workspace_id=eq.'+ctx.workspaceId+'&select=id');
  return rows.length?planId:undefined;
 }
+// Sichtbarkeit der Taktik-Elemente regelt die Datenbank (RLS): eigene,
+// für die Mannschaft geteilte oder als Administrator lesbare Einträge.
+async function linkedTactics(ctx,rows){
+ const read=async(table,ids)=>{
+  const map=new Map();
+  if(!ids.length)return map;
+  const data=await cloudQuery(ctx,table+'?id=in.('+ids.join(',')+')&workspace_id=eq.'+ctx.workspaceId+'&select=id,name');
+  for(const row of data||[])map.set(row.id,{id:row.id,name:row.name});
+  return map;
+ };
+ const boardIds=[...new Set(rows.map(r=>r.tactic_board_id).filter(Boolean))];
+ const lineupIds=[...new Set(rows.map(r=>r.lineup_id).filter(Boolean))];
+ const [boards,lineups]=await Promise.all([read('tactic_boards',boardIds),read('lineups',lineupIds)]);
+ return {boards,lineups};
+}
+async function visibleTactic(ctx,table,value){
+ if(value===undefined)return undefined;
+ if(value===null)return null;
+ if(typeof value!=='string'||!uuidPattern.test(value))return undefined;
+ const rows=await cloudQuery(ctx,table+'?id=eq.'+value+'&workspace_id=eq.'+ctx.workspaceId+'&select=id').catch(()=>[]);
+ return rows?.length?value:undefined;
+}
 async function load(ctx,options){
  const rows=await eventRows(ctx,options);
  if(!rows.length)return [];
- const [teams,roster,responses,plans,series]=await Promise.all([
+ const [teams,roster,responses,plans,series,tactics]=await Promise.all([
   cloudQuery(ctx,'teams?workspace_id=eq.'+ctx.workspaceId+'&select=id,name'),
   cloudQuery(ctx,'rpc/workspace_roster','POST',{wid:ctx.workspaceId}),
   responseRows(ctx,rows.map(r=>r.id)),
   ownPlanTitles(ctx,rows.map(r=>r.training_plan_id)),
   seriesForEvents(ctx,rows),
+  linkedTactics(ctx,rows),
  ]);
  // Bilder in einer Abfrage für alle Personen, nicht je Roster-Zeile.
  const images=await userImageUrls(ctx,(roster||[]).map(person=>person.user_id)).catch(()=>({}));
@@ -103,6 +126,8 @@ async function load(ctx,options){
    seriesId:row.series_id??null,seriesDate:row.series_date??null,seriesStatus:row.series_status??'regular',series:series.get(row.series_id)??null,
    // Nur sichtbar, wenn der Plan dem Aufrufer gehört; für andere bleibt das Feld leer.
    myTrainingPlan:row.training_plan_id&&plans.has(row.training_plan_id)?{id:row.training_plan_id,title:plans.get(row.training_plan_id)}:null,
+   tacticBoard:row.tactic_board_id&&tactics.boards.get(row.tactic_board_id)||null,
+   lineup:row.lineup_id&&tactics.lineups.get(row.lineup_id)||null,
    myUserId:ctx.user.id,
    myTeamRole:rosterRole?rosterRole.team_role:null,
    myResponse:mine?{status:mine.status,note:mine.note,updatedAt:mine.updated_at}:null,
@@ -217,6 +242,10 @@ export async function eventsApi(request){
    if(!input)return json({error:'Bitte Titel, Mannschaft und Beginn prüfen.'},400);
    const planId=await ownPlan(ctx,b.trainingPlanId??null);
    if(planId===undefined)return json({error:'Trainingsplan nicht gefunden. Bitte eigene Einheit wählen.'},400);
+   const boardId=await visibleTactic(ctx,'tactic_boards',b.tacticBoardId??null);
+   if(boardId===undefined)return json({error:'Taktikboard nicht gefunden. Bitte eigenes oder geteiltes Brett wählen.'},400);
+   const lineupId=await visibleTactic(ctx,'lineups',b.lineupId??null);
+   if(lineupId===undefined)return json({error:'Aufstellung nicht gefunden. Bitte eigene oder geteilte Aufstellung wählen.'},400);
    // Dieselbe Anfragekennung darf höchstens einen Termin anlegen. Nach einem
    // Zeitüberschreitungsfehler setzt der zweite Versuch sie fort, statt zu duplizieren.
    const requestId=b.requestId??null;
@@ -229,7 +258,9 @@ export async function eventsApi(request){
    const rows=await cloudQuery(ctx,'events','POST',{
     workspace_id:ctx.workspaceId,team_id:input.teamId,created_by:ctx.user.id,kind:input.kind,title:input.title,
     starts_at:input.startsAt,ends_at:input.endsAt,meet_at:input.meetAt,location:input.location,notes:input.notes,
-    response_deadline:input.responseDeadline,...(planId?{training_plan_id:planId}:{}),...(requestId?{client_request_id:requestId}:{}),
+    response_deadline:input.responseDeadline,...(planId?{training_plan_id:planId}:{}),
+    ...(boardId?{tactic_board_id:boardId}:{}),...(lineupId?{lineup_id:lineupId}:{}),
+    ...(requestId?{client_request_id:requestId}:{}),
    },requestId?'resolution=ignore-duplicates,return=representation':undefined);
    if(rows.length){
     // Mail an die Mannschaft; Fehler werden im Modul abgefangen und ändern die Antwort nicht.
@@ -253,13 +284,18 @@ export async function eventsApi(request){
    if(planId===undefined)return json({error:'Trainingsplan nicht gefunden. Bitte eigene Einheit wählen.'},400);
    // Ein Client ohne dieses Feld lässt den bestehenden Bezug unverändert.
    const planField=b.trainingPlanId===undefined?{}:{training_plan_id:planId};
+   const boardId=b.tacticBoardId===undefined?undefined:await visibleTactic(ctx,'tactic_boards',b.tacticBoardId);
+   if(boardId===undefined&&b.tacticBoardId!==undefined)return json({error:'Taktikboard nicht gefunden. Bitte eigenes oder geteiltes Brett wählen.'},400);
+   const lineupId=b.lineupId===undefined?undefined:await visibleTactic(ctx,'lineups',b.lineupId);
+   if(lineupId===undefined&&b.lineupId!==undefined)return json({error:'Aufstellung nicht gefunden. Bitte eigene oder geteilte Aufstellung wählen.'},400);
+   const tacticFields={...(boardId!==undefined?{tactic_board_id:boardId}:{}),...(lineupId!==undefined?{lineup_id:lineupId}:{})};
    // Der vorherige Stand bestimmt Serienstatus und Änderungsmail.
    const beforeRows=await cloudQuery(ctx,'events?id=eq.'+b.id+'&workspace_id=eq.'+ctx.workspaceId+'&select='+EVENT_FIELDS);
    const before=beforeRows?.[0]||null;
    const rows=await cloudQuery(ctx,'events?id=eq.'+b.id+'&workspace_id=eq.'+ctx.workspaceId,'PATCH',{
     team_id:input.teamId,kind:input.kind,title:input.title,starts_at:input.startsAt,ends_at:input.endsAt,
     meet_at:input.meetAt,location:input.location,notes:input.notes,response_deadline:input.responseDeadline,
-    ...planField,...(before?.series_id?{series_status:'modified'}:{}),updated_at:new Date().toISOString(),
+    ...planField,...tacticFields,...(before?.series_id?{series_status:'modified'}:{}),updated_at:new Date().toISOString(),
    });
    if(!rows.length)return json({error:'Termin nicht gefunden.'},404);
    if(before)await notifyEventUpdated(ctx,rows[0],before,new URL(request.url).origin);

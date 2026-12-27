@@ -9,7 +9,7 @@ const base={teamId,kind:'training',title:'Abschlusstraining',startsAt:'2099-12-0
 const req=(path,body,{method='POST',origin='https://example.com',cookie='__Host-trainer-access=token'}={})=>new Request('https://example.com'+path,{method,headers:{origin,cookie,'x-workspace-id':ws,'Content-Type':'application/json'},...(method==='POST'?{body:JSON.stringify(body||{})}:{})});
 
 // Simuliert die Supabase-REST-Aufrufe des Workers. Kein Netzwerk, keine echte Datenbank.
-function stub({role='trainer',series=[],eventGet=[],eventPost=[{id:eventId}],eventPatch=[{id:eventId}],responsePost=[{event_id:eventId,user_id:'user-a',status:'accepted',note:'',updated_at:'2099-01-01T00:00:00Z'}],teamMembers=[],teamPost=[{id:'team-1',name:'U13'}],teamGet=[],plans=[]}={}){
+function stub({role='trainer',series=[],eventGet=[],eventPost=[{id:eventId}],eventPatch=[{id:eventId}],responsePost=[{event_id:eventId,user_id:'user-a',status:'accepted',note:'',updated_at:'2099-01-01T00:00:00Z'}],teamMembers=[],teamPost=[{id:'team-1',name:'U13'}],teamGet=[],plans=[],tacticBoards=[],lineups=[]}={}){
  const calls=[];
  globalThis.fetch=async(url,init={})=>{
   const target=String(url),method=init.method||'GET';
@@ -36,6 +36,10 @@ function stub({role='trainer',series=[],eventGet=[],eventPost=[{id:eventId}],eve
    if(filter==='is.null')return row[key]==null;
    return true;
   });
+  if(target.includes('/rest/v1/tactic_boards')||target.includes('/rest/v1/lineups')){
+   const rows=target.includes('/rest/v1/tactic_boards')?tacticBoards:lineups;
+   return Response.json(rows.filter(matches));
+  }
   if(target.includes('/rest/v1/event_series')){
    if(method==='POST'){
     if(body.client_request_id&&series.some(s=>s.client_request_id===body.client_request_id&&s.workspace_id===body.workspace_id))return Response.json({code:'23505'},{status:409});
@@ -467,5 +471,49 @@ test('a series occurrence can be edited, cancelled and reactivated but not delet
   assert.equal(result.status,400);
   assert.equal((await result.json()).error,'Serientermine werden abgesagt oder über die Serie beendet.');
   assert.equal(eventGet.length,1);
+ });
+});
+
+test('ein Termin verknuepft sichtbare Aufstellung und Taktikboard und zeigt sie in der Liste',async()=>{
+ const boardId='55555555-5555-4555-8555-555555555555',lineupId='66666666-6666-4666-8666-666666666666';
+ const board={id:boardId,name:'Ecke links'},lineup={id:lineupId,name:'Startelf'};
+ const boardRow={...board,workspace_id:ws},lineupRow={...lineup,workspace_id:ws};
+ const eventRow={id:eventId,workspace_id:ws,team_id:teamId,created_by:'user-a',kind:'training',title:'Training',starts_at:'2099-01-01T18:00:00Z',ends_at:null,meet_at:null,location:'',notes:'',response_deadline:null,cancelled_at:null,created_at:'2099-01-01T00:00:00Z',updated_at:'2099-01-01T00:00:00Z',training_plan_id:null,tactic_board_id:boardId,lineup_id:lineupId,series_id:null,series_date:null,series_status:'regular'};
+ await withStub({tacticBoards:[boardRow],lineups:[lineupRow]},async calls=>{
+  const created=await eventsApi(req('/api/events',{action:'create',...base,tacticBoardId:boardId,lineupId}));
+  assert.equal(created.status,200);
+  const write=calls.find(call=>call.method==='POST'&&call.url.includes('/rest/v1/events'));
+  assert.equal(write.body.tactic_board_id,boardId);
+  assert.equal(write.body.lineup_id,lineupId);
+ });
+ await withStub({tacticBoards:[boardRow],lineups:[lineupRow]},async calls=>{
+  const rejected=await eventsApi(req('/api/events',{action:'create',...base,tacticBoardId:'77777777-7777-4777-8777-777777777777'}));
+  assert.equal(rejected.status,400);
+  assert.match((await rejected.json()).error,/Taktikboard nicht gefunden/);
+  assert.ok(!calls.some(call=>call.method==='POST'&&call.url.includes('/rest/v1/events')));
+ });
+ await withStub({eventGet:[eventRow],tacticBoards:[boardRow],lineups:[lineupRow]},async()=>{
+  const list=await (await eventsApi(req('/api/events',null,{method:'GET'}))).json();
+  assert.deepEqual(list.events[0].tacticBoard,board);
+  assert.deepEqual(list.events[0].lineup,lineup);
+ });
+ await withStub({eventGet:[eventRow],tacticBoards:[],lineups:[lineupRow]},async()=>{
+  const list=await (await eventsApi(req('/api/events',null,{method:'GET'}))).json();
+  assert.equal(list.events[0].tacticBoard,null);
+  assert.deepEqual(list.events[0].lineup,lineup);
+ });
+ await withStub({eventGet:[eventRow],tacticBoards:[boardRow],lineups:[lineupRow]},async calls=>{
+  const updated=await eventsApi(req('/api/events',{action:'update',id:eventId,...base,tacticBoardId:boardId,lineupId:null}));
+  assert.equal(updated.status,200);
+  const patch=calls.find(call=>call.method==='PATCH'&&call.url.includes('/rest/v1/events'));
+  assert.equal(patch.body.tactic_board_id,boardId);
+  assert.equal(patch.body.lineup_id,null);
+ });
+ await withStub({eventGet:[eventRow]},async calls=>{
+  const updated=await eventsApi(req('/api/events',{action:'update',id:eventId,...base}));
+  assert.equal(updated.status,200);
+  const patch=calls.find(call=>call.method==='PATCH'&&call.url.includes('/rest/v1/events'));
+  assert.equal('tactic_board_id' in patch.body,false);
+  assert.equal('lineup_id' in patch.body,false);
  });
 });

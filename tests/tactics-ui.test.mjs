@@ -648,3 +648,15 @@ test('the Aufstellung tab loads the lineup list and opens an own lineup in the e
   assert.equal(screen.getByLabelText('Name').value,'Startelf Spieltag 12');
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
+
+test('ein Eintrag aus einem Termin oeffnet sich in der Taktikseite direkt',async()=>{
+ const state=pageBackend({boards:[ownBoardRow],lineups:[ownLineupRow],details:{[ownLineupRow.id]:ownLineupDetail,[ownBoardRow.id]:ownBoardDetail}});
+ let opened=0;
+ try{
+  mountTactics({initialOpen:{kind:'lineup',id:ownLineupRow.id},onOpened:()=>{opened+=1}});
+  await screen.findByRole('heading',{name:'Aufstellung bearbeiten'});
+  assert.equal(screen.getByLabelText('Name').value,'Startelf Spieltag 12');
+  assert.ok(state.requests.some(request=>request.path==='/api/tactics/lineups?id='+ownLineupRow.id));
+  await waitFor(()=>assert.equal(opened,1));
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});

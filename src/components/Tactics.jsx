@@ -100,7 +100,7 @@ function ReadEntry({entry,kind,onBack}){
  </div>;
 }
 
-export default function Tactics({workspaceId}){
+export default function Tactics({workspaceId,initialOpen=null,onOpened}){
  const [tab,setTab]=useState('board');
  const [list,setList]=useState({status:'loading',items:[],error:''});
  const [counts,setCounts]=useState({});
@@ -122,6 +122,24 @@ export default function Tactics({workspaceId}){
    .catch(()=>{});
   return()=>controller.abort();
  },[workspaceId]);
+
+ // Direktöffnen aus einem Termin: Reiter wählen und den Eintrag laden.
+ useEffect(()=>{
+  if(!initialOpen?.id)return undefined;
+  const active=TABS.find(item=>item.id===initialOpen.kind)||TABS[0];
+  setTab(active.id);
+  const controller=new AbortController();
+  apiFetch(active.endpoint+'?id='+encodeURIComponent(initialOpen.id),{workspaceId,signal:controller.signal})
+   .then(data=>{
+    if(controller.signal.aborted)return;
+    const full=active.id==='board'?data?.board:data?.lineup;
+    if(!full){notify.error('Eintrag nicht gefunden.');return}
+    setView(full.isOwner===false?{mode:'read',entry:full,kind:active.id}:{mode:'edit',initial:full,kind:active.id});
+   })
+   .catch(error=>{if(error?.name!=='AbortError'&&!controller.signal.aborted)notify.error(error?.message||'Der Eintrag konnte nicht geladen werden.')})
+   .finally(()=>{if(!controller.signal.aborted)onOpened?.()});
+  return()=>controller.abort();
+ },[initialOpen?.id,initialOpen?.kind,workspaceId]);
 
  // Liste je Reiter laden; ein Wechsel bricht die vorige Anfrage ab.
  useEffect(()=>{

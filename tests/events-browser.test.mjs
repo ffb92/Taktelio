@@ -18,12 +18,14 @@ const pad=n=>String(n).padStart(2,'0');
 const localInput=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const inDays=(days,hour=18)=>localInput(new Date(Date.now()+days*86400000)).slice(0,11)+pad(hour)+':00';
 
-function backend({role='trainer',events=[],plans=[]}={}){
- const state={events:[...events],writes:[],seriesWrites:[],responds:[],failNextWrite:false,role,plans};
+function backend({role='trainer',events=[],plans=[],boards=[],lineups=[]}={}){
+ const state={events:[...events],writes:[],seriesWrites:[],responds:[],failNextWrite:false,role,plans,boards,lineups};
  globalThis.fetch=async(path,options={})=>{
   const method=options.method||'GET';
   if(path.startsWith('/api/teams'))return Response.json({role:state.role,canManage:true,teams:[team]});
   if(path.startsWith('/api/storage'))return Response.json({records:state.plans.map(p=>({id:p.id,payload:{plan:{title:p.title},criteria:{minutes:60},mode:'hybrid'}})),nextOffset:null});
+  if(path.startsWith('/api/tactics/boards')&&method==='GET')return Response.json({boards:state.boards});
+  if(path.startsWith('/api/tactics/lineups')&&method==='GET')return Response.json({lineups:state.lineups});
   if(path.startsWith('/api/events/respond')){
    const body=JSON.parse(options.body);state.responds.push(body);
    const target=state.events.find(e=>e.id===body.eventId);
@@ -51,9 +53,11 @@ function backend({role='trainer',events=[],plans=[]}={}){
    const body=JSON.parse(options.body);state.writes.push(body);
    if(state.failNextWrite){state.failNextWrite=false;return Response.json({error:'Speichern fehlgeschlagen.'},{status:503})}
    const planOf=id=>state.plans.find(p=>p.id===id)||null;
+   const boardOf=id=>state.boards.find(b=>b.id===id)||null;
+   const lineupOf=id=>state.lineups.find(l=>l.id===id)||null;
    if(body.action==='create'){
     const id='eeeeeeee-eeee-4eee-8eee-'+String(state.events.length+1).padStart(12,'0');
-    state.events.push({id,myTrainingPlan:planOf(body.trainingPlanId),teamId:body.teamId,teamName:'U13',kind:body.kind,title:body.title,startsAt:body.startsAt,endsAt:body.endsAt,meetAt:body.meetAt,location:body.location,notes:body.notes,responseDeadline:body.responseDeadline,cancelledAt:null,canManage:true,myUserId:'trainer-1',myTeamRole:'coach',myResponse:null,summary:{accepted:0,declined:0,maybe:0,open:2,total:2},roster:[{userId:'trainer-1',name:'Trainer',teamRole:'coach'},{userId:'p1',name:'Pia',teamRole:'player'},{userId:'p2',name:'Bea',teamRole:'player'}],responses:[]});
+    state.events.push({id,myTrainingPlan:planOf(body.trainingPlanId),tacticBoard:boardOf(body.tacticBoardId),lineup:lineupOf(body.lineupId),teamId:body.teamId,teamName:'U13',kind:body.kind,title:body.title,startsAt:body.startsAt,endsAt:body.endsAt,meetAt:body.meetAt,location:body.location,notes:body.notes,responseDeadline:body.responseDeadline,cancelledAt:null,canManage:true,myUserId:'trainer-1',myTeamRole:'coach',myResponse:null,summary:{accepted:0,declined:0,maybe:0,open:2,total:2},roster:[{userId:'trainer-1',name:'Trainer',teamRole:'coach'},{userId:'p1',name:'Pia',teamRole:'player'},{userId:'p2',name:'Bea',teamRole:'player'}],responses:[]});
     return Response.json({event:{id},created:true},state.writes.filter(w=>w.requestId===body.requestId).length>1?{status:200}:{status:200});
    }
    const target=state.events.find(e=>e.id===body.id);
@@ -61,7 +65,9 @@ function backend({role='trainer',events=[],plans=[]}={}){
    if(body.action==='update'){
     // Wie der Server: fehlt trainingPlanId, bleibt der bestehende Bezug stehen.
     const plan=body.trainingPlanId===undefined?target.myTrainingPlan:planOf(body.trainingPlanId);
-    Object.assign(target,{myTrainingPlan:plan,startsAt:body.startsAt,location:body.location,title:body.title,notes:body.notes,endsAt:body.endsAt,meetAt:body.meetAt,responseDeadline:body.responseDeadline,kind:body.kind});
+    const board=body.tacticBoardId===undefined?target.tacticBoard:boardOf(body.tacticBoardId);
+    const lineup=body.lineupId===undefined?target.lineup:lineupOf(body.lineupId);
+    Object.assign(target,{myTrainingPlan:plan,tacticBoard:board,lineup,startsAt:body.startsAt,location:body.location,title:body.title,notes:body.notes,endsAt:body.endsAt,meetAt:body.meetAt,responseDeadline:body.responseDeadline,kind:body.kind});
    }
    if(body.action==='cancel')target.cancelledAt=body.cancelled?new Date().toISOString():null;
    if(body.action==='delete')state.events=state.events.filter(e=>e.id!==body.id);
@@ -520,5 +526,38 @@ test('P5: an event without an end stays upcoming until its day is over',async()=
   await mount();
   await screen.findByText('Training heute ohne Ende');
   assert.equal(screen.queryByText(/Vergangene Termine/),null);
+ }finally{cleanup();globalThis.fetch=originalFetch}
+});
+
+test('P7: a coach attaches lineup and tactic board to an event and opens them from the detail view',async()=>{
+ const lineup={id:'11111111-1111-4111-8111-111111111111',name:'Startelf Spieltag'};
+ const board={id:'22222222-2222-4222-8222-222222222222',name:'Ecke links'};
+ const state=backend({lineups:[lineup],boards:[board]});
+ const opened=[];
+ try{
+  render(React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(Events,{workspaceId,onOpenTactic:(kind,id)=>opened.push({kind,id})})));
+  await screen.findByRole('heading',{name:'Termine und Anwesenheit'});
+  await waitFor(()=>{if(!screen.queryByRole('button',{name:'Termin anlegen'}))throw Error('loading')});
+  fireEvent.click(screen.getByRole('button',{name:'Termin anlegen'}));
+  const dialog=await screen.findByRole('dialog');
+  await waitFor(()=>assert.equal(within(dialog).getByLabelText(/Aufstellung/).options.length,2));
+  fireEvent.change(within(dialog).getByLabelText('Titel'),{target:{value:'Spiel mit Planung'}});
+  fireEvent.change(within(dialog).getByLabelText(/Aufstellung/),{target:{value:lineup.id}});
+  fireEvent.change(within(dialog).getByLabelText(/Taktikboard/),{target:{value:board.id}});
+  fireEvent.click(within(dialog).getByRole('button',{name:'Termin anlegen'}));
+  await screen.findByText('Spiel mit Planung');
+  assert.equal(state.writes[0].lineupId,lineup.id);
+  assert.equal(state.writes[0].tacticBoardId,board.id);
+  fireEvent.click(screen.getByText('Spiel mit Planung'));
+  let detail=await screen.findByRole('dialog');
+  await within(detail).findByText('Aufstellung und Taktik');
+  assert.ok(within(detail).getByText('Startelf Spieltag'));
+  assert.ok(within(detail).getByText('Ecke links'));
+  fireEvent.click(within(detail).getAllByRole('button',{name:'Öffnen'})[0]);
+  await waitFor(()=>assert.deepEqual(opened,[{kind:'lineup',id:lineup.id}]));
+  fireEvent.click(screen.getByText('Spiel mit Planung'));
+  detail=await screen.findByRole('dialog');
+  fireEvent.click(within(detail).getAllByRole('button',{name:'Öffnen'})[1]);
+  await waitFor(()=>assert.deepEqual(opened.at(-1),{kind:'board',id:board.id}));
  }finally{cleanup();globalThis.fetch=originalFetch}
 });

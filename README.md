@@ -29,7 +29,7 @@ Zweck, gespeicherte Daten, Sichtbarkeit und Löschung stehen in [docs/scouting-d
 
 Lokal starten:
 
-1. Die Migrationen `supabase/migrations/20261227170000_scouting_players.sql` und `supabase/migrations/20261227171000_scouting_account.sql` mit dem normalen Migrations-Runner einspielen (`node scripts/apply-migrations.mjs`). Ein Freigabeschalter ist nicht nötig; ohne die Migrationen antworten die Scouting-Endpunkte mit 503 und dem Hinweis, dass das Modul noch nicht freigeschaltet ist.
+1. Die Migrationen `supabase/migrations/20261227180000_scouting_players.sql` und `supabase/migrations/20261227181000_scouting_account.sql` mit dem normalen Migrations-Runner einspielen (`node scripts/apply-migrations.mjs`). Ein Freigabeschalter ist nicht nötig; ohne die Migrationen antworten die Scouting-Endpunkte mit 503 und dem Hinweis, dass das Modul noch nicht freigeschaltet ist.
 2. `.env.local` mit `SUPABASE_URL` und `SUPABASE_PUBLISHABLE_KEY` dieses Projekts füllen (siehe `.env.example`).
 3. `npm ci`, dann `npm run dev` und `http://localhost:5173` öffnen.
 4. Als Trainer, `owner` oder `admin` anmelden und in der Navigation „Scouting“ öffnen; Spieler sehen den Menüpunkt nicht.

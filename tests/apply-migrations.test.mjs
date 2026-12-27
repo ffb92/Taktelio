@@ -21,7 +21,7 @@ test('wrapped migrations run in a transaction with a history row and refuse coll
 test('applyMigrations discovers the project, applies only pending files and reloads the schema',async()=>{
  const requests=[];
  const files=(await readdir(new URL('../supabase/migrations/',import.meta.url))).filter(file=>file.endsWith('.sql'));
- const already=files.map(file=>file.split('_')[0]).filter(version=>!['20261220090000','20261227170000'].includes(version)).map(version=>({version}));
+ const already=files.map(file=>file.split('_')[0]).filter(version=>!['20261220090000','20261227180000'].includes(version)).map(version=>({version}));
  const fetchImpl=async(url,options={})=>{
   requests.push({url,body:options.body?JSON.parse(options.body):null});
   if(url.endsWith('/v1/projects'))return Response.json([{id:'abcdefghijklmnopqrst',name:'Taktelio'},{id:'zzzzzzzzzzzzzzzzzzzz',name:'Anderes'}]);
@@ -34,11 +34,11 @@ test('applyMigrations discovers the project, applies only pending files and relo
  };
  const lines=[];
  const result=await applyMigrations({token:'tok',dir:new URL('../supabase/migrations/',import.meta.url),fetchImpl,log:line=>lines.push(line)});
- assert.deepEqual(result.applied,['20261220090000','20261227170000']);
+ assert.deepEqual(result.applied,['20261220090000','20261227180000']);
  assert.ok(requests.every(request=>request.url.startsWith('https://api.supabase.com/v1/projects/abcdefghijklmnopqrst')||request.url==='https://api.supabase.com/v1/projects'));
  const apply=requests.find(request=>request.body?.query?.includes("values('20261220090000'"));
  assert.ok(apply.body.query.includes('plan_search_total'));
- const scouting=requests.find(request=>request.body?.query?.includes("values('20261227170000'"));
+ const scouting=requests.find(request=>request.body?.query?.includes("values('20261227180000'"));
  assert.ok(scouting.body.query.includes('scouting_players'));
  assert.ok(requests.at(-1).body.query.includes("notify pgrst, 'reload schema'"));
  assert.doesNotMatch(lines.join('\n'),/gesperrt/);
@@ -46,7 +46,7 @@ test('applyMigrations discovers the project, applies only pending files and relo
 
 test('a failed migration stops with the database message and never reports success',async()=>{
  const files=(await readdir(new URL('../supabase/migrations/',import.meta.url))).filter(file=>file.endsWith('.sql'));
- const already=files.map(file=>file.split('_')[0]).filter(version=>!['20261220090000','20261227170000'].includes(version)).map(version=>({version}));
+ const already=files.map(file=>file.split('_')[0]).filter(version=>!['20261220090000','20261227180000'].includes(version)).map(version=>({version}));
  const fetchImpl=async(url,options={})=>{
   if(url.endsWith('/v1/projects'))return Response.json([{id:'abcdefghijklmnopqrst',name:'Taktelio'}]);
   const query=JSON.parse(options.body).query;

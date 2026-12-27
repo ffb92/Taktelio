@@ -59,8 +59,8 @@ C. **Freies JSON-Feld für eigene Attribute.** Verworfen: keine Prüfung, keine 
 
 Zwei Migrationen (Zeitstempel nach dem jüngsten `20261227140000_event_series_patterns.sql`):
 
-- `supabase/migrations/20261227170000_scouting_players.sql`: Tabellen, Indizes, RLS, Grants.
-- `supabase/migrations/20261227171000_scouting_account.sql`: `private.purge_account_data` und `private.export_user_data` per `create or replace` mit Scouting-Block, öffentliche Wrapper und Rechte wie in `20261227121000_tactics_account.sql`. Basis der Funktionskörper ist die jeweils jüngste Fassung: Purge aus `20261227121000_tactics_account.sql` (dort unverändert), Export aus `20261227130000_exercise_review_removal.sql` (ohne `reviewed`-Felder) mit der Serien-Ersetzung aus `20261227140000_event_series_patterns.sql` (`'weekday',s.weekday` → `'weekdays',s.weekdays,'dayOfMonth',s.day_of_month`). Aus `20261227121000` wörtlich kopiert würde der Export gedroppte Spalten lesen und zur Laufzeit scheitern.
+- `supabase/migrations/20261227180000_scouting_players.sql`: Tabellen, Indizes, RLS, Grants.
+- `supabase/migrations/20261227181000_scouting_account.sql`: `private.purge_account_data` und `private.export_user_data` per `create or replace` mit Scouting-Block, öffentliche Wrapper und Rechte wie in `20261227121000_tactics_account.sql`. Basis der Funktionskörper ist die jeweils jüngste Fassung: Purge aus `20261227121000_tactics_account.sql` (dort unverändert), Export aus `20261227130000_exercise_review_removal.sql` (ohne `reviewed`-Felder) mit der Serien-Ersetzung aus `20261227140000_event_series_patterns.sql` (`'weekday',s.weekday` → `'weekdays',s.weekdays,'dayOfMonth',s.day_of_month`). Aus `20261227121000` wörtlich kopiert würde der Export gedroppte Spalten lesen und zur Laufzeit scheitern.
 
 Beide Dateien stehen in `scripts/database-schema.mjs` am Ende der Liste in Zeitstempel-Reihenfolge, nach `20261227140000_event_series_patterns.sql`; die alte Zeile `20261219090000_scouting_observations.sql` entfällt.
 
@@ -155,7 +155,7 @@ Rechte-Matrix:
 
 ### 5.4 Kontolöschung und Datenexport
 
-`private.purge_account_data(p_user)` (in `20261227171000_scouting_account.sql`): zusätzlich zu den vorhandenen Schritten
+`private.purge_account_data(p_user)` (in `20261227181000_scouting_account.sql`): zusätzlich zu den vorhandenen Schritten
 
 - `delete from public.scouting_notes where created_by=p_user` → Zähler `scouting_notes`
 - `delete from public.scouting_players where created_by=p_user` → Zähler `scouting_players`

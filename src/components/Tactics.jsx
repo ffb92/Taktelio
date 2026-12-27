@@ -16,8 +16,8 @@ import {boardSvg,lineupSvg,printSvg,sharePng,tacticFilename} from '../lib/tactic
 import {TACTIC_FORMATIONS,TACTIC_MESSAGES,TACTIC_NAME_MAX} from '../../shared/tactics.mjs';
 
 const TABS=[
- {id:'board',label:'Taktikboard',Icon:PenTool,endpoint:'/api/tactics/boards',key:'boards',title:'Taktikboard',lead:'Deine Bretter und die deiner Mannschaft.',empty:'Noch kein Brett gespeichert.',emptyText:'Lege ein Brett an und stelle Spielzüge, Pässe und Laufwege darauf zusammen.',errorTitle:'Bretter konnten nicht geladen werden.',note:'Dieses Brett gehört einer anderen Trainerin oder einem anderen Trainer. Du kannst es lesen, teilen und drucken.'},
  {id:'lineup',label:'Aufstellung',Icon:Users,endpoint:'/api/tactics/lineups',key:'lineups',title:'Aufstellung',lead:'Deine Aufstellungen und die deiner Mannschaft.',empty:'Noch keine Aufstellung gespeichert.',emptyText:'Lege eine Aufstellung an und ordne deine Spieler auf dem Feld an.',errorTitle:'Aufstellungen konnten nicht geladen werden.',note:'Diese Aufstellung gehört einer anderen Trainerin oder einem anderen Trainer. Du kannst sie lesen, teilen und drucken.'},
+ {id:'board',label:'Taktikboard',Icon:PenTool,endpoint:'/api/tactics/boards',key:'boards',title:'Taktikboard',lead:'Deine Bretter und die deiner Mannschaft.',empty:'Noch kein Brett gespeichert.',emptyText:'Lege ein Brett an und stelle Spielzüge, Pässe und Laufwege darauf zusammen.',errorTitle:'Bretter konnten nicht geladen werden.',note:'Dieses Brett gehört einer anderen Trainerin oder einem anderen Trainer. Du kannst es lesen, teilen und drucken.'},
 ];
 
 const dateFmt=new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
@@ -101,7 +101,7 @@ function ReadEntry({entry,kind,onBack}){
 }
 
 export default function Tactics({workspaceId}){
- const [tab,setTab]=useState('board');
+ const [tab,setTab]=useState('lineup');
  const [list,setList]=useState({status:'loading',items:[],error:''});
  const [counts,setCounts]=useState({});
  const [view,setView]=useState({mode:'list'});

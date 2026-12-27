@@ -28,6 +28,7 @@ function mockBackend(clubs){
   if(path==='/api/exercises')return Response.json({exercises:[]});
   if(path==='/api/teams')return Response.json({role:'trainer',canManage:true,teams:clubs.length?[teamA]:[]});
   if(path==='/api/events')return Response.json({role:'trainer',canManage:true,events:[]});
+  if(path==='/api/tactics/lineups')return Response.json({lineups:[]});
   if(path==='/api/tactics/boards')return Response.json({boards:[]});
   if(path==='/api/club')return Response.json({club:clubs.find(c=>c.id===options.headers['x-workspace-id']),role:'trainer',members:[],invitations:[]});
   throw Error('Unexpected request: '+path);
@@ -448,14 +449,17 @@ test('onboarding collects the name before the club and creates the first team',a
  }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
 });
 
-test('coaches see the tactics page with board and lineup tabs',async()=>{
+test('coaches see the tactics page with Aufstellung first and Taktikboard second',async()=>{
  try{
   mockBackend([clubA]);render(React.createElement(App));await login();await settled();
   await screen.findByRole('button',{name:'KI-Training erstellen'});
   fireEvent.click(screen.getByRole('button',{name:'Taktik'}));
-  const boardTab=await screen.findByRole('button',{name:/Taktikboard/});
-  assert.equal(boardTab.getAttribute('aria-pressed'),'true');
-  assert.ok(screen.getByRole('button',{name:/Aufstellung/}));
+  const lineupTab=await screen.findByRole('button',{name:/Aufstellung/});
+  assert.equal(lineupTab.getAttribute('aria-pressed'),'true');
+  const boardTab=screen.getByRole('button',{name:/Taktikboard/});
+  assert.equal(boardTab.getAttribute('aria-pressed'),'false');
+  await screen.findByText('Noch keine Aufstellung gespeichert.');
+  fireEvent.click(boardTab);
   await screen.findByText('Noch kein Brett gespeichert.');
  }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
 });

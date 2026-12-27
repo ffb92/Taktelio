@@ -21,10 +21,14 @@ const teamA='22222222-2222-4222-8222-222222222222';
 
 // Simuliert die Taktik-API für Bretter: Speichern (POST) und Ändern (PUT)
 // antworten mit dem gespeicherten Brett und protokollieren jeden Aufruf.
-function backend(){
- const state={requests:[],saved:[]};
+function backend(members=[{userId:'u1',name:'Anna'},{userId:'u2',name:'Bastian'}]){
+ const state={requests:[],saved:[],roster:[]};
  globalThis.fetch=async(path,options={})=>{
   const method=options.method||'GET';
+  if(String(path).startsWith('/api/teams/roster')){
+   state.roster.push({path:String(path),method,headers:options.headers||{}});
+   return Response.json({members});
+  }
   if(!String(path).startsWith('/api/tactics/boards'))throw Error('Unexpected request: '+path);
   const body=options.body?JSON.parse(options.body):{};
   state.requests.push({path:String(path),method,body,headers:options.headers||{}});
@@ -45,11 +49,12 @@ function diagramWithOnePlayer(){
  return {caption:'',objects:[{x:10,y:20,label:'Tor',kind:'player',team:1}],arrows:[]};
 }
 
-test('a new board saves name, formation and no team via POST and reports the saved board',async()=>{
+test('a new board saves name and no team via POST, has no formation field and reports the saved board',async()=>{
  const state=backend();
  const saved=[];
  try{
   mount({teams:[{id:teamA,name:'C-Jugend'}],onSaved:entry=>saved.push(entry)});
+  assert.equal(screen.queryByLabelText('Formation'),null);
   fireEvent.change(screen.getByLabelText('Name'),{target:{value:'Spielzug'}});
   fireEvent.click(screen.getByRole('button',{name:'Speichern'}));
   await waitFor(()=>assert.equal(state.requests.length,1));
@@ -92,7 +97,7 @@ test('an existing board is prefilled and saves via PUT with its id',async()=>{
   });
   assert.equal(screen.getByLabelText('Name').value,'Spielzug');
   assert.equal(screen.getByLabelText('Mannschaft').value,teamA);
-  assert.equal(screen.getByLabelText('Formation').value,'4-3-3');
+  assert.equal(screen.queryByLabelText('Formation'),null);
   assert.ok(screen.getByText(/1\/60/));
   fireEvent.change(screen.getByLabelText('Name'),{target:{value:'Spielzug neu'}});
   fireEvent.click(screen.getByRole('button',{name:'Speichern'}));
@@ -110,42 +115,37 @@ test('an existing board is prefilled and saves via PUT with its id',async()=>{
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
 
-test('changing the formation on an empty drawing fills eleven players without asking and broken input falls back to 4-4-2',async()=>{
+test('the board keeps a stored formation on save and broken input falls back to 4-4-2',async()=>{
  const state=backend();
- const previous=globalThis.confirm;
- let asks=0;
- globalThis.confirm=()=>{asks++;return false};
  try{
   mount({initial:{id:'b1',name:'Kaputt',teamId:null,formation:'unbekannt',diagram:{objects:'kaputt',arrows:null}}});
-  assert.equal(screen.getByLabelText('Formation').value,'4-4-2');
+  assert.equal(screen.queryByLabelText('Formation'),null);
   assert.ok(screen.getByText(/0\/60/));
-  fireEvent.change(screen.getByLabelText('Formation'),{target:{value:'4-3-3'}});
-  assert.equal(screen.getByLabelText('Formation').value,'4-3-3');
-  assert.ok(screen.getByText(/11\/60/));
-  assert.equal(asks,0);
-  assert.equal(state.requests.length,0);
- }finally{cleanup();globalThis.confirm=previous;globalThis.fetch=originalFetch;clearToasts()}
+  fireEvent.click(screen.getByRole('button',{name:'Speichern'}));
+  await waitFor(()=>assert.equal(state.requests.length,1));
+  assert.equal(state.requests[0].body.formation,'4-4-2');
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
 
-test('changing the formation with a drawing asks first and keeps the selection on cancel',async()=>{
- backend();
+test('a selected player of team A can be labelled from the team roster',async()=>{
+ const state=backend([{userId:'u1',name:'Anna'},{userId:'u2',name:'Bastian'}]);
  try{
-  let answer=false;
-  const asks=[];
-  const previous=globalThis.confirm;
-  globalThis.confirm=message=>{asks.push(message);return answer};
-  try{
-   mount({initial:{id:'b1',name:'Spielzug',teamId:null,formation:'4-4-2',diagram:diagramWithOnePlayer()}});
-   fireEvent.change(screen.getByLabelText('Formation'),{target:{value:'4-3-3'}});
-   assert.deepEqual(asks,['Zeichnung durch die Formation ersetzen?']);
-   assert.equal(screen.getByLabelText('Formation').value,'4-4-2');
-   assert.ok(screen.getByText(/1\/60/));
-   answer=true;
-   fireEvent.change(screen.getByLabelText('Formation'),{target:{value:'4-3-3'}});
-   assert.equal(asks.length,2);
-   assert.equal(screen.getByLabelText('Formation').value,'4-3-3');
-   assert.ok(screen.getByText(/11\/60/));
-  }finally{globalThis.confirm=previous}
+  mount({teams:[{id:teamA,name:'C-Jugend'}],initial:{id:'b1',name:'Spielzug',teamId:teamA,formation:'4-4-2',diagram:diagramWithOnePlayer()}});
+  await waitFor(()=>assert.equal(state.roster.length,1));
+  assert.ok(state.roster[0].path.includes('teamId='+teamA));
+  // Solange kein Spieler gewählt ist, gibt es keine Kaderauswahl.
+  assert.equal(screen.queryByLabelText('Aus Kader'),null);
+  const svg=document.querySelector('svg[aria-label="Spielfeld zum Zeichnen"]');
+  svg.getBoundingClientRect=()=>({left:0,top:0,right:440,bottom:280,width:440,height:280,x:0,y:0,toJSON(){}});
+  fireEvent.pointerDown(svg,{pointerId:1,button:0,clientX:60,clientY:68});
+  fireEvent.pointerUp(svg,{pointerId:1,button:0,clientX:60,clientY:68});
+  const picker=screen.getByLabelText('Aus Kader');
+  assert.deepEqual(Array.from(picker.options).map(option=>option.textContent),['Aus Kader wählen …','Anna','Bastian']);
+  fireEvent.change(picker,{target:{value:'Anna'}});
+  assert.equal(screen.getByLabelText('Beschriftung').value,'Anna');
+  // Mannschaft B (Gegner) hat keine Kaderauswahl.
+  fireEvent.change(document.getElementById('diagram-team'),{target:{value:'2'}});
+  assert.equal(screen.queryByLabelText('Aus Kader'),null);
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
 

@@ -9,7 +9,7 @@ const base={teamId,kind:'training',title:'Abschlusstraining',startsAt:'2099-12-0
 const req=(path,body,{method='POST',origin='https://example.com',cookie='__Host-trainer-access=token'}={})=>new Request('https://example.com'+path,{method,headers:{origin,cookie,'x-workspace-id':ws,'Content-Type':'application/json'},...(method==='POST'?{body:JSON.stringify(body||{})}:{})});
 
 // Simuliert die Supabase-REST-Aufrufe des Workers. Kein Netzwerk, keine echte Datenbank.
-function stub({role='trainer',eventGet=[],eventPost=[{id:eventId}],eventPatch=[{id:eventId}],responsePost=[{event_id:eventId,user_id:'user-a',status:'accepted',note:'',updated_at:'2099-01-01T00:00:00Z'}],teamMembers=[],teamPost=[{id:'team-1',name:'U13'}],teamGet=[],plans=[]}={}){
+function stub({role='trainer',series=[],eventGet=[],eventPost=[{id:eventId}],eventPatch=[{id:eventId}],responsePost=[{event_id:eventId,user_id:'user-a',status:'accepted',note:'',updated_at:'2099-01-01T00:00:00Z'}],teamMembers=[],teamPost=[{id:'team-1',name:'U13'}],teamGet=[],plans=[]}={}){
  const calls=[];
  globalThis.fetch=async(url,init={})=>{
   const target=String(url),method=init.method||'GET';
@@ -18,13 +18,52 @@ function stub({role='trainer',eventGet=[],eventPost=[{id:eventId}],eventPatch=[{
   if(target.includes('/auth/v1/user'))return Response.json({id:'user-a',email:'a@example.com',email_confirmed_at:'2026-01-01'});
   if(target.includes('/rest/v1/memberships'))return Response.json([{role}]);
   if(target.includes('/rest/v1/rpc/workspace_roster'))return Response.json(teamMembers);
+  if(target.includes('/rest/v1/rpc/mail_claim'))return Response.json({code:'claimed',id:'mail-1'});
+  if(target.includes('/rest/v1/rpc/mail_finish'))return Response.json({code:'ok'});
+  if(target==='https://api.resend.com/emails')return Response.json({id:'msg-1'});
   if(target.includes('/rest/v1/training_plans'))return Response.json(plans);
   if(target.includes('/rest/v1/event_responses')){
    if(method==='DELETE')return Response.json(null);
    if(method==='GET')return Response.json([]);
    return Response.json(responsePost);
   }
+  const params=new URL(target).searchParams;
+  const matches=row=>[...params].every(([key,filter])=>{
+   if(filter.startsWith('eq.'))return row[key]===filter.slice(3);
+   if(filter.startsWith('gte.'))return row[key]>=filter.slice(4);
+   if(filter.startsWith('lte.'))return row[key]<=filter.slice(4);
+   if(filter.startsWith('in.('))return filter.slice(4,-1).split(',').includes(row[key]);
+   if(filter==='is.null')return row[key]==null;
+   return true;
+  });
+  if(target.includes('/rest/v1/event_series')){
+   if(method==='POST'){
+    if(body.client_request_id&&series.some(s=>s.client_request_id===body.client_request_id&&s.workspace_id===body.workspace_id))return Response.json({code:'23505'},{status:409});
+    const row={...body,id:crypto.randomUUID(),materialized_until:null,ended_at:null};
+    series.push(row);
+    return Response.json([row]);
+   }
+   const rows=series.filter(matches);
+   if(method==='PATCH')for(const row of rows)Object.assign(row,body);
+   if(method==='DELETE')for(const row of rows){
+    series.splice(series.indexOf(row),1);
+    eventGet.splice(0,eventGet.length,...eventGet.filter(e=>e.series_id!==row.id));
+   }
+   return Response.json(rows);
+  }
   if(target.includes('/rest/v1/events')){
+   if(method==='POST'&&Array.isArray(body)){
+    if(body.some(row=>eventGet.some(e=>e.series_id===row.series_id&&e.series_date===row.series_date)))return Response.json({code:'23505'},{status:409});
+    const rows=body.map(row=>({...row,id:crypto.randomUUID()}));
+    eventGet.push(...rows);
+    return Response.json(rows);
+   }
+   if(params.has('series_id')||eventGet.some(e=>e.series_id)){
+    const rows=eventGet.filter(matches);
+    if(method==='DELETE')for(const row of rows)eventGet.splice(eventGet.indexOf(row),1);
+    if(method==='PATCH')for(const row of rows)Object.assign(row,body);
+    return Response.json(rows);
+   }
    if(method==='POST')return Response.json(eventPost);
    if(method==='PATCH')return Response.json(eventPatch);
    if(method==='DELETE')return Response.json(null);
@@ -288,3 +327,143 @@ test('list view returns attendance counts and masks nothing beyond the roster',a
  assert.equal(data.events[0].myUserId,'user-a');
  assert.deepEqual(data.events[0].roster.map(p=>p.name),['Alex','Bea']);
 }));
+
+const seriesId='33333333-3333-4333-8333-333333333333';
+const coach={team_id:teamId,user_id:'user-a',team_role:'coach'};
+const rule={id:seriesId,workspace_id:ws,team_id:teamId,created_by:'other-coach',kind:'training',title:base.title,location:'',notes:'',
+ frequency:'weekly',weekdays:[1,4],day_of_month:null,starts_on:'2027-01-04',starts_time:'18:00:00',time_zone:'Europe/Berlin',ends_on:'2027-01-11',
+ duration_minutes:null,meet_offset_minutes:null,response_offset_minutes:null,materialized_until:'2027-01-04',ended_at:null};
+const occurrence={id:eventId,workspace_id:ws,team_id:teamId,created_by:'other-coach',series_id:seriesId,series_date:rule.starts_on,series_status:'regular',starts_at:'2027-01-04T17:00:00.000Z'};
+const seriesRequest=body=>eventsApi(req('/api/events/series',body));
+const listEvents=async()=> (await eventsApi(req('/api/events',null,{method:'GET'}))).json();
+const seriesBody={...base,action:'create',startsAt:'2026-12-29T17:00:00Z',endsAt:'2026-12-29T18:30:00Z',meetAt:'2026-12-29T16:45:00Z',responseDeadline:'2026-12-28T17:00:00Z',
+ requestId:'abababab-abab-4bab-8bab-abababababab',repeat:{frequency:'weekly',weekdays:[1,4],endsOn:'2027-01-07'}};
+
+test('series creation shifts the start, materializes offsets and mails only the first slot, even on retry',async t=>{
+ t.mock.method(Date,'now',()=>Date.parse('2026-12-27T10:00:00Z'));
+ const series=[],eventGet=[];
+ const saved=process.env.RESEND_API_KEY;
+ process.env.RESEND_API_KEY='re_test';
+ t.after(()=>{if(saved===undefined)delete process.env.RESEND_API_KEY;else process.env.RESEND_API_KEY=saved});
+ await withStub({series,eventGet,teamMembers:[coach,{team_id:teamId,user_id:'user-b',email:'player@example.invalid'}]},async calls=>{
+  const first=await eventsApi(req('/api/events',seriesBody));
+  assert.equal(first.status,200);
+  assert.equal(series.length,1);
+  const [s]=series;
+  assert.equal(s.starts_on,'2026-12-31');
+  assert.equal(s.starts_time,'18:00:00');
+  assert.equal(s.client_request_id,seriesBody.requestId);
+  assert.deepEqual(eventGet.map(e=>e.series_date),['2026-12-31','2027-01-04','2027-01-07']);
+  assert.ok(eventGet.every(e=>e.series_id===s.id&&e.series_status==='regular'&&e.created_by==='user-a'&&e.workspace_id===ws));
+  assert.equal(eventGet[1].starts_at,'2027-01-04T17:00:00.000Z');
+  assert.equal(eventGet[1].ends_at,'2027-01-04T18:30:00.000Z');
+  assert.equal(eventGet[1].meet_at,'2027-01-04T16:45:00.000Z');
+  assert.equal(eventGet[1].response_deadline,'2027-01-03T17:00:00.000Z');
+  const expected={series:{id:s.id},event:{id:eventGet[0].id}};
+  assert.deepEqual(await first.json(),expected);
+  assert.deepEqual(await (await eventsApi(req('/api/events',seriesBody))).json(),expected);
+  assert.equal(series.length,1);
+  assert.equal(eventGet.length,3);
+  assert.deepEqual(calls.filter(c=>c.url.includes('/rpc/mail_claim')).map(c=>[c.body.p_template,c.body.p_event]),[['event_created',eventGet[0].id]]);
+  assert.equal(calls.filter(c=>c.url==='https://api.resend.com/emails').length,1);
+  assert.ok(calls.filter(c=>c.method==='POST'&&c.url.includes('/rest/v1/event')).every(c=>c.headers.Prefer.includes('resolution=ignore-duplicates')));
+ });
+});
+
+test('invalid repeat rules and offsets are rejected before writes',async()=>withStub({},async calls=>{
+ for(const change of [{repeat:{frequency:'weekly',weekdays:[]}},{repeat:{...seriesBody.repeat,endsOn:'2026-12-30'}},
+  {endsAt:'2026-12-30T17:01:00Z'},{meetAt:'2026-12-28T16:59:00Z'},{responseDeadline:'2026-12-22T16:59:00Z'}]){
+  assert.equal((await eventsApi(req('/api/events',{...seriesBody,...change}))).status,400);
+ }
+ assert.ok(!calls.some(c=>c.method==='POST'));
+}));
+
+test('list and week include series details; extension is idempotent and preserves exceptions',async t=>{
+ t.mock.method(Date,'now',()=>Date.parse('2027-01-04T12:00:00Z'));
+ const series=[{...rule}],eventGet=[{...occurrence,series_status:'modified'}];
+ await withStub({series,eventGet,teamMembers:[coach]},async calls=>{
+  const list=await listEvents();
+  assert.equal(list.needsExtend,true);
+  assert.deepEqual(list.events[0].series,{id:seriesId,frequency:'weekly',weekdays:[1,4],dayOfMonth:null,endsOn:rule.ends_on,endedAt:null});
+  assert.equal(list.events[0].seriesId,seriesId);
+  assert.equal(list.events[0].seriesDate,rule.starts_on);
+  assert.equal(list.events[0].seriesStatus,'modified');
+  assert.deepEqual(await (await seriesRequest({action:'extend'})).json(),{extended:2});
+  assert.equal((await listEvents()).needsExtend,false);
+  assert.deepEqual(await (await seriesRequest({action:'extend'})).json(),{extended:0});
+  assert.equal(eventGet.length,3);
+  assert.equal(eventGet[0].series_status,'modified');
+  assert.equal(eventGet[1].ends_at,null);
+  const week=await (await eventsApi(req('/api/events/week?week=2027-01-04',null,{method:'GET'}))).json();
+  assert.deepEqual(week.days[0].events[0].series,list.events[0].series);
+  assert.ok(!calls.some(c=>c.url.includes('/rpc/mail_claim')));
+ });
+});
+
+test('an admin can resume a partial batch without replacing a modified event',async t=>{
+ t.mock.method(Date,'now',()=>Date.parse('2027-01-04T12:00:00Z'));
+ const series=[{...rule,materialized_until:null}],eventGet=[{...occurrence,series_status:'modified'}];
+ await withStub({role:'admin',series,eventGet},async()=>{
+  assert.deepEqual(await (await seriesRequest({action:'extend'})).json(),{extended:2});
+  assert.deepEqual(eventGet.map(e=>e.series_date),['2027-01-04','2027-01-07','2027-01-11']);
+  assert.equal(eventGet[0].series_status,'modified');
+  assert.equal(eventGet[0].id,eventId);
+  assert.equal((await listEvents()).needsExtend,false);
+ });
+});
+
+test('extension skips ended, expired and uncoached series, even with no visible events',async t=>{
+ t.mock.method(Date,'now',()=>Date.parse('2027-01-05T12:00:00Z'));
+ const series=[{...rule,ended_at:'2027-01-04T12:00:00Z'},{...rule,ends_on:'2027-01-04'},{...rule,team_id:eventId}];
+ await withStub({series,teamMembers:[coach]},async calls=>{
+  assert.equal((await listEvents()).needsExtend,false);
+  assert.deepEqual(await (await seriesRequest({action:'extend'})).json(),{extended:0});
+  assert.ok(calls.every(c=>c.method==='GET'));
+  series.push({...rule});
+  assert.equal((await listEvents()).needsExtend,true);
+ });
+});
+
+test('a second coach ends a series from the second slot, then removes the first by cascade',async()=>{
+ const series=[{...rule}],eventGet=[{...occurrence},{...occurrence,id:crypto.randomUUID(),series_date:'2027-01-07',series_status:'modified'},{...occurrence,id:crypto.randomUUID(),series_date:'2027-01-11',series_status:'cancelled'}];
+ await withStub({series,eventGet,teamMembers:[coach]},async calls=>{
+  const end=fromDate=>seriesRequest({action:'end',id:seriesId,fromDate});
+  assert.deepEqual(await (await end('2027-01-07')).json(),{ok:true,removed:2});
+  assert.deepEqual(eventGet,[occurrence]);
+  assert.equal(series[0].ends_on,'2027-01-06');
+  assert.ok(series[0].ended_at);
+  assert.deepEqual(await (await end(rule.starts_on)).json(),{ok:true,removed:1});
+  assert.equal(eventGet.length,0);
+  assert.equal(series.length,0);
+  assert.ok(!calls.some(c=>c.url.includes('/rpc/mail_claim')));
+ });
+});
+
+test('series endpoint rejects invalid dates, unknown series, oversized bodies and unauthorized writes',async()=>{
+ const end={action:'end',id:seriesId,fromDate:rule.starts_on};
+ await withStub({series:[{...rule}]},async calls=>{
+  assert.equal((await seriesRequest({...end,fromDate:'2027-02-30'})).status,400);
+  assert.equal((await seriesRequest({...end,id:'bad'})).status,400);
+  assert.equal((await seriesRequest({...end,id:eventId})).status,404);
+  assert.equal((await seriesRequest({...end,pad:'x'.repeat(2000)})).status,413);
+  assert.equal((await seriesRequest(end)).status,403);
+  assert.ok(calls.every(c=>c.method==='GET'));
+ });
+ await withStub({role:'player'},async()=>assert.equal((await seriesRequest({action:'extend'})).status,403));
+});
+
+test('a series occurrence can be edited, cancelled and reactivated but not deleted',async()=>{
+ const eventGet=[{...occurrence}];
+ await withStub({eventGet,teamMembers:[coach]},async()=>{
+  const change=body=>eventsApi(req('/api/events',{...base,id:eventId,...body}));
+  for(const [body,status] of [[{action:'update'},'modified'],[{action:'cancel',cancelled:true},'cancelled'],[{action:'cancel',cancelled:false},'modified']]){
+   assert.equal((await change(body)).status,200);
+   assert.equal(eventGet[0].series_status,status);
+   assert.equal(eventGet[0].series_date,rule.starts_on);
+  }
+  const result=await change({action:'delete'});
+  assert.equal(result.status,400);
+  assert.equal((await result.json()).error,'Serientermine werden abgesagt oder über die Serie beendet.');
+  assert.equal(eventGet.length,1);
+ });
+});

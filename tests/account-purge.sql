@@ -34,8 +34,8 @@ select set_config('request.jwt.claims','{"sub":"70000000-0000-4000-8000-00000000
 insert into public.events(id,workspace_id,team_id,created_by,kind,title,starts_at,training_plan_id) values
 ('73000000-0000-4000-8000-000000000001',current_setting('test.wid')::uuid,'71000000-0000-4000-8000-000000000001','70000000-0000-4000-8000-000000000002','training','Training Purge',now()+interval '1 day','72000000-0000-4000-8000-000000000001');
 
-insert into public.event_series(id,workspace_id,team_id,created_by,kind,title,weekday,starts_on,starts_time) values
-('74000000-0000-4000-8000-000000000001',current_setting('test.wid')::uuid,'71000000-0000-4000-8000-000000000001','70000000-0000-4000-8000-000000000002','training','Serie Purge',1,'2027-01-04','18:00');
+insert into public.event_series(id,workspace_id,team_id,created_by,kind,title,weekdays,starts_on,starts_time) values
+('74000000-0000-4000-8000-000000000001',current_setting('test.wid')::uuid,'71000000-0000-4000-8000-000000000001','70000000-0000-4000-8000-000000000002','training','Serie Purge','{1}','2027-01-04','18:00');
 
 insert into public.event_responses(event_id,user_id,status,note) values
 ('73000000-0000-4000-8000-000000000001','70000000-0000-4000-8000-000000000002','accepted','TRAINERNOTIZ'),

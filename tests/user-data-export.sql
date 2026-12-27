@@ -52,9 +52,9 @@ insert into public.event_responses(event_id,user_id,status,note) values
 ('62000000-0000-4000-8000-000000000001','60000000-0000-4000-8000-000000000002','declined','B-ANTWORT'),
 ('62000000-0000-4000-8000-000000000001','60000000-0000-4000-8000-000000000003','maybe','P-ANTWORT');
 
-insert into public.event_series(id,workspace_id,team_id,created_by,kind,title,weekday,starts_on,starts_time) values
-('63000000-0000-4000-8000-000000000001',current_setting('test.wid')::uuid,current_setting('test.team')::uuid,'60000000-0000-4000-8000-000000000001','training','Serie A',1,'2027-01-04','18:00'),
-('63000000-0000-4000-8000-000000000002',current_setting('test.wid')::uuid,current_setting('test.team')::uuid,'60000000-0000-4000-8000-000000000002','training','Serie B',1,'2027-01-04','19:00');
+insert into public.event_series(id,workspace_id,team_id,created_by,kind,title,weekdays,starts_on,starts_time) values
+('63000000-0000-4000-8000-000000000001',current_setting('test.wid')::uuid,current_setting('test.team')::uuid,'60000000-0000-4000-8000-000000000001','training','Serie A','{1}','2027-01-04','18:00'),
+('63000000-0000-4000-8000-000000000002',current_setting('test.wid')::uuid,current_setting('test.team')::uuid,'60000000-0000-4000-8000-000000000002','training','Serie B','{1}','2027-01-04','19:00');
 
 insert into public.exercise_reports(exercise_id,exercise_title,category,message,contact,workspace_id,created_by) values
 ('ex-aaaaaaaaaaaaaaaaaaaaaaaa','Übung A','Zeit','MELDUNG-A: Die Zeitangabe passt nicht.','kontakt-a@example.invalid',current_setting('test.wid')::uuid,'60000000-0000-4000-8000-000000000001'),

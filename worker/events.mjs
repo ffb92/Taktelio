@@ -4,6 +4,7 @@ import {userImageUrls} from './images.mjs';
 import {notifyEventCreated,notifyEventUpdated,notifyEventCancelled} from './event-mail.mjs';
 import {openPlayersForEvent} from './open-responses.mjs';
 import {remindOpenPlayers} from './event-reminders.mjs';
+import {createSeriesEvent,endSeries,extendSeries,needsExtend,seriesForEvents} from './event-series.mjs';
 
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
 const sameOrigin=request=>request.headers.get('origin')===new URL(request.url).origin;
@@ -15,7 +16,7 @@ async function body(request,limit=8000){
  if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Ungültige Anfrage.');
  return value;
 }
-const EVENT_FIELDS='id,workspace_id,team_id,created_by,kind,title,starts_at,ends_at,meet_at,location,notes,response_deadline,cancelled_at,created_at,updated_at,training_plan_id';
+const EVENT_FIELDS='id,workspace_id,team_id,created_by,kind,title,starts_at,ends_at,meet_at,location,notes,response_deadline,cancelled_at,created_at,updated_at,training_plan_id,series_id,series_date,series_status';
 const DAY=86400000;
 const uuidPattern=/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 
@@ -61,11 +62,12 @@ async function ownPlan(ctx,planId){
 async function load(ctx,options){
  const rows=await eventRows(ctx,options);
  if(!rows.length)return [];
- const [teams,roster,responses,plans]=await Promise.all([
+ const [teams,roster,responses,plans,series]=await Promise.all([
   cloudQuery(ctx,'teams?workspace_id=eq.'+ctx.workspaceId+'&select=id,name'),
   cloudQuery(ctx,'rpc/workspace_roster','POST',{wid:ctx.workspaceId}),
   responseRows(ctx,rows.map(r=>r.id)),
   ownPlanTitles(ctx,rows.map(r=>r.training_plan_id)),
+  seriesForEvents(ctx,rows),
  ]);
  // Bilder in einer Abfrage für alle Personen, nicht je Roster-Zeile.
  const images=await userImageUrls(ctx,(roster||[]).map(person=>person.user_id)).catch(()=>({}));
@@ -98,6 +100,7 @@ async function load(ctx,options){
    kind:row.kind,title:row.title,startsAt:row.starts_at,endsAt:row.ends_at,meetAt:row.meet_at,
    location:row.location,notes:row.notes,responseDeadline:row.response_deadline,cancelledAt:row.cancelled_at,
    createdAt:row.created_at,updatedAt:row.updated_at,canManage,
+   seriesId:row.series_id??null,seriesDate:row.series_date??null,seriesStatus:row.series_status??'regular',series:series.get(row.series_id)??null,
    // Nur sichtbar, wenn der Plan dem Aufrufer gehört; für andere bleibt das Feld leer.
    myTrainingPlan:row.training_plan_id&&plans.has(row.training_plan_id)?{id:row.training_plan_id,title:plans.get(row.training_plan_id)}:null,
    myUserId:ctx.user.id,
@@ -126,7 +129,8 @@ export async function eventsApi(request){
     // Anlegen dürfen Administratoren und Trainer mit mindestens einer eigenen Mannschaft.
     const coached=ctx.role==='player'?[]:await cloudQuery(ctx,'team_members?user_id=eq.'+ctx.user.id+'&role=eq.coach&select=team_id');
     const canManage=['owner','admin'].includes(ctx.role)||coached.length>0;
-    return json({role:ctx.role,canManage,events:await load(ctx,{from,to})});
+    const [events,extend]=await Promise.all([load(ctx,{from,to}),canManage&&needsExtend(ctx,coached,now)]);
+    return json({role:ctx.role,canManage,events,needsExtend:extend});
    }
    if(path==='/api/events/attendance'){
     const eventId=url.searchParams.get('eventId');
@@ -189,6 +193,12 @@ export async function eventsApi(request){
   }
 
   if(ctx.role==='player')return json({error:'Nur Trainer können Termine verwalten.'},403);
+  if(path==='/api/events/series'){
+   const b=await body(request,2000);
+   if(b.action==='end')return json({ok:true,...await endSeries(ctx,b)});
+   if(b.action==='extend')return json(await extendSeries(ctx));
+   return json({error:'Unbekannte Serienaktion.'},400);
+  }
   // Ein-Klick-Erinnerung an offene Spieler. Tages-Deduplizierung und Fehler je
   // Empfänger liegen im Modul; hier bleibt nur die HTTP-Abbildung.
   if(path==='/api/events/remind'){
@@ -210,7 +220,12 @@ export async function eventsApi(request){
    // Dieselbe Anfragekennung darf höchstens einen Termin anlegen. Nach einem
    // Zeitüberschreitungsfehler setzt der zweite Versuch sie fort, statt zu duplizieren.
    const requestId=b.requestId??null;
-   if(requestId!==null&&!uuidPattern.test(requestId))return json({error:'Ungültige Anfragekennung.'},400);
+   if(requestId!==null&&(!isUuid(requestId)||!uuidPattern.test(requestId)))return json({error:'Ungültige Anfragekennung.'},400);
+   if(b.repeat!=null){
+    const {series,event}=await createSeriesEvent(ctx,{input,repeat:b.repeat,requestId});
+    if(!series.materialized_until)await notifyEventCreated(ctx,event,url.origin);
+    return json({event:{id:event.id},series:{id:series.id}});
+   }
    const rows=await cloudQuery(ctx,'events','POST',{
     workspace_id:ctx.workspaceId,team_id:input.teamId,created_by:ctx.user.id,kind:input.kind,title:input.title,
     starts_at:input.startsAt,ends_at:input.endsAt,meet_at:input.meetAt,location:input.location,notes:input.notes,
@@ -238,14 +253,13 @@ export async function eventsApi(request){
    if(planId===undefined)return json({error:'Trainingsplan nicht gefunden. Bitte eigene Einheit wählen.'},400);
    // Ein Client ohne dieses Feld lässt den bestehenden Bezug unverändert.
    const planField=b.trainingPlanId===undefined?{}:{training_plan_id:planId};
-   // Vorheriger Stand für den Vergleich der relevanten Felder. Fehlt er, bleibt
-   // der Write unverändert und es wird keine Mail ausgelöst.
-   const beforeRows=await cloudQuery(ctx,'events?id=eq.'+b.id+'&workspace_id=eq.'+ctx.workspaceId+'&select='+EVENT_FIELDS).catch(()=>[]);
+   // Der vorherige Stand bestimmt Serienstatus und Änderungsmail.
+   const beforeRows=await cloudQuery(ctx,'events?id=eq.'+b.id+'&workspace_id=eq.'+ctx.workspaceId+'&select='+EVENT_FIELDS);
    const before=beforeRows?.[0]||null;
    const rows=await cloudQuery(ctx,'events?id=eq.'+b.id+'&workspace_id=eq.'+ctx.workspaceId,'PATCH',{
     team_id:input.teamId,kind:input.kind,title:input.title,starts_at:input.startsAt,ends_at:input.endsAt,
     meet_at:input.meetAt,location:input.location,notes:input.notes,response_deadline:input.responseDeadline,
-    ...planField,updated_at:new Date().toISOString(),
+    ...planField,...(before?.series_id?{series_status:'modified'}:{}),updated_at:new Date().toISOString(),
    });
    if(!rows.length)return json({error:'Termin nicht gefunden.'},404);
    if(before)await notifyEventUpdated(ctx,rows[0],before,new URL(request.url).origin);
@@ -253,10 +267,11 @@ export async function eventsApi(request){
   }
   if(b.action==='cancel'){
    if(!isUuid(b.id)||typeof b.cancelled!=='boolean')return json({error:'Ungültige Absage.'},400);
-   const beforeRows=await cloudQuery(ctx,'events?id=eq.'+b.id+'&workspace_id=eq.'+ctx.workspaceId+'&select='+EVENT_FIELDS).catch(()=>[]);
+   const beforeRows=await cloudQuery(ctx,'events?id=eq.'+b.id+'&workspace_id=eq.'+ctx.workspaceId+'&select='+EVENT_FIELDS);
    const before=beforeRows?.[0]||null;
    const rows=await cloudQuery(ctx,'events?id=eq.'+b.id+'&workspace_id=eq.'+ctx.workspaceId,'PATCH',{
     cancelled_at:b.cancelled?new Date().toISOString():null,updated_at:new Date().toISOString(),
+    ...(before?.series_id?{series_status:b.cancelled?'cancelled':'modified'}:{}),
    });
    if(!rows.length)return json({error:'Termin nicht gefunden.'},404);
    // Absage wird immer gemeldet; ein bereits abgesagter Termin löst keine zweite Mail aus.
@@ -265,8 +280,9 @@ export async function eventsApi(request){
   }
   if(b.action==='delete'){
    if(!isUuid(b.id))return json({error:'Ungültiger Termin.'},400);
-   const rows=await cloudQuery(ctx,'events?id=eq.'+b.id+'&workspace_id=eq.'+ctx.workspaceId+'&select=id,created_by');
+   const rows=await cloudQuery(ctx,'events?id=eq.'+b.id+'&workspace_id=eq.'+ctx.workspaceId+'&select=id,created_by,series_id');
    if(!rows.length)return json({error:'Termin nicht gefunden.'},404);
+   if(rows[0].series_id)return json({error:'Serientermine werden abgesagt oder über die Serie beendet.'},400);
    if(rows[0].created_by!==ctx.user.id&&!['owner','admin'].includes(ctx.role))return json({error:'Nur Ersteller oder Vereinsadministratoren können diesen Termin löschen.'},403);
    await cloudQuery(ctx,'events?id=eq.'+b.id+'&workspace_id=eq.'+ctx.workspaceId,'DELETE');
    return json({ok:true});
@@ -274,7 +290,7 @@ export async function eventsApi(request){
   return json({error:'Unbekannte Aktion.'},400);
  }catch(e){
   if(e?.upstream)console.error('events_api_failed',JSON.stringify(e.upstream));
-  const message=e.status===413?e.message:'Terminaktion nicht möglich. Bitte Berechtigung und Angaben prüfen.'+upstreamDetail(e);
+  const message=[400,403,404,409,413].includes(e.status)&&!e.upstream?e.message:'Terminaktion nicht möglich. Bitte Berechtigung und Angaben prüfen.'+upstreamDetail(e);
   return json({error:message,...(e?.upstream?{upstream:e.upstream}:{})},e.status||403);
  }
 }

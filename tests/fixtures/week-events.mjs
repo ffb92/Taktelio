@@ -62,6 +62,7 @@ export function stub({role='trainer',events=[],responses=[],rosterRows=roster,co
   if(target.includes('/rest/v1/rpc/workspace_roster'))return Response.json(rosterRows);
   if(target.includes('/rest/v1/training_plans'))return Response.json([]);
   if(target.includes('/rest/v1/image_versions'))return Response.json([]);
+  if(target.includes('/rest/v1/event_series'))return Response.json([]);
   if(target.includes('/rest/v1/event_responses')){
    const match=/event_id=in\.\(([^)]*)\)/.exec(decodeURIComponent(target));
    const ids=match?match[1].split(','):[];

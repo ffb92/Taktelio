@@ -1,6 +1,7 @@
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {apiFetch,storage} from '../lib/api.js';
 import {notify} from '../lib/toast.js';
+import {boardSvg,lineupSvg} from '../lib/tactic-export.js';
 import {loadImages} from '../lib/avatar.js';
 import {Button} from '@/components/ui/button';
 import {Card} from '@/components/ui/card';
@@ -321,6 +322,44 @@ function OpenReminder({workspaceId,event}){
  </div>;
 }
 
+// Vorschau einer am Termin angehefteten Aufstellung oder eines Taktikboards.
+// Bleibt im Termine-Tab; der Weg in die Taktikseite ist ein eigener Knopf.
+function TacticPreview({workspaceId,tactic,onClose,onEdit}){
+ const [state,setState]=useState({status:'loading',entry:null,error:''});
+ useEffect(()=>{
+  const controller=new AbortController(),{signal}=controller;
+  const endpoint=tactic.kind==='lineup'?'/api/tactics/lineups':'/api/tactics/boards';
+  apiFetch(endpoint+'?id='+encodeURIComponent(tactic.id),{workspaceId,signal})
+   .then(data=>{
+    if(signal.aborted)return;
+    const entry=tactic.kind==='lineup'?data?.lineup:data?.board;
+    if(!entry)throw Error('Eintrag nicht gefunden.');
+    setState({status:'ready',entry,error:''});
+   })
+   .catch(error=>{if(error?.name!=='AbortError'&&!signal.aborted)setState({status:'error',entry:null,error:error?.message||'Der Eintrag konnte nicht geladen werden.'})});
+  return()=>controller.abort();
+ },[workspaceId,tactic.kind,tactic.id]);
+ const entry=state.entry;
+ const svg=state.status==='ready'&&entry?(tactic.kind==='lineup'
+  ?lineupSvg({title:entry.name,subtitle:entry.teamName||'Privat',slots:entry.slots})
+  :boardSvg({title:entry.name,subtitle:entry.teamName||'Privat',diagram:entry.diagram})):'';
+ return <Dialog open onOpenChange={open=>{if(!open)onClose()}}>
+  <DialogContent className="max-h-[92dvh] overflow-y-auto bg-card sm:max-w-2xl">
+   <DialogHeader>
+    <DialogTitle>{tactic.kind==='lineup'?'Aufstellung':'Taktikboard'}{entry?`: ${entry.name}`:''}</DialogTitle>
+    <DialogDescription>Vorschau aus dem Termin. Zum Ändern in der Taktikseite öffnen.</DialogDescription>
+   </DialogHeader>
+   {state.status==='loading'&&<p role="status" className="text-sm text-muted-foreground">Eintrag wird geladen …</p>}
+   {state.status==='error'&&<p role="alert" className="text-sm text-destructive">{state.error}</p>}
+   {state.status==='ready'&&<div className="overflow-hidden rounded-lg border border-border [&_svg]:block [&_svg]:h-auto [&_svg]:w-full" dangerouslySetInnerHTML={{__html:svg}}/>}
+   <DialogFooter>
+    <Button type="button" variant="outline" onClick={onClose}>Schließen</Button>
+    <Button type="button" variant="outline" onClick={()=>onEdit?.(tactic.kind,tactic.id)}>In Taktik bearbeiten</Button>
+   </DialogFooter>
+  </DialogContent>
+ </Dialog>;
+}
+
 function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onOpenTactic,onClose}){
  const [note,setNote]=useState(event.myResponse?.note||''),[busy,setBusy]=useState('');
  const [seriesStep,setSeriesStep]=useState(null);
@@ -467,7 +506,7 @@ function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onOpenTactic
 }
 
 export default function Events({workspaceId,onOpenPlan,onOpenTactic}){
- const [events,setEvents]=useState([]),[teams,setTeams]=useState([]),[plans,setPlans]=useState([]),[tactics,setTactics]=useState({boards:[],lineups:[]}),[loading,setLoading]=useState(true),[filter,setFilter]=useState('all'),[selectedId,setSelectedId]=useState(null),[formOpen,setFormOpen]=useState(false),[editing,setEditing]=useState(null),[canManage,setCanManage]=useState(false);
+ const [events,setEvents]=useState([]),[teams,setTeams]=useState([]),[plans,setPlans]=useState([]),[tactics,setTactics]=useState({boards:[],lineups:[]}),[preview,setPreview]=useState(null),[loading,setLoading]=useState(true),[filter,setFilter]=useState('all'),[selectedId,setSelectedId]=useState(null),[formOpen,setFormOpen]=useState(false),[editing,setEditing]=useState(null),[canManage,setCanManage]=useState(false);
  // Ansicht „Liste“ oder „Woche“; die Wahl bleibt auf diesem Gerät gespeichert.
  const [view,setView]=useState(()=>storage.get('taktelio.events.view')==='week'?'week':'list');
  // Anzahl der Termine in der angezeigten Woche (nach Filter) für die Pill.
@@ -645,7 +684,8 @@ export default function Events({workspaceId,onOpenPlan,onOpenTactic}){
   </details>}
   </>}
 
-  {selected&&<EventDetail key={selected.id} workspaceId={workspaceId} event={selected} onChanged={refresh} onEdit={()=>openEdit(selected)} onOpenPlan={id=>{setSelectedId(null);onOpenPlan?.(id)}} onOpenTactic={(kind,id)=>{setSelectedId(null);onOpenTactic?.(kind,id)}} onClose={()=>setSelectedId(null)}/>}
+  {selected&&<EventDetail key={selected.id} workspaceId={workspaceId} event={selected} onChanged={refresh} onEdit={()=>openEdit(selected)} onOpenPlan={id=>{setSelectedId(null);onOpenPlan?.(id)}} onOpenTactic={(kind,id)=>{setSelectedId(null);setPreview({kind,id})}} onClose={()=>setSelectedId(null)}/>}
+  {preview&&<TacticPreview workspaceId={workspaceId} tactic={preview} onClose={()=>setPreview(null)} onEdit={(kind,id)=>{setPreview(null);onOpenTactic?.(kind,id)}}/>}
   {formOpen&&<EventForm workspaceId={workspaceId} teams={teams} event={editing} plans={plans} boards={tactics.boards} lineups={tactics.lineups} onSaved={async()=>{setFormOpen(false);setEditing(null);await load();setWeekReload(value=>value+1)}} onClose={()=>{setFormOpen(false);setEditing(null)}}/>}
  </section>;
 }

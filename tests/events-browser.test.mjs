@@ -24,8 +24,14 @@ function backend({role='trainer',events=[],plans=[],boards=[],lineups=[]}={}){
   const method=options.method||'GET';
   if(path.startsWith('/api/teams'))return Response.json({role:state.role,canManage:true,teams:[team]});
   if(path.startsWith('/api/storage'))return Response.json({records:state.plans.map(p=>({id:p.id,payload:{plan:{title:p.title},criteria:{minutes:60},mode:'hybrid'}})),nextOffset:null});
-  if(path.startsWith('/api/tactics/boards')&&method==='GET')return Response.json({boards:state.boards});
-  if(path.startsWith('/api/tactics/lineups')&&method==='GET')return Response.json({lineups:state.lineups});
+  if(path.startsWith('/api/tactics/boards')&&method==='GET'){
+   const id=new URL(path,'http://local.test').searchParams.get('id');
+   return Response.json(id?{board:state.boards.find(entry=>entry.id===id)||null}:{boards:state.boards});
+  }
+  if(path.startsWith('/api/tactics/lineups')&&method==='GET'){
+   const id=new URL(path,'http://local.test').searchParams.get('id');
+   return Response.json(id?{lineup:state.lineups.find(entry=>entry.id===id)||null}:{lineups:state.lineups});
+  }
   if(path.startsWith('/api/events/respond')){
    const body=JSON.parse(options.body);state.responds.push(body);
    const target=state.events.find(e=>e.id===body.eventId);
@@ -530,8 +536,8 @@ test('P5: an event without an end stays upcoming until its day is over',async()=
 });
 
 test('P7: a coach attaches lineup and tactic board to an event and opens them from the detail view',async()=>{
- const lineup={id:'11111111-1111-4111-8111-111111111111',name:'Startelf Spieltag'};
- const board={id:'22222222-2222-4222-8222-222222222222',name:'Ecke links'};
+ const lineup={id:'11111111-1111-4111-8111-111111111111',name:'Startelf Spieltag',teamName:null,formation:'4-4-2',slots:Array.from({length:11},()=>({}))};
+ const board={id:'22222222-2222-4222-8222-222222222222',name:'Ecke links',teamName:null,formation:'4-4-2',diagram:{objects:[],arrows:[]}};
  const state=backend({lineups:[lineup],boards:[board]});
  const opened=[];
  try{
@@ -548,16 +554,24 @@ test('P7: a coach attaches lineup and tactic board to an event and opens them fr
   await screen.findByText('Spiel mit Planung');
   assert.equal(state.writes[0].lineupId,lineup.id);
   assert.equal(state.writes[0].tacticBoardId,board.id);
-  fireEvent.click(screen.getByText('Spiel mit Planung'));
+  fireEvent.click(screen.getAllByText('Spiel mit Planung')[0]);
   let detail=await screen.findByRole('dialog');
   await within(detail).findByText('Aufstellung und Taktik');
   assert.ok(within(detail).getByText('Startelf Spieltag'));
   assert.ok(within(detail).getByText('Ecke links'));
   fireEvent.click(within(detail).getAllByRole('button',{name:'Öffnen'})[0]);
+  await screen.findByRole('heading',{name:'Aufstellung: Startelf Spieltag'});
+  assert.equal(opened.length,0);
+  assert.ok(screen.getByRole('button',{name:'In Taktik bearbeiten'}));
+  fireEvent.click(screen.getByRole('button',{name:'In Taktik bearbeiten'}));
   await waitFor(()=>assert.deepEqual(opened,[{kind:'lineup',id:lineup.id}]));
-  fireEvent.click(screen.getByText('Spiel mit Planung'));
+  fireEvent.click(screen.getAllByText('Spiel mit Planung')[0]);
   detail=await screen.findByRole('dialog');
   fireEvent.click(within(detail).getAllByRole('button',{name:'Öffnen'})[1]);
-  await waitFor(()=>assert.deepEqual(opened.at(-1),{kind:'board',id:board.id}));
+  await screen.findByRole('heading',{name:'Taktikboard: Ecke links'});
+  assert.equal(opened.length,1);
+  fireEvent.click(screen.getAllByRole('button',{name:'Schließen'})[0]);
+  await waitFor(()=>assert.equal(screen.queryByRole('heading',{name:'Taktikboard: Ecke links'}),null));
+  assert.ok(screen.getByRole('heading',{name:'Termine und Anwesenheit'}));
  }finally{cleanup();globalThis.fetch=originalFetch}
 });

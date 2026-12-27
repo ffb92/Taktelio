@@ -1,0 +1,10 @@
+Fertig.
+
+Dateien (nur unter docs/03-design/):
+- taktik-mock-a.html, taktik-mock-b.html (eigenständig, Barlow/Barlow Condensed + Markenbilder eingebettet, keine externen Requests)
+- taktik-mock-a-390.png, taktik-mock-a-1280.png, taktik-mock-b-390.png, taktik-mock-b-1280.png
+- taktik-notizen.md (Richtung A/B je drei Sätze, Bausteine aus src/components/ui, Abstände, Farben, Touch-Höhen, Kontraste)
+
+Geprüft (Browser, Skript): kein horizontales Scrollen bei 320/390/1280 (1280: 1265 + 15 px Scrollleiste), 0 Ziele unter 44×44 px, alle Bedienelemente mit Namen, keine doppelten IDs, ein h1, lang=de, Tastaturfokus 2 px #0f3b26 (dunkle Leisten #c6f24e), Textkontrast min. 4,90:1 (Platzhalter), sonst ≥ 5,28:1, Feldrahmen 3,63:1; nur Pointer auf Feld/Plätzen, keine Zonen, Bank, Nummern oder Links.
+
+Offen: Theme-Begriff (Bestand ist heller Inhalt mit dunkler Navigation/Feld – Mocks folgen index.css, bitte bestätigen), Reiter-Unterstreichung in B ist neu aus vorhandenen Tokens, „Zurück“ steht als Textknopf über dem Inhalt, Kader-Namen sind Beispielwerte, kein Lighthouse/axe-/Screenreader-Lauf möglich, keine Commits, nichts außerhalb docs/03-design/ geändert.

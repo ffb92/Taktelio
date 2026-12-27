@@ -112,7 +112,7 @@ test('creating an event mails every eligible team member once',async()=>withMail
   assert.ok(mail.html.includes('01.12.2099'));
   assert.ok(mail.html.includes('19:00'));
   assert.ok(mail.html.includes('Sportplatz'));
-  assert.ok(mail.html.includes('href="'+origin+'/?event='+eventId+'"'));
+  assert.ok(mail.html.includes('href="'+origin+'/app?event='+eventId+'"'));
   assert.equal(mail.idempotency.length,64);
  }
  assert.ok(stub.mails.find(mail=>mail.to[0]==='pia@example.de').html.includes('Hallo Pia,'));
@@ -136,7 +136,7 @@ test('updating the time mails the team about the change',async()=>withMail({even
   assert.equal(mail.subject,'Termin geändert: Abschlusstraining');
   assert.ok(mail.html.includes('Termin geändert'));
   assert.ok(mail.html.includes('20:00'));
-  assert.ok(mail.html.includes('href="'+origin+'/?event='+eventId+'"'));
+  assert.ok(mail.html.includes('href="'+origin+'/app?event='+eventId+'"'));
  }
  assert.ok(rows(stub).every(row=>row.template==='event_updated'));
 }));
@@ -157,7 +157,7 @@ test('cancelling an event mails the team about the cancellation',async()=>withMa
  for(const mail of stub.mails){
   assert.equal(mail.subject,'Termin abgesagt: Abschlusstraining');
   assert.ok(mail.html.includes('abgesagt'));
-  assert.ok(mail.html.includes('href="'+origin+'/?event='+eventId+'"'));
+  assert.ok(mail.html.includes('href="'+origin+'/app?event='+eventId+'"'));
  }
  assert.ok(rows(stub).every(row=>row.template==='event_cancelled'));
 }));
@@ -209,7 +209,7 @@ test('the same event trigger processed twice is delivered once per recipient',as
 }));
 
 test('inviting a player by mail delivers the invite link',async()=>withMail({invitation:{id:invitationId,email:'neu@example.de',role:'player',teamId,token:inviteToken}},async stub=>{
- const link=origin+'/?invite='+inviteToken;
+ const link=origin+'/app?invite='+inviteToken;
  const response=await clubApi(req('/api/club/invite',{email:'neu@example.de',role:'player',teamId,sendMail:true}));
  assert.equal(response.status,200);
  const data=await response.json();
@@ -234,7 +234,7 @@ test('inviting a player by mail delivers the invite link',async()=>withMail({inv
 test('an invitation without the mail flag returns the link and sends nothing',async()=>withMail({invitation:{id:invitationId,email:'neu@example.de',role:'player',teamId,token:inviteToken}},async stub=>{
  const response=await clubApi(req('/api/club/invite',{email:'neu@example.de',role:'player',teamId}));
  assert.equal(response.status,200);
- assert.equal((await response.json()).url,origin+'/?invite='+inviteToken);
+ assert.equal((await response.json()).url,origin+'/app?invite='+inviteToken);
  assert.equal(stub.mails.length,0);
  assert.equal(stub.mailLog.size,0);
 }));
@@ -242,7 +242,7 @@ test('an invitation without the mail flag returns the link and sends nothing',as
 test('a mail provider failure keeps the invitation and its link',async()=>withMail({invitation:{id:invitationId,email:'neu@example.de',role:'player',teamId,token:inviteToken},failMail:true},async stub=>{
  const response=await clubApi(req('/api/club/invite',{email:'neu@example.de',role:'player',teamId,sendMail:true}));
  assert.equal(response.status,200);
- assert.equal((await response.json()).url,origin+'/?invite='+inviteToken);
+ assert.equal((await response.json()).url,origin+'/app?invite='+inviteToken);
  assert.equal(stub.mails.length,0);
  assert.equal(rows(stub)[0].status,'failed');
 }));

@@ -8,10 +8,10 @@ test('registration and recovery redirect to the application origin without issui
  const old=globalThis.fetch;const calls=[];
  try{
   globalThis.fetch=async(url,options)=>{calls.push({url,body:JSON.parse(options.body)});return Response.json({})};
-  for(const action of ['register','recover']){
+  for(const [action,expected] of [['register','https://example.com/app'],['recover','https://example.com']]){
    const r=await authApi(req(action,{email:'trainer@example.com',password:'abcdefgh'}));
    assert.equal(r.status,200);assert.equal(r.headers.get('set-cookie'),null);
-   const call=calls.at(-1);assert.equal(new URL(call.url).searchParams.get('redirect_to'),'https://example.com');
+   const call=calls.at(-1);assert.equal(new URL(call.url).searchParams.get('redirect_to'),expected);
    assert.equal(call.body.email,'trainer@example.com');
   }
  }finally{globalThis.fetch=old}

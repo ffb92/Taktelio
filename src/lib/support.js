@@ -3,6 +3,8 @@
 // Die Support-Adresse ist eine Betreiberentscheidung: Das Postfach muss vor
 // dem öffentlichen Betrieb eingerichtet oder auf ein vorhandenes weitergeleitet
 // werden (offener Punkt in docs/support-und-datenschutz.md).
+import {APP_BASE} from '../../shared/app-paths.mjs';
+export {APP_BASE};
 export const SUPPORT_EMAIL='support@taktelio.app';
 export const LEGAL_UPDATED='18. Dezember 2026';
 

@@ -67,7 +67,7 @@ test('Registrierung Trainer/Admin bleibt Passwort-Weg mit Bestätigungsmail und 
   assert.match((await r.json()).message,/bestätige deine E-Mail/);
   const url=new URL(calls[0].url);
   assert.equal(url.pathname,'/auth/v1/signup');
-  assert.equal(url.searchParams.get('redirect_to'),ORIGIN+'/?invite='+token);
+  assert.equal(url.searchParams.get('redirect_to'),ORIGIN+'/app?invite='+token);
  });
 });
 

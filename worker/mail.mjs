@@ -2,6 +2,7 @@ import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {supabaseConfig} from './config.mjs';
 import {isUuid} from '../shared/events.mjs';
+import {APP_BASE} from '../shared/app-paths.mjs';
 
 // Wiederverwendbarer Mailversand über die Resend-HTTP-API.
 //
@@ -109,7 +110,7 @@ function prepareVars(template,rawVars,env){
  let responseUrl=httpUrl(vars.responseUrl)?.toString()||null;
  if(!responseUrl){
   const base=httpUrl(vars.url)||appUrl;
-  const target=new URL('/',base);
+  const target=new URL(APP_BASE,base);
   target.searchParams.set('event',eventId);
   responseUrl=target.toString();
  }

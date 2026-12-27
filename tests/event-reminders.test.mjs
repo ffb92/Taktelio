@@ -128,7 +128,7 @@ test('first reminder reaches exactly the open players and nobody else',async()=>
   assert.ok(call.html.includes('Hallo '+(call.to[0].startsWith('anna')?'Anna':'Zoe')+','));
   assert.ok(call.html.includes('Sportplatz'));
   assert.ok(call.html.includes('Di., 01.12.2099, 19:00–20:30 Uhr'));
-  assert.ok(call.html.includes('https://www.taktelio.app/?event='+eventId));
+  assert.ok(call.html.includes('https://www.taktelio.app/app?event='+eventId));
  }
  const claims=state.calls.filter(call=>call.target.includes('/rpc/mail_claim'));
  assert.equal(claims.length,2);

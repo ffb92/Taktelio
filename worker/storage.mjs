@@ -4,6 +4,7 @@ import {INTENSITIES,EXERCISE_TEXT_LIMITS} from '../shared/exercise-schema.mjs';
 import {profileName} from './profile.mjs';
 import {verifiedUser,authToken} from './auth.mjs';
 import {notifyClubInvitation} from './event-mail.mjs';
+import {APP_BASE} from '../shared/app-paths.mjs';
 const dbJson=(x,status=200)=>new Response(JSON.stringify(x),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
 export async function cloudContext(request,requireWorkspace=true){const user=await verifiedUser(request);if(!user)throw Error('Bitte anmelden.');const ctx={user,headers:{apikey:supabaseConfig().key,Authorization:'Bearer '+authToken(request),'Content-Type':'application/json'}};if(!requireWorkspace)return ctx;const wid=request.headers.get('x-workspace-id');if(!/^[a-f0-9-]{36}$/.test(wid||''))throw Error('Bitte zuerst deinen Verein einrichten.');const rows=await cloudQuery(ctx,'memberships?workspace_id=eq.'+wid+'&user_id=eq.'+user.id+'&select=role');if(!rows.length)throw Error('Kein Zugriff auf diesen Verein.');ctx.workspaceId=wid;ctx.role=rows[0].role;return ctx}
 export async function cloudQuery(ctx,path,method='GET',payload,prefer='return=representation'){const r=await fetch(supabaseConfig().url+'/rest/v1/'+path,{method,headers:{...ctx.headers,Prefer:prefer},body:payload===undefined?undefined:JSON.stringify(payload),signal:AbortSignal.timeout(15000)});if(!r.ok){let reason={};try{const body=await r.json();reason={code:typeof body?.code==='string'?body.code:undefined,reason:typeof body?.message==='string'?body.message.slice(0,120):undefined}}catch{}const error=Object.assign(Error('Daten konnten nicht geladen oder gespeichert werden.'),{upstream:{status:r.status,table:path.split('?')[0].replace(/^rpc\//,'rpc '),...reason}});throw error}return r.status===204?null:await r.json()}
@@ -167,7 +168,7 @@ export async function clubApi(request){
    if(role==='player'&&!/^[a-f0-9-]{36}$/.test(b.teamId||''))return dbJson({error:'Bitte eine Mannschaft auswählen.'},400);
    if(!profileName(ctx.user))return dbJson({error:'Bitte zuerst deinen Namen im Profil speichern, damit eingeladene Personen wissen, von wem die Einladung stammt.'},400);
    const data=await cloudQuery(ctx,'rpc/create_club_invitation','POST',{wid:ctx.workspaceId,invite_email:b.email,invite_role:role,invite_team:role==='player'?b.teamId:null});
-   const url=new URL(request.url).origin+'/?invite='+encodeURIComponent(data.token);
+   const url=new URL(request.url).origin+APP_BASE+'?invite='+encodeURIComponent(data.token);
    // Modus mit Mailversand: Die Einladung geht zusätzlich per Mail raus, der
    // Link bleibt der Rückgabewert. Ein Mailfehler lässt die Einladung bestehen.
    if(b.sendMail===true){

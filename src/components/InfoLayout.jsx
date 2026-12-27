@@ -1,7 +1,7 @@
 import {FileText} from 'lucide-react';
 import {Brand} from './AppShell.jsx';
 import {cn} from '@/lib/utils';
-import {SUPPORT_EMAIL,LEGAL_UPDATED,supportMailto} from '../lib/support.js';
+import {SUPPORT_EMAIL,LEGAL_UPDATED,supportMailto,APP_BASE} from '../lib/support.js';
 
 const NAV=[
  {page:'support',href:'/hilfe',label:'Hilfe'},
@@ -40,8 +40,9 @@ export default function InfoLayout({page,children}){
      <a href="/datenschutz" className="inline-flex min-h-9 items-center text-foreground/85 underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">Datenschutz</a>
      <a href="/hilfe#export" className="inline-flex min-h-9 items-center text-foreground/85 underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">Datenexport</a>
      <a href="/hilfe#konto-loeschen" className="inline-flex min-h-9 items-center text-foreground/85 underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">Konto löschen</a>
+     <a href="/impressum" className="inline-flex min-h-9 items-center text-foreground/85 underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">Impressum</a>
      <a href={supportMailto('Frage zu Taktelio')} className="inline-flex min-h-9 items-center break-all text-foreground/85 underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">{SUPPORT_EMAIL}</a>
-     <a href="/" className="inline-flex min-h-9 items-center text-foreground/85 underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">Zur Anmeldung</a>
+     <a href={APP_BASE} className="inline-flex min-h-9 items-center text-foreground/85 underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">Zur Anmeldung</a>
     </nav>
    </div>
    <div className="border-t border-border/70">

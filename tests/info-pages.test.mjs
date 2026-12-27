@@ -21,6 +21,7 @@ test('öffentliche Routen werden erkannt, unbekannte Pfade bleiben in der App',(
  assert.equal(publicPage('/datenschutz'),'datenschutz');
  assert.equal(publicPage('/datenschutz/'),'datenschutz');
  assert.equal(publicPage('/'),null);
+ assert.equal(publicPage('/app'),null);
  assert.equal(publicPage('/profil'),null);
  assert.equal(publicPage('/hilfe/export'),null);
  assert.equal(supportMailto('Frage zu Taktelio'),`mailto:${SUPPORT_EMAIL}?subject=Frage%20zu%20Taktelio`);
@@ -87,7 +88,7 @@ test('alle internen Links und Sprungmarken beider Seiten zeigen auf existierende
     if(href.startsWith('https://'))continue;
     if(href.startsWith('#')){assert.ok(container.querySelector(`[id="${href.slice(1)}"]`),`Sprungmarke fehlt auf ${path}: ${href}`);continue}
     const [pathname,hash]=href.split('#');
-    assert.ok(['/','/hilfe','/datenschutz'].includes(pathname),`unerwartetes Linkziel auf ${path}: ${href}`);
+    assert.ok(['/','/app','/hilfe','/datenschutz','/impressum'].includes(pathname),`unerwartetes Linkziel auf ${path}: ${href}`);
     if(pathname===path&&hash)assert.ok(container.querySelector(`[id="${hash}"]`),`Sprungmarke fehlt: ${href}`);
    }
    // Beide Seiten verlinken sich gegenseitig.

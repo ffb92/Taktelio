@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taktelio – Mehr Zeit auf dem Platz.</title>
+<meta name="description" content="Taktelio hilft Fußballtrainern, Training mit KI zu planen, Übungen zu finden und Termine, Aufstellung und Verein an einem Ort zu führen.">
+<link rel="icon" href="img/favicon.png">
+<style>
+@font-face{font-family:"Barlow";font-weight:400;font-style:normal;font-display:swap;src:url("fonts/barlow-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-style:normal;font-display:swap;src:url("fonts/barlow-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow";font-weight:700;font-style:normal;font-display:swap;src:url("fonts/barlow-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-style:normal;font-display:swap;src:url("fonts/barlow-condensed-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-style:normal;font-display:swap;src:url("fonts/barlow-condensed-latin-700-normal.woff2") format("woff2")}
+
+:root{
+  --deep:#08261a; --pitch:#0b2a1c; --primary:#0f3b26; --lime:#c6f24e; --lime-ink:#0c2416;
+  --paper:#f1f3ee; --white:#ffffff; --ink:#14251b; --muted:#58685e; --line:#d6ded3; --accent:#e7f4c4;
+  --on-dark:#eff4ec; --on-dark-muted:#b9cbbf; --on-dark-soft:#a9bfb0; --dark-line:rgba(239,244,236,.14);
+  --display:"Barlow Condensed","Barlow",ui-sans-serif,system-ui,sans-serif;
+  --sans:"Barlow",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--deep);color:var(--on-dark);font-family:var(--sans);font-size:17px;line-height:1.58;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+p{margin:0}
+h1,h2,h3{margin:0;font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.01em}
+:focus-visible{outline:3px solid var(--lime);outline-offset:3px;border-radius:3px}
+.light :focus-visible,.final :focus-visible,.fcard :focus-visible{outline-color:var(--primary)}
+
+.wrap{width:100%;max-width:1160px;margin:0 auto;padding:0 24px}
+.skip{position:absolute;left:16px;top:-80px;z-index:60;background:var(--lime);color:var(--lime-ink);padding:12px 18px;border-radius:6px;font-weight:700;text-decoration:none}
+.skip:focus{top:12px}
+
+/* Kopf */
+.head{position:sticky;top:0;z-index:40;background:rgba(8,38,26,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--dark-line)}
+.head__row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:24px;padding-top:10px;padding-bottom:10px}
+.brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;text-decoration:none}
+.brand__icon{width:34px;height:34px;border-radius:9px;flex:none}
+.brand__mark{width:130px;height:auto;filter:brightness(0) invert(1)}
+.head__nav{justify-self:center;display:flex;gap:2px}
+.head__nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-weight:600;font-size:15px;color:var(--on-dark-muted);text-decoration:none}
+.head__nav a:hover{color:var(--lime)}
+.head__cta{display:flex;align-items:center;gap:8px}
+.head__cta .link{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;font-weight:600;font-size:15px;text-decoration:none;color:var(--on-dark)}
+.head__cta .link:hover{color:var(--lime)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:5px;border:1.5px solid transparent;font-family:var(--sans);font-weight:700;font-size:15px;line-height:1.2;text-decoration:none;cursor:pointer;text-transform:uppercase;letter-spacing:.035em}
+.btn--lime{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
+.btn--lime:hover{background:#d8ff6a}
+.btn--ghost{border-color:rgba(239,244,236,.4);color:var(--on-dark);background:transparent}
+.btn--ghost:hover{border-color:var(--lime);color:var(--lime)}
+.btn--primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+.btn--primary:hover{background:var(--deep)}
+.btn--dark{background:var(--lime-ink);color:var(--lime);border-color:var(--lime-ink)}
+.btn--dark:hover{background:#000}
+.btn--lg{min-height:54px;padding:0 28px;font-size:16px}
+
+.tag{display:inline-flex;align-items:center;gap:9px;font-family:var(--sans);font-weight:700;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--lime)}
+.tag::before{content:"";width:9px;height:9px;background:currentColor}
+.tag--ink{color:var(--primary)}
+
+/* Hero */
+.hero{position:relative;overflow:hidden;background:var(--deep);padding:clamp(40px,6vw,84px) 0 clamp(36px,5.5vw,72px)}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(55% 65% at 78% 12%,rgba(198,242,78,.10),transparent 65%)}
+.hero__in{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);gap:clamp(28px,4.5vw,58px);align-items:center}
+.hero h1{font-size:clamp(2.8rem,5.4vw,4.9rem);line-height:.9;color:#fff;margin-top:18px}
+.hero__lead{margin-top:20px;font-size:clamp(1.02rem,1.25vw,1.13rem);line-height:1.55;color:var(--on-dark-muted);max-width:29em}
+.hero__actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.hero__meta{margin-top:16px;font-size:14px;color:var(--on-dark-soft)}
+.hero__art{margin:0;position:relative}
+.hero__art svg{display:block;width:100%;height:auto;border-radius:20px;border:1px solid rgba(239,244,236,.16);box-shadow:0 44px 80px -44px #000}
+
+/* Faktenzeile */
+.facts{border-top:1px solid var(--dark-line);border-bottom:1px solid var(--dark-line);background:rgba(255,255,255,.02)}
+.facts__in{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 0;padding:10px 0}
+.facts span{font-family:var(--display);font-weight:600;font-size:16.5px;letter-spacing:.03em;padding:0 20px;color:var(--on-dark-muted);white-space:nowrap}
+.facts span+span{border-left:1px solid var(--dark-line)}
+
+/* Sektionen */
+.section{padding:clamp(52px,7vw,96px) 0}
+.section--dark{background:var(--pitch)}
+.section--deep{background:var(--deep)}
+.section--paper{background:var(--paper);color:var(--ink)}
+.kickerhead{margin-bottom:clamp(26px,3.2vw,44px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:18px 48px;align-items:end}
+.kickerhead p{color:var(--on-dark-muted);font-size:16px;max-width:34ch;justify-self:end}
+.kickerhead h2{margin-top:14px}
+h2{font-size:clamp(2.05rem,4.2vw,3.5rem);line-height:.92;color:#fff}
+.section--paper h2{color:var(--ink)}
+.section--paper .kickerhead p{color:var(--muted)}
+h3{font-size:clamp(1.5rem,2.3vw,1.95rem);line-height:1.02;color:#fff}
+
+/* Funktionen: helle Karten auf dunklem Grund */
+.fcards{display:grid;gap:clamp(14px,2vw,20px)}
+.fcard{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(22px,4vw,50px);align-items:center;background:var(--white);color:var(--ink);border-radius:16px;padding:clamp(22px,3.4vw,42px);border:1px solid rgba(239,244,236,.1)}
+.fcard--flip .shot{order:-1}
+.fcard h3{color:var(--ink)}
+.fcard p{margin-top:12px;color:#22392c;font-size:16.5px;line-height:1.55;max-width:40ch}
+.fcard .small{font-size:14px;color:var(--muted);margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;list-style:none}
+.chips li{font-size:13.5px;font-weight:600;line-height:1.15;padding:9px 12px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink)}
+.shot{margin:0;justify-self:center}
+.phone{position:relative;width:clamp(236px,25vw,296px);border:8px solid var(--pitch);border-radius:34px;overflow:hidden;background:var(--pitch);box-shadow:0 26px 44px -26px rgba(8,38,26,.55)}
+.phone img{width:100%;height:auto}
+.fcard--club{background:var(--accent);border-color:var(--accent);grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
+.fcard--club p{color:#1f3810}
+.fcard--club .chips li{background:rgba(255,255,255,.7);border-color:rgba(12,36,22,.18);color:#14251b}
+.fcard--club h3{color:var(--ink)}
+.fcard--club a.more{display:inline-flex;align-items:center;min-height:44px;margin-top:12px;font-weight:700;font-size:14px;letter-spacing:.03em;text-transform:uppercase;color:var(--primary);text-decoration:underline;text-underline-offset:5px}
+.club__art{margin:0;justify-self:center;width:min(310px,82%)}
+.club__art svg{display:block;width:100%;height:auto}
+
+/* Ablauf */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px);margin:0;padding:0;list-style:none;border-top:1px solid var(--dark-line)}
+.step{padding-top:20px}
+.step__num{font-family:var(--display);font-weight:700;font-size:clamp(2.4rem,4.2vw,3.6rem);line-height:.8;color:var(--lime)}
+.step h3{margin-top:12px;font-size:clamp(1.3rem,1.8vw,1.55rem)}
+.step p{margin-top:8px;color:var(--on-dark-muted);font-size:15.5px;line-height:1.5;max-width:30ch}
+
+/* Verein hell */
+.verein{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(26px,5vw,64px);align-items:center}
+.verein h2{margin-top:14px;font-size:clamp(2rem,3.8vw,3rem);color:var(--ink)}
+.verein__lead{margin-top:16px;color:var(--muted);font-size:17px;max-width:36em}
+.verein .btn{margin-top:26px}
+.vlist{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.vitem{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px 12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.vmark{display:block;width:11px;height:11px;margin-top:6px;background:var(--lime);border:1px solid var(--primary)}
+.vitem h3{font-family:var(--sans);font-weight:700;font-size:1.12rem;letter-spacing:0;text-transform:none;color:var(--ink)}
+.vitem p{margin-top:4px;color:var(--muted);font-size:15px;line-height:1.5;max-width:40em}
+
+/* FAQ dunkel */
+.faq{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:clamp(26px,5vw,72px);align-items:start}
+.faq__note{margin-top:14px;color:var(--on-dark-soft);font-size:15px;max-width:30ch}
+.faq__note a{color:#fff;text-decoration:underline;text-underline-offset:4px}
+.faq__list{border-top:1px solid var(--dark-line)}
+details{border-bottom:1px solid var(--dark-line)}
+summary{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:60px;padding:14px 0;font-family:var(--sans);font-weight:600;font-size:17px;line-height:1.3;color:#fff;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:11px;height:11px;margin-right:6px;border-right:2px solid var(--lime);border-bottom:2px solid var(--lime);transform:rotate(45deg) translateY(-3px);transition:transform .15s ease}
+details[open] summary::after{transform:rotate(-135deg) translateY(-3px)}
+details .answer{padding:0 44px 20px 0;color:var(--on-dark-muted);font-size:15.5px;line-height:1.58;max-width:58ch}
+details .answer a{color:#fff;text-decoration:underline;text-underline-offset:4px}
+
+/* Abschluss */
+.final{background:var(--lime);color:var(--lime-ink)}
+.final__in{display:grid;grid-template-columns:minmax(0,1.2fr) auto;gap:20px 48px;align-items:center;padding:clamp(44px,5.5vw,72px) 0}
+.final h2{color:var(--lime-ink);font-size:clamp(2.2rem,4.6vw,3.8rem);line-height:.92}
+.final p{margin-top:12px;font-size:16.5px;color:#16301f;max-width:34em}
+.final__actions{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-self:end}
+.final__actions a.link{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--lime-ink);text-decoration:underline;text-underline-offset:4px;text-transform:uppercase;letter-spacing:.03em;font-size:14px}
+
+/* Fußzeile */
+.foot{background:var(--deep);border-top:1px solid var(--dark-line);padding:38px 0 26px;font-size:14.5px;color:var(--on-dark-soft)}
+.foot__top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px 48px;align-items:start}
+.foot__lockup{display:inline-flex;align-items:center;gap:9px}
+.foot__icon{width:30px;height:30px;border-radius:8px;flex:none}
+.foot__mark{width:112px;height:auto;filter:brightness(0) invert(1)}
+.foot__brand p{margin-top:10px;max-width:36ch;color:var(--on-dark-muted)}
+.foot__nav{display:flex;flex-wrap:wrap;gap:0 22px}
+.foot__nav a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:#fff;text-decoration:none;font-size:15px}
+.foot__nav a:hover{color:var(--lime)}
+.foot__bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;margin-top:22px;padding-top:16px;border-top:1px solid var(--dark-line);font-size:13px;color:var(--on-dark-soft)}
+
+@media (max-width:960px){
+  .head__row{grid-template-columns:1fr auto;gap:2px 12px;padding-bottom:8px}
+  .head__nav{grid-column:1/-1;grid-row:2;justify-self:start;margin-left:-10px;flex-wrap:wrap}
+  .head__cta .link{display:none}
+  .hero__in,.kickerhead,.faq,.verein,.final__in{grid-template-columns:minmax(0,1fr)}
+  .kickerhead p{justify-self:start}
+  .hero__art{max-width:600px;justify-self:center;width:100%}
+  .fcard,.fcard--club{grid-template-columns:minmax(0,1fr);gap:20px}
+  .fcard--flip .shot{order:0}
+  .steps{grid-template-columns:minmax(0,1fr);gap:0}
+  .step{display:grid;grid-template-columns:54px minmax(0,1fr);column-gap:16px;padding:16px 0;border-bottom:1px solid var(--dark-line)}
+  .step:last-child{border-bottom:0}
+  .step__num{grid-row:1 / span 2;font-size:2.4rem}
+  .step h3{margin-top:0}
+  .final__actions{justify-self:start}
+}
+@media (max-width:600px){
+  body{font-size:16px}
+  .wrap{padding-left:18px;padding-right:18px}
+  .brand{gap:8px}
+  .brand__icon{width:30px;height:30px}
+  .brand__mark{width:108px}
+  .head__cta .btn{padding:0 14px;min-height:44px;font-size:14px}
+  .head__nav a{padding:0 7px;font-size:14.5px}
+  .hero{padding-top:26px}
+  .hero h1{font-size:clamp(2.15rem,10.4vw,2.8rem)}
+  .hero__lead{margin-top:16px;font-size:16px}
+  .hero__actions{margin-top:22px}
+  .hero__meta{font-size:13px}
+  .hero__art svg{border-radius:14px}
+  .facts__in{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;padding:9px 18px;scrollbar-width:none}
+  .facts__in::-webkit-scrollbar{display:none}
+  .facts span{font-size:14.5px;padding:0 12px}
+  .facts span:first-child{padding-left:0}
+  .facts span+span{border-left:1px solid var(--dark-line)}
+  .section{padding:44px 0}
+  .kickerhead{margin-bottom:22px}
+  h2{font-size:clamp(1.8rem,7.8vw,2.25rem)}
+  h3{font-size:clamp(1.35rem,6vw,1.6rem)}
+  .fcard{padding:18px;border-radius:14px;gap:16px}
+  .fcard p{font-size:15.5px}
+  .phone{width:min(236px,68vw);border-width:7px;border-radius:28px}
+  .fcard--club .club__art{order:-1;width:min(220px,64%)}
+  .chips{margin-top:14px}
+  .chips li{font-size:13px;padding:8px 11px}
+  .step{grid-template-columns:46px minmax(0,1fr);padding:14px 0}
+  .step__num{font-size:2.1rem}
+  .step p{font-size:15px}
+  summary{font-size:16px;min-height:56px}
+  details .answer{padding-right:4px;font-size:15px}
+  .final p{font-size:15.5px}
+  .foot__top{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  summary::after{transition:none}
+}
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+
+<header class="head">
+  <div class="wrap head__row">
+    <a class="brand" href="#top" aria-label="Taktelio – zum Seitenanfang"><img class="brand__icon" src="img/brand-icon.webp" alt="" width="34" height="34"><img class="brand__mark" src="img/brand-wordmark.webp" alt="Taktelio" width="130" height="28"></a>
+    <nav class="head__nav" aria-label="Abschnitte">
+      <a href="#funktionen">Funktionen</a>
+      <a href="#ablauf">Ablauf</a>
+      <a href="#verein">Verein</a>
+      <a href="#fragen">Fragen</a>
+    </nav>
+    <div class="head__cta">
+      <a class="link" href="/app">Anmelden</a>
+      <a class="btn btn--lime" href="/app">Jetzt starten</a>
+    </div>
+  </div>
+</header>
+
+<main id="inhalt">
+
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero__in">
+      <div>
+        <p class="tag">Für Fußballtrainer</p>
+        <h1 id="hero-title">Mehr Zeit<br>auf dem Platz.</h1>
+        <p class="hero__lead">Beschreib deine Trainingsidee, prüfe den Entwurf und nimm die Einheit mit auf den Platz. Taktelio hält Training, Übungen, Termine und Aufstellung an einem Ort.</p>
+        <div class="hero__actions">
+          <a class="btn btn--lime btn--lg" href="/app">Jetzt starten</a>
+          <a class="btn btn--ghost btn--lg" href="/app">Anmelden</a>
+        </div>
+        <p class="hero__meta">Konto mit E-Mail und Passwort. Handy zuerst, am PC genauso.</p>
+      </div>
+      <figure class="hero__art">
+        <svg viewBox="0 0 680 540" role="img" aria-label="Taktikboard: Spielfeld mit Spielern, Hütchen, Pass und Laufweg">
+          <defs>
+            <clipPath id="d-clip"><rect x="0" y="0" width="680" height="540" rx="18"/></clipPath>
+            <radialGradient id="d-light-l" cx="0.08" cy="0.02" r="0.62"><stop offset="0" stop-color="#f2ffd0" stop-opacity=".30"/><stop offset="1" stop-color="#f2ffd0" stop-opacity="0"/></radialGradient>
+            <radialGradient id="d-light-r" cx="0.92" cy="0.02" r="0.6"><stop offset="0" stop-color="#f2ffd0" stop-opacity=".22"/><stop offset="1" stop-color="#f2ffd0" stop-opacity="0"/></radialGradient>
+            <marker id="d-arrow-lime" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10Z" fill="#c6f24e"/></marker>
+            <marker id="d-arrow-white" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10Z" fill="#eff4ec"/></marker>
+            <filter id="d-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <g clip-path="url(#d-clip)">
+            <rect width="680" height="540" fill="#0f3b26"/>
+            <g fill="#12442c"><rect x="0" y="0" width="68" height="540"/><rect x="136" y="0" width="68" height="540"/><rect x="272" y="0" width="68" height="540"/><rect x="408" y="0" width="68" height="540"/><rect x="544" y="0" width="68" height="540"/></g>
+            <rect width="680" height="540" fill="url(#d-light-l)"/>
+            <rect width="680" height="540" fill="url(#d-light-r)"/>
+            <g fill="none" stroke="#eff4ec" stroke-opacity=".5" stroke-width="2">
+              <rect x="34" y="54" width="612" height="432"/>
+              <line x1="340" y1="54" x2="340" y2="486"/>
+              <circle cx="340" cy="270" r="56"/>
+              <rect x="34" y="168" width="86" height="204"/>
+              <rect x="560" y="168" width="86" height="204"/>
+              <rect x="34" y="216" width="30" height="108"/>
+              <rect x="616" y="216" width="30" height="108"/>
+            </g>
+            <circle cx="340" cy="270" r="4" fill="#eff4ec" fill-opacity=".7"/>
+            <g fill="#c6f24e" fill-opacity=".9">
+              <rect x="14" y="238" width="20" height="64" rx="2"/><rect x="646" y="238" width="20" height="64" rx="2"/>
+            </g>
+            <!-- Hütchen -->
+            <g fill="#c6f24e">
+              <path d="M322 118l9 15h-18z"/><path d="M322 404l9 15h-18z"/><path d="M500 96l9 15h-18z"/><path d="M500 436l9 15h-18z"/>
+            </g>
+            <!-- Passwege -->
+            <g fill="none" stroke="#eff4ec" stroke-width="3" stroke-dasharray="9 8" stroke-linecap="round">
+              <path d="M292 304L362 276" marker-end="url(#d-arrow-white)"/>
+              <path d="M196 276L268 322" marker-end="url(#d-arrow-white)"/>
+            </g>
+            <!-- Laufwege -->
+            <g fill="none" stroke="#c6f24e" stroke-width="4.5" stroke-linecap="round" filter="url(#d-glow)">
+              <path d="M462 334C518 322 556 288 548 236" marker-end="url(#d-arrow-lime)"/>
+              <path d="M404 216C438 178 470 152 508 142" marker-end="url(#d-arrow-lime)"/>
+            </g>
+            <!-- Gegner -->
+            <g>
+              <g fill="#c6f24e"><circle cx="588" cy="270" r="14"/><circle cx="528" cy="180" r="14"/><circle cx="528" cy="356" r="14"/><circle cx="466" cy="120" r="14"/><circle cx="466" cy="418" r="14"/></g>
+              <g fill="#0f3b26" font-family="Barlow Condensed,Arial,sans-serif" font-weight="700" font-size="12.5" text-anchor="middle"><text x="588" y="274.5">1</text><text x="528" y="184.5">4</text><text x="528" y="360.5">5</text><text x="466" y="124.5">3</text><text x="466" y="422.5">2</text></g>
+            </g>
+            <!-- Eigene Mannschaft -->
+            <g>
+              <g fill="#eff4ec"><circle cx="82" cy="270" r="15"/><circle cx="158" cy="168" r="15"/><circle cx="172" cy="258" r="15"/><circle cx="172" cy="342" r="15"/><circle cx="158" cy="432" r="15"/><circle cx="262" cy="196" r="15"/><circle cx="268" cy="298" r="15"/><circle cx="268" cy="394" r="15"/><circle cx="378" cy="244" r="15"/><circle cx="438" cy="180" r="15"/><circle cx="446" cy="332" r="15"/></g>
+              <g fill="#0f3b26" font-family="Barlow Condensed,Arial,sans-serif" font-weight="700" font-size="13.5" text-anchor="middle"><text x="82" y="274.5">1</text><text x="158" y="172.5">2</text><text x="172" y="262.5">4</text><text x="172" y="346.5">5</text><text x="158" y="436.5">3</text><text x="262" y="200.5">8</text><text x="268" y="302.5">6</text><text x="268" y="398.5">7</text><text x="378" y="248.5">10</text><text x="438" y="184.5">11</text><text x="446" y="336.5">9</text></g>
+            </g>
+            <!-- Ball -->
+            <circle cx="392" cy="306" r="7" fill="#eff4ec"/><circle cx="392" cy="306" r="2.2" fill="#0f3b26"/>
+          </g>
+          <rect x="0.5" y="0.5" width="679" height="539" rx="17.5" fill="none" stroke="rgba(239,244,236,.16)"/>
+        </svg>
+      </figure>
+    </div>
+  </section>
+
+  <div class="facts" aria-hidden="true">
+    <div class="wrap facts__in">
+      <span>KI-Trainingsplan</span><span>Über 300 Übungen</span><span>Termine und Anwesenheit</span><span>Aufstellung und Taktikboard</span><span>Verein</span>
+    </div>
+  </div>
+
+  <section class="section section--dark" id="funktionen" aria-labelledby="funktionen-title">
+    <div class="wrap">
+      <div class="kickerhead">
+        <div>
+          <p class="tag">Funktionen</p>
+          <h2 id="funktionen-title">Fünf Bereiche,<br>eine Einheit.</h2>
+        </div>
+        <p>Kurz gesagt: was du planst, hast du am Platz dabei.</p>
+      </div>
+
+      <div class="fcards">
+        <article class="fcard">
+          <div>
+            <h3>KI-Trainingsplan</h3>
+            <p>Altersgruppe, Teilnehmende, Dauer, Schwerpunkt, Material und Platz angeben. Taktelio baut daraus einen Entwurf mit Blöcken, Zeiten, Skizzen und Coachingpunkten.</p>
+            <ul class="chips"><li>6–24 Teilnehmende</li><li>30–120 Minuten</li><li>Änderungen per Text</li></ul>
+          </div>
+          <figure class="shot"><div class="phone"><img src="img/app-start.webp" alt="App-Start: Wie möchtest du planen? Automatisch mit KI oder manuell" width="780" height="1688"></div></figure>
+        </article>
+
+        <article class="fcard fcard--flip">
+          <div>
+            <h3>Übungsbibliothek</h3>
+            <p>Über 300 Übungen in 20 Schwerpunkten, mit Suche und Filtern nach Alter. Jede Übung zeigt Skizze, Aufbau und Ablauf.</p>
+            <ul class="chips"><li>Detail mit Feldskizze</li><li>Filter nach Schwerpunkt</li><li>Eigene Übungen</li></ul>
+          </div>
+          <figure class="shot"><div class="phone"><img src="img/app-bibliothek.webp" alt="Übungsbibliothek in der App mit Suche, Filtern und Übungskarten" width="780" height="1688"></div></figure>
+        </article>
+
+        <article class="fcard">
+          <div>
+            <h3>Termine und Anwesenheit</h3>
+            <p>Training, Spiel oder Sonstiges anlegen, einzeln oder als Serie. Die Mannschaft antwortet in der App, mit Frist und Erinnerung per E-Mail.</p>
+            <ul class="chips"><li>Zu-, Ab- oder Vielleicht</li><li>Frist und Erinnerung</li><li>Anwesenheit auf einen Blick</li></ul>
+          </div>
+          <figure class="shot"><div class="phone"><img src="img/app-termine-liste.webp" alt="Terminliste in der App mit Training, Spiel und Antwortknöpfen" width="780" height="1688"></div></figure>
+        </article>
+
+        <article class="fcard fcard--flip">
+          <div>
+            <h3>Aufstellung und Taktikboard</h3>
+            <p>Spieler, Hütchen, Tor, Ball, Pässe und Laufwege aufs Feld setzen. Die Startelf legen und das Board als Bild, Druck oder PDF teilen.</p>
+            <ul class="chips"><li>Spieler und Hütchen</li><li>Pässe und Laufwege</li><li>Bild, Druck und PDF</li></ul>
+          </div>
+          <figure class="shot"><div class="phone"><img src="img/taktikboard.webp" alt="Taktikboard in der App: Spielfeld mit Spielern, Hütchen, Pass und Laufweg" width="780" height="1688"></div></figure>
+        </article>
+
+        <article class="fcard fcard--club">
+          <div>
+            <h3>Verein und Mannschaften</h3>
+            <p>Verein anlegen, Mannschaften mit ihren Trainern führen und per Link einladen. Übungen und Taktik gibst du für die Mannschaft frei.</p>
+            <ul class="chips"><li>Verein und Mannschaften</li><li>Einladung per Link</li><li>Übungen und Taktik teilen</li></ul>
+            <a class="more" href="#verein">Mehr zum Verein</a>
+          </div>
+          <figure class="club__art" aria-hidden="true">
+            <svg viewBox="0 0 320 280" fill="none">
+              <rect x="16" y="46" width="288" height="66" rx="14" fill="#fff" stroke="#0f3b26" stroke-opacity=".22"/>
+              <rect x="16" y="122" width="288" height="66" rx="14" fill="#fff" stroke="#0f3b26" stroke-opacity=".22"/>
+              <rect x="16" y="198" width="288" height="66" rx="14" fill="#0f3b26"/>
+              <g fill="#0f3b26"><circle cx="52" cy="79" r="13"/><circle cx="52" cy="155" r="13"/></g>
+              <circle cx="52" cy="231" r="13" fill="#c6f24e"/>
+              <g fill="#0f3b26" fill-opacity=".78"><rect x="82" y="68" width="110" height="8" rx="4"/><rect x="82" y="84" width="72" height="6" rx="3"/></g>
+              <g fill="#0f3b26" fill-opacity=".78"><rect x="82" y="144" width="92" height="8" rx="4"/><rect x="82" y="160" width="122" height="6" rx="3"/></g>
+              <g fill="#eff4ec"><rect x="82" y="220" width="124" height="8" rx="4"/><rect x="82" y="236" width="86" height="6" rx="3"/></g>
+              <g fill="#c6f24e"><circle cx="254" cy="79" r="6"/><circle cx="272" cy="79" r="6"/><circle cx="254" cy="155" r="6"/><circle cx="272" cy="155" r="6"/><circle cx="254" cy="231" r="6"/><circle cx="272" cy="231" r="6"/></g>
+            </svg>
+          </figure>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--deep" id="ablauf" aria-labelledby="ablauf-title">
+    <div class="wrap">
+      <div class="kickerhead">
+        <div>
+          <p class="tag">Ablauf</p>
+          <h2 id="ablauf-title">So entsteht deine Einheit.</h2>
+        </div>
+        <p>Drei Schritte von der Idee bis zum Platz. Der Plan bleibt in deinem Konto gespeichert.</p>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <div class="step__num" aria-hidden="true">1</div>
+          <h3>Training beschreiben</h3>
+          <p>Altersgruppe, Teilnehmende, Dauer, Schwerpunkt, Material, Platz und Wünsche angeben.</p>
+        </li>
+        <li class="step">
+          <div class="step__num" aria-hidden="true">2</div>
+          <h3>Entwurf prüfen und anpassen</h3>
+          <p>Blöcke, Zeiten, Aufbau, Ablauf und Coachingpunkte durchgehen und per Text ändern lassen.</p>
+        </li>
+        <li class="step">
+          <div class="step__num" aria-hidden="true">3</div>
+          <h3>Speichern und am Platz nutzen</h3>
+          <p>Einheit im Konto ablegen, am Handy öffnen, den nächsten Block finden.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--paper light" id="verein" aria-labelledby="verein-title">
+    <div class="wrap verein">
+      <div>
+        <p class="tag tag--ink">Verein</p>
+        <h2 id="verein-title">Wenn mehrere Trainer dasselbe Team vorbereiten.</h2>
+        <p class="verein__lead">Verein, Mannschaften und Trainer bleiben an einem Ort. Was einer anlegt, können die anderen nutzen.</p>
+        <a class="btn btn--primary" href="/app">Jetzt starten</a>
+      </div>
+      <ul class="vlist">
+        <li class="vitem">
+          <span class="vmark" aria-hidden="true"></span>
+          <div>
+            <h3>Gemeinsam planen</h3>
+            <p>Verein anlegen, Mannschaften mit ihren Trainern führen und Trainer per Link einladen.</p>
+          </div>
+        </li>
+        <li class="vitem">
+          <span class="vmark" aria-hidden="true"></span>
+          <div>
+            <h3>Übungen und Taktik teilen</h3>
+            <p>Eigene Übungen und Bretter für die Mannschaft freigeben, damit alle denselben Stand haben.</p>
+          </div>
+        </li>
+        <li class="vitem">
+          <span class="vmark" aria-hidden="true"></span>
+          <div>
+            <h3>Termine mit Zu- und Absage</h3>
+            <p>Training, Spiel oder Treffen anlegen. Die Mannschaft antwortet in der App, mit Frist und Erinnerung per E-Mail.</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--dark" id="fragen" aria-labelledby="fragen-title">
+    <div class="wrap faq">
+      <div>
+        <p class="tag">Fragen</p>
+        <h2 id="fragen-title">Häufige Fragen</h2>
+        <p class="faq__note">Kurz beantwortet. Weiteres steht unter <a href="/hilfe">Hilfe</a>.</p>
+      </div>
+      <div class="faq__list">
+        <details open>
+          <summary>Wie starte ich?</summary>
+          <div class="answer">Du erstellst ein Konto mit E-Mail und Passwort. Danach legst du deinen Verein an oder folgst einer Einladung. Die App läuft im Browser, auf dem Handy und am PC.</div>
+        </details>
+        <details>
+          <summary>Welche Angaben braucht der KI-Trainingsplan?</summary>
+          <div class="answer">Altersgruppe, 6 bis 24 Teilnehmende, 30 bis 120 Minuten, Schwerpunkt, Material, Platz und Wünsche. Daraus entsteht ein Entwurf mit Blöcken, Zeiten, Aufbau, Ablauf, Coachingpunkten und Skizzen.</div>
+        </details>
+        <details>
+          <summary>Werden Altersregeln berücksichtigt?</summary>
+          <div class="answer">Ja. Spielform, Ballgröße, Kopfball, Feldgröße und Nettospielzeit werden je Altersgruppe geprüft. Grundlage sind die DFB-Wettbewerbsformen 2024/25 und die DFB-Hinweise zu Kopfball; Landesverbände können abweichen.</div>
+        </details>
+        <details>
+          <summary>Kann ich eigene Übungen anlegen?</summary>
+          <div class="answer">Ja. Eigene Übungen sind im Verein sichtbar, damit die Mannschaft sie in der Planung nutzen kann.</div>
+        </details>
+        <details>
+          <summary>Funktioniert Taktelio am Platz?</summary>
+          <div class="answer">Ja. Eine gespeicherte Einheit öffnest du auf dem Handy, findest den nächsten Übungsblock und liest Aufbau und Coachingpunkte. Geplant wird am Handy, am PC genauso.</div>
+        </details>
+        <details>
+          <summary>Wo finde ich Hilfe?</summary>
+          <div class="answer">Unter <a href="/hilfe">Hilfe</a> stehen Antworten zu Konto, Verein, Datenexport und Kontolöschung. Die <a href="/datenschutz">Datenschutzerklärung</a> beschreibt, welche Daten Taktelio verarbeitet.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="final light" aria-labelledby="final-title">
+    <div class="wrap final__in">
+      <div>
+        <h2 id="final-title">Deine nächste Einheit wartet.</h2>
+        <p>Konto erstellen, Training beschreiben, Entwurf speichern.</p>
+      </div>
+      <div class="final__actions">
+        <a class="btn btn--dark btn--lg" href="/app">Jetzt starten</a>
+        <a class="link" href="/app">Anmelden</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__top">
+      <div class="foot__brand">
+        <span class="foot__lockup"><img class="foot__icon" src="img/brand-icon.webp" alt="" width="30" height="30"><img class="foot__mark" src="img/brand-wordmark.webp" alt="Taktelio" width="112" height="24"></span>
+        <p>Raum für dein Team. Taktelio unterstützt Fußballtrainer bei Trainingsplanung, Terminen und der Abstimmung im Team.</p>
+      </div>
+      <nav class="foot__nav" aria-label="Fußzeile">
+        <a href="/app">Anmelden</a>
+        <a href="/hilfe">Hilfe</a>
+        <a href="/datenschutz">Datenschutz</a>
+        <a href="/impressum">Impressum</a>
+      </nav>
+    </div>
+    <div class="foot__bottom">
+      <p>© 2026 Taktelio · Benjamin Westphal, AllaboutITBW</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

@@ -42,7 +42,7 @@ function makeEvent(overrides={}){
 // Funktion der angefragten Woche sein, damit verschiedene Wochen verschiedene
 // Termine liefern.
 function backend({weekEvents=[],listEvents=null,role='trainer',teams=[team,otherTeam],failWeek=false,errorMessage='Die Datenbank antwortet gerade nicht.'}={}){
- const state={weekCalls:[],weekResponses:[],failWeek,errorMessage,listCalls:0};
+ const state={weekCalls:[],weekResponses:[],failWeek,errorMessage,listCalls:0,seriesWrites:[],newEvents:[]};
  globalThis.fetch=async(path,options={})=>{
   const url=new URL(path,'https://example.com');
   if(url.pathname==='/api/teams')return Response.json({role,canManage:role!=='player',teams});
@@ -57,10 +57,16 @@ function backend({weekEvents=[],listEvents=null,role='trainer',teams=[team,other
    state.weekResponses.push(body);
    return Response.json(body);
   }
+  if(url.pathname==='/api/events/series'&&options.method==='POST'){
+   state.seriesWrites.push(JSON.parse(options.body));
+   const added=state.newEvents.splice(0);
+   state.weekEvents.push(...added);
+   return Response.json({extended:added.length});
+  }
   if(url.pathname==='/api/events'&&(options.method||'GET')==='GET'){
    state.listCalls+=1;
    const events=listEvents??(typeof state.weekEvents==='function'?state.weekEvents(thisWeek):state.weekEvents);
-   return Response.json({role,canManage:role!=='player',events});
+   return Response.json({role,canManage:role!=='player',events,needsExtend:state.needsExtend});
   }
   throw Error('Unexpected request: '+path);
  };
@@ -153,6 +159,36 @@ test('Wochenansicht: seven days with events, counters, cancelled badge and empty
  }finally{cleanup();consoleCapture.restore();globalThis.fetch=originalFetch;dom.window.localStorage.clear()}
 });
 
+test('Serie: needsExtend lädt Liste und Woche genau einmal neu und markiert die Serienkarte',async()=>{
+ const state=backend();
+ state.needsExtend=true;
+ state.newEvents=[makeEvent({title:'Serientraining',seriesId:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'})];
+ try{
+  dom.window.localStorage.setItem('taktelio.events.view','week');
+  await renderEvents();
+  const card=await screen.findByRole('button',{name:/Serientraining/});
+  assert.ok(within(card).getByRole('img',{name:'Serientermin'}));
+  assert.deepEqual(state.seriesWrites,[{action:'extend'}]);
+  assert.equal(state.listCalls,2);
+  assert.equal(state.weekCalls.length,2);
+  fireEvent.click(screen.getByRole('button',{name:'Liste'}));
+  assert.ok(screen.getByText('Serientraining'));
+ }finally{cleanup();globalThis.fetch=originalFetch;dom.window.localStorage.clear()}
+});
+
+test('Serie: ohne neue Termine lädt extend die Ansichten nicht erneut',async()=>{
+ const state=backend();
+ state.needsExtend=true;
+ try{
+  dom.window.localStorage.setItem('taktelio.events.view','week');
+  await renderEvents();
+  await screen.findByRole('list',{name:'Termine der Woche'});
+  assert.deepEqual(state.seriesWrites,[{action:'extend'}]);
+  assert.equal(state.listCalls,1);
+  assert.equal(state.weekCalls.length,1);
+ }finally{cleanup();globalThis.fetch=originalFetch;dom.window.localStorage.clear()}
+});
+
 test('Wochenansicht: an empty week shows the hint and seven empty columns',async()=>{
  const state=backend({weekEvents:[]});
  try{
@@ -169,6 +205,7 @@ test('Wochenansicht: an empty week shows the hint and seven empty columns',async
   assert.equal(screen.getAllByRole('button',{name:'Termin anlegen'}).length,2);
   assert.ok(screen.getByRole('button',{name:'Diese Woche'}).disabled);
   assert.equal(state.weekCalls.length,1);
+  assert.deepEqual(state.seriesWrites,[]);
  }finally{cleanup();globalThis.fetch=originalFetch;dom.window.localStorage.clear()}
 });
 

@@ -4,7 +4,7 @@ import {Badge} from '@/components/ui/badge';
 import {Button} from '@/components/ui/button';
 import {cn} from '@/lib/utils';
 import {DEFAULT_TIME_ZONE,EVENT_KIND_LABELS,addDays,localDate,validTimeZone,weekDays,weekRange} from '../../shared/events.mjs';
-import {CalendarPlus,Check,ChevronDown,ChevronLeft,ChevronRight,ChevronUp,Circle,HelpCircle,LoaderCircle,MapPin,TriangleAlert,User,Users,X} from 'lucide-react';
+import {CalendarPlus,Check,ChevronDown,ChevronLeft,ChevronRight,ChevronUp,Circle,HelpCircle,LoaderCircle,MapPin,Repeat,TriangleAlert,User,Users,X} from 'lucide-react';
 
 // Wochenansicht der Termine: sieben Tage Montag bis Sonntag, kompakte Karten
 // mit Rückmeldestand, Wochenwechsel und die Zustände Laden/Fehler/leere Woche.
@@ -137,9 +137,9 @@ function EventWeekCard({event,timeZone,onOpen}){
  // `relative` hält den visuell verborgenen Text und andere absolute Kinder
  // innerhalb der Karte; sonst ragt er aus dem scrollenden Raster heraus.
  return <button type="button" onClick={()=>onOpen?.(event)} className={cn('event-card relative flex min-h-11 w-full flex-col items-stretch gap-[5px] rounded-[10px] border border-border bg-card px-2.5 pb-2.5 pt-[9px] text-left transition-colors hover:border-primary/45 hover:bg-[#fdfefd] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50',cancelled&&'border-[#dfe5dc] bg-[#f4f7f1] hover:border-[#dfe5dc] hover:bg-[#f4f7f1]')}>
-  <span className="flex items-center justify-between gap-1.5">
+  <span className="flex flex-wrap items-center justify-between gap-1.5">
    <span className={cn('event-card__time whitespace-nowrap text-xs font-semibold leading-4 tabular-nums',allDay&&'text-primary')}>{timeLabel(event,timeZone)}</span>
-   <Badge variant={event.kind==='match'?'default':event.kind==='training'?'secondary':'outline'}>{kindLabel}</Badge>
+   <Badge variant={event.kind==='match'?'default':event.kind==='training'?'secondary':'outline'}>{kindLabel}{event.seriesId&&<Repeat role="img" aria-label="Serientermin"/>}</Badge>
   </span>
   <span className="event-card__title line-clamp-2 font-display text-[1.06rem] font-semibold leading-[1.12] hyphens-auto max-md:text-[1.22rem]">{event.title}</span>
   {meta&&<span className="event-card__meta flex min-w-0 items-center gap-1 text-xs leading-4 text-muted-foreground">

@@ -9,6 +9,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 const React=(await import('react')).default;
 const {render,screen,fireEvent,waitFor,cleanup,within}=await import('@testing-library/react');
 const {default:Events}=await import('../src/components/Events.jsx');
+const {deviceTimeZone}=await import('../src/components/EventsWeek.jsx');
 const {default:Toaster}=await import('../src/components/Toaster.jsx');
 const originalFetch=globalThis.fetch;
 const workspaceId='11111111-1111-4111-8111-111111111111';
@@ -18,7 +19,7 @@ const localInput=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate()
 const inDays=(days,hour=18)=>localInput(new Date(Date.now()+days*86400000)).slice(0,11)+pad(hour)+':00';
 
 function backend({role='trainer',events=[],plans=[]}={}){
- const state={events:[...events],writes:[],responds:[],failNextWrite:false,role,plans};
+ const state={events:[...events],writes:[],seriesWrites:[],responds:[],failNextWrite:false,role,plans};
  globalThis.fetch=async(path,options={})=>{
   const method=options.method||'GET';
   if(path.startsWith('/api/teams'))return Response.json({role:state.role,canManage:true,teams:[team]});
@@ -36,6 +37,14 @@ function backend({role='trainer',events=[],plans=[]}={}){
    const answered=new Set((target.responses||[]).map(r=>r.userId));
    const openPlayers=(target.roster||[]).filter(p=>p.teamRole==='player'&&!answered.has(p.userId)).map(p=>({userId:p.userId,name:p.name,email:null}));
    return Response.json({eventId,openPlayers});
+  }
+  if(path==='/api/events/series'&&method==='POST'){
+   const body=JSON.parse(options.body);
+   state.seriesWrites.push(body);
+   if(body.action!=='end')throw Error('Unerwartete Serienaktion');
+   const before=state.events.length;
+   state.events=state.events.filter(e=>e.seriesId!==body.id||e.seriesDate<body.fromDate);
+   return Response.json({ok:true,removed:before-state.events.length});
   }
   if(path.startsWith('/api/events')){
    if(method==='GET')return Response.json({role:state.role,canManage:state.role!=='player',events:state.events});
@@ -86,6 +95,7 @@ test('P5: an empty list produces a game, a moved day and a deleted entry in the 
   fireEvent.click(within(dialog).getByRole('button',{name:'Termin anlegen'}));
   const card=await screen.findByText('Spiel gegen FC Test');
   assert.equal(state.writes.at(-1).kind,'match');
+  assert.equal('repeat' in state.writes.at(-1),false);
   assert.equal(state.writes.at(-1).location,'Sportplatz Nord');
   assert.ok(card.closest('[class*=rounded]')||card);
 
@@ -94,6 +104,7 @@ test('P5: an empty list produces a game, a moved day and a deleted entry in the 
   await screen.findByRole('button',{name:'Bearbeiten'});
   fireEvent.click(screen.getByRole('button',{name:'Bearbeiten'}));
   const editDialog=await screen.findByRole('dialog');
+  assert.equal(within(editDialog).queryByRole('switch',{name:'Wiederholen'}),null);
   fireEvent.change(within(editDialog).getByLabelText('Ort'),{target:{value:'Kunstrasen Süd'}});
   fireEvent.change(within(editDialog).getByLabelText('Beginn'),{target:{value:inDays(1)}});
   fireEvent.click(within(editDialog).getByRole('button',{name:'Änderungen speichern'}));
@@ -113,6 +124,122 @@ test('P5: an empty list produces a game, a moved day and a deleted entry in the 
   await screen.findByText('Kein anstehender Termin.');
   assert.equal(state.events.length,0);
  }finally{cleanup();globalThis.fetch=originalFetch;globalThis.confirm=dom.window.confirm}
+});
+
+async function openRepeatForm(){
+ await mount();
+ fireEvent.click(screen.getByRole('button',{name:'Termin anlegen'}));
+ const form=within(await screen.findByRole('dialog'));
+ fireEvent.change(form.getByLabelText('Titel'),{target:{value:'Serientraining'}});
+ const toggle=form.getByRole('switch',{name:'Wiederholen',checked:false});
+ assert.equal(form.queryByLabelText('Rhythmus'),null);
+ fireEvent.click(toggle);
+ fireEvent.change(form.getByLabelText('Beginn'),{target:{value:'2027-01-04T00:15'}});
+ return form;
+}
+
+test('Serie: Wochentage folgen dem Beginn und mindestens einer ist nötig',async()=>{
+ const state=backend();
+ try{
+  const form=await openRepeatForm();
+  assert.equal(form.getByLabelText('Rhythmus').value,'weekly');
+  const days=within(form.getByRole('group',{name:'Wochentage'}));
+  assert.equal(days.getAllByRole('button').length,7);
+  assert.deepEqual(days.getAllByRole('button',{pressed:true}).map(b=>b.textContent),['Mo']);
+  const save=form.getByRole('button',{name:'Termin anlegen'});
+  fireEvent.click(days.getByRole('button',{name:'Mo'}));
+  fireEvent.click(save);
+  await screen.findByText(/mindestens einen Wochentag/);
+  assert.equal(state.writes.length,0);
+  fireEvent.click(days.getByRole('button',{name:'Do'}));
+  fireEvent.click(days.getByRole('button',{name:'Mo'}));
+  fireEvent.change(form.getByLabelText('Serienende (optional)'),{target:{value:'2027-03-31'}});
+  fireEvent.click(save);
+  await screen.findByText('Serientraining');
+  assert.equal(state.writes.length,1);
+  assert.deepEqual(state.writes[0].repeat,{frequency:'weekly',weekdays:[1,4],endsOn:'2027-03-31',timeZone:deviceTimeZone()});
+ }finally{cleanup();globalThis.fetch=originalFetch}
+});
+
+test('Serie: alle zwei Wochen übernimmt den gewählten Sonntag ohne Planbezug',async()=>{
+ const state=backend();
+ try{
+  const form=await openRepeatForm();
+  fireEvent.change(form.getByLabelText('Rhythmus'),{target:{value:'biweekly'}});
+  fireEvent.change(form.getByLabelText('Beginn'),{target:{value:'2027-01-10T18:00'}});
+  assert.ok(form.getByRole('button',{name:'So',pressed:true}));
+  assert.ok(!form.queryByLabelText(/Eigene Einheit/));
+  fireEvent.click(form.getByRole('button',{name:'Termin anlegen'}));
+  await screen.findByText('Serientraining');
+  assert.deepEqual(state.writes[0].repeat,{frequency:'biweekly',weekdays:[7],endsOn:null,timeZone:deviceTimeZone()});
+  assert.equal('trainingPlanId' in state.writes[0],false);
+ }finally{cleanup();globalThis.fetch=originalFetch}
+});
+
+test('Serie: Monatstag und Ende werden vor dem Speichern geprüft',async()=>{
+ const state=backend();
+ try{
+  const form=await openRepeatForm();
+  fireEvent.change(form.getByLabelText('Rhythmus'),{target:{value:'monthly'}});
+  assert.equal(form.queryByRole('group',{name:'Wochentage'}),null);
+  const day=form.getByLabelText('Tag im Monat');
+  assert.equal(day.value,'4');
+  const save=form.getByRole('button',{name:'Termin anlegen'});
+  fireEvent.change(day,{target:{value:'32'}});
+  fireEvent.click(save);
+  await screen.findByText(/zwischen 1 und 31/);
+  assert.equal(state.writes.length,0);
+  fireEvent.change(day,{target:{value:'31'}});
+  const end=form.getByLabelText('Serienende (optional)');
+  fireEvent.change(end,{target:{value:'2027-01-03'}});
+  fireEvent.click(save);
+  await screen.findByText(/Serienende muss/);
+  assert.equal(state.writes.length,0);
+  fireEvent.change(end,{target:{value:''}});
+  fireEvent.click(save);
+  await screen.findByText('Serientraining');
+  assert.deepEqual(state.writes[0].repeat,{frequency:'monthly',dayOfMonth:31,endsOn:null,timeZone:deviceTimeZone()});
+ }finally{cleanup();globalThis.fetch=originalFetch}
+});
+
+test('Serie: nur nach Bestätigung ab dem ursprünglichen Seriendatum beenden',async()=>{
+ const series={id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',frequency:'biweekly',weekdays:[1,4],endsOn:null};
+ const event={id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',teamId:team.id,teamName:team.name,kind:'training',title:'Verschobenes Training',
+  startsAt:new Date(inDays(3)).toISOString(),canManage:true,myTeamRole:'coach',summary:{accepted:0,maybe:0,declined:0,open:0},
+  seriesId:series.id,seriesDate:inDays(2).slice(0,10),series};
+ const past={...event,id:'cccccccc-cccc-4ccc-8ccc-cccccccccccc',title:'Früheres Training',startsAt:new Date(inDays(-12)).toISOString(),seriesDate:inDays(-12).slice(0,10)};
+ const state=backend({events:[past,event]});
+ try{
+  await mount();
+  const title=screen.getByText(event.title);
+  assert.ok(within(title.closest('[data-slot="card"]')).getByRole('img',{name:'Serientermin'}));
+  fireEvent.click(title);
+  const detail=within(await screen.findByRole('dialog'));
+  assert.ok(detail.getByText('Serientermin'));
+  const label='Alle zwei Wochen Mo und Do · unbegrenzt';
+  assert.ok(detail.getByText(label));
+  assert.ok(detail.getByRole('button',{name:'Absagen'}));
+  assert.ok(!detail.queryByRole('button',{name:'Löschen'}));
+  fireEvent.click(detail.getByRole('button',{name:'Serie'}));
+  const dialog=within(await screen.findByRole('dialog',{name:'Serie verwalten'}));
+  assert.ok(dialog.getByText(label));
+  fireEvent.click(dialog.getByRole('button',{name:'Serie ab hier beenden'}));
+  assert.ok(dialog.getByText('Dieser und alle folgenden Termine der Serie werden entfernt. Frühere Termine bleiben.'));
+  assert.ok(dialog.getByRole('button',{name:'Abbrechen'}));
+  assert.deepEqual(state.seriesWrites,[]);
+  fireEvent.click(dialog.getByRole('button',{name:'Bestätigen'}));
+  await screen.findByText('Serie beendet.');
+  await screen.findByText('Kein anstehender Termin.');
+  assert.deepEqual(state.seriesWrites,[{action:'end',id:series.id,fromDate:event.seriesDate}]);
+  assert.ok(!screen.queryByRole('dialog'));
+  fireEvent.click(screen.getByText('Vergangene Termine (1)'));
+  fireEvent.click(screen.getByText(past.title));
+  const previous=within(await screen.findByRole('dialog'));
+  assert.ok(!previous.queryByRole('button',{name:/^(Serie|Löschen)$/}));
+  fireEvent.click(previous.getByRole('button',{name:'Bearbeiten'}));
+  const edit=within(await screen.findByRole('dialog',{name:'Termin bearbeiten'}));
+  assert.ok(!edit.queryByRole('switch',{name:'Wiederholen'}));
+ }finally{cleanup();globalThis.fetch=originalFetch}
 });
 
 test('P5: a failed save keeps the dialog open with the entered values',async()=>{

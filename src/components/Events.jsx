@@ -5,17 +5,19 @@ import {loadImages} from '../lib/avatar.js';
 import {Button} from '@/components/ui/button';
 import {Card} from '@/components/ui/card';
 import EmptyPitch from './EmptyPitch.jsx';
-import EventsWeek from './EventsWeek.jsx';
+import EventsWeek,{deviceTimeZone} from './EventsWeek.jsx';
 import {Badge} from '@/components/ui/badge';
 import {Input} from '@/components/ui/input';
 import {Label} from '@/components/ui/label';
 import {Textarea} from '@/components/ui/textarea';
 import {NativeSelect} from '@/components/ui/native-select';
+import {Switch} from '@/components/ui/switch';
 import {Dialog,DialogContent,DialogDescription,DialogFooter,DialogHeader,DialogTitle} from '@/components/ui/dialog';
 import {cn} from '@/lib/utils';
 import {useSlidingPill} from '../lib/sliding-pill.js';
 import {EVENT_KIND_LABELS,RESPONSE_LABELS} from '../../shared/events.mjs';
-import {Bell,CalendarDays,CalendarPlus,Check,Clock3,HelpCircle,LoaderCircle,MapPin,Pencil,Trash2,Users,X,Ban,ClipboardList} from 'lucide-react';
+import {WEEKDAY_LABELS,resolveSeriesStart,seriesLabel,validRepeatInput} from '../../shared/event-series.mjs';
+import {Bell,CalendarDays,CalendarPlus,Check,Clock3,HelpCircle,LoaderCircle,MapPin,Pencil,Repeat,Trash2,Users,X,Ban,ClipboardList} from 'lucide-react';
 
 const dateFmt=new Intl.DateTimeFormat('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'});
 const dayFmt=new Intl.DateTimeFormat('de-DE',{day:'2-digit'});
@@ -74,14 +76,28 @@ function EventForm({workspaceId,teams,event,plans,onSaved,onClose}){
   location:event?.location||'',
   notes:event?.notes||'',
   trainingPlanId:event?.myTrainingPlan?.id||'',
+  repeatOn:false,frequency:'weekly',weekdays:null,dayOfMonth:null,endsOn:'',
  }));
+ const repeating=!editing&&form.repeatOn;
+ const monthly=form.frequency==='monthly';
+ const start=new Date(form.startsAt);
+ const weekdays=form.weekdays??(form.startsAt?[start.getDay()||7]:[]);
+ const dayOfMonth=form.dayOfMonth??(form.startsAt?start.getDate():'');
+ const dayError='Bitte einen Tag zwischen 1 und 31 wählen.';
  const [busy,setBusy]=useState(false);
  // Eine Kennung je Formularsitzung: Ein Wiederholungsversuch nach einem Fehler
  // legt keinen zweiten Termin an, sondern setzt dieselbe Anfrage fort.
  const [requestId]=useState(()=>crypto.randomUUID());
  const field=(key,value)=>setForm(old=>({...old,[key]:value}));
  async function submit(e){
-  e.preventDefault();setBusy(true);
+  e.preventDefault();
+  let repeat;
+  if(repeating){
+   repeat={frequency:form.frequency,...(monthly?{dayOfMonth:Number(dayOfMonth)}:{weekdays}),endsOn:form.endsOn||null,timeZone:deviceTimeZone()};
+   if(!validRepeatInput(repeat))return notify.error(monthly?dayError:'Bitte mindestens einen Wochentag wählen.');
+   if(!resolveSeriesStart(repeat,form.startsAt.slice(0,10)))return notify.error('Das Serienende muss ab dem ersten Termin und höchstens 730 Tage danach liegen.');
+  }
+  setBusy(true);
   // Der Planbezug ist persönlich. Sieht jemand beim Bearbeiten keinen eigenen
   // Bezug (Termin eines anderen Trainers), bleibt das Feld ungesetzt, damit
   // die Verknüpfung des anderen nicht gelöscht wird. Eine eigene Auswahl oder
@@ -90,7 +106,7 @@ function EventForm({workspaceId,teams,event,plans,onSaved,onClose}){
   try{
    await apiFetch('/api/events',{workspaceId,body:{
     action:editing?'update':'create',...(editing?{id:event.id}:{}),...(editing?{}:{requestId}),
-    ...planField,
+    ...(repeating?{repeat}:planField),
     teamId:form.teamId,kind:form.kind,title:form.title,
     startsAt:isoFromLocal(form.startsAt),endsAt:isoFromLocal(form.endsAt)||null,
     meetAt:isoFromLocal(form.meetAt)||null,responseDeadline:isoFromLocal(form.responseDeadline)||null,
@@ -115,18 +131,47 @@ function EventForm({workspaceId,teams,event,plans,onSaved,onClose}){
     <div className="grid gap-3 sm:grid-cols-2">
      <div><Label htmlFor="event-start" className="mb-1.5">Beginn</Label><Input id="event-start" type="datetime-local" required value={form.startsAt} onChange={e=>field('startsAt',e.target.value)}/></div>
      <div><Label htmlFor="event-end" className="mb-1.5">Ende (optional)</Label><Input id="event-end" type="datetime-local" value={form.endsAt} onChange={e=>field('endsAt',e.target.value)}/></div>
+     {!editing&&<div className="space-y-3 sm:col-span-2">
+      <div className="flex items-center gap-2">
+       <Switch id="event-repeat" checked={form.repeatOn} onCheckedChange={checked=>field('repeatOn',checked)}/>
+       <Label htmlFor="event-repeat">Wiederholen</Label>
+      </div>
+      {repeating&&<>
+       <div>
+        <Label htmlFor="event-frequency" className="mb-1.5">Rhythmus</Label>
+        <NativeSelect id="event-frequency" value={form.frequency} onChange={e=>field('frequency',e.target.value)}>
+         <option value="weekly">Jede Woche</option><option value="biweekly">Alle zwei Wochen</option><option value="monthly">Jeden Monat</option>
+        </NativeSelect>
+       </div>
+       {monthly?<div>
+        <Label htmlFor="event-month-day" className="mb-1.5">Tag im Monat</Label>
+        <Input id="event-month-day" type="number" min={1} max={31} required value={dayOfMonth} onChange={e=>field('dayOfMonth',e.target.value)} onInvalid={()=>notify.error(dayError)} aria-describedby="event-month-hint"/>
+        <p id="event-month-hint" className="mt-1 text-xs text-muted-foreground">Kürzere Monate enden am letzten Tag.</p>
+       </div>:<div role="group" aria-label="Wochentage" className="grid grid-cols-7 gap-1">
+        {Object.entries(WEEKDAY_LABELS).map(([key,label])=>{
+         const day=Number(key),active=weekdays.includes(day);
+         return <Button key={day} type="button" size="sm" className="px-0" variant={active?'default':'outline'} aria-pressed={active} onClick={()=>field('weekdays',active?weekdays.filter(d=>d!==day):[...weekdays,day].sort())}>{label}</Button>;
+        })}
+       </div>}
+       <div>
+        <Label htmlFor="event-series-end" className="mb-1.5">Serienende (optional)</Label>
+        <Input id="event-series-end" type="date" value={form.endsOn} onChange={e=>field('endsOn',e.target.value)} aria-describedby="event-series-hint"/>
+        <p id="event-series-hint" className="mt-1 text-xs text-muted-foreground">Ohne Ende werden Termine rollierend für zwölf Wochen im Voraus angelegt.</p>
+       </div>
+      </>}
+     </div>}
      <div><Label htmlFor="event-meet" className="mb-1.5">Treffpunkt (optional)</Label><Input id="event-meet" type="datetime-local" value={form.meetAt} onChange={e=>field('meetAt',e.target.value)}/><p className="mt-1 text-xs text-muted-foreground">Zum Beispiel 15 Minuten vor Beginn.</p></div>
      <div><Label htmlFor="event-deadline" className="mb-1.5">Rückmeldung bis (optional)</Label><Input id="event-deadline" type="datetime-local" value={form.responseDeadline} onChange={e=>field('responseDeadline',e.target.value)}/><p className="mt-1 text-xs text-muted-foreground">Ohne Angabe bis zum Beginn.</p></div>
     </div>
     <div><Label htmlFor="event-location" className="mb-1.5">Ort</Label><Input id="event-location" maxLength={200} placeholder="Zum Beispiel Sportplatz Nord" value={form.location} onChange={e=>field('location',e.target.value)}/></div>
-    <div>
+    {repeating?<p className="text-xs text-muted-foreground">Eigene Einheiten kannst du nach dem Anlegen mit einzelnen Terminen verknüpfen.</p>:<div>
      <Label htmlFor="event-plan" className="mb-1.5">Eigene Einheit <span className="font-normal text-muted-foreground">(optional)</span></Label>
      <NativeSelect id="event-plan" value={form.trainingPlanId} onChange={e=>field('trainingPlanId',e.target.value)}>
       <option value="">Keine Einheit verknüpfen</option>
       {plans.map(plan=><option key={plan.id} value={plan.id}>{plan.title}</option>)}
      </NativeSelect>
      <p className="mt-1 text-xs text-muted-foreground">Nur du siehst diese Verknüpfung. Mitspieler sehen den Plan nicht.</p>
-    </div>
+    </div>}
     <div><Label htmlFor="event-notes" className="mb-1.5">Hinweise</Label><Textarea id="event-notes" rows={3} maxLength={2000} placeholder="Treffpunkt, Ausrüstung oder organisatorische Hinweise" value={form.notes} onChange={e=>field('notes',e.target.value)}/></div>
     
     <DialogFooter>
@@ -235,6 +280,8 @@ function OpenReminder({workspaceId,event}){
 
 function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onClose}){
  const [note,setNote]=useState(event.myResponse?.note||''),[busy,setBusy]=useState('');
+ const [seriesStep,setSeriesStep]=useState(null);
+ const rule=event.series&&seriesLabel(event.series);
  const [teamImage,setTeamImage]=useState(null);
  useEffect(()=>{
   loadImages({team:event.teamId},workspaceId).then(d=>setTeamImage(d?.team||null)).catch(()=>{});
@@ -251,6 +298,14 @@ function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onClose}){
   try{await apiFetch('/api/events',{workspaceId,body:{action,id:event.id,...(action==='cancel'?{cancelled:!event.cancelledAt}:{})}});onChanged(name)}
   catch(error){notify.error(error.message)}finally{setBusy('')}
  }
+ async function endSeries(){
+  setBusy('series-end');
+  try{
+   await apiFetch('/api/events/series',{workspaceId,body:{action:'end',id:event.series.id,fromDate:event.seriesDate}});
+   notify.success('Serie beendet.');
+   await onChanged('series-end');
+  }catch(error){notify.error(error.message)}finally{setBusy('')}
+ }
  const responded=new Map((event.responses||[]).map(r=>[r.userId,r.status]));
  const people=(event.roster||[]).map(person=>({...person,status:responded.get(person.userId)||null}));
  const order={accepted:0,maybe:1,null:2,declined:3};
@@ -262,6 +317,7 @@ function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onClose}){
    <DialogHeader>
     <div className="flex flex-wrap items-center gap-1.5 pr-8">
      <Badge variant="secondary">{EVENT_KIND_LABELS[event.kind]}</Badge>
+     {event.series&&<Badge variant="outline"><Repeat/>Serientermin</Badge>}
      {teamImage&&<img src={teamImage} alt="" width="20" height="20" className="size-5 shrink-0 rounded object-cover"/>}
      <Badge variant="outline"><Users className="size-3"/>{event.teamName}</Badge>
      {event.cancelledAt&&<Badge variant="destructive">Abgesagt</Badge>}
@@ -272,6 +328,7 @@ function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onClose}){
       <p className="flex items-center gap-2 text-foreground"><CalendarDays className="size-4 text-primary"/>{dateFmt.format(new Date(event.startsAt))} · {timeRange(event)}</p>
       {event.meetAt&&<p className="flex items-center gap-2"><Clock3 className="size-4 text-primary"/>Treffpunkt {timeFmt.format(new Date(event.meetAt))} Uhr</p>}
       {event.location&&<p className="flex items-center gap-2"><MapPin className="size-4 text-primary"/>{event.location}</p>}
+      {rule&&<p>{rule}</p>}
      </div>
     </DialogDescription>
    </DialogHeader>
@@ -315,7 +372,25 @@ function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onClose}){
    {event.canManage&&<DialogFooter className="flex-wrap">
     <Button variant="outline" disabled={!!busy} onClick={onEdit}><Pencil/>Bearbeiten</Button>
     <Button variant="outline" disabled={!!busy} onClick={()=>manage('cancel')}><Ban/>{event.cancelledAt?'Reaktivieren':'Absagen'}</Button>
-    <Button variant="ghost" className="text-destructive hover:text-destructive" disabled={!!busy} onClick={()=>{if(confirm('Diesen Termin endgültig löschen? Die Rückmeldungen werden mit gelöscht.'))manage('delete','delete')}}><Trash2/>Löschen</Button>
+    {!event.seriesId&&!event.series&&<Button variant="ghost" className="text-destructive hover:text-destructive" disabled={!!busy} onClick={()=>{if(confirm('Diesen Termin endgültig löschen? Die Rückmeldungen werden mit gelöscht.'))manage('delete','delete')}}><Trash2/>Löschen</Button>}
+    {event.series&&event.seriesDate&&!isPast(event)&&<>
+     <Button variant="outline" disabled={!!busy} onClick={()=>setSeriesStep('manage')}><Repeat/>Serie</Button>
+     {seriesStep&&<Dialog open onOpenChange={open=>{if(!open&&!busy)setSeriesStep(null)}}>
+      <DialogContent className="sm:max-w-md">
+       <DialogHeader>
+        <DialogTitle>Serie verwalten</DialogTitle>
+        <DialogDescription>{rule}</DialogDescription>
+       </DialogHeader>
+       {seriesStep==='confirm'&&<p role="alert" className="text-sm">Dieser und alle folgenden Termine der Serie werden entfernt. Frühere Termine bleiben.</p>}
+       <DialogFooter>
+        <Button variant="outline" disabled={!!busy} onClick={()=>setSeriesStep(null)}>Abbrechen</Button>
+        {seriesStep==='confirm'
+         ?<Button variant="destructive" disabled={!!busy} onClick={endSeries}>Bestätigen</Button>
+         :<Button variant="destructive" onClick={()=>setSeriesStep('confirm')}>Serie ab hier beenden</Button>}
+       </DialogFooter>
+      </DialogContent>
+     </Dialog>}
+    </>}
    </DialogFooter>}
   </DialogContent>
  </Dialog>;
@@ -338,9 +413,23 @@ export default function Events({workspaceId,onOpenPlan}){
    apiFetch('/api/events',{workspaceId,signal}),
    apiFetch('/api/teams',{workspaceId,signal}),
   ]);
+  if(signal?.aborted)return;
   setEvents(eventData.events);setCanManage(eventData.canManage);setTeams(teamData.teams);
+  return eventData.canManage&&eventData.needsExtend;
  },[workspaceId]);
- useEffect(()=>{const controller=new AbortController();setLoading(true);load(controller.signal).catch(e=>{if(e.name!=='AbortError')notify.error(e.message)}).finally(()=>{if(!controller.signal.aborted)setLoading(false)});return()=>controller.abort()},[load]);
+ useEffect(()=>{
+  const controller=new AbortController(),{signal}=controller;
+  setLoading(true);
+  load(signal).finally(()=>{if(!signal.aborted)setLoading(false)}).then(async needsExtend=>{
+   if(!needsExtend||signal.aborted)return;
+   const {extended}=await apiFetch('/api/events/series',{workspaceId,signal,body:{action:'extend'}});
+   if(extended>0&&!signal.aborted){
+    setWeekReload(value=>value+1);
+    await load(signal);
+   }
+  }).catch(error=>{if(!signal.aborted)notify.error(error.message)});
+  return()=>controller.abort();
+ },[load,workspaceId]);
  // Eigene gespeicherte Einheiten für den optionalen Planbezug. Die Liste ist
  // durch die Datenbankregeln auf den eigenen Bestand begrenzt.
  useEffect(()=>{const controller=new AbortController();apiFetch('/api/storage',{workspaceId,signal:controller.signal}).then(d=>setPlans((d.records||[]).map(r=>({id:r.id,title:typeof r.payload?.plan?.title==='string'?r.payload.plan.title:'Eigene Einheit'})))).catch(()=>{});return()=>controller.abort()},[workspaceId]);
@@ -369,10 +458,10 @@ export default function Events({workspaceId,onOpenPlan}){
   catch(error){notify.error(error.message)}
  }
  async function refresh(close){
-  await load();
+  if(close==='delete'||close==='series-end')setSelectedId(null);
   // Der Detail-Dialog kann aus der Wochenansicht stammen: dort ebenfalls neu laden.
   setWeekReload(value=>value+1);
-  if(close==='delete')setSelectedId(null);
+  await load();
  }
  function openCreate(){setEditing(null);setFormOpen(true)}
  function openEdit(event){setSelectedId(null);setEditing(event);setFormOpen(true)}
@@ -440,7 +529,7 @@ export default function Events({workspaceId,onOpenPlan}){
        </div>
        <div className="mt-2 flex flex-wrap items-center gap-1.5">
         <Badge variant="outline"><Users className="size-3"/>{event.teamName}</Badge>
-        <Badge variant="secondary">{EVENT_KIND_LABELS[event.kind]}</Badge>
+        <Badge variant="secondary">{EVENT_KIND_LABELS[event.kind]}{event.seriesId&&<Repeat role="img" aria-label="Serientermin"/>}</Badge>
         {event.cancelledAt&&<Badge variant="destructive">Abgesagt</Badge>}
        </div>
       </div>
@@ -462,7 +551,7 @@ export default function Events({workspaceId,onOpenPlan}){
    <summary className="cursor-pointer text-sm font-medium">Vergangene Termine ({past.length})</summary>
    <div className="mt-3 space-y-2">
     {past.map(event=><button key={event.id} type="button" onClick={()=>setSelectedId(event.id)} className="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-background/40 px-3 py-2 text-left text-sm transition-colors hover:border-primary/30 hover:bg-secondary/60 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-     <span className="min-w-0 truncate">{event.title} <span className="text-muted-foreground">· {event.teamName}</span></span>
+     <span className="min-w-0 truncate">{event.title} {event.seriesId&&<Repeat role="img" aria-label="Serientermin" className="inline size-3.5"/>} <span className="text-muted-foreground">· {event.teamName}</span></span>
      <span className="text-xs text-muted-foreground">{dateFmt.format(new Date(event.startsAt))}</span>
     </button>)}
    </div>

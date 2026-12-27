@@ -136,9 +136,10 @@ test('a selected player of team A can be labelled from the team roster',async()=
   // Solange kein Spieler gewählt ist, gibt es keine Kaderauswahl.
   assert.equal(screen.queryByLabelText('Aus Kader'),null);
   const svg=document.querySelector('svg[aria-label="Spielfeld zum Zeichnen"]');
-  svg.getBoundingClientRect=()=>({left:0,top:0,right:440,bottom:280,width:440,height:280,x:0,y:0,toJSON(){}});
-  fireEvent.pointerDown(svg,{pointerId:1,button:0,clientX:60,clientY:68});
-  fireEvent.pointerUp(svg,{pointerId:1,button:0,clientX:60,clientY:68});
+  svg.getBoundingClientRect=()=>({left:0,top:0,right:280,bottom:440,width:280,height:440,x:0,y:0,toJSON(){}});
+  // Spieler bei x=10, y=20 steht hochkant bei (20+20*2.4, 420-10*4) = (68, 380).
+  fireEvent.pointerDown(svg,{pointerId:1,button:0,clientX:68,clientY:380});
+  fireEvent.pointerUp(svg,{pointerId:1,button:0,clientX:68,clientY:380});
   const picker=screen.getByLabelText('Aus Kader');
   assert.deepEqual(Array.from(picker.options).map(option=>option.textContent),['Aus Kader wählen …','Anna','Bastian']);
   fireEvent.change(picker,{target:{value:'Anna'}});
@@ -244,8 +245,8 @@ test('a new lineup shows eleven slots in 4-2-3-1, has no formation field and sav
   assert.equal(screen.queryByLabelText('Formation'),null);
   const circles=[...svg.querySelectorAll('circle[fill="#ffffff"]')];
   formationPositions('4-2-3-1').forEach((position,index)=>{
-   assert.ok(Math.abs(Number(circles[index].getAttribute('cx'))-(20+position.x*4))<0.001,`cx ${index}`);
-   assert.ok(Math.abs(Number(circles[index].getAttribute('cy'))-(20+position.y*2.4))<0.001,`cy ${index}`);
+   assert.ok(Math.abs(Number(circles[index].getAttribute('cx'))-(20+position.y*2.4))<0.001,`cx ${index}`);
+   assert.ok(Math.abs(Number(circles[index].getAttribute('cy'))-(420-position.x*4))<0.001,`cy ${index}`);
   });
   fireEvent.change(screen.getByLabelText('Name'),{target:{value:'Startelf'}});
   fireEvent.click(screen.getByRole('button',{name:'Speichern'}));
@@ -289,21 +290,24 @@ test('dragging a slot moves it by the pointer delta and opens no label field',()
  try{
   mountLineup();
   const svg=screen.getByRole('img',{name:'Spielfeld Aufstellung'});
-  svg.getBoundingClientRect=()=>({left:0,top:0,right:440,bottom:280,width:440,height:280,x:0,y:0,toJSON(){}});
+  svg.getBoundingClientRect=()=>({left:0,top:0,right:280,bottom:440,width:280,height:440,x:0,y:0,toJSON(){}});
   const hits=[...svg.querySelectorAll('circle[data-slot-hit]')];
   assert.equal(hits.length,11);
   hits.forEach(circle=>assert.ok(Number(circle.getAttribute('r'))>=16));
+  // Platz 1 liegt bei x=8, y=50: hochkant (140, 388).
   const slot=svg.querySelectorAll('circle[fill="#ffffff"]')[0];
-  assert.equal(slot.getAttribute('cx'),'52');
-  fireEvent.pointerDown(slot,{pointerId:1,button:0,clientX:60,clientY:140});
-  fireEvent.pointerMove(slot,{pointerId:1,clientX:63,clientY:140});
-  assert.equal(svg.querySelectorAll('circle[fill="#ffffff"]')[0].getAttribute('cx'),'52');
+  assert.equal(slot.getAttribute('cx'),'140');
+  assert.equal(slot.getAttribute('cy'),'388');
+  fireEvent.pointerDown(slot,{pointerId:1,button:0,clientX:140,clientY:388});
+  fireEvent.pointerMove(slot,{pointerId:1,clientX:143,clientY:388});
+  assert.equal(svg.querySelectorAll('circle[fill="#ffffff"]')[0].getAttribute('cx'),'140');
   assert.equal(screen.queryByLabelText('Bezeichnung'),null);
-  fireEvent.pointerMove(slot,{pointerId:1,clientX:100,clientY:140});
-  fireEvent.pointerUp(slot,{pointerId:1,clientX:100,clientY:140});
+  // 40 px nach rechts sind 40/2,4 = 16,7 Breitenpunkte, gerundet 17: y 67, x bleibt 8.
+  fireEvent.pointerMove(slot,{pointerId:1,clientX:180,clientY:388});
+  fireEvent.pointerUp(slot,{pointerId:1,clientX:180,clientY:388});
   const moved=svg.querySelectorAll('circle[fill="#ffffff"]')[0];
-  assert.equal(moved.getAttribute('cx'),'92');
-  assert.equal(moved.getAttribute('cy'),'140');
+  assert.ok(Math.abs(Number(moved.getAttribute('cx'))-(20+67*2.4))<0.001);
+  assert.equal(moved.getAttribute('cy'),'388');
   assert.equal(screen.queryByLabelText('Bezeichnung'),null);
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
@@ -314,14 +318,15 @@ test('tapping a slot without movement opens the label field and keeps its positi
   mountLineup();
   const svg=screen.getByRole('img',{name:'Spielfeld Aufstellung'});
   const slot=svg.querySelectorAll('circle[fill="#ffffff"]')[0];
-  assert.equal(slot.getAttribute('cx'),'52');
-  fireEvent.pointerDown(slot,{pointerId:1,button:0,clientX:60,clientY:140});
+  assert.equal(slot.getAttribute('cx'),'140');
+  assert.equal(slot.getAttribute('cy'),'388');
+  fireEvent.pointerDown(slot,{pointerId:1,button:0,clientX:140,clientY:388});
   assert.equal(screen.queryByLabelText('Bezeichnung'),null);
-  fireEvent.pointerUp(slot,{pointerId:1,button:0,clientX:60,clientY:140});
+  fireEvent.pointerUp(slot,{pointerId:1,button:0,clientX:140,clientY:388});
   assert.equal(screen.getByLabelText('Bezeichnung').value,'');
   const after=svg.querySelectorAll('circle[fill="#ffffff"]')[0];
-  assert.equal(after.getAttribute('cx'),'52');
-  assert.equal(after.getAttribute('cy'),'140');
+  assert.equal(after.getAttribute('cx'),'140');
+  assert.equal(after.getAttribute('cy'),'388');
   assert.equal(svg.querySelectorAll('circle[data-slot-hit]')[0].getAttribute('r'),'17');
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });

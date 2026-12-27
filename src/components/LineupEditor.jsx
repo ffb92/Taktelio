@@ -69,10 +69,10 @@ export default function LineupEditor({workspaceId,teams=[],initial=null,onSaved,
   if(!element)return null;
   const rect=element.getBoundingClientRect();
   if(!rect.width||!rect.height)return null;
-  const scale=Math.min(rect.width/440,rect.height/280);
-  const offsetX=(rect.width-440*scale)/2,offsetY=(rect.height-280*scale)/2;
+  const scale=Math.min(rect.width/280,rect.height/440);
+  const offsetX=(rect.width-280*scale)/2,offsetY=(rect.height-440*scale)/2;
   const px=(event.clientX-rect.left-offsetX)/scale,py=(event.clientY-rect.top-offsetY)/scale;
-  const x=Math.round(((px-20)/400)*100),y=Math.round(((py-20)/240)*100);
+  const x=Math.round(((420-py)/400)*100),y=Math.round(((px-20)/240)*100);
   return {x:Math.max(0,Math.min(100,x)),y:Math.max(0,Math.min(100,y))};
  }
 
@@ -206,19 +206,19 @@ export default function LineupEditor({workspaceId,teams=[],initial=null,onSaved,
     </NativeSelect>
    </div>
 
-   <div className="relative overflow-hidden rounded-lg border border-border">
-    <svg ref={svg} viewBox="0 0 440 280" role="img" aria-label="Spielfeld Aufstellung" className="block h-auto w-full touch-none select-none" onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-     <rect width="440" height="280" rx="10" fill="#0b2f1f"/>
-     <rect x="20" y="20" width="400" height="240" fill="none" stroke="#c6f24e" strokeOpacity=".7"/>
-     <line x1="220" y1="20" x2="220" y2="260" stroke="#c6f24e" strokeOpacity=".55" strokeWidth="1.5"/>
-     <circle cx="220" cy="140" r="34" fill="none" stroke="#c6f24e" strokeOpacity=".55"/>
+   <div className="relative mx-auto w-full max-w-[24rem] overflow-hidden rounded-lg border border-border">
+    <svg ref={svg} viewBox="0 0 280 440" role="img" aria-label="Spielfeld Aufstellung" className="block h-auto w-full touch-none select-none" onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+     <rect width="280" height="440" rx="10" fill="#0b2f1f"/>
+     <rect x="20" y="20" width="240" height="400" fill="none" stroke="#c6f24e" strokeOpacity=".7"/>
+     <line x1="20" y1="220" x2="260" y2="220" stroke="#c6f24e" strokeOpacity=".55" strokeWidth="1.5"/>
+     <circle cx="140" cy="220" r="34" fill="none" stroke="#c6f24e" strokeOpacity=".55"/>
      {slots.map((slot,index)=>{
-      const x=20+slot.x*4,y=20+slot.y*2.4,chosen=index===selected;
+      const x=20+slot.y*2.4,y=420-slot.x*4,chosen=index===selected;
       return <g key={index} onPointerDown={event=>down(event,index)}>
        <circle cx={x} cy={y} r="17" fill="transparent" data-slot-hit={index}/>
        {chosen&&<circle cx={x} cy={y} r="17" fill="none" stroke="#c6f24e" strokeWidth="2" strokeDasharray="3 3"/>}
        <circle cx={x} cy={y} r="12" fill="#ffffff"/>
-       {slot.label&&<text x={x} y={y-16} fill="white" textAnchor="middle" fontSize="10">{slot.label}</text>}
+       {slot.label&&<text x={x} y={y+27} fill="white" stroke="#0b2f1f" strokeWidth="3" paintOrder="stroke" textAnchor="middle" fontSize="9">{slot.label}</text>}
       </g>;
      })}
     </svg>

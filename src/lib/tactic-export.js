@@ -125,7 +125,9 @@ export function lineupSvg({title='',subtitle='',slots}={}){
 
 // Dateiname: taktik-<slug>-JJJJ-MM-TT.png. Umlaute werden zu ae/oe/ue,
 // alles andere Nicht-Alphanumerische zu einem Bindestrich.
+// iso darf ein ISO-String oder ein Date-Objekt sein; ohne Angabe gilt heute.
 export function tacticFilename(name,iso=new Date().toISOString()){
+ const isoText=iso instanceof Date?iso.toISOString():typeof iso==='string'?iso:'';
  const slug=String(name??'')
   .toLowerCase()
   .replace(/ä/g,'ae')
@@ -136,7 +138,7 @@ export function tacticFilename(name,iso=new Date().toISOString()){
   .replace(/^-+|-+$/g,'')
   .slice(0,40)
   .replace(/-+$/g,'');
- const dateText=typeof iso==='string'&&/^\d{4}-\d{2}-\d{2}/.test(iso)?iso.slice(0,10):new Date().toISOString().slice(0,10);
+ const dateText=/^\d{4}-\d{2}-\d{2}/.test(isoText)?isoText.slice(0,10):new Date().toISOString().slice(0,10);
  return `${slug?`taktik-${slug}`:'taktik'}-${dateText}.png`;
 }
 

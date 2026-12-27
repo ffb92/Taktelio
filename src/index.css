@@ -214,16 +214,16 @@
 
 /* Druck der Taktikseite: printSvg hängt .tactic-print an body. Nur solange
    dieser Bereich im Dokument steht, wird alles andere ausgeblendet; andere
-   Seiten drucken unverändert. */
+   Seiten drucken unverändert. !important nötig, weil body:has(.tactic-print) *
+   (0,1,1) sonst die Kinder von .tactic-print (0,1,0) überschreibt. */
 @media print {
   body:has(.tactic-print) * {
     visibility: hidden;
   }
 
   .tactic-print,
-  .tactic-print *,
-  body:has(.tactic-print) .tactic-print {
-    visibility: visible;
+  .tactic-print * {
+    visibility: visible !important;
   }
 
   .tactic-print {

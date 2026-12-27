@@ -69,7 +69,9 @@ export default function TacticBoardEditor({workspaceId,teams=[],initial=null,onS
     method:initial?.id?'PUT':'POST',
     body:{...(initial?.id?{id:initial.id}:{}),name:value.name,teamId:value.teamId,formation:value.formation,diagram:value.diagram},
    });
-   setName(value.name);
+   // Während des Speicherns getippte Namen stehen lassen; nur unveränderte
+   // Eingaben auf den getrimmten Wert bringen.
+   setName(current=>current.trim()===value.name?value.name:current);
    setSaved(snapshotOf(value));
    notify.success('Taktikboard gespeichert.');
    onSaved?.(data.board);
@@ -107,7 +109,7 @@ export default function TacticBoardEditor({workspaceId,teams=[],initial=null,onS
 
    <div>
     <Label htmlFor="tactic-name" className="mb-1.5">Name</Label>
-    <Input id="tactic-name" value={name} maxLength={80} placeholder="Zum Beispiel Spielzug über außen" onChange={e=>setName(e.target.value)}/>
+    <Input id="tactic-name" className="min-h-11" value={name} maxLength={80} placeholder="Zum Beispiel Spielzug über außen" onChange={e=>setName(e.target.value)}/>
    </div>
 
    <div className="grid gap-3.5 sm:grid-cols-2">

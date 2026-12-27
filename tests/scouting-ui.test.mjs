@@ -14,6 +14,7 @@ const {clearToasts}=await import('../src/lib/toast.js');
 const {defaultScoutingDate,SCOUTING_NOTE_MAX,SCOUTING_QUERY_MAX}=await import('../shared/scouting.mjs');
 const {addDays}=await import('../shared/events.mjs');
 const originalFetch=globalThis.fetch;
+const originalPrint=dom.window.print;
 const workspaceId='11111111-1111-4111-8111-111111111111';
 const teamA='22222222-2222-4222-8222-222222222222';
 const teamB='33333333-3333-4333-8333-333333333333';
@@ -480,6 +481,45 @@ test('the search field is capped at the query length and a long input never lead
   fireEvent.click(screen.getAllByRole('button',{name:'Filter zurücksetzen'})[0]);
   await screen.findByText('3 Spieler');
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('detail shows share and print for the owner and a reader, printing appends the player SVG and afterprint cleans up',async()=>{
+ backend();
+ let printed=0;
+ dom.window.print=()=>{printed++};
+ try{
+  mount();
+  await screen.findByText('3 Spieler');
+  fireEvent.click(screen.getByRole('button',{name:/Max Muster/}));
+  const detail=await screen.findByRole('dialog',{name:'Max Muster'});
+  assert.ok(within(detail).getByRole('button',{name:'Teilen'}));
+  assert.ok(within(detail).getByRole('button',{name:'Drucken'}));
+  fireEvent.click(within(detail).getByRole('button',{name:'Drucken'}));
+  assert.equal(printed,1);
+  let block=document.querySelector('.tactic-print');
+  assert.ok(block);
+  assert.ok(block.innerHTML.includes('<svg'));
+  assert.ok(block.innerHTML.includes('Max Muster'));
+  assert.ok(block.innerHTML.includes('Hallenteam, schnell im Umschalten'));
+  dom.window.dispatchEvent(new dom.window.Event('afterprint'));
+  assert.equal(document.querySelector('.tactic-print'),null);
+  fireEvent.click(within(detail).getByRole('button',{name:'Schließen'}));
+  await waitFor(()=>assert.equal(screen.queryByRole('dialog',{name:'Max Muster'}),null));
+
+  fireEvent.click(screen.getByRole('button',{name:/Lena Beispiel/}));
+  const shared=await screen.findByRole('dialog',{name:'Lena Beispiel'});
+  assert.ok(within(shared).getByRole('button',{name:'Teilen'}));
+  assert.ok(within(shared).getByRole('button',{name:'Drucken'}));
+  assert.equal(within(shared).queryByRole('button',{name:'Bearbeiten'}),null);
+  assert.equal(within(shared).queryByRole('button',{name:'Löschen'}),null);
+  fireEvent.click(within(shared).getByRole('button',{name:'Drucken'}));
+  assert.equal(printed,2);
+  block=document.querySelector('.tactic-print');
+  assert.ok(block.innerHTML.includes('Lena Beispiel'));
+  assert.ok(block.innerHTML.includes('Sicher in der Luft'));
+  dom.window.dispatchEvent(new dom.window.Event('afterprint'));
+  assert.equal(document.querySelector('.tactic-print'),null);
+ }finally{cleanup();dom.window.print=originalPrint;globalThis.fetch=originalFetch;clearToasts()}
 });
 
 test('closing the detail while it is still loading does not reopen it when the late answer arrives',async()=>{

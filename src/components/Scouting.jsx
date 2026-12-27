@@ -23,7 +23,9 @@ import {
  defaultScoutingDate,normalizePlayerInput,normalizeNoteInput,
 } from '../../shared/scouting.mjs';
 import {addDays} from '../../shared/events.mjs';
-import {AlertCircle,Check,ChevronRight,Info,LoaderCircle,Pencil,Plus,Search,ShieldCheck,Trash2} from 'lucide-react';
+import {AlertCircle,Check,ChevronRight,Info,LoaderCircle,Pencil,Plus,Printer,Search,Share2,ShieldCheck,Trash2} from 'lucide-react';
+import {playerSvg,scoutingFilename} from '../lib/scouting-export.js';
+import {printSvg,sharePng} from '../lib/tactic-export.js';
 
 const PLAYER_FIELD_BY_MESSAGE={
  [SCOUTING_NAME_MESSAGE]:'name',
@@ -137,7 +139,26 @@ function PlayerDetail({player,onEdit,onDelete,onAddNote,onEditNote,onDeleteNote,
  const owner=player.isOwner===true;
  const shared=player.sharedTeamId!==null&&player.sharedTeamId!==undefined;
  const notes=Array.isArray(player.notes)?player.notes:[];
+ const [sharing,setSharing]=useState(false);
  const statusLabel=SCOUTING_STATUS_LABELS[player.status]||player.status;
+ const exportSvg=()=>playerSvg({player,notes});
+
+ async function share(){
+  if(sharing)return;
+  setSharing(true);
+  try{
+   const result=await sharePng(exportSvg(),scoutingFilename(player.name));
+   if(result==='cancelled')return;
+   notify.success('Bild erstellt.');
+  }catch(error){
+   notify.error(error?.message||'Das Bild konnte nicht erstellt werden.');
+  }finally{setSharing(false)}
+ }
+
+ function printPlayer(){
+  printSvg(exportSvg());
+ }
+
  return <Dialog open onOpenChange={open=>{if(!open)onClose()}}>
   <DialogContent className="max-h-[92dvh] overflow-y-auto bg-card sm:max-w-[640px]">
    <DialogHeader>
@@ -190,10 +211,14 @@ function PlayerDetail({player,onEdit,onDelete,onAddNote,onEditNote,onDeleteNote,
     </section>
    </div>
 
-   {owner&&<DialogFooter>
-    <Button type="button" variant="outline" className="min-h-11 text-destructive hover:text-destructive" onClick={onDelete}><Trash2 aria-hidden="true"/>Löschen</Button>
-    <Button type="button" className="min-h-12 flex-1" onClick={onEdit}><Pencil aria-hidden="true"/>Bearbeiten</Button>
-   </DialogFooter>}
+   <DialogFooter className="flex-wrap gap-2">
+    <Button type="button" className="min-h-11" disabled={sharing} onClick={share}><Share2 aria-hidden="true"/>Teilen</Button>
+    <Button type="button" variant="outline" className="min-h-11" onClick={printPlayer}><Printer aria-hidden="true"/>Drucken</Button>
+    {owner&&<>
+     <Button type="button" variant="outline" className="min-h-11 text-destructive hover:text-destructive" onClick={onDelete}><Trash2 aria-hidden="true"/>Löschen</Button>
+     <Button type="button" className="min-h-12 flex-1" onClick={onEdit}><Pencil aria-hidden="true"/>Bearbeiten</Button>
+    </>}
+   </DialogFooter>
   </DialogContent>
  </Dialog>;
 }

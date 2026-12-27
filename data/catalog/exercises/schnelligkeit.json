@@ -1,0 +1,382 @@
+[
+  {
+    "id": "tk-291",
+    "title": "Antritt nach Signal",
+    "topic": "Schnelligkeit",
+    "phase": "Einstieg",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 10,
+    "fieldSize": "24 × 16 m",
+    "materials": "1 Ball je Spieler, 8 Hütchen, 4 Leibchen",
+    "organization": "Im 24 × 16 m Feld sind vier Startpositionen mit Hütchen markiert: zwei an der Grundlinie, zwei an der Seitenlinie. Die Gruppe verteilt sich in Vierergruppen auf diese Positionen, jeder Spieler hält seinen Ball in der Hand. Gegenüber liegt eine Ziellinie aus Hütchen.",
+    "steps": [
+      "Alle vier Startpositionen sind mit je zwei bis drei Spielern besetzt; auf das Signal startet aus jeder Position ein Spieler und trägt seinen Ball zur Ziellinie.",
+      "Wer zuerst die Ziellinie mit beiden Füßen erreicht, punktet für seine Position und kehrt im Trab zurück.",
+      "Der nächste Spieler der eigenen Position startet erst, wenn der Vorgänger den Ball übergeben hat; so bleibt jede Gruppe in einer Reihe.",
+      "Der Trainer wechselt das Signal: Klatschen, ein hochgeworfener Ball oder ein Pfiff; auf ein Doppelsignal bleiben alle stehen.",
+      "Nach fünf Minuten tauschen die Gruppen die Startpositionen, damit jede einmal aus jeder Richtung angetreten ist."
+    ],
+    "coaching": [
+      "Die ersten drei Schritte bleiben kurz, danach den Körper aufrichten und die Arme kräftig mitschwingen.",
+      "Vor dem Startsignal leicht in den Knien stehen und das Gewicht auf den Fußballen verteilen.",
+      "Nicht auf den Nachbarn achten, sondern auf das Signal und die eigene Ziellinie."
+    ],
+    "easier": "Startpositionen näher an die Ziellinie legen (8 Meter) und das Signal vorher laut ankündigen.",
+    "harder": "Startpositionen auf 15 Meter verschieben, Start mit dem Rücken zum Trainer und nur auf Pfiff.",
+    "learningGoal": "Auf ein Signal blitzschnell anlaufen und die ersten Schritte kurz und kräftig setzen.",
+    "successCriteria": "In 4 von 5 Startversuchen ist der Spieler nach dem Signal in weniger als 2 Sekunden auf den ersten 5 Metern.",
+    "intensity": "hoch",
+    "workRest": "6 × 4 Sprints, dazwischen 60 Sek. Traben",
+    "diagram": {
+      "layout": "two-lines",
+      "caption": "Feld 24 × 16 m · vier Startpositionen · Sprint zur Ziellinie auf Signal"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-292",
+    "title": "Reaktionssprint",
+    "topic": "Schnelligkeit",
+    "phase": "Einstieg",
+    "ageMin": 14,
+    "ageMax": 18,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 12,
+    "fieldSize": "28 × 16 m",
+    "materials": "4 Bälle, 8 Hütchen, 4 Leibchen",
+    "organization": "Der Trainer steht mit vier Bällen am Rand eines 28 × 16 m Feldes, die Spieler warten an der gegenüberliegenden Hütchenlinie. Sechs Meter neben dem Trainer markieren vier Hütchen einen Fangbereich. Der Trainer rollt die Bälle in wechselnde Richtungen ins Feld.",
+    "steps": [
+      "Der Trainer rollt einen Ball in eine beliebige Richtung an; der erste Spieler sprintet sofort los und holt den Ball vor der gegnerischen Linie ein.",
+      "Ist der Ball erreicht, dribbelt der Spieler ihn zurück in den Fangbereich und legt ihn für den nächsten Lauf bereit.",
+      "Kommt ein zweiter Ball gleichzeitig ins Spiel, dürfen zwei Spieler starten; jeder versucht, seinen Ball zuerst zu sichern.",
+      "Der Trainer täuscht mit der Hüfte an, rollt aber in die andere Richtung; der Spieler reagiert erst auf das tatsächliche Rollen.",
+      "Nach je drei Durchgängen wechselt die Gruppe in die Warteposition; der Trainer steigert die Rollgeschwindigkeit."
+    ],
+    "coaching": [
+      "Nicht auf den Ball starren, sondern die Körpertäuschung des Trainers lesen.",
+      "Beim Start sofort mit dem vorderen Fuß nach vorn arbeiten und die Arme einsetzen.",
+      "Den Oberkörper erst aufrichten, wenn der Ball sicher unter Kontrolle ist."
+    ],
+    "easier": "Den Ball langsamer und immer in dieselbe Richtung rollen, die Distanz auf 12 Meter verkürzen.",
+    "harder": "Zwei Bälle gleichzeitig in verschiedene Richtungen rollen und den Spieler auf dem Rückweg ein Hütchentor umdribbeln lassen.",
+    "learningGoal": "Die Richtung des rollenden Balls früh lesen und ohne Verzögerung hinterher sprinten.",
+    "successCriteria": "Der Spieler erreicht den Ball in 4 von 5 Versuchen vor der Linie, ohne vorher stehen zu bleiben.",
+    "intensity": "hoch",
+    "workRest": "8 × 15 Sek. Sprint, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "square",
+      "caption": "Feld 28 × 16 m · Trainer rollt den Ball · Sprint in den Fangbereich"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-293",
+    "title": "Tempo-Dribbling",
+    "topic": "Schnelligkeit",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "32 × 20 m",
+    "materials": "1 Ball je Spieler, 8 Hütchen, 4 Leibchen",
+    "organization": "Ein 32 × 20 m Feld wird in zwei Dribbelbahnen geteilt; vier Hütchen markieren Start und Wende, zwei weitere die 20-m-Ziellinie. Jeder Spieler hat einen Ball, je Bahn starten zwei Spieler versetzt.",
+    "steps": [
+      "In der ersten Runde dribbeln alle im ruhigen Tempo über die 20 Meter zur Ziellinie und wieder zurück.",
+      "Vor jeder neuen Runde gibt der Trainer ein Tempo an: halb, drei Viertel, voll; die Spieler dribbeln genau in diesem Tempo.",
+      "In der schnellsten Runde zählt, wer den Ball über die gesamte Distanz in höchstens drei Kontakten pro fünf Meter führt.",
+      "Verlässt der Ball die Bahn oder wird er zu weit vorgespielt, holt der Spieler ihn zurück und startet neu.",
+      "Nach vier Runden wechseln die Spieler die Bahn; der Trainer lässt die Pausen zwischen den Runden kürzer werden."
+    ],
+    "coaching": [
+      "Im schnellen Dribbling den Ball mit dem Spann und wenig Raum vor dem Fuß führen.",
+      "Den Oberkörper leicht nach vorn nehmen, die Arme mitgehen lassen und über den Ball hinweg in Fahrtrichtung blicken.",
+      "Das Tempo bewusst steigern, nicht von Anfang an alles geben."
+    ],
+    "easier": "Distanz auf 15 Meter verkürzen und den Ball im Tempo nur mit der starken Seite führen.",
+    "harder": "Die letzten 5 Meter nur mit der schwachen Seite dribbeln und die Ziellinie per Tempowechsel überlaufen.",
+    "learningGoal": "Das Dribbeltempo über 20 Meter Schritt für Schritt steuern und den Ball dabei nah am Fuß halten.",
+    "successCriteria": "Alle Spieler bleiben in 4 von 5 Durchgängen mit dem Ball in der Bahn und steigern das Tempo um mindestens eine Stufe.",
+    "intensity": "hoch",
+    "workRest": "6 × 20 m Dribbling, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "dribble-grid",
+      "caption": "Feld 32 × 20 m · zwei Dribbelbahnen · Tempo über 20 m steigern"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-294",
+    "title": "Sprungkraft-Staffel",
+    "topic": "Schnelligkeit",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "30 × 20 m",
+    "materials": "1 Ball je Spieler, 6 niedrige Hürden, 8 Hütchen, 4 Leibchen",
+    "organization": "Zwei Staffelbahnen liegen nebeneinander im 30 × 20 m Feld. Pro Bahn stehen drei niedrige Hürden hintereinander, danach beginnt ein Sprintabschnitt von 12 Metern bis zu einem Hütchentor. Die Gruppen stehen als Staffeln hinter der Startlinie, jeder Ball wird in der Hand getragen.",
+    "steps": [
+      "Der erste Spieler jeder Staffel läuft an und hüpft einbeinig über die drei Hürden, danach sprintet er die 12 Meter zum Hütchentor.",
+      "Am Tor angekommen legt er den Ball ab, dreht ab und läuft locker zurück; der nächste Spieler startet erst nach dem Klatschen.",
+      "In der zweiten Runde werden die Hürden mit beiden Beinen übersprungen, in der dritten folgt auf jede Hürde ein kurzer Tempowechsel.",
+      "Wer eine Hürde umwirft, stellt sie auf und läuft den Abschnitt von vorn.",
+      "Nach drei Runden tauschen die Staffeln die Bahnen; der Trainer zählt die Läufe für die Gruppen mit."
+    ],
+    "coaching": [
+      "Beim Absprung den Fußballen benutzen und die Arme nach vorn über die Hürde führen.",
+      "Nach der letzten Hürde sofort in den Sprint übergehen, nicht abbremsen.",
+      "Die Landung mit beiden Beinen abfedern und den Körper stabil halten."
+    ],
+    "easier": "Hürden auf 15 Zentimeter senken, den Abstand vergrößern und den Sprint auf 8 Meter verkürzen.",
+    "harder": "Hürden höher stellen und den Sprint mit Ball am Fuß statt in der Hand durchführen.",
+    "learningGoal": "Nach drei Sprüngen über Hürden ohne Tempoverlust in den Sprint übergehen.",
+    "successCriteria": "Von 6 Läufen gelingen mindestens 4, bei denen der Spieler die Hürden ohne Sturz überwindet und die 12 Meter in unter 2,5 Sekunden sprintet.",
+    "intensity": "hoch",
+    "workRest": "5 × 40 Sek. Staffel, dazwischen 90 Sek. Pause",
+    "diagram": {
+      "layout": "slalom-lanes",
+      "caption": "Feld 30 × 20 m · zwei Staffelbahnen · 3 Hürden, dann 12 m Sprint"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-295",
+    "title": "Dribbel-Sprint-Duell",
+    "topic": "Schnelligkeit",
+    "phase": "Hauptteil",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "30 × 20 m",
+    "materials": "1 Ball je Paar, 8 Hütchen, 4 Leibchen",
+    "organization": "Zwei Startlinien stehen sich im 30 × 20 m Feld gegenüber, dazwischen liegt eine freie Gasse von 20 Metern. Je Paar stellen sich die Spieler mit ihrem Ball an der eigenen Startlinie auf; vor ihnen liegt die Endlinie, die beide erreichen wollen.",
+    "steps": [
+      "Auf das Signal dribbeln beide Spieler gleichzeitig los und versuchen, ihre Endlinie vor dem Gegner mit Ball zu erreichen.",
+      "Wer zuerst mit Ball über die Linie geht, bekommt einen Punkt; der andere schaltet sofort um und versucht, den Ball auf dem Rückweg zu erobern.",
+      "Nach jedem Lauf tauschen die Paare die Richtung, damit die Dribbel- und Sprintrichtung wechselt.",
+      "Berührt der Ball die Seitenlinie oder wird er zu weit vorgespielt, gilt der Lauf als verloren.",
+      "Nach fünf Läufen werden die Paare neu gemischt; wer die meisten Punkte hat, tritt gegen den Sieger der Nachbarbahn an."
+    ],
+    "coaching": [
+      "Mit dem ersten Kontakt nach vorn beschleunigen und den Ball in die Sprintrichtung führen.",
+      "Den Gleichtritt des Gegners akzeptieren und erst auf den letzten Metern das Tempo noch einmal erhöhen.",
+      "Mit dem Körper zwischen Ball und Gegner bleiben, ohne zu schlagen oder zu halten."
+    ],
+    "easier": "Die Gasse auf 15 Meter verkürzen und dem langsameren Spieler zwei Meter Vorsprung geben.",
+    "harder": "Start aus der Drehung und nur mit der schwachen Seite dribbeln; der Sieg zählt nur mit einem Tempowechsel auf den letzten 5 Metern.",
+    "learningGoal": "Im direkten Duell mit Ball über 20 Meter das höchste Tempo gehen.",
+    "successCriteria": "In 5 Läufen gewinnt der Spieler mindestens 3 Duelle, davon mindestens 1 mit einem Tempowechsel auf den letzten Metern.",
+    "intensity": "hoch",
+    "workRest": "6 × 20 m Dribbel-Duell, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "dribble-gates",
+      "caption": "Feld 30 × 20 m · Startlinien gegenüber · Dribbel-Duell über 20 m"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-296",
+    "title": "Frequenz-Sprint",
+    "topic": "Schnelligkeit",
+    "phase": "Hauptteil",
+    "ageMin": 9,
+    "ageMax": 14,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 12,
+    "fieldSize": "30 × 20 m",
+    "materials": "1 Ball je Spieler, 2 Koordinationsleitern, 6 Hütchen",
+    "organization": "Im 30 × 20 m Feld liegen zwei Koordinationsleitern in der Längsrichtung, danach markiert ein Hütchentor den Abschluss. Die Spieler stehen in zwei Reihen an der Startlinie; jeder hat einen Ball, der am Ende der Leiter abgelegt wird.",
+    "steps": [
+      "Der Spieler läuft mit kurzen, schnellen Schritten durch die Leiter, ein Feld pro Fuß, und legt den Ball am Ende der Leiter ab.",
+      "Direkt nach dem letzten Leiterfeld zieht er den Sprint über 12 Meter bis zum Hütchentor durch.",
+      "Der nächste Spieler startet, sobald der Vorgänger die Mitte der Leiter erreicht hat; so laufen die Reihen im Wechsel.",
+      "In der zweiten Runde wird die Leiter seitlich gelaufen, danach folgt derselbe Sprint.",
+      "Nach drei Runden wechseln die Reihen die Leiter; der Trainer achtet auf saubere Kontakte in jedem Feld."
+    ],
+    "coaching": [
+      "Die Füße bleiben über der Leiter hoch und landen nur auf dem Vorderfuß.",
+      "Die Arme schwingen eng mit, der Oberkörper bleibt stabil.",
+      "Nach der Leiter sofort in den langen Sprint verlängern, ohne Zwischenschritt."
+    ],
+    "easier": "Leiter kürzer stellen, nur jede zweite Sprosse betreten und den Sprint auf 8 Meter begrenzen.",
+    "harder": "Leiter rückwärts laufen und den Sprint mit Ball am Fuß bis zum Tor durchziehen.",
+    "learningGoal": "Kurze, schnelle Schritte mit einem langen Sprint verbinden und dabei das Tempo halten.",
+    "successCriteria": "Von 5 Durchläufen absolviert der Spieler mindestens 4 mit einem Kontakt je Leiterfeld und ohne Tempoverlust beim Übergang in den Sprint.",
+    "intensity": "hoch",
+    "workRest": "6 × 20 Sek. Leiter plus Sprint, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "line-chain",
+      "caption": "Feld 30 × 20 m · zwei Leiterbahnen · kurze Schritte, dann 12 m Sprint"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-297",
+    "title": "Richtungswechsel-Sprint",
+    "topic": "Schnelligkeit",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "30 × 20 m",
+    "materials": "4 Bälle, 12 Hütchen, 4 Leibchen",
+    "organization": "Ein 30 × 20 m Feld ist mit Hütchen in vier Quadranten geteilt; in der Mitte liegt ein Hütchentor. Die Spieler laufen in Vierergruppen an, das Zeichen des Trainers bestimmt, in welchen Quadranten der Sprint weitergeht. Ein Ball je Gruppe liegt am Rand bereit.",
+    "steps": [
+      "Die Gruppe trabt in der Feldmitte; auf das Zeichen des Trainers sprintet jeder Spieler in den genannten Quadranten und sofort zurück.",
+      "Der Trainer zeigt das Zeichen mit der Hand statt mit Pfiff; wer zu spät reagiert, läuft einmal um das mittlere Hütchentor.",
+      "Von Runde zu Runde wechselt der Trainer zwischen Vorwärts-, Rückwärts- und Seitwärtssprint.",
+      "Nach vier Durchgängen tritt die Gruppe zurück, die nächste übernimmt; der Trainer zählt pro Gruppe die Treffer.",
+      "In der letzten Runde zeigt der Trainer die Richtung erst, wenn der Spieler bereits drei Schritte im Sprint ist."
+    ],
+    "coaching": [
+      "Die Hüfte früh in die neue Richtung drehen, nicht erst am Hütchen.",
+      "Vor dem Wechsel zwei kurze Stoppschritte setzen, um nicht auszurutschen.",
+      "Die Schultern bleiben locker, der Blick sucht sofort die neue Laufrichtung."
+    ],
+    "easier": "Zeichen früher geben, die Laufstrecke auf 15 Meter verkürzen und nur vorwärts sprinten.",
+    "harder": "Signal erst während des Sprints geben und einen Ball mitführen, der im Quadranten abgelegt werden muss.",
+    "learningGoal": "Auf ein Zeichen die Laufrichtung bei höchstem Tempo wechseln und wieder beschleunigen.",
+    "successCriteria": "In 5 Signalen reagiert der Spieler mindestens 4 mal in unter einer Sekunde und bleibt dabei im Sprint.",
+    "intensity": "hoch",
+    "workRest": "8 × 15 Sek. Sprint mit Wechsel, dazwischen 60 Sek. Traben",
+    "diagram": {
+      "layout": "pressure-box",
+      "caption": "Feld 30 × 20 m · vier Quadranten · Sprint in die angezeigte Ecke"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-298",
+    "title": "Balljagd-Sprint",
+    "topic": "Schnelligkeit",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "30 × 20 m",
+    "materials": "1 Ball je Paar, 8 Hütchen, 4 Leibchen",
+    "organization": "Vier Hütchenpaare markieren im 30 × 20 m Feld zwei Startlinien und zwei Endzonen. Der Trainer steht mit einem Stapel Bälle an der Seitenlinie und spielt einen Ball in die Feldmitte. Je Paar warten zwei Spieler an ihrer Startlinie, ein weiterer Spieler steht als Nächster bereit.",
+    "steps": [
+      "Auf das Signal des Trainers rollt der Ball in die Feldmitte; die beiden Spieler sprinten von ihren Startlinien los.",
+      "Wer den Ball zuerst unter Kontrolle hat, dreht ab und versucht, ihn in die eigene Endzone zu tragen; der Gegner jagt nach.",
+      "Gelingt es dem Jäger, den Ball vor der Endzone zu erobern, wechselt das Duell in die andere Richtung.",
+      "Nach jedem Lauf rücken die Paare eine Position weiter; der Trainer rollt den nächsten Ball von der Seitenlinie ein.",
+      "Vier Läufe pro Paar, danach werden die Paare neu gebildet."
+    ],
+    "coaching": [
+      "Beim Start sofort die Hüfte öffnen und mit dem ersten Schritt die Länge gewinnen.",
+      "Den Ball nach der Eroberung mit dem Körper abschirmen und nicht aufrecht stehen bleiben.",
+      "Den kürzesten Weg zum Ball laufen, nicht den Weg um das Hütchen."
+    ],
+    "easier": "Den Ball langsamer und näher an einen Spieler rollen, die Endzone auf 8 Meter vergrößern.",
+    "harder": "Zwei Bälle gleichzeitig einspielen und die Endzone nur nach einer Richtungsänderung anerkennen.",
+    "learningGoal": "Nach dem Signal schneller als der Gegner am Ball sein und ihn in der Endzone sichern.",
+    "successCriteria": "Von 4 Läufen gewinnt der Spieler mindestens 2 Starts und trägt den Ball 3 mal in die eigene Endzone.",
+    "intensity": "hoch",
+    "workRest": "6 × 20 Sek. Balljagd, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "endzone",
+      "caption": "Feld 30 × 20 m · zwei Endzonen · Balljagd aus der Feldmitte"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-299",
+    "title": "Sprint-Spiel",
+    "topic": "Schnelligkeit",
+    "phase": "Spielform",
+    "ageMin": 10,
+    "ageMax": 16,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "30 × 20 m",
+    "materials": "1 Ball, 8 Hütchen, 8 Leibchen",
+    "organization": "Auf 30 × 20 m spielen zwei Teams mit je drei bis vier Spielern in einem 4 gegen 4. Die Grundlinien sind mit Hütchen markiert und dienen als Sprintlinie; ein Ball ist im Spiel, Leibchen trennen die Teams.",
+    "steps": [
+      "Nach jedem Pass sprintet der Passgeber zur eigenen Grundlinie, berührt sie mit dem Fuß und läuft zurück.",
+      "Solange er unterwegs ist, darf ihn niemand anspielen; er darf erst wieder Ballkontakt haben, wenn er in sein Feld zurückgekehrt ist.",
+      "Der Ball bleibt immer im Spiel: Wer ihn erobert, spielt sofort weiter, ohne dass jemand wartet.",
+      "Ein Tor zählt nur, wenn der letzte Pass von einem Spieler kam, der seinen Sprint bereits beendet hatte.",
+      "Nach sechs Minuten wechseln die Teams die Grundlinie; der Trainer zählt die Tore und die gelaufenen Sprints."
+    ],
+    "coaching": [
+      "Den Sprint sofort nach dem Pass starten, nicht erst nach dem nächsten Ballkontakt.",
+      "Als Mitspieler den zurückkehrenden Läufer im Blick haben und ihn rechtzeitig bedienen.",
+      "Im Sprint die Schultern zum Spielfeld drehen, um das Geschehen zu sehen."
+    ],
+    "easier": "Nur bis zur Mittellinie und zurück laufen und die Feldgröße auf 26 × 18 m verkleinern.",
+    "harder": "Sprint bis zur Grundlinie in 6 Sekunden verlangen; danach zählt jeder Pass des Rückkehrers doppelt.",
+    "learningGoal": "Nach jedem Pass einen kurzen Sprint einbauen und gleichzeitig im Spiel anspielbar bleiben.",
+    "successCriteria": "Das Team beendet mindestens 4 Tore, bei denen der Passgeber den Sprint zur Grundlinie und zurück in unter 8 Sekunden gelaufen ist.",
+    "intensity": "hoch",
+    "workRest": "4 × 3 Min. Spiel, dazwischen 90 Sek. Pause",
+    "diagram": {
+      "layout": "three-zones",
+      "caption": "Feld 30 × 20 m · 4 gegen 4 · Sprint zur Grundlinie nach jedem Pass"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-300",
+    "title": "Staffel-Sprint",
+    "topic": "Schnelligkeit",
+    "phase": "Abschluss",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 12,
+    "fieldSize": "30 × 20 m",
+    "materials": "1 Ball je Staffel, 8 Hütchen, 2 Mini-Tore, 4 Leibchen",
+    "organization": "Vier Staffeln mit je ein bis drei Spielern starten im 30 × 20 m Feld an einer gemeinsamen Linie. Bahn eins führt ein Dribbelbogen um drei Hütchen, Bahn zwei eine Sprintgerade, Bahn drei ein Slalom und Bahn vier der Abschluss auf ein Mini-Tor. Jede Staffel besitzt einen Ball und durchläuft alle vier Aufgaben.",
+    "steps": [
+      "Jede Staffel beginnt mit dem Dribbelbogen um drei Hütchen und übergibt den Ball am Ende an den nächsten Spieler.",
+      "Danach folgt die Sprintgerade über 15 Meter, die hin und zurück gelaufen wird.",
+      "Im dritten Durchgang slalomt die Staffel um vier versetzte Hütchen; im vierten schließt der letzte Spieler mit einem flachen Schuss auf das Mini-Tor ab.",
+      "Jede Staffel bleibt so lange an ihrer Aufgabe, bis alle vier Aufgaben einmal gelaufen wurden; der Trainer gibt den Wechsel an.",
+      "Für jeden Treffer gibt es einen Punkt, für jede umgeworfene Hütchenreihe wird einer abgezogen."
+    ],
+    "coaching": [
+      "Die Übergabe an der Startlinie mit ausgestrecktem Arm vorbereiten.",
+      "Auf der Sprintgeraden die Arme kräftig durchziehen und den Oberkörper leicht nach vorn nehmen.",
+      "Vor dem Abschluss einen klaren letzten Kontakt setzen und flach ins lange Eck schießen."
+    ],
+    "easier": "Hütchenabstände vergrößern, den Slalom weglassen und den Abschluss aus 8 Metern auf ein größeres Tor erlauben.",
+    "harder": "Den Slalom enger stellen, die Sprintgerade auf 20 Meter verlängern und den Abschluss nur mit der schwachen Seite erlauben.",
+    "learningGoal": "Dribbeln, Sprinten und Abschluss im Staffeltempo ohne Pause aneinander reihen.",
+    "successCriteria": "Jede Staffel absolviert alle vier Aufgaben in unter 4 Minuten und erzielt bei den Schüssen mindestens 3 Treffer.",
+    "intensity": "hoch",
+    "workRest": "4 × 2 Min. Staffel, dazwischen 90 Sek. Pause",
+    "diagram": {
+      "layout": "shooting",
+      "caption": "Feld 30 × 20 m · vier Staffeln · Dribbeln, Sprint, Slalom, Abschluss"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  }
+]

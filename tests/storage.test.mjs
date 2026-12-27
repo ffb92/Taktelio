@@ -61,9 +61,10 @@ test('invalid stored plans never reach the database write',async()=>{
  }finally{globalThis.fetch=original}
 });
 
-test('a custom exercise is stored with tenant, owner and an unreviewed status',async()=>{
+const newFields={learningGoal:'Den Ball im Dreieck sicher laufen lassen',successCriteria:'8 von 10 Pässen über 8 m in 2 Minuten',intensity:'mittel',workRest:'4 × 2 Min. Belastung, 60 Sek. Pause',diagram:{caption:'Dreieck',objects:[],arrows:[]}};
+test('a custom exercise is stored with tenant and owner',async()=>{
  const original=globalThis.fetch;let write;
- const exercise={title:'Passdreieck',topic:'Passen',phase:'Hauptteil',ageMin:9,ageMax:13,playersMin:6,playersMax:12,duration:15,fieldSize:'20 x 20 m',materials:'Bälle',organization:'Dreieck aufbauen',steps:['Passen und freilaufen'],coaching:['Anbieten'],easier:'Mehr Raum',harder:'Weniger Kontakte'};
+ const exercise={title:'Passdreieck',topic:'Passen',phase:'Hauptteil',ageMin:9,ageMax:13,playersMin:6,playersMax:12,duration:15,fieldSize:'20 x 20 m',materials:'Bälle',organization:'Dreieck aufbauen',steps:['Passen und freilaufen'],coaching:['Anbieten'],easier:'Mehr Raum',harder:'Weniger Kontakte',...newFields};
  try{
   globalThis.fetch=async(url,options={})=>{
    if(url.includes('/auth/'))return Response.json({id:'user-a',email_confirmed_at:'2026-01-01'});
@@ -76,10 +77,12 @@ test('a custom exercise is stored with tenant, owner and an unreviewed status',a
   assert.equal(response.status,200);
   const data=await response.json();
   assert.match(data.exercise.id,/^ex-[a-f0-9]{24}$/);
-  assert.equal(data.exercise.status,'unreviewed');
+  assert.equal(data.exercise.status,undefined);
+  assert.equal(data.exercise.origin,undefined);
   assert.equal(write.workspace_id,'11111111-1111-4111-8111-111111111111');
   assert.equal(write.created_by,'user-a');
   assert.equal(write.payload.title,'Passdreieck');
+  assert.equal(write.payload.intensity,'mittel');
  }finally{globalThis.fetch=original}
 });
 
@@ -121,26 +124,27 @@ test('range errors name the affected field instead of asking for title and steps
  }finally{globalThis.fetch=original}
 });
 
-const ownExercise={title:'Passdreieck neu',topic:'Passen',phase:'Hauptteil',ageMin:9,ageMax:13,playersMin:6,playersMax:12,duration:15,fieldSize:'20 x 20 m',materials:'Bälle',organization:'Dreieck',steps:['Passen'],coaching:['Anbieten'],easier:'Mehr Raum',harder:'Weniger Kontakte'};
+const ownExercise={title:'Passdreieck neu',topic:'Passen',phase:'Hauptteil',ageMin:9,ageMax:13,playersMin:6,playersMax:12,duration:15,fieldSize:'20 x 20 m',materials:'Bälle',organization:'Dreieck',steps:['Passen'],coaching:['Anbieten'],easier:'Mehr Raum',harder:'Weniger Kontakte',...newFields};
 
-test('editing an own exercise keeps its id, status and origin',async()=>{
+test('editing an own exercise keeps its id and creation date',async()=>{
  const original=globalThis.fetch;let patch;const id='ex-'+'a'.repeat(24);
  try{
   globalThis.fetch=async(url,options={})=>{
    if(url.includes('/auth/'))return Response.json({id:'user-a',email_confirmed_at:'2026-01-01'});
    if(url.includes('/memberships'))return Response.json([{role:'trainer'}]);
    if(url.includes('/rest/v1/exercises')&&options.method==='PATCH'){patch=JSON.parse(options.body);return Response.json([{payload:patch.payload}])}
-   if(url.includes('/rest/v1/exercises'))return Response.json([{id,created_by:'user-a',payload:{status:'unreviewed',title:'Alt',version:1,origin:'Eigener Übungsentwurf',createdAt:'2026-12-01'}}]);
+   if(url.includes('/rest/v1/exercises'))return Response.json([{id,created_by:'user-a',payload:{title:'Alt',version:1,createdAt:'2026-12-01'}}]);
    throw Error(url);
   };
   const response=await storageApi(req({action:'saveExercise',id,exercise:ownExercise}));
   assert.equal(response.status,200);
   const data=await response.json();
   assert.equal(data.exercise.id,id);
-  assert.equal(data.exercise.status,'unreviewed');
-  assert.equal(data.exercise.origin,'Eigener Übungsentwurf');
+  assert.equal(data.exercise.status,undefined);
+  assert.equal(data.exercise.origin,undefined);
   assert.equal(data.exercise.createdAt,'2026-12-01');
   assert.equal(patch.payload.title,'Passdreieck neu');
+  assert.equal(patch.payload.status,undefined);
  }finally{globalThis.fetch=original}
 });
 

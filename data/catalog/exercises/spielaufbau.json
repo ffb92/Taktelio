@@ -1,0 +1,437 @@
+[
+  {
+    "id": "tk-171",
+    "title": "Aufbau aus der ersten Linie",
+    "topic": "Spielaufbau",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "44 × 26 m",
+    "materials": "2 Bälle, 1 Tor, 8 Hütchen, 3 Leibchen für die Verteidiger",
+    "organization": "Der Torhüter steht im Tor an der Grundlinie, davor gliedern sich drei Verteidiger in einer Linie. Zwei Mittelfeldspieler bieten sich in der Breite an, ein Zielspieler wartet hinter der Mittellinie. Vier Hütchen markieren die Aufbauzone.",
+    "steps": [
+      "Der Torhüter eröffnet flach auf einen der beiden Außenverteidiger; der ballferne Verteidiger schiebt ab und öffnet den Winkel.",
+      "Der Außenverteidiger nimmt mit dem ersten Kontakt in die Feldmitte an und sucht den freien Mitspieler im Halbraum.",
+      "Gelingt der Pass über die erste Linie, spielt das Team den Ball zum Zielspieler und tauscht danach die Positionen.",
+      "Ballverlust im Aufbau: Der Angriff wird sofort abgebrochen, der Torhüter eröffnet den nächsten Durchgang mit neuem Ball."
+    ],
+    "coaching": [
+      "Den Torhüter als ersten Mitspieler nutzen und den Ball flach annehmen, nicht hoch klären.",
+      "Vor der Annahme die Schulter öffnen, damit der Pass in die Mitte oder über außen möglich bleibt."
+    ],
+    "easier": "Die Verteidiger bauen ohne Gegner auf, der Zielspieler darf den Ball annehmen und zurückgeben.",
+    "harder": "Zwei Verteidiger dürfen den Aufbau stören; der Durchgang zählt nur bei höchstens fünf Pässen bis zur Mittellinie.",
+    "learningGoal": "Aus der ersten Linie mit Torhüter den Ball kontrolliert in die Mittelfeldzone spielen.",
+    "successCriteria": "6 von 8 Aufbaudurchgängen gelingen ohne Ballverlust über die erste Linie.",
+    "intensity": "mittel",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "endzone-target",
+      "caption": "Feld 44 × 26 m · Torhüter und Dreierlinie im Aufbau · Zielspieler in der Endzone"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-172",
+    "title": "Zonenaufbau",
+    "topic": "Spielaufbau",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 18,
+    "fieldSize": "48 × 30 m",
+    "materials": "3 Bälle, 10 Hütchen, 6 Leibchen",
+    "organization": "Hütchen teilen das Feld in Aufbauzone, Mittelfeld und Endzone. Die erste Zone darf nur über den linken oder rechten Halbraum verlassen werden, die Mittelachse bleibt zugestellt. Zwei Teams stehen sich gegenüber, das zweite verschiebt in die Zonen.",
+    "steps": [
+      "Das Team startet in der Aufbauzone und muss den Ball über eine der beiden Außenbahnen in das Mittelfeld spielen.",
+      "Der Wechsel über die Mittelachse ist gesperrt; ein solcher Pass gilt als Fehler und der Ballbesitz wechselt.",
+      "Im Mittelfeld angespielt, zieht das Team in die Endzone und sichert dort den Ball für fünf Sekunden.",
+      "Nach jedem Erfolg tauschen beide Teams die Zonen; alle zwei Minuten wird die gesperrte Achse auf die andere Seite verlegt."
+    ],
+    "coaching": [
+      "Die Außenbahn schon vor der Ballannahme besetzen und den Passgeber anspielen, der freie Sicht hat.",
+      "Nach dem Pass sofort die freie Zone anbieten, nicht mitlaufen und den Raum zumachen."
+    ],
+    "easier": "Die gesperrte Achse auf sechs Meter verengen und drei Kontakte pro Spieler erlauben.",
+    "harder": "Nur zwei Kontakte und die Endzone muss innerhalb von acht Sekunden erreicht sein.",
+    "learningGoal": "Den ersten Aufbau aus der Tiefe über die Halbräume in die nächste Zone tragen.",
+    "successCriteria": "7 von 10 Aufbauten erreichen das Mittelfeld über eine Außenbahn in höchstens 4 Pässen.",
+    "intensity": "mittel",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "three-zones",
+      "caption": "Feld 48 × 30 m · drei Zonen · gesperrte Mittelachse, Aufbau über außen"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-173",
+    "title": "Aufbau gegen Pressing",
+    "topic": "Spielaufbau",
+    "phase": "Hauptteil",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 18,
+    "fieldSize": "48 × 32 m",
+    "materials": "2 Bälle, 8 Hütchen, 6 Leibchen",
+    "organization": "Acht Hütchen stecken eine Aufbauzone von 24 auf 16 Metern ab. Ein Team baut daraus auf, zwei Gegner pressen den Ballführenden sofort an; der ballferne Halbraum bleibt als Ausweg besetzt.",
+    "steps": [
+      "Der Aufbau startet beim Innenverteidiger; die zwei Presser laufen den Ballführenden an und stellen die Mitte zu.",
+      "Gelingt ein Pass in den freien Halbraum, ist der Angriff gelöst und das Team spielt den Ball hinter die Zone.",
+      "Verliert das Aufbauteam den Ball, wechseln die Presser die Rollen und starten ihrerseits.",
+      "Nach drei gelösten Aufbauten rücken die Presser einen Meter näher heran."
+    ],
+    "coaching": [
+      "Den Ballführenden in einem Winkel von 90 Grad anspielen und gleichzeitig den freien Halbraum öffnen.",
+      "Nicht in die Mitte spielen, solange der Zugriff des Pressers noch im Lauf ist."
+    ],
+    "easier": "Den Pressdruck halbieren und den Angreifern vier Kontakte zugestehen.",
+    "harder": "Die Presser greifen zu dritt an und der Aufbau muss in höchstens fünf Pässen gelöst sein.",
+    "learningGoal": "Den ersten Druck umspielen und den freien Halbraum als Ausweg nutzen.",
+    "successCriteria": "6 von 10 Aufbauten werden in unter 10 Sekunden über den freien Halbraum gelöst.",
+    "intensity": "hoch",
+    "workRest": "6 × 90 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "pressure-box",
+      "caption": "Aufbauzone 24 × 16 m · zwei Presser · Lösung über den freien Halbraum"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-174",
+    "title": "Halbraum-Spiel",
+    "topic": "Spielaufbau",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 16,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "42 × 28 m",
+    "materials": "1 Ball, 6 Hütchen, 4 Leibchen",
+    "organization": "Zwei Halbpositionen sind mit je zwei Hütchen markiert, dazwischen liegt die Mittelachse. Aus der Abwehrreihe hinten spielt das Team über eine Halbposition nach vorn; der Läufer startet erst, wenn der Ball beim Anspieler ankommt.",
+    "steps": [
+      "Der Verteidiger passt in die Halbposition; der Angespielte dreht auf und leitet den Ball in die Tiefe weiter.",
+      "Der Läufer aus der zweiten Reihe startet zeitgleich mit dem Pass und nimmt den Steilball in der Bewegung an.",
+      "Nach jedem Angriff wechselt die besetzte Halbseite; die Mittelachse bleibt für den Aufbau gesperrt.",
+      "Ein Pass quer durch die Mittelachse zählt nicht und wird zurückgepfiffen."
+    ],
+    "coaching": [
+      "Den Ball in die halbhohe Position spielen, nicht in den Rücken des Angreifers.",
+      "Die Halbposition öffnen: Der Angespielte steht seitlich, nicht mit dem Rücken zum Feld."
+    ],
+    "easier": "Die Halbpositionen dichter besetzen und den Steilball im Trab spielen.",
+    "harder": "Der Steilball muss direkt in den Lauf kommen, der Angespielte hat nur zwei Kontakte.",
+    "learningGoal": "Die Abwehr über die Halbpositionen verlassen und den Ball nach vorn tragen.",
+    "successCriteria": "8 von 12 Angriffen erreichen die Tiefe über die Halbposition in höchstens 3 Pässen.",
+    "intensity": "mittel",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "y-pass",
+      "caption": "Feld 42 × 28 m · zwei Halbpositionen · Pass in die Tiefe"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-175",
+    "title": "Drei-Linien-Aufbau",
+    "topic": "Spielaufbau",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "44 × 28 m",
+    "materials": "2 Bälle, 8 Hütchen, 4 Leibchen",
+    "organization": "Drei Spielerlinien stehen hintereinander, jede mit zwei Spielern besetzt. Die hintere Linie eröffnet, die mittlere schiebt auf, die vordere startet in die Tiefe; der Ball läuft durch alle drei Linien, ohne dass eine übersprungen wird.",
+    "steps": [
+      "Die hintere Linie spielt auf die mittlere, die mittlere auf die vordere; jeder Pass folgt dem Lauf des Passgebers in die nächste Linie.",
+      "Die angespielte Linie klatscht den Ball in den Lauf des Spielers, der aus der dritten Linie startet.",
+      "Nach jedem Durchgang rücken alle eine Linie nach vorn, die erste Linie füllt von hinten auf.",
+      "Wird eine Linie übersprungen, zählt der Durchgang nicht und die Gruppe beginnt von vorn."
+    ],
+    "coaching": [
+      "Die Linie besetzen, bevor der Ball ankommt, und immer seitlich vom Passgeber anbieten.",
+      "Den Ball flach und mit dem ersten Kontakt in die nächste Linie weiterleiten."
+    ],
+    "easier": "Nur zwei Linien verwenden und den Ball in der Mitte annehmen.",
+    "harder": "Jeder Spieler hat einen Kontakt, die dritte Linie muss im Sprint starten.",
+    "learningGoal": "Den Ball in Wellen durch drei Linien tragen und dabei die Linie wechseln.",
+    "successCriteria": "6 von 10 Wellen durchqueren alle 3 Linien ohne Fehlpass.",
+    "intensity": "hoch",
+    "workRest": "6 × 90 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "line-chain",
+      "caption": "Feld 44 × 28 m · drei Linien · Pass und Lauf in die nächste Reihe"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-176",
+    "title": "Torwart-Aufbau",
+    "topic": "Spielaufbau",
+    "phase": "Hauptteil",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 18,
+    "fieldSize": "50 × 32 m",
+    "materials": "2 Bälle, 1 Tor, 8 Hütchen, 6 Leibchen",
+    "organization": "Der Torhüter wird wie ein zusätzlicher Feldspieler behandelt und steht bei eigenem Ballbesitz bis zu zwanzig Meter vor dem Tor. Ein Aufbauteam löst sich aus dem Pressing, indem es den Torhüter als Rückpassoption einbezieht.",
+    "steps": [
+      "Der Torhüter nimmt den Rückpass an und leitet sofort auf die freie Seite weiter.",
+      "Kommt ein Presser auf den Torhüter zu, löst dieser den Druck mit einem flachen Pass an den Innenverteidiger.",
+      "Das Aufbauteam spielt in drei Zügen über den Torhüter hinaus; scheitert das, wechselt der Ballbesitz.",
+      "Nach drei gelungenen Ausspielen wechselt der Torhüter mit einem Feldspieler und übernimmt dessen Position."
+    ],
+    "coaching": [
+      "Den Torhüter früh anspielen, nicht erst unter Druck, damit er Zeit für den nächsten Pass hat.",
+      "Den Rückpass nur spielen, wenn der Torhüter anspielbar steht und der Presser nicht mitläuft."
+    ],
+    "easier": "Der Torhüter darf den Ball aufnehmen und mit zwei Kontakten spielen.",
+    "harder": "Der Torhüter hat nur einen Kontakt, der Rückpass muss flach in den Lauf kommen.",
+    "learningGoal": "Den Torhüter als zusätzlichen Mitspieler in den Aufbau einbinden und den ersten Druck lösen.",
+    "successCriteria": "5 von 8 Aufbauten gelingen mit mindestens 2 Zuspielen an den Torhüter.",
+    "intensity": "mittel",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 90 Sek. Pause",
+    "diagram": {
+      "layout": "three-zones",
+      "caption": "Feld 50 × 32 m · Torhüter als zusätzlicher Mitspieler · drei Zonen"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-177",
+    "title": "Zirkulation",
+    "topic": "Spielaufbau",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "40 × 26 m",
+    "materials": "1 Ball, 4 Hütchen, 4 Leibchen",
+    "organization": "Vier Hütchen bilden eine Raute: hinten stehen die Innenverteidiger, vorn der Sechser, außen die beiden Flügelspieler. Der Ball läuft immer über den Sechser nach außen und von dort als Rückpass zurück in die Raute.",
+    "steps": [
+      "Der Innenverteidiger spielt flach auf den Sechser, der mit dem Rücken zum Gegner steht.",
+      "Der Sechser lässt den Ball in den Lauf des Außenspielers klatschen und dreht nach dem Pass auf.",
+      "Der Außenspieler spielt den Rückpass in die Raute; der nächste Aufbau startet auf der Gegenseite.",
+      "Jede Runde ohne Rückpass ist ungültig: Die Gruppe startet an der Innenverteidigerposition neu."
+    ],
+    "coaching": [
+      "Den Rückpass fest einplanen und den Sechser so anspielen, dass er klatschen kann.",
+      "Die Raute offen halten: Außenspieler breit, Sechser zwischen den Linien."
+    ],
+    "easier": "Die Raute vergrößern und den Ball mit zwei Kontakten spielen.",
+    "harder": "Nur ein Kontakt beim Sechser und der Rückpass muss über die andere Seite kommen.",
+    "learningGoal": "Den Ball in der Raute über den Sechser zirkulieren lassen und den Rückpass einbauen.",
+    "successCriteria": "10 von 12 Zirkulationsrunden gelingen in 2 Minuten mit gültigem Rückpass.",
+    "intensity": "mittel",
+    "workRest": "5 × 90 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "diamond",
+      "caption": "Raute aus 4 Hütchen · Innenverteidiger, Sechser, Außen · Rückpass Pflicht"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-178",
+    "title": "Aufbau mit Gegenpressing",
+    "topic": "Spielaufbau",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "42 × 26 m",
+    "materials": "2 Bälle, 6 Hütchen, 4 Leibchen",
+    "organization": "Zwei Hütchenlinien begrenzen ein Aufbaufeld von acht Metern Tiefe. Vier Spieler bauen auf, zwei Gegner dürfen den Ball erobern; nach Ballverlust läuft das Aufbauteam fünf Sekunden lang sofort an.",
+    "steps": [
+      "Der Aufbau läuft flach von einer Hütchenlinie zur anderen; die zwei Gegner versuchen, den Ball abzufangen.",
+      "Geht der Ball verloren, jagt das Aufbauteam dem Ballführenden fünf Sekunden ohne Pause nach.",
+      "Gelingt die Rückeroberung in dieser Zeit, gibt es einen Punkt und der Aufbau läuft weiter.",
+      "Nach zwei Minuten wechseln die Gegner mit dem äußersten Aufbauspieler."
+    ],
+    "coaching": [
+      "Nach Ballverlust sofort den ballnächsten Gegner zustellen und den Passweg in die Mitte schließen.",
+      "Der Rest des Teams rückt mit nach, damit der Rückeroberer Unterstützung hat."
+    ],
+    "easier": "Die Jagdzeit auf drei Sekunden verkürzen und die Gegner nur in der Mitte agieren lassen.",
+    "harder": "Fünf Sekunden Jagdzeit, und der Pass nach der Rückeroberung muss in höchstens zwei Kontakten kommen.",
+    "learningGoal": "Nach Ballverlust sofort Druck aufbauen und den Ball in fünf Sekunden zurückerobern.",
+    "successCriteria": "4 von 10 Ballverlusten werden innerhalb von 5 Sekunden zurückerobert.",
+    "intensity": "hoch",
+    "workRest": "6 × 60 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "rondo-line",
+      "params": {
+        "defenders": 2
+      },
+      "caption": "Zwei Hütchenlinien · 4 gegen 2 · nach Ballverlust 5 Sekunden Jagd"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-179",
+    "title": "Sechser zwischen den Linien",
+    "topic": "Spielaufbau",
+    "phase": "Hauptteil",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 18,
+    "fieldSize": "52 × 32 m",
+    "materials": "2 Bälle, 8 Hütchen, 6 Leibchen",
+    "organization": "Zwei Innenverteidiger stehen breit, der Sechser lässt sich auf deren Höhe fallen und bildet mit ihnen ein Dreieck. Gegenspieler in der Mitte dürfen den Passweg zustellen; der Sechser muss sich öffnen, bevor der Ball kommt.",
+    "steps": [
+      "Der Sechser startet zwischen den beiden Innenverteidigern und nimmt den ersten Ball in der Tiefe auf.",
+      "Zwei Gegner in der Mitte versuchen, den Passweg zum Sechser zu blocken.",
+      "Nach der Annahme dreht der Sechser um 180 Grad und spielt in den freien Halbraum der Gegenseite.",
+      "Gelingt der Wechsel, rückt der Sechser in die nächste Linie auf und ein zweiter Spieler lässt sich fallen."
+    ],
+    "coaching": [
+      "Vor der Ballannahme die Schulter öffnen und den Gegenspieler auf der falschen Seite stehen lassen.",
+      "Die Innenverteidiger breit stellen, damit der Passwinkel zum Sechser nicht zugestellt ist."
+    ],
+    "easier": "Nur ein Gegenspieler blockt, der Sechser darf den Ball mit drei Kontakten sortieren.",
+    "harder": "Zwei Gegenspieler blocken und der Sechser hat nach der Drehung nur einen Kontakt für den Wechsel.",
+    "learningGoal": "Sich als Sechser zwischen die Innenverteidiger fallen lassen und den Halbraum freispielen.",
+    "successCriteria": "6 von 10 Anspielen werden nach der Drehung in 3 Sekunden auf die Gegenseite gespielt.",
+    "intensity": "mittel",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 90 Sek. Pause",
+    "diagram": {
+      "layout": "pivot-turn",
+      "caption": "Sechser zwischen den Linien · Drehung um 180 Grad · Wechsel in den Halbraum"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-180",
+    "title": "Aufbau in der Dreierkette",
+    "topic": "Spielaufbau",
+    "phase": "Hauptteil",
+    "ageMin": 9,
+    "ageMax": 14,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "40 × 26 m",
+    "materials": "2 Bälle, 4 Hütchen, 4 Leibchen",
+    "organization": "Drei Spieler bilden hinten eine Dreierkette, ein vierter sichert in der Mitte ab. Die Kette spielt den Ball flach von Seite zu Seite; der Sicherer rückt so, dass er im Rücken der Kette anspielbar bleibt.",
+    "steps": [
+      "Die Dreierkette spielt sich den Ball flach zu; der Sicherer steht versetzt im Rücken und ist immer Anspielstation.",
+      "Der Ball darf höchstens einmal quer durch die Kette gehen, dann muss der Sicherer angespielt werden.",
+      "Nach dem Pass auf den Sicherer schiebt die Kette geschlossen auf und öffnet die nächste Station.",
+      "Nach zwei Runden übernimmt ein anderer Spieler die Rolle des Sicherers."
+    ],
+    "coaching": [
+      "Geschlossen schieben: Alle drei Verteidiger bewegen sich mit dem Ball mit.",
+      "Den Sicherer nicht mit dem Rücken zum Ball stellen, sondern seitlich geöffnet."
+    ],
+    "easier": "Vier Hütchen als feste Positionen nutzen und den Ball langsam laufen lassen.",
+    "harder": "Nur zwei Kontakte pro Spieler und der Sicherer muss auf jeder Halbseite einmal angespielt werden.",
+    "learningGoal": "Mit einer Dreierkette aufbauen und den absichernden Spieler in den Balllauf einbinden.",
+    "successCriteria": "In 90 Sekunden 2 Kettenumläufe mit mindestens 8 Pässen und 2 Zuspielen an den Sicherer.",
+    "intensity": "mittel",
+    "workRest": "4 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "square",
+      "caption": "Dreierkette mit Sicherer · vier Hütchen · Pass und Mitlaufen"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-181",
+    "title": "Aufbau-Spiel",
+    "topic": "Spielaufbau",
+    "phase": "Spielform",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 18,
+    "fieldSize": "48 × 32 m",
+    "materials": "2 Bälle, 2 Mini-Tore, 6 Hütchen, 8 Leibchen",
+    "organization": "Kleine Spielform im 48 × 32 m Feld auf zwei Mini-Tore, gespielt wird 5 gegen 5. Beide Teams bauen aus der eigenen Hälfte auf; wer den Ball in der gegnerischen Hälfte erobert und schnell abschließt, bekommt den Treffer doppelt. Wechselspieler warten an der Seitenlinie.",
+    "steps": [
+      "Jedes Team baut aus der eigenen Hälfte auf; ein Angriff über mindestens drei Pässe zählt normal.",
+      "Erobert ein Team den Ball in der gegnerischen Hälfte und trifft binnen zehn Sekunden, zählt der Treffer doppelt.",
+      "Nach jedem Tor wechseln die Mannschaften die Seiten, nach zwei Minuten kommen frische Spieler ins Feld.",
+      "Ein langer Ball ohne Aufbau zählt einfach, ein Konter nach Eroberung im gegnerischen Drittel doppelt."
+    ],
+    "coaching": [
+      "Beim Aufbau die Breite suchen und den freien Spieler auf der ballfernen Seite öffnen.",
+      "Nach Ballgewinn sofort nach vorn denken: zwei Pässe, dann Abschluss suchen."
+    ],
+    "easier": "Ballgewinne schon in der eigenen Hälfte doppelt zählen und die Feldbreite auf 36 m vergrößern.",
+    "harder": "Nur Treffer nach mindestens vier Aufbaupässen zählen, Konter nach Eroberung dreifach.",
+    "learningGoal": "In der Spielform aus der Abwehr aufbauen und Ballgewinne im gegnerischen Drittel schnell nutzen.",
+    "successCriteria": "Mindestens 3 von 5 Treffern fallen nach einem Ballgewinn in der gegnerischen Hälfte.",
+    "intensity": "hoch",
+    "workRest": "4 × 3 Min. Belastung, dazwischen 90 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Spielform 48 × 32 m · Mini-Tore · Eroberung im gegnerischen Drittel zählt doppelt"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-182",
+    "title": "Gegen-Aufbau",
+    "topic": "Spielaufbau",
+    "phase": "Spielform",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 20,
+    "fieldSize": "52 × 34 m",
+    "materials": "2 Bälle, 8 Hütchen, 8 Leibchen, 2 Mini-Tore",
+    "organization": "Zwei Teams spielen 6 gegen 6 auf zwei Mini-Tore und bauen abwechselnd aus der eigenen Hälfte auf. Ein Punkt zählt, sobald der Ball kontrolliert über die Mittellinie in die gegnerische Hälfte gespielt und dort zweimal weitergeleitet wurde.",
+    "steps": [
+      "Das Team mit Ball baut aus der eigenen Hälfte auf; das andere verschiebt und presst den Aufbau.",
+      "Überquert der Ball kontrolliert die Mittellinie und wird dort zweimal gespielt, gibt es einen Punkt.",
+      "Nach jedem Punkt wechselt der Ballbesitz, das neue Team startet aus der eigenen Hälfte.",
+      "Nach drei Minuten wechseln beide Teams die Spielfeldhälfte und behalten ihre Aufbaurichtung."
+    ],
+    "coaching": [
+      "Mit dem ersten Kontakt über die Mittellinie spielen und den Ball dort absichern.",
+      "Die Anspielstationen jenseits der Linie früh besetzen, nicht erst nach der Balleroberung."
+    ],
+    "easier": "Der Punkt zählt schon nach einem Pass jenseits der Mittellinie, der Gegner presst nur halbherzig.",
+    "harder": "Der Punkt zählt nur nach drei Pässen in der gegnerischen Hälfte, alles innerhalb von acht Sekunden.",
+    "learningGoal": "Den Ball kontrolliert über die Mittellinie tragen und in der gegnerischen Hälfte sichern.",
+    "successCriteria": "In 6 Minuten mindestens 4 Punkte durch kontrollierte Aufbauten über die Mittellinie erzielen.",
+    "intensity": "hoch",
+    "workRest": "3 × 4 Min. Belastung, dazwischen 2 Min. Pause",
+    "diagram": {
+      "layout": "endzone",
+      "caption": "Spielform 52 × 34 m · Aufbau über die Mittellinie · Punkt nach 2 Pässen drüben"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  }
+]

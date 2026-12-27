@@ -119,10 +119,9 @@ test('Katalogprüfung zählt je Altersgruppe nur bediente Übungen und bleibt st
   assert.equal(rule.count,result.violations.filter(v=>v.rule===rule.id).length);
   assert.equal(rule.exercises.length,new Set(result.violations.filter(v=>v.rule===rule.id).map(v=>v.id)).size);
  }
- assert.ok(result.affected>0,'der Katalog hat bekannte Auffälligkeiten');
- assert.ok(result.affected<result.total,'die Prüfung sperrt nicht den ganzen Katalog');
- assert.ok(result.fieldAreaNotEvaluable.length>0,'Feldangaben ohne Rechteck werden ausgewiesen');
- assert.ok(result.fieldAreaNotEvaluable.every(id=>catalog.some(e=>e.id===id)));
+ assert.equal(result.violations.length,0,'der neue Katalog hat keine Regelverstöße');
+ assert.equal(result.affected,0);
+ assert.equal(result.fieldAreaNotEvaluable.length,0,'alle Feldangaben sind Rechtecke');
 });
 
 test('Stichprobe ist je Altersgruppe deterministisch, phasendeckend und seed-abhängig',()=>{

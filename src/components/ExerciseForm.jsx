@@ -15,10 +15,12 @@ const blank={
  ageMin:9,ageMax:13,playersMin:6,playersMax:12,duration:15,
  fieldSize:'',materials:'',organization:'',
  steps:[''],coaching:[''],easier:'',harder:'',
+ learningGoal:'',successCriteria:'',intensity:'mittel',workRest:'',
  diagram:{caption:'',objects:[],arrows:[]},
 };
 const AGES=[5,6,7,8,9,10,11,12,13,14,15,16,17,18];
 const PHASES=['Einstieg','Hauptteil','Spielform','Abschluss'];
+const INTENSITIES=['niedrig','mittel','hoch'];
 
 // Eigene Übung anlegen. Bewusst dieselben Felder wie im gemeinsamen Vertrag,
 // damit die Übung später als Block in einem Plan verwendet werden kann.
@@ -30,6 +32,7 @@ function fromExercise(exercise){
   steps:Array.isArray(exercise.steps)&&exercise.steps.length?[...exercise.steps]:[''],
   coaching:Array.isArray(exercise.coaching)&&exercise.coaching.length?[...exercise.coaching]:[''],
   easier:exercise.easier||'',harder:exercise.harder||'',
+  learningGoal:exercise.learningGoal||'',successCriteria:exercise.successCriteria||'',intensity:INTENSITIES.includes(exercise.intensity)?exercise.intensity:'mittel',workRest:exercise.workRest||'',
   diagram:exercise.diagram||{caption:'',objects:[],arrows:[]},
  };
 }
@@ -46,7 +49,10 @@ export default function ExerciseForm({workspaceId,topics=[],exercise=null,initia
  const ageMessage=ageInvalid?(form.ageMin>form.ageMax?'„bis“ muss größer oder gleich „von“ sein.':'Alter muss zwischen 5 und 18 Jahren liegen.'):'';
  const playersMessage=playersInvalid?(form.playersMin>form.playersMax?'„bis“ muss größer oder gleich „von“ sein.':'Personen pro Feld müssen zwischen 1 und 40 liegen.'):'';
  const durationMessage=durationInvalid?'Dauer muss zwischen 1 und 120 Minuten liegen.':'';
- const canSave=Boolean(form.title.trim()&&form.topic.trim()&&form.organization.trim()&&form.steps[0]?.trim())&&!ageInvalid&&!playersInvalid&&!durationInvalid&&!saving;
+ const learningGoalInvalid=form.learningGoal.trim().length<5||form.learningGoal.length>300;
+ const criteriaInvalid=form.successCriteria.trim().length<12||form.successCriteria.length>300||!/\d/.test(form.successCriteria);
+ const workRestInvalid=form.workRest.trim().length<3||form.workRest.length>300;
+ const canSave=Boolean(form.title.trim()&&form.topic.trim()&&form.organization.trim()&&form.steps[0]?.trim())&&!ageInvalid&&!playersInvalid&&!durationInvalid&&!learningGoalInvalid&&!criteriaInvalid&&!workRestInvalid&&!saving;
 
  async function save(){
   setSaving(true);
@@ -58,6 +64,7 @@ export default function ExerciseForm({workspaceId,topics=[],exercise=null,initia
     coaching:form.coaching.map(point=>point.trim()).filter(Boolean),
     easier:form.easier.trim(),harder:form.harder.trim(),
     fieldSize:form.fieldSize.trim(),materials:form.materials.trim(),
+    learningGoal:form.learningGoal.trim(),successCriteria:form.successCriteria.trim(),intensity:form.intensity,workRest:form.workRest.trim(),
    };
    if(!payload.steps.length)payload.steps=[''];
    if(!payload.coaching.length)payload.coaching=[''];
@@ -115,6 +122,23 @@ export default function ExerciseForm({workspaceId,topics=[],exercise=null,initia
     </div>
 
     <div><Label htmlFor="ex-organization" className="mb-1.5">Aufbau</Label><Textarea id="ex-organization" rows={2} value={form.organization} maxLength={2000} placeholder="Felder, Hütchen, Tore" onChange={e=>set('organization',e.target.value)}/></div>
+    <div className="space-y-1.5">
+     <Label htmlFor="ex-learning-goal" className="mb-1.5">Lernziel</Label>
+     <Input id="ex-learning-goal" value={form.learningGoal} maxLength={300} aria-invalid={learningGoalInvalid||undefined} aria-describedby={learningGoalInvalid?'ex-learning-goal-error':undefined} placeholder="Zum Beispiel den Ball unter Druck behalten" onChange={e=>set('learningGoal',e.target.value)}/>
+     {learningGoalInvalid&&<p id="ex-learning-goal-error" role="alert" className="text-xs leading-relaxed text-destructive">Lernziel: 5 bis 300 Zeichen.</p>}
+    </div>
+    <div className="space-y-1.5">
+     <Label htmlFor="ex-success-criteria" className="mb-1.5">Erfolgskriterium</Label>
+     <Input id="ex-success-criteria" value={form.successCriteria} maxLength={300} aria-invalid={criteriaInvalid||undefined} aria-describedby={criteriaInvalid?'ex-success-criteria-error':undefined} placeholder="Zum Beispiel 8 von 10 Pässen über 10 m in 2 Minuten" onChange={e=>set('successCriteria',e.target.value)}/>
+     {criteriaInvalid&&<p id="ex-success-criteria-error" role="alert" className="text-xs leading-relaxed text-destructive">Erfolgskriterium: 12 bis 300 Zeichen mit mindestens einer Zahl.</p>}
+    </div>
+    <div className="space-y-1.5">
+     <div className="grid gap-3 sm:grid-cols-2">
+      <div><Label htmlFor="ex-intensity" className="mb-1.5">Intensität</Label><NativeSelect id="ex-intensity" value={form.intensity} onChange={e=>set('intensity',e.target.value)}>{INTENSITIES.map(level=><option key={level}>{level}</option>)}</NativeSelect></div>
+      <div><Label htmlFor="ex-work-rest" className="mb-1.5">Belastung und Erholung</Label><Input id="ex-work-rest" value={form.workRest} maxLength={300} aria-invalid={workRestInvalid||undefined} aria-describedby={workRestInvalid?'ex-work-rest-error':undefined} placeholder="Zum Beispiel 4 × 2 Min., dazwischen 60 Sek. Pause" onChange={e=>set('workRest',e.target.value)}/></div>
+     </div>
+     {workRestInvalid&&<p id="ex-work-rest-error" role="alert" className="text-xs leading-relaxed text-destructive">Belastung und Erholung: 3 bis 300 Zeichen.</p>}
+    </div>
     {row('steps','Ablauf',8,'Erster Schritt')}
     <details className="rounded-lg border border-border bg-background/45 px-3.5 py-3">
      <summary className="cursor-pointer text-sm font-medium marker:text-muted-foreground">Skizze zeichnen <span className="font-normal text-muted-foreground">(optional)</span></summary>

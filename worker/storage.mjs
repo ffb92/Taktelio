@@ -1,5 +1,6 @@
 import {supabaseConfig} from './config.mjs';
 import {normalizeRecord} from '../shared/training-plan.mjs';
+import {INTENSITIES,EXERCISE_TEXT_LIMITS} from '../shared/exercise-schema.mjs';
 import {profileName} from './profile.mjs';
 import {verifiedUser,authToken} from './auth.mjs';
 import {notifyClubInvitation} from './event-mail.mjs';
@@ -14,10 +15,9 @@ export function upstreamDetail(error){
  const {status,code}=error.upstream;
  return ` (${status}${code?' '+code:''})`;
 }
-// Die Prüfspalten sind maßgeblich für „fachlich geprüft“; payload.status bleibt
-// der Katalogstatus. Nach außen trägt das Übungsobjekt beides zusammen.
-const reviewFields=row=>({reviewed:row?.reviewed===true,reviewedAt:row?.reviewed_at||null,reviewedBy:row?.reviewed_by||null});
-export async function cloudCatalog(request){const ctx=await cloudContext(request);let result=[];for(let offset=0;offset<10000;offset+=500){const rows=await cloudQuery(ctx,'exercises?select=id,payload,workspace_id,created_by,reviewed,reviewed_at,reviewed_by&or=(workspace_id.is.null,workspace_id.eq.'+ctx.workspaceId+')&order=id&limit=500&offset='+offset);result.push(...rows.map(x=>({...x.payload,...reviewFields(x),id:x.id,scope:x.workspace_id?'workspace':'global',mine:Boolean(x.workspace_id)&&x.created_by===ctx.user.id,status:x.reviewed===true?'reviewed':x.payload.status})));if(rows.length<500)break}return result}
+// Übungen kommen aus dem gemeinsamen Katalog (workspace_id null) und aus den
+// eigenen Vereinsübungen; maßgeblich ist allein das payload.
+export async function cloudCatalog(request){const ctx=await cloudContext(request);let result=[];for(let offset=0;offset<10000;offset+=500){const rows=await cloudQuery(ctx,'exercises?select=id,payload,workspace_id,created_by&or=(workspace_id.is.null,workspace_id.eq.'+ctx.workspaceId+')&order=id&limit=500&offset='+offset);result.push(...rows.map(x=>({...x.payload,id:x.id,scope:x.workspace_id?'workspace':'global',mine:Boolean(x.workspace_id)&&x.created_by===ctx.user.id})));if(rows.length<500)break}return result}
 export async function workspaceApi(request){try{const ctx=await cloudContext(request,false);if(request.method==='GET'){const [clubs,memberships]=await Promise.all([cloudQuery(ctx,'workspaces?select=id,name,tier,owner_id&order=created_at'),cloudQuery(ctx,'memberships?user_id=eq.'+ctx.user.id+'&select=workspace_id,role')]);const roles=Object.fromEntries((memberships||[]).map(m=>[m.workspace_id,m.role]));return dbJson({workspaces:clubs.map(w=>({...w,role:roles[w.id]||null}))})}if(request.method!=='POST')return dbJson({error:'Methode nicht erlaubt'},405);if(request.headers.get('origin')!==new URL(request.url).origin)return dbJson({error:'Anfrage nicht erlaubt'},403);const raw=await request.text();if(raw.length>1000)return dbJson({error:'Anfrage zu groß'},413);const b=JSON.parse(raw);if(typeof b.name!=='string'||b.name.trim().length<2||b.name.length>100)return dbJson({error:'Name: 2 bis 100 Zeichen'},400);const id=await cloudQuery(ctx,'rpc/create_workspace','POST',{workspace_name:b.name});return dbJson({id})}catch(e){return dbJson({error:e.message},403)}}
 // Prüft eine eigene Übung und nennt den ersten konkreten Fehler in Klartext,
 // damit die Oberfläche ihn am richtigen Feld anzeigen kann.
@@ -33,6 +33,11 @@ export function exerciseProblem(e){
  if(!['fieldSize','materials','easier','harder'].every(k=>typeof e[k]==='string'&&e[k].length<=2000))return 'Fläche, Material, Leichter und Schwerer dürfen je höchstens 2000 Zeichen lang sein.';
  if(!Array.isArray(e.steps)||!e.steps.length||e.steps.length>20||!e.steps.every(s=>typeof s==='string'&&s.length<=2000)||!e.steps.some(s=>s.trim()))return 'Für den Ablauf braucht die Übung mindestens einen Schritt mit höchstens 2000 Zeichen.';
  if(!Array.isArray(e.coaching)||!e.coaching.length||e.coaching.length>20||!e.coaching.every(s=>typeof s==='string'&&s.length<=2000))return 'Coachingpunkte brauchen mindestens einen Eintrag mit höchstens 2000 Zeichen.';
+ if(typeof e.learningGoal!=='string'||e.learningGoal.trim().length<EXERCISE_TEXT_LIMITS.learningGoal[0]||e.learningGoal.length>EXERCISE_TEXT_LIMITS.learningGoal[1])return 'Lernziel: 5 bis 300 Zeichen.';
+ if(typeof e.successCriteria!=='string'||e.successCriteria.trim().length<EXERCISE_TEXT_LIMITS.successCriteria[0]||e.successCriteria.length>EXERCISE_TEXT_LIMITS.successCriteria[1]||!/\d/.test(e.successCriteria))return 'Erfolgskriterium: 12 bis 300 Zeichen mit mindestens einer Zahl.';
+ if(!INTENSITIES.includes(e.intensity))return 'Intensität: niedrig, mittel oder hoch.';
+ if(typeof e.workRest!=='string'||e.workRest.trim().length<EXERCISE_TEXT_LIMITS.workRest[0]||e.workRest.length>EXERCISE_TEXT_LIMITS.workRest[1])return 'Belastung und Erholung: 3 bis 300 Zeichen.';
+ if(!e.diagram||typeof e.diagram!=='object'||Array.isArray(e.diagram)||!Array.isArray(e.diagram.objects)||!Array.isArray(e.diagram.arrows))return 'Bitte eine Skizze mit gültigem Diagramm angeben.';
  return '';
 }
 export function validExercise(e){return !exerciseProblem(e)}
@@ -93,13 +98,13 @@ export async function storageApi(request){try{const ctx=await cloudContext(reque
  }
  if(b.id!==undefined&&b.id!==null){if(!/^[a-f0-9-]{36}$/.test(b.id||''))return dbJson({error:'Ungültige ID'},400);const rows=await cloudQuery(ctx,'training_plans?id=eq.'+b.id+'&workspace_id=eq.'+ctx.workspaceId,'PATCH',{payload,team_id:teamId});if(!rows.length)return dbJson({error:'Diese Einheit ist nicht mehr vorhanden. Bitte erneut speichern.'},404);return dbJson({record:rows[0]})}const rows=await cloudQuery(ctx,'training_plans','POST',{workspace_id:ctx.workspaceId,created_by:ctx.user.id,payload,team_id:teamId});return dbJson({record:rows[0]})}if(b.action==='delete'){if(!/^[a-f0-9-]{36}$/.test(b.id||''))return dbJson({error:'Ungültige ID'},400);await cloudQuery(ctx,'training_plans?id=eq.'+b.id+'&workspace_id=eq.'+ctx.workspaceId,'DELETE');return dbJson({ok:true})}if(b.action==='duplicate')return duplicateTrainingPlan(ctx,b);if(b.action==='saveExercise'){const e=b.exercise;const problem=exerciseProblem(e);if(problem)return dbJson({error:problem},400);
  if(b.id!==undefined&&b.id!==null){
-  // Bearbeiten: nur eigene Vereinsübungen. Status und Herkunft bleiben erhalten.
+  // Bearbeiten: nur eigene Vereinsübungen. Kennung, Version und Erstelldatum bleiben erhalten.
   if(!/^ex-[a-f0-9]{24}$/.test(b.id||''))return dbJson({error:'Ungültige Übung.'},400);
   const rows=await cloudQuery(ctx,'exercises?id=eq.'+b.id+'&workspace_id=eq.'+ctx.workspaceId+'&select=id,payload,created_by');
   if(!rows.length)return dbJson({error:'Diese Übung ist nicht mehr vorhanden.'},404);
   if(rows[0].created_by!==ctx.user.id)return dbJson({error:'Nur die erstellende Person kann diese Übung bearbeiten.'},403);
   const before=rows[0].payload||{};
-  const payload={...e,id:b.id,version:before.version||1,status:'unreviewed',origin:before.origin||'Eigener Übungsentwurf',createdAt:before.createdAt,notes:e.notes||before.notes||'Eigener Entwurf. Fachlich ungeprüft.'};
+  const payload={...e,id:b.id,version:before.version||1,createdAt:before.createdAt};
   await cloudQuery(ctx,'exercises?id=eq.'+b.id,'PATCH',{payload});
   return dbJson({exercise:payload});
  }
@@ -111,7 +116,7 @@ export async function storageApi(request){try{const ctx=await cloudContext(reque
  const id='ex-'+digest;
  const existing=await cloudQuery(ctx,'exercises?id=eq.'+id+'&select=payload');
  if(existing.length)return dbJson({exercise:existing[0].payload,existing:true});
- const payload={...e,id,version:1,status:'unreviewed',origin:'Eigener Übungsentwurf',createdAt:new Date().toISOString().slice(0,10),notes:e.notes||'Eigener Entwurf. Fachlich ungeprüft.'};
+ const payload={...e,id,version:1,createdAt:new Date().toISOString().slice(0,10)};
  await cloudQuery(ctx,'exercises','POST',{id,payload,workspace_id:ctx.workspaceId,created_by:ctx.user.id});
  return dbJson({exercise:payload})}
 if(b.action==='deleteExercise'){
@@ -122,7 +127,7 @@ if(b.action==='deleteExercise'){
  await cloudQuery(ctx,'exercises?id=eq.'+b.id,'DELETE');
  return dbJson({ok:true});
 }
-if(b.action==='adopt'){const e=b.payload;const problem=exerciseProblem(e);if(problem)return dbJson({error:problem},400);const fingerprint=JSON.stringify([ctx.workspaceId,e.title,e.steps,e.organization]);const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(fingerprint)))).map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,24);const id='ex-'+digest;const existing=await cloudQuery(ctx,'exercises?id=eq.'+id+'&select=payload');if(existing.length)return dbJson({exercise:existing[0].payload,existing:true});const payload={...e,id,version:1,status:'unreviewed',origin:'Eigener Übungsentwurf',createdAt:new Date().toISOString().slice(0,10)};await cloudQuery(ctx,'exercises','POST',{id,payload,workspace_id:ctx.workspaceId,created_by:ctx.user.id});return dbJson({exercise:payload})}return dbJson({error:'Ungültige Aktion'},400)}catch(e){return dbJson({error:e.message||'Speichern fehlgeschlagen'},403)}}
+if(b.action==='adopt'){const e=b.payload;const problem=exerciseProblem(e);if(problem)return dbJson({error:problem},400);const fingerprint=JSON.stringify([ctx.workspaceId,e.title,e.steps,e.organization]);const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(fingerprint)))).map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,24);const id='ex-'+digest;const existing=await cloudQuery(ctx,'exercises?id=eq.'+id+'&select=payload');if(existing.length)return dbJson({exercise:existing[0].payload,existing:true});const payload={...e,id,version:1,createdAt:new Date().toISOString().slice(0,10)};await cloudQuery(ctx,'exercises','POST',{id,payload,workspace_id:ctx.workspaceId,created_by:ctx.user.id});return dbJson({exercise:payload})}return dbJson({error:'Ungültige Aktion'},400)}catch(e){return dbJson({error:e.message||'Speichern fehlgeschlagen'},403)}}
 
 export async function clubApi(request){
  try{

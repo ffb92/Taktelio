@@ -1,0 +1,60 @@
+Spielaufbau|Hauptteil|10|15|6|12|15|Aufbau aus der ersten Linie|Der Torhüter spielt kurz auf drei Verteidiger, die den Aufbau eröffnen.
+Spielaufbau|Hauptteil|11|16|8|16|18|Zonenaufbau|Drei Zonen; die erste Zone darf nur über den Halbraum verlassen werden.
+Spielaufbau|Hauptteil|12|18|8|16|18|Aufbau gegen Pressing|Zwei Gegner pressen, der Aufbau muss über den freien Halbraum gelöst werden.
+Spielaufbau|Hauptteil|10|16|6|12|15|Halbraum-Spiel|Der Ball wird aus der Abwehr über die Halbpositionen nach vorn getragen.
+Spielaufbau|Hauptteil|11|16|6|12|15|Drei-Linien-Aufbau|Defensive, Mittelfeld und Offensive laufen in drei Wellen ein, der Ball läuft durch alle Linien.
+Spielaufbau|Hauptteil|12|18|8|16|18|Torwart-Aufbau|Der Torhüter wird als zusätzlicher Mitspieler in den Aufbau einbezogen.
+Spielaufbau|Hauptteil|10|15|6|12|15|Zirkulation|Der Ball läuft vom Innenverteidiger zum Sechser und nach außen weiter; der Rückpass ist Pflicht.
+Spielaufbau|Hauptteil|11|16|6|12|15|Aufbau mit Gegenpressing|Nach Ballverlust sofortiger Druck, fünf Sekunden Balljagd.
+Spielaufbau|Hauptteil|12|18|8|16|18|Sechser zwischen den Linien|Der Sechser lässt sich zwischen die Innenverteidiger fallen und spielt den Halbraum frei.
+Spielaufbau|Hauptteil|9|14|6|12|15|Aufbau in der Dreierkette|Drei Verteidiger bauen auf, ein weiterer Spieler sichert in der Mitte ab.
+Spielaufbau|Spielform|11|16|8|16|18|Aufbau-Spiel|Aus der Abwehr heraus aufbauen; Balleroberung im letzten Drittel zählt doppelt.
+Spielaufbau|Spielform|12|18|8|16|20|Gegen-Aufbau|Zwei Teams spielen Aufbau-Spiele gegeneinander; der Punkt zählt nach kontrolliertem Aufbau über die Mittellinie.
+Spielverlagerung|Hauptteil|11|16|6|12|15|Breit-Lang|Den Ball über die breite Seite zum gegenüberliegenden Flügel verlagern; der Zwischenpass geht durch die Mitte.
+Spielverlagerung|Hauptteil|12|18|8|16|18|Zwei-Seiten-Spiel|Der Ball muss von einer Seite auf die andere wechseln, bevor ein Angriff in die Tiefe erlaubt ist.
+Spielverlagerung|Hauptteil|10|15|6|12|15|Flügelwechsel nach Ballgewinn|Nach Ballgewinn zwei Pässe bis zum Seitenwechsel.
+Spielverlagerung|Hauptteil|12|18|8|16|18|Verlagerung mit Sechser|Der Sechser dreht den Ball von einer Halbposition auf die andere.
+Spielverlagerung|Spielform|11|16|8|16|18|Verlagerungs-Tor|Ein Tor zählt nur nach einem Seitenwechsel in den letzten fünf Sekunden.
+Spielverlagerung|Spielform|12|18|8|16|20|Verlagerungs-Spiel|Zwei Tore auf beiden Seiten; ein Tor zählt doppelt, wenn der Angriff über die verlagerten Flügel kam.
+Verteidigen|Einstieg|8|13|2|4|10|Verteidigen im 1 gegen 1|Der Verteidiger lenkt den Angreifer nach außen und provoziert den Fehler.
+Verteidigen|Einstieg|12|18|2|4|12|Seitliches Verteidigen|Der Angreifer läuft auf die Torlinie, der Verteidiger muss seitlich versetzt vor ihm bleiben.
+Verteidigen|Hauptteil|9|14|2|4|12|1 gegen 1 auf die Linie|Der Verteidiger verteidigt die Linie; Balleroberung ergibt einen Gegenpunkt.
+Verteidigen|Hauptteil|10|15|3|4|12|2 gegen 1 verteidigen|Der Verteidiger bleibt in der Mitte, die Angreifer spielen über außen.
+Verteidigen|Hauptteil|10|15|4|8|15|Verteidigen in Viererreihe|Die Viererreihe verschiebt und schließt die Passlinien.
+Verteidigen|Hauptteil|11|16|6|10|15|Verteidigen in der Viererkette|Vier Verteidiger stehen gegen drei Angreifer und verschieben als Kette.
+Verteidigen|Hauptteil|10|16|6|12|15|Stellungsspiel-Kanal|Der Verteidiger steht im Kanal und muss den Angreifer zum Seitenwechsel zwingen.
+Verteidigen|Hauptteil|11|16|6|12|15|Ballgewinn-Auslöser|Der Verteidiger darf erst angreifen, wenn der Angreifer den Ball in die enge Zone spielt.
+Verteidigen|Hauptteil|12|18|6|12|18|Verteidigen in der Box|Zwei Verteidiger müssen den Strafraum gegen drei Angreifer sichern.
+Verteidigen|Hauptteil|10|15|2|4|12|Zustellen statt erobern|Der Verteidiger stellt die Passlinie zu, der Angreifer sucht den freien Weg.
+Verteidigen|Hauptteil|11|16|6|10|15|Zeitgewinn|Der Verteidiger muss den Angreifer drei Sekunden aufhalten, bis der zweite Verteidiger zur Stelle ist.
+Verteidigen|Hauptteil|12|18|6|12|18|Defensiv-Duell|Zwei Verteidiger gegen zwei Angreifer; nach Balleroberung sofortiger Spielaufbau.
+Verteidigen|Spielform|9|14|6|12|15|Verteidigungs-Spiel|Tore zählen doppelt, wenn der Ball vorher in der eigenen Hälfte erobert wurde.
+Verteidigen|Spielform|10|16|8|16|18|Zonen-Sperre|Die Verteidigungszone darf nicht überspielt werden, der Angriff muss umspielt werden.
+Verteidigen|Spielform|11|16|8|16|18|Verteidigen in Unterzahl|Der Verteidiger ist in Unterzahl und muss den Angriff so lange wie möglich herauszögern.
+Verteidigen|Hauptteil|9|14|4|10|12|Balljagd zu zweit|Zwei Verteidiger jagen den Ballbesitzer und decken die Passlinien ab.
+Verteidigen|Hauptteil|10|15|4|8|15|Ausrollen|Der Verteidiger provoziert den Angreifer auf die falsche Fußseite und erobert den Ball.
+Verteidigen|Abschluss|11|16|6|12|15|Defensiv-Finale|Letzte zehn Minuten nur Verteidigen: Bei Balleroberung gibt es einen Angriffspunkt.
+Pressing|Hauptteil|10|15|6|12|15|Pressing-Auslöser|Der Trainer gibt das Signal; drei Spieler greifen den Ballbesitzer sofort an.
+Pressing|Hauptteil|11|16|6|12|15|Balljagd im Dreieck|Drei Spieler pressen im Dreieck und stellen die Passlinien zu.
+Pressing|Hauptteil|10|16|6|12|15|Mittelfeldpressing|Der Pressing-Block verschiebt sich im Mittelfeld und zwingt den Angriff nach außen.
+Pressing|Hauptteil|12|18|8|16|18|Pressing im Halbfeld|Das Pressing beginnt erst, wenn der Ball in die vordere Zone gespielt wird.
+Pressing|Hauptteil|11|16|6|10|15|Pressing-Falle|Die Presser lassen die Seitenlinie offen, um den Ball dort abzufangen.
+Pressing|Hauptteil|12|18|6|12|18|Fünfer-Pressing|Fünf Presser gegen zwei Aufbauspieler; der Ballgewinn muss in fünf Sekunden gelingen.
+Pressing|Hauptteil|10|15|6|12|15|Zustellen und Jagen|Ein Spieler jagt, der zweite stellt die Passlinie; Rollentausch nach Ballgewinn.
+Pressing|Hauptteil|11|16|6|12|15|Pressing nach Rückpass|Sobald der Angreifer den Ball zurückgibt, presst der Stürmer sofort nach.
+Pressing|Spielform|10|16|8|16|18|Pressing-Spiel|Bei Ballgewinn im Angriffsdrittel gibt es einen Extrapunkt.
+Pressing|Spielform|11|16|8|16|18|Pressing-Fenster|Der Trainer ruft alle 20 Sekunden ein Fenster aus, in dem Pressing erlaubt ist.
+Pressing|Spielform|12|18|8|16|20|Gegenpressing-Spiel|Nach Ballverlust sofortiges Gegenpressing; Ballgewinn in fünf Sekunden zählt doppelt.
+Pressing|Hauptteil|12|18|8|12|18|Pressing mit Sperre|Der Ballbesitzer darf die eigene Hälfte nicht verlassen, das Pressing startet an der Mittellinie.
+Umschalten|Hauptteil|10|15|6|12|15|Sofort-Tief|Nach Ballgewinn in der eigenen Hälfte sofort lang nach vorn spielen.
+Umschalten|Hauptteil|11|16|6|12|15|Konterspiel|Vier Angreifer gegen zwei Verteidiger; nach Ballgewinn zählt nur der direkte Weg nach vorn.
+Umschalten|Hauptteil|10|16|6|12|15|Ballgewinn-Tor|Nach Balleroberung muss der Angriff in zehn Sekunden abgeschlossen sein.
+Umschalten|Hauptteil|12|18|8|16|18|Umschalt-Drei|Drei Situationen pro Runde: Ballbesitz, Ballverlust, Ballgewinn; nach jeder Situation wird umgeschaltet.
+Umschalten|Hauptteil|9|14|6|12|15|Gegenangriff über außen|Nach Ballgewinn Startsignal für den Flügelspieler; der Ball muss über außen nach vorn.
+Umschalten|Hauptteil|11|16|6|12|15|Umschalten in der Mitte|Der Ballgewinn in der Mitte löst den direkten Steilpass aus.
+Umschalten|Hauptteil|12|18|8|16|18|Fünf-Sekunden-Regel|Nach Ballgewinn fünf Sekunden für den Abschluss, danach zählt der Treffer nicht.
+Umschalten|Spielform|10|16|8|16|18|Umschalt-Spiel|Zwei Teams auf zwei Toren; nach Ballgewinn zählt der Angriff in Richtung des anderen Tors.
+Umschalten|Spielform|11|16|8|16|18|Konter-Spiel|Bei Ballgewinn muss sofort ein Angriff gestartet werden; Verzögerung gibt einen Freistoß.
+Umschalten|Spielform|12|18|8|16|20|Umschalt-Turnier|Vier Teams, jeweils zwei Minuten; der Ballgewinn startet den Angriff sofort.
+Umschalten|Abschluss|11|16|6|12|15|Konter-Finale|Letzte zehn Minuten: Jeder Angriff beginnt mit einem Ballgewinn des Trainers.
+Umschalten|Hauptteil|12|18|6|10|15|Verlagerung nach Umschalt|Nach der Balleroberung erst ein langer Diagonalpass und dann der Angriff über außen.

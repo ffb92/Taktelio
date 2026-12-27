@@ -1,0 +1,302 @@
+[
+  {
+    "id": "tk-261",
+    "title": "Ecken-Ablauf",
+    "topic": "Standards",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "40 × 30 m",
+    "materials": "1 Ball, 1 Tor mit Torwart, 8 Hütchen, 4 Leibchen",
+    "organization": "Extrafeld 40 × 30 m: Ein Tor steht an der Grundlinie, die Ecke ist mit zwei Hütchen markiert. Zwei Läufer postieren sich am ersten und zweiten Pfosten, ein Spieler am Rückraum; der Rest wartet an der Mittellinie.",
+    "steps": [
+      "Der Eckball wird mit Handzeichen angemeldet: Läufer eins startet zum ersten Pfosten, Läufer zwei zieht in den Rückraum.",
+      "Der Schütze schlägt den Ball mit dem Innenrist auf den Rückraum, wo der dritte Spieler direkt abschließt.",
+      "Nach jedem Durchgang rückt der nächste Spieler auf die Eckposition, der Schütze wird Rückraumspieler.",
+      "Trifft der Abschluss nicht ins Tor, wird der Durchgang mit einer zweiten Ecke von der Gegenseite wiederholt."
+    ],
+    "coaching": [
+      "Vor dem Schuss den Laufweg des Torwarts beobachten und die Ecke fern vom Torwart wählen.",
+      "Den Eckball mit dem Innenrist so treiben, dass er am ersten Pfosten vorbeifliegt.",
+      "Läufer starten erst auf das Handzeichen, damit die Abwehr nicht frühzeitig mitzieht."
+    ],
+    "easier": "Eckball ohne Gegnerdruck schlagen, den Ball auf Brusthöhe in den Sechzehner treiben und den Laufweg vorher abgehen.",
+    "harder": "Eckball nur mit dem schwachen Fuß und auf Augenhöhe des Rückraumspielers schlagen; der Torwart darf die Ecke früh verlassen.",
+    "learningGoal": "Den Eckball mit abgesprochenem Laufweg und klaren Rollen in den Strafraum bringen.",
+    "successCriteria": "4 von 6 Eckbällen erreichen einen Läufer im Rückraum, davon 2 mit direktem Abschluss aufs Tor.",
+    "intensity": "mittel",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "shooting",
+      "caption": "Extrafeld 40 × 30 m · Eckball mit zwei Läufern und Rückraumspieler"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-262",
+    "title": "Einwurf-Variante",
+    "topic": "Standards",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 12,
+    "fieldSize": "30 × 20 m",
+    "materials": "1 Ball, 1 Tor mit Torwart, 8 Hütchen, 4 Leibchen",
+    "organization": "Entlang einer Seitenlinie im Feld 30 × 20 m stehen sich zwei Gruppen gegenüber; an der Grundlinie steht ein Tor mit Torwart als Ziel. Der Einwurf wird immer kurz an der Linie ausgeführt.",
+    "steps": [
+      "Der Werfer sucht einen Mitspieler in kurzer Distanz, der sich mit dem Rücken zur Seitenlinie anbietet.",
+      "Der Angespielte lässt den Ball in den Fuß zurückprallen, der Werfer nimmt mit und spielt in den freien Raum.",
+      "Nach dem Rückpass lösen sich beide von der Linie, der nächste Werfer übernimmt den Einwurf.",
+      "Ein langer Einwurf ohne Rückpass gilt als Fehler; die Übung startet dann mit dem Gegenüber neu."
+    ],
+    "coaching": [
+      "Der Einwurf kommt mit beiden Händen von hinten über den Kopf und flach auf die Brust des Partners.",
+      "Den Fuß des Partners anvisieren, damit der Ball nicht verspringt.",
+      "Nach dem Einwurf sofort vom Gegner lösen und den freien Raum besetzen."
+    ],
+    "easier": "Einwurf im Stehen ausführen und den Rückpass mit zwei Kontakten erlauben.",
+    "harder": "Einwurf nur mit Rückpass in einem Kontakt, und der Werfer muss sich vorher anbieten.",
+    "learningGoal": "Einen kurzen Einwurf ausführen, den Ball per Rückpass sichern und die Linie wieder freispielen.",
+    "successCriteria": "8 von 10 Einwürfen kommen über den Zwei-Takt sicher zurück in den Fuß des Werfers.",
+    "intensity": "mittel",
+    "workRest": "4 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "wall-pass",
+      "caption": "Feld 30 × 20 m · kurzer Einwurf mit Rückpass an der Linie"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-263",
+    "title": "Freistoß aus dem Halbfeld",
+    "topic": "Standards",
+    "phase": "Hauptteil",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "45 × 30 m",
+    "materials": "1 Ball, 1 Tor mit Torwart, 6 Hütchen, 2 Stangen, 4 Leibchen",
+    "organization": "Halbfeld 45 × 30 m mit einem Tor an der Grundlinie. Die Freistoßposition ist zwanzig Meter vor dem Tor mit Hütchen markiert; drei Angreifer und der Torwart warten im Strafraum.",
+    "steps": [
+      "Der Schütze liest die Stellung des Torwarts: Steht er in der Mitte, versucht er den direkten Freistoß über die Mauer.",
+      "Zieht der Torwart mit, wählt der Schütze die Flanke an den zweiten Pfosten zu einem einlaufenden Mitspieler.",
+      "Nach drei Versuchen wechselt der Schütze, nach sechs Versuchen tauscht der Torwart mit einem Feldspieler.",
+      "Eine Mauer aus drei Spielern steht in fünf Metern Abstand und darf nur von außen angegangen werden."
+    ],
+    "coaching": [
+      "Vor dem Anlauf die Torwartposition prüfen und die Entscheidung laut ansagen.",
+      "Den Freistoß mit dem Innenrist über die Mauer heben, nicht mit dem Spann flach schießen.",
+      "Die Flanke auf den Elfmeterpunkt treiben, nicht auf den kurzen Pfosten."
+    ],
+    "easier": "Den Freistoß aus zwölf Metern ohne Mauer schlagen und die Torwartstellung vorher absprechen.",
+    "harder": "Nur der direkte Freistoß zählt; die Mauer steht in sieben Metern und springt nicht.",
+    "learningGoal": "Die Torwartstellung lesen und zwischen direktem Freistoß und Flanke wählen.",
+    "successCriteria": "5 von 8 Freistößen enden mit einem Torschuss, davon mindestens 2 direkt aufs Tor.",
+    "intensity": "mittel",
+    "workRest": "5 × 3 Min. Belastung, dazwischen 90 Sek. Pause",
+    "diagram": {
+      "layout": "flank",
+      "caption": "Halbfeld 45 × 30 m · Freistoß 20 m vor dem Tor · Torwartstellung lesen"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-264",
+    "title": "Ecken mit Gegenspieler",
+    "topic": "Standards",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 4,
+    "playersMax": 10,
+    "duration": 12,
+    "fieldSize": "40 × 30 m",
+    "materials": "1 Ball, 1 Tor mit Torwart, 8 Hütchen, 4 Leibchen",
+    "organization": "Im Extrabereich 40 × 30 m steht ein Tor an der Grundlinie, die Ecken sind mit Hütchen markiert. Die Verteidigung richtet sich im Sechzehner ein, der Angriff stellt vier Spieler und einen Schützen an der Eckfahne.",
+    "steps": [
+      "Der Angriff steht mit zwei Spielern am ersten und zweiten Pfosten, einer im Rückraum und einer an der Ecke.",
+      "Der Eckball geht auf den ersten Pfosten; der Läufer dort verlängert auf den zweiten Pfosten zum Abschluss.",
+      "Die Verteidigung arbeitet mit Mann- und Raumdeckung und versucht, den Ball vor dem Tor zu klären.",
+      "Nach jedem Durchgang wechseln Angriff und Verteidigung die Rollen; der Torwart bleibt im Tor."
+    ],
+    "coaching": [
+      "Vor dem Eckball die Zuordnung laut ansagen und den Gegner am Rücken berühren.",
+      "Beim Klären den Ball weit und seitlich weg spielen, nicht vor das eigene Tor.",
+      "Der Läufer am ersten Pfosten startet erst, wenn der Schütze anläuft."
+    ],
+    "easier": "Die Verteidigung darf nur auf Abstand verteidigen und der Angriff startet mit freiem Abschluss.",
+    "harder": "Die Verteidigung darf im Sechzehner attackieren und der Angriff hat am Pfosten nur einen Kontakt.",
+    "learningGoal": "Eckbälle gegen organisierte Abwehr verwerten und im Sechzehner die Zuordnung halten.",
+    "successCriteria": "3 von 8 Eckbällen enden mit einem Abschluss aus dem Sechzehner, davon 1 mit Torerfolg.",
+    "intensity": "hoch",
+    "workRest": "6 × 90 Sek. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "shooting",
+      "caption": "Feld 40 × 30 m · Eckball gegen Abwehr · Pfosten und Rückraum besetzt"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-265",
+    "title": "Freistoß-Finte",
+    "topic": "Standards",
+    "phase": "Hauptteil",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "45 × 30 m",
+    "materials": "1 Ball, 1 Tor mit Torwart, 6 Hütchen, 4 Leibchen",
+    "organization": "Freistoß aus zentraler Position, etwa zwanzig Meter vor dem Tor auf dem Feld 45 × 30 m. Drei Spieler stehen am Ball, die Mauer formiert sich mit drei Verteidigern, der Torwart steht in der Mitte.",
+    "steps": [
+      "Der erste Spieler läuft an, täuscht den Schuss an und legt den Ball mit der Sohle zum zweiten Spieler zurück.",
+      "Der zweite Spieler täuscht den nächsten Schuss an und schiebt den Ball zur Seite zum dritten Spieler.",
+      "Der dritte Spieler flankt auf den zweiten Pfosten, wo zwei Angreifer einlaufen.",
+      "Die Verteidigung darf erst auf den dritten Kontakt zurücklaufen; vorher bleibt die Mauer geschlossen.",
+      "Nach zwei Durchgängen tauscht der Schütze, nach drei Runden wechselt die Seite des Abschlussspielers."
+    ],
+    "coaching": [
+      "Die Finte langsam und deutlich mit Hüfte und Bein anzeigen, damit die Abwehr reagiert.",
+      "Den letzten Pass flach zur Seite spielen und den Flanker mit der Hüfte öffnen.",
+      "Die Mauer darf beim dritten Kontakt nach vorn ausrücken, aber nicht in den Laufweg des Flankers."
+    ],
+    "easier": "Die Finte ohne Mauer üben und den Ball mit der Hand zum zweiten Spieler legen.",
+    "harder": "Die Verteidigung reagiert sofort nach der ersten Finte und der Flanker muss den Ball direkt nehmen.",
+    "learningGoal": "Freistöße durch eine abgesprochene Finte lösen und den freien Flankenraum nutzen.",
+    "successCriteria": "4 von 8 Standards gelingen nach der Finte in höchstens 3 Kontakten bis zur Flanke.",
+    "intensity": "mittel",
+    "workRest": "5 × 3 Min. Belastung, dazwischen 90 Sek. Pause",
+    "diagram": {
+      "layout": "flank",
+      "caption": "Feld 45 × 30 m · Freistoß-Finte mit drei Spielern und Flanke auf den zweiten Pfosten"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-266",
+    "title": "Standards-Wettbewerb",
+    "topic": "Standards",
+    "phase": "Abschluss",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "50 × 32 m",
+    "materials": "2 Bälle, 2 Tore mit Torwart, 8 Hütchen, 4 Leibchen",
+    "organization": "Zwei Mannschaften treten auf dem Feld 50 × 32 m mit je einem Tor mit Torwart an. Vier Eckbälle und vier Freistöße pro Team werden abwechselnd ausgeführt; jeder Treffer zählt doppelt.",
+    "steps": [
+      "Die Mannschaften führen abwechselnd vier Eckbälle und vier Freistöße aus; der Trainer nennt die Reihenfolge.",
+      "Jeder Treffer zählt doppelt, ein Fehlschuss geht zurück in die Warteschlange.",
+      "Nach einer Runde von acht Standards wechseln die Teams die Seiten und die Schützen.",
+      "Die Mannschaft mit mehr Punkten nach zwei Runden gewinnt den Wettbewerb.",
+      "Ein Tor aus einem Standard, das nach einem Nachschuss fällt, zählt einfach."
+    ],
+    "coaching": [
+      "Vor jedem Standard die Laufwege laut absprechen und die Schützenreihenfolge festhalten.",
+      "Den Eckball und den Freistoß mit der gleichen Schusstechnik schlagen, damit der Torwart nicht liest.",
+      "Nach dem Abschluss sofort für den Nachschuss bereitstehen."
+    ],
+    "easier": "Die Standards ohne Gegnerdruck ausführen und Treffer einfach zählen.",
+    "harder": "Die Standards nur mit dem schwachen Fuß ausführen und Treffer nur aus Direktabschluss doppelt zählen.",
+    "learningGoal": "Standards unter Wettbewerbsdruck ausführen und die Schützenreihenfolge sichern.",
+    "successCriteria": "Aus 8 Standards pro Team fallen mindestens 3 Treffer, davon 1 mit doppelter Wertung.",
+    "intensity": "hoch",
+    "workRest": "4 × 3 Min. Belastung, dazwischen 90 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Feld 50 × 32 m · vier Ecken und vier Freistöße pro Team · Treffer zählen doppelt"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-267",
+    "title": "Einwurf im Zwei-Takt",
+    "topic": "Standards",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 12,
+    "fieldSize": "32 × 22 m",
+    "materials": "1 Ball, 1 Tor mit Torwart, 6 Hütchen, 4 Leibchen",
+    "organization": "Auf dem Feld 32 × 22 m ist eine Seitenlinie mit Hütchen markiert; ein Tor mit Torwart steht an der Grundlinie. Zwei Teams spielen im Zwei-Takt: Einwurf, Rückpass, Weiterleitung.",
+    "steps": [
+      "Der Einwurf muss im Zwei-Takt gespielt werden: Der Werfer wirft, der Angespielte lässt zurückprallen.",
+      "Gelingt der Rückpass nicht, wechselt der Ballbesitz sofort und das andere Team wirft ein.",
+      "Erst nach dem Rückpass darf der Ball frei laufen und auf das Tor gespielt werden.",
+      "Nach jedem Tor beginnt das Team ohne Treffer mit einem Einwurf an der Mittellinie.",
+      "Alle zwei Minuten wird der Zwei-Takt kurz aufgehoben und danach wieder eingeführt."
+    ],
+    "coaching": [
+      "Den Einwurf flach auf den Bauch oder den Fuß des Partners werfen, niemals in den Rücken.",
+      "Der Angespielte öffnet sich vor dem Einwurf und zeigt mit der Hand das Ziel.",
+      "Nach dem Rückpass sofort in die freie Gasse starten."
+    ],
+    "easier": "Den Zwei-Takt mit drei Kontakten erlauben und den Einwurf ohne Gegnerdruck ausführen.",
+    "harder": "Der Rückpass muss mit einem Kontakt gespielt werden; ein zweiter Kontakt gibt den Ball ab.",
+    "learningGoal": "Einwürfe im Zwei-Takt sicher ausführen und den Ballbesitz unter Druck behalten.",
+    "successCriteria": "8 von 10 Einwürfen gelingen im Zwei-Takt, bevor der Gegner den Ball berührt.",
+    "intensity": "mittel",
+    "workRest": "4 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "wall-pass",
+      "caption": "Feld 32 × 22 m · Einwurf im Zwei-Takt an der Seitenlinie"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-268",
+    "title": "Abschluss-Einheit",
+    "topic": "Standards",
+    "phase": "Abschluss",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "40 × 30 m",
+    "materials": "1 Ball, 1 Tor mit Torwart, 8 Hütchen, 4 Leibchen",
+    "organization": "Zum Abschluss wird das Feld 40 × 30 m in drei Stationen geteilt: Ecke an der linken Grundlinie, Freistoß zentral und Einwurf an der rechten Seitenlinie. Die Gruppe durchläuft die Stationen im Wechsel.",
+    "steps": [
+      "Die Gruppe startet mit einem Eckball von links und schließt direkt auf das Tor ab.",
+      "Danach folgt ein Freistoß aus zentraler Position; der letzte Pass vor dem Schuss muss flach kommen.",
+      "Zum Schluss wird ein Einwurf an der rechten Seite kurz ausgeführt und in den Abschluss übergeleitet.",
+      "Nach drei Durchgängen wechselt die Seite; jede Station wird so von beiden Seiten bearbeitet.",
+      "Ein Fehler an einer Station wird durch eine sofortige Wiederholung derselben Station ausgeglichen."
+    ],
+    "coaching": [
+      "Den Abschluss immer mit dem ersten Kontakt suchen, statt den Ball im Strafraum zu sichern.",
+      "Nach dem Schuss mit dem zweiten Angreifer auf den Abpraller gehen.",
+      "Die Stationen mit klarer Rollenverteilung anlaufen und laut ansagen."
+    ],
+    "easier": "Die Stationen getrennt üben und zwischen den Standards eine kurze Pause einplanen.",
+    "harder": "Die drei Stationen müssen ohne Zwischenstopp hintereinander absolviert werden, nur ein Abschluss je Station zählt.",
+    "learningGoal": "Ecken, Freistöße und Einwürfe in einem Abschlussblock sicher nacheinander anwenden.",
+    "successCriteria": "Mindestens 5 von 9 Abschlüssen treffen das Tor, davon 2 aus direktem Standard-Abschluss.",
+    "intensity": "hoch",
+    "workRest": "5 × 2 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "three-zones",
+      "caption": "Feld 40 × 30 m · drei Stationen im Wechsel: Ecke, Freistoß, Einwurf"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  }
+]

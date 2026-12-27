@@ -1,0 +1,459 @@
+[
+  {
+    "id": "tk-143",
+    "title": "Anbieten im Zickzack",
+    "topic": "Freilaufen",
+    "phase": "Einstieg",
+    "ageMin": 8,
+    "ageMax": 12,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 10,
+    "fieldSize": "32 × 20 m",
+    "materials": "3 Bälle, 8 Hütchen, 4 Leibchen",
+    "organization": "Auf 32 × 20 m stehen zwei Hütchenreihen im Zickzack; jede Gruppe von drei bis vier Spielern besetzt eine Reihe. Gepasst wird immer in die Richtung, in die der Geber gerade läuft.",
+    "steps": [
+      "Der Ballbesitzer läuft zwei Schritte und passt erst dann in seine Laufrichtung zum nächsten Hütchen.",
+      "Der Empfänger startet mit der Annahme sofort und wählt aus drei Wegen: nach vorn, schräg oder zurück.",
+      "Nach jedem Pass läuft der Geber hinterher und besetzt das frei gewordene Hütchen.",
+      "Der Trainer ruft alle 40 Sekunden eine der drei Richtungen und zwingt die Gruppe, genau dorthin aufzulösen.",
+      "Nach zwei Minuten wechselt die Gruppe die Reihe, damit jeder in beide Richtungen anbietet."
+    ],
+    "coaching": [
+      "Vor dem Pass die Hüfte öffnen und den Laufweg in die Passrichtung andeuten.",
+      "Nach dem Pass sofort in Bewegung bleiben und das nächste Hütchen besetzen.",
+      "Die drei Richtungen bewusst unterscheiden, statt immer dieselbe Gasse zu wählen."
+    ],
+    "easier": "Den Zickzack weiter auseinanderziehen und den Ball im Stand annehmen.",
+    "harder": "Nur zwei Kontakte erlauben und den Pass mit dem ersten Kontakt in den Lauf verlangen.",
+    "learningGoal": "Sich rechtzeitig in die Passrichtung lösen und mit drei Angebotsrichtungen anspielbar sein.",
+    "successCriteria": "In 10 Minuten gelingen mindestens 12 Zickzack-Pässe ohne Stopp, davon 6 in den Lauf.",
+    "intensity": "mittel",
+    "workRest": "4 × 2 Min. Belastung, dazwischen 30 Sek. Pause",
+    "diagram": {
+      "layout": "line-chain",
+      "caption": "Zickzack-Reihe 32 × 20 m · Pass in Laufrichtung · drei Angebotsrichtungen"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-144",
+    "title": "Freilaufen mit Namen-Ruf",
+    "topic": "Freilaufen",
+    "phase": "Einstieg",
+    "ageMin": 9,
+    "ageMax": 13,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 12,
+    "fieldSize": "30 × 20 m",
+    "materials": "1 Ball je Gruppe, 8 Hütchen, 4 Leibchen",
+    "organization": "Auf 30 × 20 m bildet jedes Quartett ein Viereck aus vier Hütchen. Die Spieler stehen an den Ecken, ein Ball läuft; freie Flächen liegen zwischen den Hütchen und im Zentrum.",
+    "steps": [
+      "Wer den Ball haben will, ruft gleichzeitig seinen Namen und läuft in den freien Raum zwischen den Hütchen.",
+      "Der Ballbesitzer passt nur, wenn der Name hörbar ist und der Laufweg frei ist; sonst behält er den Ball.",
+      "Der Angespielte nimmt an und gibt direkt weiter; der bisherige Ballbesitzer sucht sich eine neue Ecke.",
+      "Ein Ruf aus einer gedeckten Position wird nicht bedient; der Trainer weist auf die freie Seite hin.",
+      "Alle drei Minuten wechselt die Gruppe die Seiten; gerufen wird weiter vor jedem Pass."
+    ],
+    "coaching": [
+      "Namen laut und früh rufen, bevor der Lauf beginnt.",
+      "Nicht auf den Gegner zulaufen, sondern in die freie Gasse starten.",
+      "Nach dem Anspiel sofort wieder Raum für den nächsten Pass öffnen."
+    ],
+    "easier": "Das Viereck vergrößern und den Ruf schon vor dem ersten Lauf erlauben.",
+    "harder": "Den Ball nur mit einem Kontakt weiterleiten und die freien Räume enger markieren.",
+    "learningGoal": "Sich laut und früh anbieten und im freien Raum statt auf den Gegner zuzulaufen.",
+    "successCriteria": "In 12 Minuten werden mindestens 10 Pässe nach einem Namen-Ruf gespielt, davon 7 in den Lauf.",
+    "intensity": "niedrig",
+    "workRest": "3 × 3 Min. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "square",
+      "caption": "Viereck 30 × 20 m · Name rufen und im freien Raum anbieten"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-145",
+    "title": "Dreieck-Freilaufen",
+    "topic": "Freilaufen",
+    "phase": "Hauptteil",
+    "ageMin": 9,
+    "ageMax": 14,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 12,
+    "fieldSize": "30 × 20 m",
+    "materials": "1 Ball je Dreiergruppe, 6 Hütchen, 4 Leibchen",
+    "organization": "Auf 30 × 20 m markieren sechs Hütchen drei Dreiecke. Jede Dreiergruppe besetzt ein Dreieck und spielt mit einem Ball; der freie Mann läuft der Passlinie entgegen.",
+    "steps": [
+      "Drei Spieler stehen an den Ecken des Dreiecks; der Ballbesitzer passt in den Lauf des freien Mannes, der vorher seine Ecke verlassen hat.",
+      "Der Angespielte nimmt in der Bewegung an und passt auf die nächste, wieder freie Ecke.",
+      "Nach dem Pass läuft der Geber in die frei gewordene Ecke und besetzt sie neu.",
+      "Der Trainer unterbricht, wenn ein Pass auf einen stehenden Spieler gespielt wird; die Gruppe startet neu.",
+      "Alle drei Minuten wird die Laufrichtung umgedreht, das Dreieck bleibt stehen."
+    ],
+    "coaching": [
+      "Immer erst den Laufweg festlegen, dann die Ecke verlassen.",
+      "Den Pass zwischen den Hütchen in den Lauf spielen, nicht auf den Fuß.",
+      "Nach dem Pass die Ecke sofort wieder besetzen."
+    ],
+    "easier": "Die Dreiecke kleiner machen und den Pass erst nach dem Ankommen erlauben.",
+    "harder": "Nur einen Kontakt erlauben und den Pass mit der Außenseite spielen.",
+    "learningGoal": "Im Dreieck ständig in Bewegung bleiben und dem Pass in den Lauf entgegenkommen.",
+    "successCriteria": "In jedem Dreier-Durchgang 10 Pässe in Folge, die den freien Mann in der Bewegung erreichen.",
+    "intensity": "mittel",
+    "workRest": "4 × 2 Min. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "triangle",
+      "caption": "Dreieck 30 × 20 m · Pass in den Lauf des freien Mannes"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-146",
+    "title": "Freilauf-Doppelpass",
+    "topic": "Freilaufen",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "36 × 22 m",
+    "materials": "1 Ball je Gruppe, 8 Hütchen, 4 Leibchen",
+    "organization": "Auf 36 × 22 m wird eine Y-Position aus vier Hütchen aufgebaut: drei Stationen und eine Klatschstation im Zentrum. Die Gruppe spielt über die Klatschstation in die Tiefe.",
+    "steps": [
+      "Der Spieler in der Tiefe bietet sich an und erhält den Ball in den Lauf.",
+      "Der Ballbesitzer spielt zur Klatschstation und startet sofort in die Tiefe.",
+      "Die Klatschstation legt den Ball in den Lauf zurück; der Läufer nimmt mit und spielt zur vorderen Station.",
+      "Nach dem Pass rückt jeder Spieler eine Station nach; der letzte Läufer beginnt neu.",
+      "Alle zwei Minuten darf die Klatschstation den Ball auch direkt weiterleiten, wenn der Laufweg zu ist."
+    ],
+    "coaching": [
+      "Das Angebot muss vor dem Doppelpass beginnen, nicht erst nach dem Zuspiel.",
+      "Sprinten statt joggen, damit der Zeitvorsprung erhalten bleibt.",
+      "Den Klatschball flach und in den Fuß spielen."
+    ],
+    "easier": "Die Tiefe verkürzen und den Ball annehmen, bevor der Lauf beginnt.",
+    "harder": "Einen Verteidiger zwischen Station und Läufer setzen und den Doppelpass nur mit einem Kontakt zulassen.",
+    "learningGoal": "Über Anbieten, Doppelpass und sofortigen Tiefenlauf in den Abschluss kommen.",
+    "successCriteria": "In 15 Minuten gelingen mindestens 8 Doppelpässe mit anschließendem Tiefenlauf, davon 5 in einem Zug.",
+    "intensity": "hoch",
+    "workRest": "6 × 90 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "y-pass",
+      "caption": "Y-Position 36 × 22 m · anbieten, klatschen lassen, in die Tiefe starten"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-147",
+    "title": "Hinterlaufen",
+    "topic": "Freilaufen",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "40 × 24 m",
+    "materials": "1 Ball, 6 Hütchen, 4 Leibchen, 2 Minitore",
+    "organization": "Das 40 × 24 m große Feld trägt an den Stirnseiten zwei Minitore. Eine quer verlaufende Hütchenlinie teilt die Tiefe; zwei Verteidiger halten die Linie, drei Angreifer suchen den Weg dahinter, der Rest wartet als nächste Welle.",
+    "steps": [
+      "Die Angreifer zirkulieren den Ball vor der Hütchenlinie; die Verteidiger verschieben sich entlang der Linie.",
+      "Ein Angreifer läuft an, sobald sein Gegenüber zur Ballseite gezogen wurde, und startet hinter die Linie.",
+      "Der Pass in den Lauf erfolgt sofort; der Läufer nimmt in der Tiefe an und schließt auf das Minitor ab.",
+      "Die Verteidiger dürfen die Linie verlassen, sobald der Pass geschlagen ist, um den Abschluss zu stören.",
+      "Nach jedem Abschluss rücken die Wartenden nach; alle drei Minuten tauschen die Gruppen ihre Rollen."
+    ],
+    "coaching": [
+      "Den Zeitpunkt des Starts abwarten, bis der Verteidiger die Ballseite öffnet.",
+      "Der Pass muss den Läufer erreichen, bevor er die Linie überquert.",
+      "Nach dem Tiefenlauf sofort wieder den Rückraum besetzen."
+    ],
+    "easier": "Die Linie näher ans Minitor setzen und den Verteidigern nur Verschieben erlauben.",
+    "harder": "Drei Verteidiger halten die Linie und ein vierter Spieler greift den Ball vor der Linie an.",
+    "learningGoal": "Den Moment der Lücke hinter der letzten Linie erkennen und mit Tempo dort ankommen.",
+    "successCriteria": "In 15 Minuten kommen 6 von 10 Starts hinter der Linie an, davon 4 mit dem Pass in den Lauf.",
+    "intensity": "hoch",
+    "workRest": "6 × 100 Sek. Belastung, dazwischen 50 Sek. Pause",
+    "diagram": {
+      "layout": "two-lines",
+      "caption": "Feld 40 × 24 m · Ballzirkulation vor der Linie · Start dahinter"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-148",
+    "title": "Anbieten in drei Höhen",
+    "topic": "Freilaufen",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 6,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "36 × 20 m",
+    "materials": "1 Ball, 8 Hütchen, 4 Leibchen",
+    "organization": "Auf 36 × 20 m markieren acht Hütchen drei quer gestaffelte Zonen. Jede Zone ist mit zwei Spielern besetzt; zwischen den Zonen bleibt Raum zum Anbieten.",
+    "steps": [
+      "Der Ball wird in der ersten Zone aufgebaut; ein Spieler der zweiten Zone bietet sich an.",
+      "Der Pass darf nur in die nächsthöhere Zone gespielt werden, nie zwei Zonen auf einmal.",
+      "Der Angespielte nimmt an und sucht sofort die dritte Zone; nach dem Pass rückt die Zone nach.",
+      "Kommt kein Pass zustande, wird die Zone aufgelöst und der Ball zurückgespielt; der Trainer zählt die gelungenen Wechsel.",
+      "Jeder angenommene Zonenwechsel zählt einen Punkt; nach drei Minuten tauschen die Spieler die Zonen."
+    ],
+    "coaching": [
+      "In jeder Zone ein Angebot in die Tiefe und eins zur Seite stellen.",
+      "Die Zone erst nach dem Pass verlassen, damit der Weg zurückspielbar bleibt.",
+      "Vor dem Steilpass die freie Höhe erkennen und nicht in den deckenden Gegner spielen."
+    ],
+    "easier": "Auf zwei Zonen reduzieren und den Ball zuerst in der Zone annehmen.",
+    "harder": "Nur direkte Zonenwechsel per Direktpass erlauben und die Zonen schmaler markieren.",
+    "learningGoal": "Die Spielfläche in drei Höhen lesen und den Ball von Reihe zu Reihe anbieten.",
+    "successCriteria": "In 15 Minuten gelingen mindestens 10 Zonenwechsel, davon 6 in die dritte Höhe.",
+    "intensity": "mittel",
+    "workRest": "5 × 90 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "three-zones",
+      "caption": "Drei Höhen auf 36 × 20 m · Pass stets in die nächste Reihe"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-149",
+    "title": "Raum-Dribbler",
+    "topic": "Freilaufen",
+    "phase": "Hauptteil",
+    "ageMin": 8,
+    "ageMax": 13,
+    "playersMin": 4,
+    "playersMax": 12,
+    "duration": 12,
+    "fieldSize": "32 × 20 m",
+    "materials": "2 Bälle, 8 Hütchen, 4 Leibchen",
+    "organization": "Auf 32 × 20 m sind drei freie Zonen mit Hütchen abgesteckt. In der mittleren Zone läuft ein Ball; wer sich anbietet, darf den Ball auch dribbelnd in eine freie Zone tragen.",
+    "steps": [
+      "Zwei Spieler stehen in der mittleren Zone; die Außenspieler bieten sich in den freien Zonen an.",
+      "Der Ballbesitzer darf passen oder selbst dribbeln; der Dribbler muss die freie Zone erreichen, ohne den Ball zu verlieren.",
+      "In der freien Zone angekommen, sucht der Dribbler sofort den nächsten freien Spieler.",
+      "Der Trainer ruft alle 60 Sekunden „frei“ oder „Dribbling“ und gibt so die Fortbewegungsart vor.",
+      "Wer den Ball verliert, läuft in die äußerste Zone und bietet sich dort neu an."
+    ],
+    "coaching": [
+      "Den Ball weit vor sich führen, um die freie Zone im Blick zu behalten.",
+      "Vor dem Dribbling prüfen, ob der Weg in die Zone wirklich frei ist.",
+      "Im freien Raum ankommen und den Kopf heben, bevor der nächste Pass folgt."
+    ],
+    "easier": "Die Zonen vergrößern und das Dribbling nur bei freier Bahn erlauben.",
+    "harder": "Einen Verteidiger in die Mitte setzen, der die Dribbelbahn zustellen darf.",
+    "learningGoal": "Sich im freien Raum anbieten und den Ball bei Bedarf selbst in die Lücke tragen.",
+    "successCriteria": "In 12 Minuten gelangen mindestens 6 Dribblings in eine freie Zone, davon 4 ohne Ballverlust.",
+    "intensity": "mittel",
+    "workRest": "4 × 2 Min. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "dribble-grid",
+      "caption": "Raum-Dribbling 32 × 20 m · anbieten und in die freie Zone tragen"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-150",
+    "title": "Bewegung ohne Ball",
+    "topic": "Freilaufen",
+    "phase": "Hauptteil",
+    "ageMin": 11,
+    "ageMax": 16,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "36 × 22 m",
+    "materials": "1 Ball, 8 Hütchen, 4 Leibchen",
+    "organization": "Auf 36 × 22 m agieren drei Läufer als Dreierzug in Staffelung; ein Ballbesitzer steht der Gruppe gegenüber. Die Läufer verschieben sich laufend, der Pass geht nur in den Lauf des Vordersten.",
+    "steps": [
+      "Drei Spieler laufen ohne Ball in gestaffelter Dreierreihe; der Vorderste bestimmt Tempo und Richtung.",
+      "Der Ballbesitzer spielt nur in den Lauf des Vordersten; ein Pass auf einen Stehenden zählt nicht.",
+      "Der Angespielte nimmt in der Bewegung an und wird zum Ballbesitzer; die Reihe formiert sich neu.",
+      "Der Ballbesitzer darf warten, bis der Lauf des Vordersten frei ist; der Trainer zählt die Sekunden bis zum Pass.",
+      "Alle zwei Minuten wird die Laufrichtung gewechselt, die Staffelung bleibt."
+    ],
+    "coaching": [
+      "Die Dreierreihe hält Staffelung: nicht nebeneinander, sondern versetzt hintereinander.",
+      "Den Pass vor den Läufer spielen, nicht in die Füße.",
+      "Der Ballbesitzer hebt den Kopf und wartet auf das Signal des Vordersten."
+    ],
+    "easier": "Zwei Läufer statt drei und den Pass in die Bewegung erlauben.",
+    "harder": "Den Ball nur mit einem Kontakt weiterleiten und die Laufrichtung nach jedem Pass wechseln.",
+    "learningGoal": "Ohne Ball in gestaffelter Gruppe laufen und den Pass genau in den Lauf des Vordersten bekommen.",
+    "successCriteria": "In 15 Minuten kommen 10 Pässe in den Lauf an, davon 6 ohne Stopp in der Dreierreihe.",
+    "intensity": "mittel",
+    "workRest": "5 × 90 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "line-chain",
+      "caption": "Dreierzug 36 × 22 m · Ballbesitzer spielt nur in den Lauf des Vordersten"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-151",
+    "title": "Freilauf-Tor",
+    "topic": "Freilaufen",
+    "phase": "Hauptteil",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 18,
+    "fieldSize": "44 × 28 m",
+    "materials": "1 Ball, 8 Hütchen, 4 Leibchen, 2 Minitore",
+    "organization": "Spiel auf zwei Minitore über 44 × 28 m. Ein Treffer zählt doppelt, wenn der letzte Pass in den Lauf des Schützen gespielt wurde; der Trainer entscheidet an der Seitenlinie.",
+    "steps": [
+      "Freies Spiel auf zwei Minitore; nach jedem Treffer baut das Team von hinten auf.",
+      "Der Trainer beobachtet den letzten Pass: Kommt er in den Lauf, ruft er „doppelt“ und zählt zwei Punkte.",
+      "Pässe in den Fuß zählen einfach und werden weiterlaufen gelassen.",
+      "Nach fünf Minuten wechselt der Trainer die Wertung und zählt jeden Treffer nach Lauf einfach.",
+      "Alle drei Minuten tauschen die Teams die Hälften; der Punktestand bleibt."
+    ],
+    "coaching": [
+      "Vor dem Tor den letzten Pass in den Lauf lenken, nicht auf den Fuß.",
+      "Den Start so legen, dass der Pass in den freien Raum gespielt werden kann.",
+      "Nach dem Lauf sofort abschließen, bevor der Gegner zurückkommt."
+    ],
+    "easier": "Die doppelte Wertung schon nach dem ersten Lauf eines Angriffs zulassen.",
+    "harder": "Nur Treffer nach einem Lauf zählen; Pässe in den Fuß werden nicht anerkannt.",
+    "learningGoal": "Den entscheidenden Pass in den Lauf des Torschützen spielen.",
+    "successCriteria": "In 18 Minuten fallen mindestens 5 doppelt zählende Treffer nach einem Pass in den Lauf.",
+    "intensity": "hoch",
+    "workRest": "4 × 3 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Spiel 44 × 28 m · Treffer nach Pass in den Lauf zählt doppelt"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-152",
+    "title": "Drehzahl",
+    "topic": "Freilaufen",
+    "phase": "Hauptteil",
+    "ageMin": 10,
+    "ageMax": 15,
+    "playersMin": 4,
+    "playersMax": 10,
+    "duration": 15,
+    "fieldSize": "30 × 20 m",
+    "materials": "1 Ball je Paar, 6 Hütchen, 4 Leibchen",
+    "organization": "Auf 30 × 20 m stehen drei Drehscheiben aus je vier Hütchen. Im Zentrum behauptet ein Ballbesitzer den Ball gegen einen Verteidiger; außen warten zwei Anspielstationen.",
+    "steps": [
+      "Der Ballbesitzer nimmt den Ball an und dreht sich zweimal um den Verteidiger, ohne den Schutz des Hütchenvierecks zu verlassen.",
+      "Nach der zweiten Drehung sucht er den freien Mann an der Außenstation und passt dorthin.",
+      "Der Verteidiger darf den Ball angreifen, aber nicht festhalten; ein Foul beendet die Runde.",
+      "Nach jedem Pass tauscht der Ballbesitzer mit der angespielten Station; der Verteidiger bleibt.",
+      "Alle zwei Minuten wird die Drehrichtung vorgeschrieben, das Viereck bleibt."
+    ],
+    "coaching": [
+      "Den Ball mit der Fußsohle sichern und den Körper zwischen Ball und Gegner setzen.",
+      "Die Drehung mit einem schnellen Antritt beenden, bevor der Verteidiger umstellt.",
+      "Nach der Drehung den Kopf sofort heben und die freie Station finden."
+    ],
+    "easier": "Eine Drehung genügen lassen und den Verteidiger nur mitlaufen lassen.",
+    "harder": "Die Drehrichtung nach Trainer-Vorgabe auflösen und den Pass nur mit dem schwachen Fuß spielen.",
+    "learningGoal": "Den Ball um den Gegner herum sichern und danach den freien Mitspieler sehen.",
+    "successCriteria": "In 15 Minuten gelingen mindestens 8 Runden mit zwei Drehungen und anschließendem Pass.",
+    "intensity": "hoch",
+    "workRest": "5 × 90 Sek. Belastung, dazwischen 45 Sek. Pause",
+    "diagram": {
+      "layout": "pivot-turn",
+      "caption": "Drehscheibe 30 × 20 m · zweimal drehen, dann den freien Mann finden"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-153",
+    "title": "Freilauf-Spiel",
+    "topic": "Freilaufen",
+    "phase": "Spielform",
+    "ageMin": 9,
+    "ageMax": 14,
+    "playersMin": 6,
+    "playersMax": 12,
+    "duration": 15,
+    "fieldSize": "36 × 22 m",
+    "materials": "1 Ball, 8 Hütchen, 4 Leibchen, 2 Minitore",
+    "organization": "Spielform auf zwei Minitore über 36 × 22 m. Treffer zählen nur, wenn der letzte Pass in den Lauf des Schützen kam; andernfalls entscheidet der Trainer auf Freistoß für die Gegenseite.",
+    "steps": [
+      "Freies Spiel; der Trainer beobachtet den letzten Pass vor jedem Treffer.",
+      "Nur wenn der letzte Kontakt vor dem Tor eine Steilvorlage in den Lauf war, gilt der Treffer.",
+      "Liegt keine solche Vorlage vor, entscheidet der Trainer auf Freistoß an der Strafraumgrenze für die Gegenseite.",
+      "Nach jedem Tor oder Freistoß rollt der Ball zur Gegenseite, das Spiel läuft weiter.",
+      "Nach drei Minuten verzichtet der Trainer bei klarer Laufbewegung auf den Freistoß und ruft nur „weiterspielen“."
+    ],
+    "coaching": [
+      "Den Pass in den Lauf früh erkennen und den Start vor dem Zuspiel einleiten.",
+      "Sich nicht hinter dem Verteidiger verstecken, sondern seitlich in die Gasse lösen.",
+      "Nach einem nicht anerkannten Treffer sofort umschalten, statt zu diskutieren."
+    ],
+    "easier": "Auch Treffer nach Pass in den Fuß anerkennen und die Freistoßregel aussetzen.",
+    "harder": "Nur Treffer nach einem Lauf über mindestens fünf Meter anerkennen; jeder Fehlversuch gibt Freistoß.",
+    "learningGoal": "Tore nur über den Pass in den Lauf vorbereiten und bei Fehlentscheidungen weiterspielen.",
+    "successCriteria": "In 15 Minuten fallen mindestens 5 anerkannte Treffer nach Pass in den Lauf, bei höchstens 3 nicht anerkannten.",
+    "intensity": "hoch",
+    "workRest": "3 × 4 Min. Belastung, dazwischen 60 Sek. Pause",
+    "diagram": {
+      "layout": "two-goals",
+      "caption": "Spielform 36 × 22 m · Tor zählt nur nach Pass in den Lauf"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  },
+  {
+    "id": "tk-154",
+    "title": "Läufer-Tor",
+    "topic": "Freilaufen",
+    "phase": "Spielform",
+    "ageMin": 12,
+    "ageMax": 18,
+    "playersMin": 8,
+    "playersMax": 16,
+    "duration": 20,
+    "fieldSize": "45 × 30 m",
+    "materials": "1 Ball, 10 Hütchen, 4 Leibchen, 2 Minitore",
+    "organization": "Ein 45 × 30 m großes Feld mit zwei Minitoren und einer Endzone vor jedem Tor. Tore zählen nur, wenn der Schütze vorher mit einem Lauf in die Endzone gestartet und dort angespielt worden ist.",
+    "steps": [
+      "Freies Spiel auf zwei Minitore; die Endzonen sind mit Hütchen abgesteckt.",
+      "Ein Spieler darf nur abschließen, wenn er nach einem Lauf in der Endzone angespielt wurde.",
+      "Der Pass in die Endzone muss in den Lauf kommen; ein Pass auf einen Stehenden in der Zone zählt nicht.",
+      "Verlässt der Läufer die Endzone, bevor er den Ball hat, muss er neu starten.",
+      "Nach jedem Tor startet das andere Team von hinten; die Zone wird erst nach dem Aufbau wieder angelaufen.",
+      "Alle vier Minuten wird die Endzone um zwei Meter vertieft, damit der Lauf länger wird."
+    ],
+    "coaching": [
+      "Den Lauf so ansetzen, dass der Pass in die Endzone in den Fuß kommen kann.",
+      "Die Endzone nicht mit mehreren Spielern füllen; einer startet, einer sichert ab.",
+      "Nach dem Zuspiel sofort aufs Tor abschließen, der Gegner kommt zurück."
+    ],
+    "easier": "Die Endzone vergrößern und den Treffer auch nach einem Pass in den Fuß anerkennen.",
+    "harder": "Die Endzone verkleinern und nur einen Kontakt in der Zone erlauben.",
+    "learningGoal": "Mit einem Lauf in die Endzone kommen, dort angespielt werden und sofort abschließen.",
+    "successCriteria": "In 20 Minuten fallen mindestens 6 Treffer nach Anspiel in der Endzone, davon 4 im ersten Kontakt.",
+    "intensity": "hoch",
+    "workRest": "4 × 3 Min. Belastung, dazwischen 75 Sek. Pause",
+    "diagram": {
+      "layout": "endzone",
+      "caption": "Läufer-Tor 45 × 30 m · Abschluss nur nach Lauf in die Endzone"
+    },
+    "createdAt": "2026-12-27",
+    "version": 1
+  }
+]

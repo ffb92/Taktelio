@@ -29,16 +29,16 @@ const nameOf=entry=>typeof entry?.name==='string'&&entry.name.trim()?entry.name.
 const teamNameOf=entry=>typeof entry?.teamName==='string'&&entry.teamName.trim()?entry.teamName.trim():'Privat';
 const formationOf=entry=>TACTIC_FORMATIONS.includes(entry?.formation)?entry.formation:'4-4-2';
 
-function metaLine(entry,kind){
+function metaLine(entry){
  const date=dateText(entry?.updatedAt);
- return [teamNameOf(entry),kind==='lineup'?formationOf(entry):'',date?`Geändert am ${date}`:''].filter(Boolean);
+ return [teamNameOf(entry),date?`Geändert am ${date}`:''].filter(Boolean);
 }
 
 // Statische Zeichnung für die Lesansicht geteilter Einträge.
 function readerSvg(entry,kind){
  const title=nameOf(entry);
  const date=dateText(entry?.updatedAt);
- const subtitle=[teamNameOf(entry),kind==='lineup'?formationOf(entry):'',date].filter(Boolean).join(' · ');
+ const subtitle=[teamNameOf(entry),date].filter(Boolean).join(' · ');
  return kind==='board'
   ? boardSvg({title,subtitle,diagram:entry?.diagram})
   : lineupSvg({title,subtitle,slots:entry?.slots});

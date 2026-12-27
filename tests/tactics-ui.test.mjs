@@ -234,13 +234,19 @@ function lineupWithLabel(index,label,formation='4-4-2'){
  return formationPositions(formation).map((position,entry)=>({...position,label:entry===index?label:''}));
 }
 
-test('a new lineup shows eleven slots and saves name, formation and eleven slots via POST',async()=>{
+test('a new lineup shows eleven slots in 4-2-3-1, has no formation field and saves via POST',async()=>{
  const state=lineupBackend();
  const saved=[];
  try{
   mountLineup({teams:[{id:teamA,name:'C-Jugend'}],onSaved:entry=>saved.push(entry)});
   const svg=screen.getByRole('img',{name:'Spielfeld Aufstellung'});
   assert.equal(svg.querySelectorAll('circle[fill="#ffffff"]').length,11);
+  assert.equal(screen.queryByLabelText('Formation'),null);
+  const circles=[...svg.querySelectorAll('circle[fill="#ffffff"]')];
+  formationPositions('4-2-3-1').forEach((position,index)=>{
+   assert.ok(Math.abs(Number(circles[index].getAttribute('cx'))-(20+position.x*4))<0.001,`cx ${index}`);
+   assert.ok(Math.abs(Number(circles[index].getAttribute('cy'))-(20+position.y*2.4))<0.001,`cy ${index}`);
+  });
   fireEvent.change(screen.getByLabelText('Name'),{target:{value:'Startelf'}});
   fireEvent.click(screen.getByRole('button',{name:'Speichern'}));
   await waitFor(()=>assert.equal(state.requests.length,1));
@@ -249,7 +255,7 @@ test('a new lineup shows eleven slots and saves name, formation and eleven slots
   assert.ok(request.path.startsWith('/api/tactics/lineups'));
   assert.equal(request.headers['x-workspace-id'],workspaceId);
   assert.equal(request.body.name,'Startelf');
-  assert.equal(request.body.formation,'4-4-2');
+  assert.equal(request.body.formation,'4-2-3-1');
   assert.equal(request.body.teamId,null);
   assert.equal(request.body.slots.length,11);
   assert.equal('id' in request.body,false);
@@ -320,33 +326,6 @@ test('tapping a slot without movement opens the label field and keeps its positi
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
 
-test('changing the formation with a labelled slot asks first, keeps labels and moves slots to the new formation',()=>{
- lineupBackend();
- const previous=globalThis.confirm;
- let answer=false;
- const asks=[];
- globalThis.confirm=message=>{asks.push(message);return answer};
- try{
-  mountLineup({initial:{id:'l1',name:'Startelf',teamId:null,formation:'4-4-2',slots:lineupWithLabel(0,'Tor')}});
-  fireEvent.change(screen.getByLabelText('Formation'),{target:{value:'4-3-3'}});
-  assert.deepEqual(asks,['Namen bleiben erhalten, Plätze werden verschoben?']);
-  assert.equal(screen.getByLabelText('Formation').value,'4-4-2');
-  answer=true;
-  fireEvent.change(screen.getByLabelText('Formation'),{target:{value:'4-3-3'}});
-  assert.equal(asks.length,2);
-  assert.equal(screen.getByLabelText('Formation').value,'4-3-3');
-  const svg=screen.getByRole('img',{name:'Spielfeld Aufstellung'});
-  assert.ok(svg.textContent.includes('Tor'));
-  const circles=[...svg.querySelectorAll('circle[fill="#ffffff"]')];
-  const expected=formationPositions('4-3-3');
-  assert.equal(circles.length,11);
-  circles.forEach((circle,index)=>{
-   assert.ok(Math.abs(Number(circle.getAttribute('cx'))-(20+expected[index].x*4))<0.001,`cx ${index}`);
-   assert.ok(Math.abs(Number(circle.getAttribute('cy'))-(20+expected[index].y*2.4))<0.001,`cy ${index}`);
-  });
- }finally{cleanup();globalThis.confirm=previous;globalThis.fetch=originalFetch;clearToasts()}
-});
-
 test('broken starting slots are normalised to eleven slots without crashing',async()=>{
  const state=lineupBackend();
  try{
@@ -355,11 +334,11 @@ test('broken starting slots are normalised to eleven slots without crashing',asy
   assert.equal(svg.querySelectorAll('circle[fill="#ffffff"]').length,11);
   assert.ok(svg.textContent.includes('A'));
   assert.ok(svg.textContent.includes('B'));
-  assert.equal(screen.getByLabelText('Formation').value,'4-4-2');
+  assert.equal(screen.queryByLabelText('Formation'),null);
   fireEvent.click(screen.getByRole('button',{name:'Speichern'}));
   await waitFor(()=>assert.equal(state.requests.length,1));
   assert.equal(state.requests[0].body.slots.length,11);
-  assert.equal(state.requests[0].body.formation,'4-4-2');
+  assert.equal(state.requests[0].body.formation,'4-2-3-1');
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
 

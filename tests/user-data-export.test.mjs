@@ -10,6 +10,8 @@ const collected={
  ownedWorkspaces:[{id:'ws-1',name:'Exportverein',tier:'starter',createdAt:'2026-01-01T00:00:00Z'}],
  memberships:[{workspaceId:'ws-1',workspaceName:'Exportverein',role:'owner'}],
  trainingPlans:[{id:'plan-1',payload:{title:'Plan A'}}],
+ tacticBoards:[{id:'board-1',name:'Spielzug',formation:'4-4-2',diagram:{caption:'',objects:[],arrows:[]}}],
+ lineups:[{id:'lineup-1',name:'Startelf',formation:'4-4-2',slots:[]}],
  eventResponses:[],
 };
 const tokenWith=claims=>'header.'+Buffer.from(JSON.stringify(claims)).toString('base64url')+'.signature';
@@ -79,6 +81,8 @@ test('Export liefert eine JSON-Datei mit Datum, nur eigenen Daten und ohne Secre
   assert.deepEqual(doc.ownedWorkspaces,collected.ownedWorkspaces);
   assert.deepEqual(doc.memberships,collected.memberships);
   assert.deepEqual(doc.trainingPlans,collected.trainingPlans);
+  assert.deepEqual(doc.tacticBoards,collected.tacticBoards);
+  assert.deepEqual(doc.lineups,collected.lineups);
   assert.deepEqual(doc.eventResponses,[]);
   assert.equal(stub.rpcCalls().length,1);
   const call=stub.rpcCalls()[0];

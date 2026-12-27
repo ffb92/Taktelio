@@ -149,26 +149,26 @@ export default function DiagramEditor({value,onChange,captionLabel='Bilduntersch
   <div className="flex flex-wrap items-center justify-between gap-2">
    <p className="text-xs text-muted-foreground">{diagram.objects.length}/60 Objekte · {diagram.arrows.length}/20 Pfeile</p>
    <div className="flex gap-2">
-    <Button type="button" variant="ghost" size="xs" disabled={!canUndo} aria-label="Rückgängig" onClick={undo}><Undo2/>Rückgängig</Button>
-    <Button type="button" variant="ghost" size="xs" disabled={!diagram.arrows.length} onClick={()=>change(removeArrow(diagram,diagram.arrows.length-1))}><Undo2/>Pfeil zurück</Button>
-    <Button type="button" variant="ghost" size="xs" className="text-destructive hover:text-destructive" disabled={!diagram.objects.length&&!diagram.arrows.length} onClick={()=>{if(confirm('Zeichnung vollständig löschen?'))change(clearDrawing(diagram))}}><Trash2/>Leeren</Button>
+    <Button type="button" variant="ghost" size="xs" className="min-h-11" disabled={!canUndo} aria-label="Rückgängig" onClick={undo}><Undo2/>Rückgängig</Button>
+    <Button type="button" variant="ghost" size="xs" className="min-h-11" disabled={!diagram.arrows.length} onClick={()=>change(removeArrow(diagram,diagram.arrows.length-1))}><Undo2/>Pfeil zurück</Button>
+    <Button type="button" variant="ghost" size="xs" className="min-h-11 text-destructive hover:text-destructive" disabled={!diagram.objects.length&&!diagram.arrows.length} onClick={()=>{if(confirm('Zeichnung vollständig löschen?'))change(clearDrawing(diagram))}}><Trash2/>Leeren</Button>
    </div>
   </div>
 
   {selectedObject&&<div className="space-y-2 rounded-lg border border-border bg-background/50 px-3.5 py-3">
    <div className="grid grid-cols-2 gap-2">
-    <div><Label htmlFor="diagram-label" className="mb-1">Beschriftung</Label><Input id="diagram-label" value={selectedObject.label} maxLength={20} onChange={e=>change(updateObject(diagram,selected,{label:e.target.value}))}/></div>
-    <div><Label htmlFor="diagram-kind" className="mb-1">Art</Label><NativeSelect id="diagram-kind" value={selectedObject.kind} onChange={e=>change(updateObject(diagram,selected,{kind:e.target.value}))}>
+    <div><Label htmlFor="diagram-label" className="mb-1">Beschriftung</Label><Input id="diagram-label" className="min-h-11" value={selectedObject.label} maxLength={20} onChange={e=>change(updateObject(diagram,selected,{label:e.target.value}))}/></div>
+    <div><Label htmlFor="diagram-kind" className="mb-1">Art</Label><NativeSelect id="diagram-kind" className="min-h-11" value={selectedObject.kind} onChange={e=>change(updateObject(diagram,selected,{kind:e.target.value}))}>
      <option value="player">Spieler</option><option value="cone">Hütchen</option><option value="goal">Tor</option><option value="ball">Ball</option>
     </NativeSelect></div>
-    {selectedObject.kind==='player'&&<div className="col-span-2"><Label htmlFor="diagram-team" className="mb-1">Mannschaft</Label><NativeSelect id="diagram-team" value={selectedObject.team} onChange={e=>change(updateObject(diagram,selected,{team:+e.target.value}))}><option value={1}>A (weiß)</option><option value={2}>B (grün)</option></NativeSelect></div>}
+    {selectedObject.kind==='player'&&<div className="col-span-2"><Label htmlFor="diagram-team" className="mb-1">Mannschaft</Label><NativeSelect id="diagram-team" className="min-h-11" value={selectedObject.team} onChange={e=>change(updateObject(diagram,selected,{team:+e.target.value}))}><option value={1}>A (weiß)</option><option value={2}>B (grün)</option></NativeSelect></div>}
    </div>
-   <Button type="button" variant="ghost" size="xs" className="text-destructive hover:text-destructive" onClick={()=>{change(removeObject(diagram,selected));setSelected(null)}}><Trash2/>Objekt entfernen</Button>
+   <Button type="button" variant="ghost" size="xs" className="min-h-11 text-destructive hover:text-destructive" onClick={()=>{change(removeObject(diagram,selected));setSelected(null)}}><Trash2/>Objekt entfernen</Button>
   </div>}
 
   {showCaption&&<div>
    <Label htmlFor="diagram-caption" className="mb-1">{captionLabel}</Label>
-   <Input id="diagram-caption" value={diagram.caption} maxLength={2000} placeholder="Zum Beispiel 6 gegen 2 im Feld" onChange={e=>change({...diagram,caption:e.target.value})}/>
+   <Input id="diagram-caption" className="min-h-11" value={diagram.caption} maxLength={2000} placeholder="Zum Beispiel 6 gegen 2 im Feld" onChange={e=>change({...diagram,caption:e.target.value})}/>
   </div>}
  </div>;
 }

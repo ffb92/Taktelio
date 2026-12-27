@@ -311,6 +311,16 @@ test('fehlende Tabelle meldet 503, Datenbankfehler 500 ohne interne Codes',async
    assert.equal(response.status,403);
    assert.equal((await response.json()).error,TEAM_FORBIDDEN);
   });
+  const before=logged.length;
+  await withStub({role:'trainer',coached:[teamA],insertRows:[]},async()=>{
+   const response=await tacticsApi(req('/api/tactics/boards',{name:'Spielzug',teamId:null,formation:'4-4-2',diagram:{objects:[],arrows:[]}},{method:'POST'}));
+   assert.equal(response.status,500);
+   const data=await response.json();
+   assert.equal(data.error,SAVE_FAILED);
+   assert.ok(!JSON.stringify(data).includes('insert returned no row'));
+  });
+  assert.ok(logged.length>before,'500 ohne upstream wird geloggt');
+  assert.ok(logged.at(-1).includes('insert returned no row'));
   assert.ok(logged.length>0);
  }finally{console.error=originalLog}
 });

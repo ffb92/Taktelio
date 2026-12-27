@@ -190,7 +190,12 @@ function downloadBlob(blob,filename,svg){
  document.body.appendChild?.(link);
  link.click();
  document.body.removeChild?.(link);
- if(objectUrl.revoke)URL.revokeObjectURL?.(objectUrl.url);
+ if(objectUrl.revoke){
+  // Der Browser zum Download startet teils erst nach click(); die URL deshalb
+  // nicht sofort freigeben.
+  const timer=setTimeout(()=>URL.revokeObjectURL?.(objectUrl.url),1000);
+  timer?.unref?.();
+ }
 }
 
 // PNG teilen: über die Dateifreigabe des Geräts, sonst als Download.

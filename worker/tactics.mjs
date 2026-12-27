@@ -61,6 +61,7 @@ function failure(error){
  if(missingSchema(error))return json({error:NOT_RELEASED,code:'unavailable'},503);
  if(error?.upstream?.code==='42501')return json({error:TEAM_FORBIDDEN},403);
  if(error?.upstream)console.error('tactics_api_failed',JSON.stringify({status:error.upstream.status,code:error.upstream.code,table:error.upstream.table}));
+ else console.error('tactics_api_failed',JSON.stringify({message:typeof error?.message==='string'?error.message.slice(0,200):'unbekannt'}));
  return json({error:SAVE_FAILED},500);
 }
 

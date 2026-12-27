@@ -116,7 +116,7 @@ function TaktelioApp(){
               ? <TeamsPage key={workspaceId} workspaceId={workspaceId}/>
               : null}
     {navigation&&currentPage==='social'&&<ComingSoon module="social"/>}
-    {navigation&&currentPage==='taktik'&&role!=='player'&&<Tactics key={workspaceId} workspaceId={workspaceId}/>}
+    {navigation&&currentPage==='taktik'&&role!=='player'&&<Tactics key={workspaceId} workspaceId={workspaceId} userId={user.id}/>}
     {navigation&&currentPage==='scouting'&&<Scouting key={workspaceId} workspaceId={workspaceId}/>}
     {navigation&&currentPage==='events'&&<Events key={user.id+':'+workspaceId} workspaceId={workspaceId} onOpenPlan={id=>{setOpenPlanId(id);setPage('training')}}/>}
     {navigation&&role!=='player'&&<div hidden={currentPage!=='training'}><Training key={user.id+':'+workspaceId} userId={user.id} workspaceId={workspaceId} openPlanId={openPlanId} onPlanOpened={()=>setOpenPlanId(null)} onBusy={setBusy}/></div>}

@@ -12,6 +12,17 @@ test('jede Formation hat elf verschiedene ganzzahlige Positionen im Feld',()=>{
   assert.deepEqual(formationPositions('4-4-4'),formationPositions('4-4-2'));
 });
 
+test('unbekannte Formation mit Prototyp-Namen faellt auf 4-4-2 zurueck',()=>{
+  for(const bad of ['toString','constructor','__proto__','hasOwnProperty']){
+    assert.deepEqual(formationPositions(bad),formationPositions('4-4-2'));
+    const d=formationDiagram(bad);
+    assert.equal(d.objects.length,11);
+    assert.deepEqual(d.objects.map(o=>({x:o.x,y:o.y})),formationPositions('4-4-2'));
+    const next=withFormation(bad,[]);
+    assert.deepEqual(next.map(s=>({x:s.x,y:s.y})),formationPositions('4-4-2'));
+  }
+});
+
 test('formationDiagram liefert elf Spieler mit Nummern 1 bis 11 und keine Pfeile',()=>{
   const d=formationDiagram('4-3-3');
   assert.equal(d.objects.length,11);

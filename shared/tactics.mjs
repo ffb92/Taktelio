@@ -52,17 +52,21 @@ const FALLBACK_FORMATION='4-4-2';
 const clamp=value=>Math.max(0,Math.min(100,Math.round(Number(value)||0)));
 const labelOf=value=>typeof value==='string'?value.slice(0,SLOT_LABEL_MAX):'';
 
+// Nur eigene Schlüssel zählen: Namen wie 'toString' oder 'constructor' liegen
+// auf dem Prototyp und dürfen nicht als Formation durchrutschen.
+const hasFormation=value=>Object.hasOwn(FORMATIONS,value);
+
 // Unbekannte Formationen fallen auf 4-4-2 zurück, damit kaputte Daten aus der
 // Datenbank die Oberfläche nicht stürzen.
 export function formationPositions(formation){
- const source=FORMATIONS[formation]||FORMATIONS[FALLBACK_FORMATION];
+ const source=hasFormation(formation)?FORMATIONS[formation]:FORMATIONS[FALLBACK_FORMATION];
  return source.map(position=>({x:position.x,y:position.y}));
 }
 
 // Bretter starten mit der gewählten Formation als Zeichnung: elf Spieler in
 // Team 1, Nummern 1 bis 11, keine Pfeile.
 export function formationDiagram(formation){
- const key=FORMATIONS[formation]?formation:FALLBACK_FORMATION;
+ const key=hasFormation(formation)?formation:FALLBACK_FORMATION;
  const objects=formationPositions(key).map((position,index)=>({
   x:position.x,y:position.y,label:String(index+1),kind:'player',team:1,
  }));
@@ -70,7 +74,7 @@ export function formationDiagram(formation){
 }
 
 // Formationswechsel: Plätze bekommen neue Koordinaten, Bezeichnungen bleiben
-// an ihrem Platz.
+// an ihrem Platz und werden nur gekürzt, wenn sie länger als 20 Zeichen sind.
 export function withFormation(formation,slots){
  const positions=formationPositions(formation);
  const source=Array.isArray(slots)?slots:[];

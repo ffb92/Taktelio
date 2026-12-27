@@ -629,7 +629,7 @@ test('Spielplan: erkannte Spiele, Abwählen sendet nur das verbleibende und läd
   dialog.getByText(/24\.01\.2027 · 15:15/);
   fireEvent.click(dialog.getByRole('checkbox',{name:'SV Blau-Weiß Hand e.V. – SC 27 Bergisch Gladbach'}));
   fireEvent.click(dialog.getByRole('button',{name:'1 Spiel importieren'}));
-  await screen.findByText('1 Spiele importiert.');
+  await screen.findByText('1 Spiel importiert.');
   assert.equal(state.imports.length,1);
   assert.equal(state.imports[0].teamId,team.id);
   assert.deepEqual(state.imports[0].items.map(item=>item.matchNumber),['260007384']);

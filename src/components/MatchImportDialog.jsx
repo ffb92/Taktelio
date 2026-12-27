@@ -8,6 +8,7 @@ import {Textarea} from '@/components/ui/textarea';
 import {NativeSelect} from '@/components/ui/native-select';
 import {Dialog,DialogContent,DialogDescription,DialogFooter,DialogHeader,DialogTitle} from '@/components/ui/dialog';
 import {ClipboardPaste,LoaderCircle} from 'lucide-react';
+import {cn} from '@/lib/utils';
 import {parseFussballDeMatchplan} from '../../shared/fussball-de.mjs';
 
 const PLACEHOLDER='So, 24.01.27 | 15:15\tKreisfreundschaftsspiele\tFS | 260007374\nSV Blau-Weiß Hand e.V.\t:\tSC 27 Bergisch Gladbach';
@@ -39,7 +40,7 @@ export default function MatchImportDialog({workspaceId,teams,events=[],onDone,on
    const data=await apiFetch('/api/events/import',{workspaceId,body:{teamId,items:matches.filter(isChecked)}});
    const created=Array.isArray(data?.created)?data.created.length:0;
    const skipped=Array.isArray(data?.skipped)?data.skipped.length:0;
-   notify.success(`${created} Spiele importiert.${skipped?` ${skipped} schon vorhanden.`:''}`);
+   notify.success(`${created===1?'1 Spiel':`${created} Spiele`} importiert.${skipped?` ${skipped} schon vorhanden.`:''}`);
    onDone();
   }catch(error){notify.error(error.message)}finally{setBusy(false)}
  }
@@ -64,14 +65,16 @@ export default function MatchImportDialog({workspaceId,teams,events=[],onDone,on
      <ul className="mt-2 max-h-72 divide-y divide-border overflow-y-auto rounded-lg border border-border">
       {matches.map(match=>{
        const key=matchKey(match),blocked=isExisting(match);
-       return <li key={key} className="flex items-start gap-3 px-3 py-2.5">
-        <input type="checkbox" className="mt-1 size-4 shrink-0 accent-primary" aria-label={`${match.home} – ${match.away}`} checked={isChecked(match)} disabled={blocked} onChange={()=>toggle(match)}/>
+       return <li key={key}>
+        <label className={cn('flex min-h-11 items-start gap-3 px-3 py-2.5',blocked?'cursor-default':'cursor-pointer')}>
+        <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-primary" aria-label={`${match.home} – ${match.away}`} checked={isChecked(match)} disabled={blocked} onChange={()=>toggle(match)}/>
         <span className="min-w-0 text-sm">
          <span className="block font-medium">{match.home} – {match.away}</span>
          <span className="block text-xs text-muted-foreground">{dateLabel(match.date)} · {match.time}{match.competition?` · ${match.competition}`:''}</span>
          {match.venue&&<span className="block text-xs text-muted-foreground">{match.venue}</span>}
          {blocked&&<Badge variant="secondary" className="mt-1">schon vorhanden</Badge>}
         </span>
+       </label>
        </li>;
       })}
      </ul>

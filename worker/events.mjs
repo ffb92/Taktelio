@@ -1,5 +1,7 @@
 import {cloudContext,cloudQuery,upstreamDetail} from './storage.mjs';
-import {isUuid,isoInstant,validEventInput,validResponse,DEFAULT_TIME_ZONE,validTimeZone,weekRange,groupEventsByDay} from '../shared/events.mjs';
+import {isUuid,isoInstant,validEventInput,validResponse,DEFAULT_TIME_ZONE,validTimeZone,weekRange,groupEventsByDay,addDays,cleanText,zonedParts} from '../shared/events.mjs';
+import {slotInstant} from '../shared/event-series.mjs';
+import {matchTitle,sameTeam} from '../shared/fussball-de.mjs';
 import {userImageUrls} from './images.mjs';
 import {notifyEventCreated,notifyEventUpdated,notifyEventCancelled} from './event-mail.mjs';
 import {openPlayersForEvent} from './open-responses.mjs';
@@ -16,7 +18,7 @@ async function body(request,limit=8000){
  if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Ungültige Anfrage.');
  return value;
 }
-const EVENT_FIELDS='id,workspace_id,team_id,created_by,kind,title,starts_at,ends_at,meet_at,location,notes,response_deadline,cancelled_at,created_at,updated_at,training_plan_id,tactic_board_id,lineup_id,series_id,series_date,series_status';
+const EVENT_FIELDS='id,workspace_id,team_id,created_by,kind,title,starts_at,ends_at,meet_at,location,notes,response_deadline,cancelled_at,created_at,updated_at,training_plan_id,tactic_board_id,lineup_id,series_id,series_date,series_status,opponent,is_home,competition,match_number';
 const DAY=86400000;
 const uuidPattern=/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 
@@ -121,6 +123,7 @@ async function load(ctx,options){
   return {
    id:row.id,teamId:row.team_id,teamName:teamName.get(row.team_id)||'Mannschaft',
    kind:row.kind,title:row.title,startsAt:row.starts_at,endsAt:row.ends_at,meetAt:row.meet_at,
+   opponent:row.opponent||'',isHome:row.is_home??null,competition:row.competition||'',matchNumber:row.match_number||'',
    location:row.location,notes:row.notes,responseDeadline:row.response_deadline,cancelledAt:row.cancelled_at,
    createdAt:row.created_at,updatedAt:row.updated_at,canManage,
    seriesId:row.series_id??null,seriesDate:row.series_date??null,seriesStatus:row.series_status??'regular',series:series.get(row.series_id)??null,
@@ -138,6 +141,53 @@ async function load(ctx,options){
     .sort((a,b)=>a.name.localeCompare(b.name,'de')),
   };
  });
+}
+
+async function importMatches(ctx,{teamId,items}){
+ if(!isUuid(teamId)||!Array.isArray(items)||!items.length||items.length>200)return json({error:'Bitte eine Mannschaft und 1 bis 200 Spiele wählen.'},400);
+ if(!['owner','admin'].includes(ctx.role)){
+  const coached=await cloudQuery(ctx,`team_members?team_id=eq.${teamId}&user_id=eq.${ctx.user.id}&role=eq.coach&select=team_id`);
+  if(!coached.length)return json({error:'Nur Trainer dieser Mannschaft können den Spielplan übernehmen.'},403);
+ }
+ const [team]=await cloudQuery(ctx,`teams?id=eq.${teamId}&workspace_id=eq.${ctx.workspaceId}&select=id,name`);
+ if(!team)return json({error:'Mannschaft nicht gefunden.'},404);
+
+ const invalid=()=>json({error:'Bitte alle Spiele prüfen. Datum, Uhrzeit und Mannschaften müssen stimmen.'},400);
+ const rows=[],numbers=new Set();
+ for(const item of items){
+  const {date,time,matchNumber=''}=item??{};
+  if(!addDays(date,0)||typeof time!=='string'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))return invalid();
+  const home=cleanText(item.home,120),away=cleanText(item.away,120);
+  const competition=cleanText(item.competition??'',120),location=cleanText(item.venue??'',200);
+  if(!home||!away||competition===null||location===null||typeof matchNumber!=='string'||(matchNumber&&!/^\d{6,12}$/.test(matchNumber)))return invalid();
+  const isHome=sameTeam(home,team.name);
+  if(!isHome&&!sameTeam(away,team.name))return json({error:`Die Mannschaft ${team.name} kommt in ${home} – ${away} nicht vor. Bitte die richtige Mannschaft wählen.`},400);
+  const opponent=isHome?away:home;
+  const startsAt=slotInstant(date,time+':00',DEFAULT_TIME_ZONE);
+  // Bei der Umstellung auf Sommerzeit gibt es nicht jede lokale Uhrzeit.
+  const {hour,minute}=zonedParts(startsAt,DEFAULT_TIME_ZONE);
+  if(hour!==Number(time.slice(0,2))||minute!==Number(time.slice(3)))return invalid();
+  if(matchNumber)numbers.add(matchNumber);
+  rows.push({workspace_id:ctx.workspaceId,team_id:teamId,created_by:ctx.user.id,kind:'match',title:matchTitle(team.name,opponent,isHome),
+   opponent,is_home:isHome,competition,match_number:matchNumber,starts_at:startsAt,location,notes:'',ends_at:null,meet_at:null,response_deadline:null});
+ }
+
+ const existing=numbers.size?await cloudQuery(ctx,`events?team_id=eq.${teamId}&workspace_id=eq.${ctx.workspaceId}&match_number=in.(${[...numbers].join(',')})&select=match_number`):[];
+ const seen=new Set(existing.map(row=>row.match_number)),pending=[],skipped=[],created=[];
+ for(const row of rows){
+  const matchNumber=row.match_number;
+  if(seen.has(matchNumber)){
+   skipped.push({matchNumber,reason:'exists'});
+   continue;
+  }
+  if(matchNumber)seen.add(matchNumber);
+  pending.push(row);
+ }
+ for(let i=0;i<pending.length;i+=50){
+  const saved=await cloudQuery(ctx,'events?select=id','POST',pending.slice(i,i+50));
+  created.push(...saved.map(row=>row.id));
+ }
+ return json({created,skipped});
 }
 
 export async function eventsApi(request){
@@ -218,6 +268,7 @@ export async function eventsApi(request){
   }
 
   if(ctx.role==='player')return json({error:'Nur Trainer können Termine verwalten.'},403);
+  if(path==='/api/events/import')return await importMatches(ctx,await body(request,60000));
   if(path==='/api/events/series'){
    const b=await body(request,2000);
    if(b.action==='end')return json({ok:true,...await endSeries(ctx,b)});

@@ -204,6 +204,7 @@ begin
    select jsonb_agg(jsonb_build_object(
      'id',e.id,'workspaceId',e.workspace_id,'workspaceName',w.name,'teamId',e.team_id,'teamName',t.name,
      'seriesId',e.series_id,'trainingPlanId',e.training_plan_id,'kind',e.kind,'title',e.title,
+     'opponent',e.opponent,'isHome',e.is_home,'competition',e.competition,'matchNumber',e.match_number,
      'startsAt',e.starts_at,'endsAt',e.ends_at,'meetAt',e.meet_at,'location',e.location,'notes',e.notes,
      'responseDeadline',e.response_deadline,'cancelledAt',e.cancelled_at,'createdAt',e.created_at,'updatedAt',e.updated_at)
     order by e.starts_at,e.id)

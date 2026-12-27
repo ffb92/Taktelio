@@ -57,12 +57,14 @@ function stub({role='trainer',series=[],eventGet=[],eventPost=[{id:eventId}],eve
   }
   if(target.includes('/rest/v1/events')){
    if(method==='POST'&&Array.isArray(body)){
-    if(body.some(row=>eventGet.some(e=>e.series_id===row.series_id&&e.series_date===row.series_date)))return Response.json({code:'23505'},{status:409});
+    // Serienindex und Spielnummer gelten nur für Zeilen mit entsprechender Kennung.
+    if(body.some(row=>eventGet.some(e=>(row.series_id&&e.series_id===row.series_id&&e.series_date===row.series_date)||
+     (row.match_number&&e.team_id===row.team_id&&e.match_number===row.match_number))))return Response.json({code:'23505'},{status:409});
     const rows=body.map(row=>({...row,id:crypto.randomUUID()}));
     eventGet.push(...rows);
     return Response.json(rows);
    }
-   if(params.has('series_id')||eventGet.some(e=>e.series_id)){
+   if(params.has('series_id')||params.has('match_number')||eventGet.some(e=>e.series_id)){
     const rows=eventGet.filter(matches);
     if(method==='DELETE')for(const row of rows)eventGet.splice(eventGet.indexOf(row),1);
     if(method==='PATCH')for(const row of rows)Object.assign(row,body);
@@ -76,7 +78,7 @@ function stub({role='trainer',series=[],eventGet=[],eventPost=[{id:eventId}],eve
   if(target.includes('/rest/v1/team_members')){
    if(method==='GET'){
     // Die API fragt gezielt nach Coach-Zeilen; der Stub bildet das nach.
-    return Response.json(target.includes('role=eq.coach')?teamMembers.filter(m=>m.role==='coach'||m.team_role==='coach'):teamMembers);
+    return Response.json(teamMembers.filter(m=>matches({...m,role:m.role??m.team_role})));
    }
    return Response.json(null);
   }
@@ -84,7 +86,7 @@ function stub({role='trainer',series=[],eventGet=[],eventPost=[{id:eventId}],eve
    if(method==='POST')return Response.json(teamPost);
    if(method==='PATCH')return Response.json(teamPost);
    if(method==='DELETE')return Response.json(null);
-   return Response.json(teamGet);
+   return Response.json(params.has('id')?teamGet.filter(matches):teamGet);
   }
   throw Error('Unexpected request: '+target);
  };
@@ -517,3 +519,71 @@ test('ein Termin verknuepft sichtbare Aufstellung und Taktikboard und zeigt sie 
   assert.equal('lineup_id' in patch.body,false);
  });
 });
+
+const importGames=(items,options)=>eventsApi(req('/api/events/import',{teamId,items},options));
+const game={date:'2027-01-24',time:'13:00',home:'sv weiss',away:'Gast',competition:'Pokal',matchNumber:'260007374',venue:'Sportplatz'};
+const teamGet=[{id:teamId,workspace_id:ws,name:'SV Weiß'}];
+
+test('Spielplan: Heim- und Auswärtsspiel in Berliner Zeit, ohne Rundmail',async()=>{
+ const eventGet=[];
+ await withStub({teamGet,eventGet,teamMembers:[coach,{team_id:teamId,user_id:'user-b',email:'player@example.invalid'}]},async calls=>{
+  const response=await importGames([{...game,startsAt:base.startsAt},{...game,date:'2027-07-24',home:'FC Süd',away:'SV Weiß',matchNumber:'260007375'}]);
+  assert.equal(response.status,200);
+  assert.equal(eventGet.length,2);
+  assert.deepEqual(await response.json(),{created:eventGet.map(e=>e.id),skipped:[]});
+  const write=calls.find(c=>c.method==='POST'&&c.url.endsWith('/rest/v1/events?select=id'));
+  assert.deepEqual(write.body[0],{team_id:teamId,workspace_id:ws,created_by:'user-a',kind:'match',title:'SV Weiß – Gast',opponent:'Gast',is_home:true,
+   competition:'Pokal',match_number:game.matchNumber,starts_at:'2027-01-24T12:00:00.000Z',location:'Sportplatz',notes:'',ends_at:null,meet_at:null,response_deadline:null});
+  assert.equal(write.body[1].title,'FC Süd – SV Weiß');
+  assert.equal(write.body[1].starts_at,'2027-07-24T11:00:00.000Z');
+  // Schon der Abruf der Empfänger wäre beim Massenimport unerwünscht.
+  assert.ok(!calls.some(c=>/workspace_roster|mail_claim|api\.resend\.com/.test(c.url)));
+  const {events}=await listEvents();
+  assert.deepEqual(events.map(e=>[e.opponent,e.isHome,e.competition,e.matchNumber]),[['Gast',true,'Pokal','260007374'],['FC Süd',false,'Pokal','260007375']]);
+ });
+});
+
+test('Spielplan: nur bekannte oder wiederholte Nummern derselben Mannschaft überspringen',async()=>{
+ const eventGet=[{workspace_id:ws,team_id:teamId,match_number:'260007375'},{workspace_id:ws,team_id:eventId,match_number:game.matchNumber}];
+ await withStub({teamGet,role:'admin',eventGet},async()=>{
+  const result=await importGames([{...game,matchNumber:'260007375'},game,game]);
+  assert.equal(result.status,200);
+  assert.equal(eventGet.length,3);
+  assert.deepEqual(await result.json(),{created:[eventGet[2].id],skipped:[{matchNumber:'260007375',reason:'exists'},{matchNumber:game.matchNumber,reason:'exists'}]});
+ });
+});
+
+test('Spielplan: ohne Nummer alle Spiele in Blöcken zu höchstens 50 anlegen',async()=>withStub({role:'owner',teamGet},async calls=>{
+ const response=await importGames(Array(101).fill({...game,matchNumber:''}));
+ assert.equal(response.status,200);
+ assert.equal((await response.json()).created.length,101);
+ assert.deepEqual(calls.filter(c=>c.method==='POST').map(c=>c.body.length),[50,50,1]);
+}));
+
+test('Spielplan: Rolle, eigene Mannschaft, Verein und Origin prüfen',async()=>{
+ for(const [options,status] of [[{role:'player',teamMembers:[coach]},403],[{teamMembers:[{...coach,team_id:eventId},{...coach,user_id:'user-b'}]},403],
+  [{role:'owner',teamGet:[{...teamGet[0],workspace_id:eventId}]},404]]){
+  await withStub({teamGet,...options},async calls=>{
+   const response=await importGames([game]);
+   assert.equal(response.status,status);
+   if(!options.role)assert.equal((await response.json()).error,'Nur Trainer dieser Mannschaft können den Spielplan übernehmen.');
+   assert.ok(calls.every(c=>c.method==='GET'));
+  });
+ }
+ await withStub({teamGet,role:'owner'},async()=>assert.equal((await importGames([game],{origin:'https://evil.example'})).status,403));
+});
+
+test('Spielplan: vor dem ersten Schreiben alle Spiele und Grenzen prüfen',async()=>withStub({teamGet,teamMembers:[coach]},async calls=>{
+ for(const change of [{time:'24:00'},{date:'2027-02-29'},{date:'2027-03-28',time:'02:30'},{home:' '},{away:'x'.repeat(121)},
+  {matchNumber:'12345'},{matchNumber:123456},{venue:'x'.repeat(201)},{competition:'x'.repeat(121)}]){
+  const response=await importGames([game,{...game,...change}]);
+  assert.equal(response.status,400);
+  assert.equal((await response.json()).error,'Bitte alle Spiele prüfen. Datum, Uhrzeit und Mannschaften müssen stimmen.');
+ }
+ const mismatch=await importGames([{...game,home:'FC Süd'}]);
+ assert.equal(mismatch.status,400);
+ assert.equal((await mismatch.json()).error,'Die Mannschaft SV Weiß kommt in FC Süd – Gast nicht vor. Bitte die richtige Mannschaft wählen.');
+ for(const items of [[],[null],Array(201).fill(game)])assert.equal((await importGames(items)).status,400);
+ assert.equal((await importGames([{...game,venue:'x'.repeat(60000)}])).status,413);
+ assert.ok(calls.every(c=>c.method==='GET'));
+}));

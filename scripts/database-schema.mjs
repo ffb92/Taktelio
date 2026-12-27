@@ -51,6 +51,7 @@ export async function freshDatabaseSql(){
   'supabase/migrations/20261227140000_event_series_patterns.sql',
   'supabase/migrations/20261227150000_tactics_pin.sql',
   'supabase/migrations/20261227160000_event_tactics_link.sql',
+  'supabase/migrations/20261227170000_event_match_fields.sql',
   'supabase/migrations/20261227180000_scouting_players.sql',
   'supabase/migrations/20261227181000_scouting_account.sql',
 ];

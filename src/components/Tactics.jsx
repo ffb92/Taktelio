@@ -35,14 +35,14 @@ const sortEntries=items=>[...items].sort((a,b)=>
 
 function metaLine(entry){
  const date=dateText(entry?.updatedAt);
- return [teamNameOf(entry),formationOf(entry),date?`Geändert am ${date}`:''].filter(Boolean);
+ return [teamNameOf(entry),date?`Geändert am ${date}`:''].filter(Boolean);
 }
 
 // Statische Zeichnung für die Lesansicht geteilter Einträge.
 function readerSvg(entry,kind){
  const title=nameOf(entry);
  const date=dateText(entry?.updatedAt);
- const subtitle=[teamNameOf(entry),formationOf(entry),date].filter(Boolean).join(' · ');
+ const subtitle=[teamNameOf(entry),date].filter(Boolean).join(' · ');
  return kind==='board'
   ? boardSvg({title,subtitle,diagram:entry?.diagram})
   : lineupSvg({title,subtitle,slots:entry?.slots});
@@ -53,7 +53,7 @@ function ReadEntry({entry,kind,onBack}){
  const config=TABS.find(item=>item.id===kind)||TABS[0];
  const svg=readerSvg(entry,kind);
  const title=nameOf(entry);
- const meta=metaLine(entry);
+ const meta=metaLine(entry,kind);
 
  async function share(){
   if(sharing)return;
@@ -291,7 +291,7 @@ export default function Tactics({workspaceId}){
    {list.items.map(entry=>{
     const own=entry?.isOwner===true;
     const isRenaming=renaming?.id===entry.id;
-    const meta=metaLine(entry);
+    const meta=metaLine(entry,tab);
     return <div key={entry.id} className="px-4 py-4 sm:px-5">
      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-center gap-3.5">

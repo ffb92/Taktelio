@@ -8,7 +8,7 @@ import {NativeSelect} from '@/components/ui/native-select';
 import {apiFetch} from '../lib/api.js';
 import {notify} from '../lib/toast.js';
 import {lineupSvg,printSvg,sharePng,tacticFilename} from '../lib/tactic-export.js';
-import {SLOT_LABEL_MAX,TACTIC_FORMATIONS,normalizeLineupInput,normalizeSlots,withFormation} from '../../shared/tactics.mjs';
+import {SLOT_LABEL_MAX,TACTIC_FORMATIONS,formationPositions,normalizeLineupInput,normalizeSlots} from '../../shared/tactics.mjs';
 
 // Vergleichsstand für ungespeicherte Änderungen: dieselbe Form, die auch
 // normalizeLineupInput und die API verwenden.
@@ -16,22 +16,22 @@ function snapshotOf({name,teamId,formation,slots}){
  return JSON.stringify({name:typeof name==='string'?name.trim():'',teamId:teamId||null,formation,slots:normalizeSlots(slots)});
 }
 
-// Eine Aufstellung bearbeiten: Name, Mannschaft, Formation, Feld mit elf
-// Plätzen und die drei Abschlussknöpfe. Die Plätze werden nur per Pointer
-// bewegt; Tippen öffnet unter dem Feld die Bezeichnung.
+// Eine Aufstellung bearbeiten: Name, Mannschaft, Feld mit elf Plätzen in
+// der Standardformation und die drei Abschlussknöpfe. Die Plätze werden nur
+// per Pointer bewegt; Tippen öffnet unter dem Feld die Bezeichnung.
 export default function LineupEditor({workspaceId,teams=[],initial=null,onSaved,onBack}){
  const initialName=typeof initial?.name==='string'?initial.name.slice(0,80):'';
  const initialTeam=typeof initial?.teamId==='string'?initial.teamId:'';
- const initialFormation=TACTIC_FORMATIONS.includes(initial?.formation)?initial.formation:'4-4-2';
- const initialSlots=normalizeSlots(initial?.slots);
+ // Standard ist 4-2-3-1; gespeicherte Aufstellungen behalten ihre Formation.
+ const formation=TACTIC_FORMATIONS.includes(initial?.formation)?initial.formation:'4-2-3-1';
+ const initialSlots=initial?.slots?normalizeSlots(initial.slots):formationPositions(formation).map(position=>({x:position.x,y:position.y,label:''}));
 
  const [name,setName]=useState(initialName);
  const [teamId,setTeamId]=useState(initialTeam);
- const [formation,setFormation]=useState(initialFormation);
  const [slots,setSlots]=useState(initialSlots);
  const [selected,setSelected]=useState(null);
  const [members,setMembers]=useState([]);
- const [saved,setSaved]=useState(()=>snapshotOf({name:initialName,teamId:initialTeam,formation:initialFormation,slots:initialSlots}));
+ const [saved,setSaved]=useState(()=>snapshotOf({name:initialName,teamId:initialTeam,formation,slots:initialSlots}));
  const [saving,setSaving]=useState(false);
  const [sharing,setSharing]=useState(false);
  const drag=useRef(null);
@@ -130,15 +130,6 @@ export default function LineupEditor({workspaceId,teams=[],initial=null,onSaved,
   setMembers([]);
  }
 
- function changeFormation(next){
-  if(next===formation)return;
-  if(slots.some(slot=>slot.label)){
-   if(!confirm('Namen bleiben erhalten, Plätze werden verschoben?'))return;
-  }
-  setFormation(next);
-  setSlots(withFormation(next,slots));
- }
-
  function changeLabel(value){
   if(selected===null)return;
   const label=typeof value==='string'?value.slice(0,SLOT_LABEL_MAX):'';
@@ -147,7 +138,7 @@ export default function LineupEditor({workspaceId,teams=[],initial=null,onSaved,
 
  function exportSvg(){
   const title=name.trim()||'Aufstellung';
-  const subtitle=[teamName,formation,new Date().toLocaleDateString('de-DE')].filter(Boolean).join(' · ');
+  const subtitle=[teamName,new Date().toLocaleDateString('de-DE')].filter(Boolean).join(' · ');
   return lineupSvg({title,subtitle,slots});
  }
 
@@ -206,21 +197,13 @@ export default function LineupEditor({workspaceId,teams=[],initial=null,onSaved,
     <Input id="lineup-name" className="min-h-11" value={name} maxLength={80} placeholder="Zum Beispiel Startelf Spieltag 12" onChange={e=>setName(e.target.value)}/>
    </div>
 
-   <div className="grid gap-3.5 sm:grid-cols-2">
-    <div>
-     <Label htmlFor="lineup-team" className="mb-1.5">Mannschaft</Label>
-     <NativeSelect id="lineup-team" className="min-h-11" value={teamId} onChange={e=>changeTeam(e.target.value)}>
-      <option value="">Keine Mannschaft</option>
-      {teamId&&!team&&<option value={teamId}>Unbekannte Mannschaft</option>}
-      {teams.map(entry=><option key={entry.id} value={entry.id}>{entry.name}</option>)}
-     </NativeSelect>
-    </div>
-    <div>
-     <Label htmlFor="lineup-formation" className="mb-1.5">Formation</Label>
-     <NativeSelect id="lineup-formation" className="min-h-11" value={formation} onChange={e=>changeFormation(e.target.value)}>
-      {TACTIC_FORMATIONS.map(value=><option key={value} value={value}>{value}</option>)}
-     </NativeSelect>
-    </div>
+   <div>
+    <Label htmlFor="lineup-team" className="mb-1.5">Mannschaft</Label>
+    <NativeSelect id="lineup-team" className="min-h-11" value={teamId} onChange={e=>changeTeam(e.target.value)}>
+     <option value="">Keine Mannschaft</option>
+     {teamId&&!team&&<option value={teamId}>Unbekannte Mannschaft</option>}
+     {teams.map(entry=><option key={entry.id} value={entry.id}>{entry.name}</option>)}
+    </NativeSelect>
    </div>
 
    <div className="relative overflow-hidden rounded-lg border border-border">

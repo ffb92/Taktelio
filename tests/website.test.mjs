@@ -45,6 +45,15 @@ test('Startseite verlinkt App, Info-Seiten und hat Metadaten ohne Kostenaussage'
  assert.ok(!/kostenlos/i.test(html),'keine Kostenaussage');
  assert.ok(!html.includes('€'),'kein Preis');
  assert.ok(html.includes('Mehr Zeit')&&html.includes('auf dem Platz'));
+ assert.ok(html.includes('Über 300 Übungen'),'Übungszahl');
+ const header=html.slice(0,html.indexOf('</header>'));
+ assert.ok(header.includes('src="/img/brand-icon.webp"'),'Logo-Icon im Kopf');
+ for(const img of ['app-start.webp','app-bibliothek.webp','app-termine-liste.webp','taktikboard.webp']){
+  assert.ok(html.includes(`src="/img/${img}"`),`Screenshot eingebunden: ${img}`);
+ }
+ for(const img of ['app-trainingsplan.webp','app-plan-uebersicht.webp','app-uebung-detail.webp','app-termine.webp']){
+  assert.ok(!html.includes(img),`alte Screenshots nicht mehr eingebunden: ${img}`);
+ }
  assert.ok(html.includes('<noscript>')&&html.includes('href="/app"'),'Hinweis ohne JavaScript');
  checkLocalResources(html,css);
 });

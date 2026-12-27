@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Taktelio – Trainingsplanung für Fußballtrainer</title>
+<title>Taktelio – Mehr Zeit auf dem Platz.</title>
 <meta name="description" content="Taktelio hilft Fußballtrainern, Training mit KI zu planen, Übungen zu finden und Termine, Aufstellung und Verein an einem Ort zu führen.">
 <link rel="canonical" href="https://www.taktelio.app/">
 <meta property="og:type" content="website">
@@ -22,7 +22,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Taktelio","applicationCategory":"SportsApplication","operatingSystem":"Web","url":"https://www.taktelio.app/","description":"Taktelio hilft Fußballtrainern, Training mit KI zu planen, Übungen zu finden und Termine, Aufstellung und Verein an einem Ort zu führen."}</script>
 <script src="/script.js" defer></script>
 </head>
-<body id="top" class="dark">
+<body id="top">
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 <noscript><p class="noscript">JavaScript ist ausgeschaltet. Wenn du einem Link in die App gefolgt bist: <a href="/app">Zur App</a>.</p></noscript>
 
@@ -37,7 +37,7 @@
     </nav>
     <div class="head__cta">
       <a class="link" href="/app">Anmelden</a>
-      <a class="btn btn--lime" href="/app">Jetzt starten</a>
+      <a class="btn btn--primary" href="/app">Jetzt starten</a>
     </div>
   </div>
 </header>
@@ -45,93 +45,178 @@
 <main id="inhalt">
 
   <section class="hero" aria-labelledby="hero-title">
-    <img class="hero__bg" src="/img/auth-hero-photo.webp" alt="" aria-hidden="true" width="1392" height="1920">
     <div class="wrap hero__in">
       <div>
         <p class="tag">Für Fußballtrainer</p>
         <h1 id="hero-title">Mehr Zeit<br>auf dem Platz.</h1>
         <p class="hero__lead">Beschreib deine Trainingsidee und lass dir einen vollständigen Entwurf mit Blöcken, Zeiten und Skizzen erstellen. Am Platz hast du die Einheit auf dem Handy dabei.</p>
         <div class="hero__actions">
-          <a class="btn btn--lime btn--lg" href="/app">Jetzt starten</a>
+          <a class="btn btn--primary btn--lg" href="/app">Jetzt starten</a>
           <a class="btn btn--ghost btn--lg" href="/app">Anmelden</a>
         </div>
         <p class="hero__meta">Konto mit E-Mail und Passwort. Handy zuerst, am PC genauso.</p>
       </div>
       <figure class="hero__art">
-        <div class="phone"><img src="/img/app-trainingsplan.webp" alt="Trainingsplan in der App: Block „Vier Farben, vier Wege“ mit Fläche, Material, Aufbau und Feldskizze" width="780" height="1688"></div>
+        <div class="hero__board">
+          <svg viewBox="0 0 560 640" role="img" aria-label="Taktikboard: Spielfeld mit Spielern, Hütchen, Pass und Laufweg">
+            <defs>
+              <clipPath id="c-clip"><rect x="0" y="0" width="560" height="640" rx="16"/></clipPath>
+              <marker id="c-arrow-lime" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10Z" fill="#c6f24e"/></marker>
+              <marker id="c-arrow-white" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10Z" fill="#eff4ec"/></marker>
+            </defs>
+            <g clip-path="url(#c-clip)">
+              <rect width="560" height="640" fill="#0b2a1c"/>
+              <g fill="#0e3321"><rect x="0" y="0" width="56" height="640"/><rect x="112" y="0" width="56" height="640"/><rect x="224" y="0" width="56" height="640"/><rect x="336" y="0" width="56" height="640"/><rect x="448" y="0" width="56" height="640"/></g>
+              <g fill="none" stroke="#eff4ec" stroke-opacity=".55" stroke-width="2">
+                <rect x="42" y="42" width="476" height="556"/>
+                <line x1="42" y1="320" x2="518" y2="320"/>
+                <circle cx="280" cy="320" r="62"/>
+                <rect x="170" y="42" width="220" height="78"/>
+                <rect x="170" y="520" width="220" height="78"/>
+                <rect x="232" y="42" width="96" height="28"/>
+                <rect x="232" y="570" width="96" height="28"/>
+              </g>
+              <circle cx="280" cy="320" r="4" fill="#eff4ec" fill-opacity=".7"/>
+              <g fill="none" stroke="#c6f24e" stroke-width="2.5" stroke-opacity=".85">
+                <rect x="252" y="28" width="56" height="14"/>
+                <rect x="252" y="598" width="56" height="14"/>
+              </g>
+              <!-- Hütchen -->
+              <g fill="#c6f24e">
+                <path d="M100 404l9 15H91z"/><path d="M460 404l9 15h-18z"/><path d="M280 176l9 15h-18z"/><path d="M280 458l9 15h-18z"/>
+              </g>
+              <!-- Passwege -->
+              <g fill="none" stroke="#eff4ec" stroke-width="3" stroke-dasharray="9 8" stroke-linecap="round">
+                <path d="M229 470L187 394" marker-end="url(#c-arrow-white)"/>
+                <path d="M186 342L207 274" marker-end="url(#c-arrow-white)"/>
+              </g>
+              <!-- Laufwege -->
+              <g fill="none" stroke="#c6f24e" stroke-width="4.5" stroke-linecap="round">
+                <path d="M355 498C404 526 476 470 466 396" marker-end="url(#c-arrow-lime)"/>
+                <path d="M380 338C358 296 322 272 300 216" marker-end="url(#c-arrow-lime)"/>
+              </g>
+              <!-- Gegner -->
+              <g>
+                <g fill="#c6f24e"><circle cx="280" cy="108" r="15"/><circle cx="162" cy="166" r="15"/><circle cx="398" cy="160" r="15"/><circle cx="146" cy="300" r="15"/><circle cx="414" cy="296" r="15"/></g>
+                <g fill="#0b2a1c" font-family="Barlow Condensed,Arial,sans-serif" font-weight="700" font-size="13" text-anchor="middle"><text x="280" y="112.5">1</text><text x="162" y="170.5">4</text><text x="398" y="164.5">5</text><text x="146" y="304.5">3</text><text x="414" y="300.5">2</text></g>
+              </g>
+              <!-- Eigene Mannschaft -->
+              <g>
+                <g fill="#eff4ec"><circle cx="280" cy="568" r="16"/><circle cx="140" cy="472" r="16"/><circle cx="236" cy="494" r="16"/><circle cx="328" cy="490" r="16"/><circle cx="420" cy="466" r="16"/><circle cx="176" cy="366" r="16"/><circle cx="286" cy="386" r="16"/><circle cx="396" cy="360" r="16"/><circle cx="215" cy="248" r="16"/><circle cx="356" cy="236" r="16"/></g>
+                <g fill="#0b2a1c" font-family="Barlow Condensed,Arial,sans-serif" font-weight="700" font-size="14" text-anchor="middle"><text x="280" y="572.5">1</text><text x="140" y="476.5">4</text><text x="236" y="498.5">5</text><text x="328" y="494.5">3</text><text x="420" y="470.5">2</text><text x="176" y="370.5">8</text><text x="286" y="390.5">6</text><text x="396" y="364.5">10</text><text x="215" y="252.5">11</text><text x="356" y="240.5">9</text></g>
+              </g>
+              <!-- Ball -->
+              <circle cx="302" cy="292" r="7.5" fill="#eff4ec"/><circle cx="302" cy="292" r="2.4" fill="#0b2a1c"/>
+            </g>
+            <rect x="0.5" y="0.5" width="559" height="639" rx="16" fill="none" stroke="#d6ded3"/>
+          </svg>
+        </div>
       </figure>
     </div>
   </section>
 
-  <div class="strip" aria-hidden="true">
-    <div class="wrap strip__in">
-      <span>KI-Trainingsplan</span><span>300 Übungen</span><span>Termine und Anwesenheit</span><span>Aufstellung und Taktikboard</span><span>Verein</span>
+  <div class="facts" aria-hidden="true">
+    <div class="wrap facts__in">
+      <span>KI-Trainingsplan</span><span>Über 300 Übungen</span><span>Termine und Anwesenheit</span><span>Aufstellung und Taktikboard</span><span>Verein</span>
     </div>
   </div>
 
-  <section class="section section--pitch" id="funktionen" aria-labelledby="funktionen-title">
+  <section class="section section--paper" id="funktionen" aria-labelledby="funktionen-title">
     <div class="wrap">
       <div class="kickerhead">
         <div>
           <p class="tag">Funktionen</p>
-          <h2 id="funktionen-title">Fünf Bereiche,<br>eine Einheit.</h2>
+          <h2 id="funktionen-title">Fünf Bereiche, eine Einheit.</h2>
         </div>
-        <p>Von der Idee bis zur Anwesenheit: alles, was du für Training, Spiel und Mannschaft brauchst.</p>
+        <p>Von der Idee bis zur Anwesenheit: alles für Training, Spiel und Mannschaft.</p>
       </div>
 
-      <article class="frow">
-        <h3>KI-Trainingsplan</h3>
-        <div>
-          <p class="body">Gib Altersgruppe, Zahl der Teilnehmenden (6 bis 24), Dauer (30 bis 120 Minuten), Schwerpunkt, Material, Platz und deine Wünsche an. Du bekommst einen Entwurf mit Blöcken, Zeiten, Aufbau, Ablauf, Coachingpunkten und Skizzen. Per Text forderst du Änderungen an, etwa weniger Umbauten oder einfachere Übungen, und der vorherige Entwurf bleibt erreichbar.</p>
-          <p class="small">Altersregeln sind eingebaut: Spielform, Ballgröße, Kopfball, Feldgröße und Nettospielzeit werden je Altersgruppe geprüft.</p>
-        </div>
-        <figure class="frow__media">
-          <div class="phone"><img src="/img/app-plan-uebersicht.webp" alt="Prüfstatus und Titel eines generierten Trainingsplans für die U11" width="780" height="968"></div>
-        </figure>
-      </article>
+      <div class="features">
+        <article class="feature">
+          <div>
+            <h3>KI-Trainingsplan</h3>
+            <p>Gib Altersgruppe, Zahl der Teilnehmenden, Dauer, Schwerpunkt, Material, Platz und Wünsche an. Du bekommst einen Entwurf mit Blöcken, Zeiten, Aufbau, Ablauf, Coachingpunkten und Skizzen.</p>
+            <ul class="ticks">
+              <li>6 bis 24 Teilnehmende, 30 bis 120 Minuten</li>
+              <li>Änderungen per Text, vorheriger Entwurf bleibt</li>
+              <li>Altersregeln für Spielform, Ballgröße und Kopfball</li>
+            </ul>
+          </div>
+          <figure class="shot"><div class="phone"><img src="/img/app-start.webp" alt="App-Start: Wie möchtest du planen? Automatisch mit KI oder manuell" width="780" height="1688"></div></figure>
+        </article>
 
-      <article class="frow">
-        <h3>Übungsbibliothek</h3>
-        <div>
-          <p class="body">300 selbst geschriebene Übungen in 20 Schwerpunkten. Suche nach Übung oder Schwerpunkt, filtere nach Alter und Schwerpunkt und öffne die Detailansicht mit Skizze, Aufbau und Ablauf. Eigene Übungen legst du selbst an.</p>
-        </div>
-        <figure class="frow__media">
-          <div class="phone"><img src="/img/app-uebung-detail.webp" alt="Übungsdetail in der App: Staffel-Sprint mit Fläche, Material, Aufbau und Feldskizze" width="780" height="1688"></div>
-        </figure>
-      </article>
+        <article class="feature feature--flip">
+          <div>
+            <h3>Übungsbibliothek</h3>
+            <p>Über 300 Übungen in 20 Schwerpunkten, jede mit Skizze, Aufbau und Ablauf. Suche nach Übung oder Schwerpunkt und filtere nach Alter.</p>
+            <ul class="ticks">
+              <li>Detailansicht mit Feldskizze</li>
+              <li>Filter nach Alter und Schwerpunkt</li>
+              <li>Eigene Übungen anlegen</li>
+            </ul>
+          </div>
+          <figure class="shot"><div class="phone"><img src="/img/app-bibliothek.webp" alt="Übungsbibliothek in der App mit Suche, Filtern und Übungskarten" width="780" height="1688"></div></figure>
+        </article>
 
-      <article class="frow">
-        <h3>Termine und Anwesenheit</h3>
-        <div>
-          <p class="body">Trainings, Spiele und sonstige Termine anlegen, einzeln oder als Serie. Alle sagen direkt in der App zu, ab oder vielleicht, mit Frist und Erinnerung per E-Mail. Du siehst auf einen Blick, wer dabei ist.</p>
-        </div>
-        <figure class="frow__media">
-          <div class="phone"><img src="/img/app-termine.webp" alt="Terminliste in der App mit Training und Spiel und den Knöpfen Zusage, Vielleicht und Absage" width="780" height="1688"></div>
-        </figure>
-      </article>
+        <article class="feature">
+          <div>
+            <h3>Termine und Anwesenheit</h3>
+            <p>Trainings, Spiele und sonstige Termine legst du einzeln oder als Serie an. Die Mannschaft sagt in der App zu, ab oder vielleicht, mit Frist und Erinnerung per E-Mail.</p>
+            <ul class="ticks">
+              <li>Zu-, Ab- und Vielleicht-Antwort</li>
+              <li>Frist und Erinnerung per E-Mail</li>
+              <li>Anwesenheit auf einen Blick</li>
+            </ul>
+          </div>
+          <figure class="shot"><div class="phone"><img src="/img/app-termine-liste.webp" alt="Terminliste in der App mit Training, Spiel und Antwortknöpfen" width="780" height="1688"></div></figure>
+        </article>
 
-      <article class="frow">
-        <h3>Aufstellung und Taktikboard</h3>
-        <div>
-          <p class="body">Spieler, Hütchen, Tor, Ball, Pässe und Laufwege aufs Feld setzen. Die Aufstellung für die Startelf legen, das Board als Bild teilen oder als Druck und PDF mitnehmen.</p>
-        </div>
-      </article>
+        <article class="feature feature--flip">
+          <div>
+            <h3>Aufstellung und Taktikboard</h3>
+            <p>Spieler, Hütchen, Tor, Ball, Pässe und Laufwege setzt du aufs Feld. Die Startelf legst du fest und teilst das Board als Bild, Druck oder PDF.</p>
+            <ul class="ticks">
+              <li>Spieler, Hütchen, Ball und Tor</li>
+              <li>Pässe und Laufwege</li>
+              <li>Teilen, Druck und PDF</li>
+            </ul>
+          </div>
+          <figure class="shot"><div class="phone"><img src="/img/taktikboard.webp" alt="Taktikboard in der App: Spielfeld mit Spielern, Hütchen, Pass und Laufweg" width="780" height="1688"></div></figure>
+        </article>
 
-      <article class="frow">
-        <h3>Verein und Mannschaften</h3>
-        <div>
-          <p class="body">Verein anlegen, Mannschaften mit ihren Trainern führen und per Link einladen. Übungen und Taktik gibst du für die Mannschaft frei.</p>
-          <a class="fmore" href="#verein">Mehr zum Verein</a>
-        </div>
-      </article>
+        <article class="feature feature--union">
+          <div>
+            <h3>Verein und Mannschaften</h3>
+            <p>Verein anlegen, Mannschaften mit ihren Trainern führen und per Link einladen. Übungen und Taktik gibst du für die Mannschaft frei.</p>
+            <ul class="ticks">
+              <li>Verein und Mannschaften</li>
+              <li>Einladung per Link</li>
+              <li>Übungen und Taktik teilen</li>
+            </ul>
+            <a class="more" href="#verein">Mehr zum Verein</a>
+          </div>
+          <figure class="union__art" aria-hidden="true">
+            <svg viewBox="0 0 320 300" fill="none">
+              <rect x="18" y="34" width="284" height="232" rx="16" stroke="#eff4ec" stroke-opacity=".28" stroke-width="1.5"/>
+              <rect x="42" y="58" width="236" height="184" rx="12" fill="#0f3b26"/>
+              <path d="M42 150h236" stroke="#eff4ec" stroke-opacity=".25" stroke-width="1.5"/>
+              <circle cx="160" cy="150" r="34" stroke="#eff4ec" stroke-opacity=".25" stroke-width="1.5"/>
+              <g fill="#eff4ec"><circle cx="160" cy="226" r="11"/><circle cx="96" cy="198" r="11"/><circle cx="224" cy="198" r="11"/><circle cx="116" cy="128" r="11"/><circle cx="204" cy="128" r="11"/></g>
+              <g fill="#c6f24e"><circle cx="160" cy="86" r="11"/><circle cx="100" cy="92" r="8"/><circle cx="220" cy="92" r="8"/></g>
+              <path d="M172 226C210 222 232 206 226 178" stroke="#c6f24e" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="8 7"/>
+              <path d="M204 154C188 170 168 178 150 182" stroke="#eff4ec" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </figure>
+        </article>
+      </div>
     </div>
   </section>
 
-  <section class="section section--lime" id="ablauf" aria-labelledby="ablauf-title">
+  <section class="section section--white" id="ablauf" aria-labelledby="ablauf-title">
     <div class="wrap">
       <div class="kickerhead">
         <div>
-          <p class="tag tag--ink">Ablauf</p>
+          <p class="tag">Ablauf</p>
           <h2 id="ablauf-title">So entsteht deine Einheit.</h2>
         </div>
         <p>Drei Schritte von der Idee bis zum Platz. Der Plan bleibt in deinem Konto gespeichert.</p>
@@ -140,17 +225,20 @@
         <li class="step">
           <div class="step__num" aria-hidden="true">1</div>
           <h3>Training beschreiben</h3>
-          <p class="body">Altersgruppe, Teilnehmende, Dauer, Schwerpunkt, Material, Platz und Wünsche angeben.</p>
+          <p>Altersgruppe, Teilnehmende, Dauer, Schwerpunkt, Material, Platz und Wünsche angeben.</p>
+          <div class="step__rule" aria-hidden="true"></div>
         </li>
         <li class="step">
           <div class="step__num" aria-hidden="true">2</div>
           <h3>Entwurf prüfen und anpassen</h3>
-          <p class="body">Blöcke, Zeiten, Aufbau, Ablauf und Coachingpunkte durchgehen und per Text ändern lassen.</p>
+          <p>Blöcke, Zeiten, Aufbau, Ablauf und Coachingpunkte durchgehen und per Text ändern lassen.</p>
+          <div class="step__rule" aria-hidden="true"></div>
         </li>
         <li class="step">
           <div class="step__num" aria-hidden="true">3</div>
           <h3>Speichern und am Platz nutzen</h3>
-          <p class="body">Einheit im Konto ablegen, am Handy öffnen, den nächsten Block finden und Aufbau sowie Coachingpunkte lesen.</p>
+          <p>Einheit im Konto ablegen, am Handy öffnen, den nächsten Block finden.</p>
+          <div class="step__rule" aria-hidden="true"></div>
         </li>
       </ol>
     </div>
@@ -162,7 +250,7 @@
         <img src="/img/auth-hero-photo.webp" alt="Trainer und Jugendmannschaft auf dem beleuchteten Trainingsplatz" width="1392" height="1920">
       </figure>
       <div>
-        <p class="tag tag--ink">Verein</p>
+        <p class="tag">Verein</p>
         <h2 id="verein-title">Wenn mehrere Trainer dasselbe Team vorbereiten.</h2>
         <p class="verein__lead">Verein, Mannschaften und Trainer bleiben an einem Ort. Was einer anlegt, können die anderen nutzen.</p>
         <ul class="verein__list">
@@ -188,17 +276,17 @@
             </div>
           </li>
         </ul>
-        <a class="btn" href="/app">Jetzt starten</a>
+        <a class="btn btn--primary" href="/app">Jetzt starten</a>
       </div>
     </div>
   </section>
 
-  <section class="section section--pitch dark" id="fragen" aria-labelledby="fragen-title">
+  <section class="section section--white" id="fragen" aria-labelledby="fragen-title">
     <div class="wrap faq">
       <div>
         <p class="tag">Fragen</p>
         <h2 id="fragen-title">Häufige Fragen</h2>
-        <p class="small faq__note">Kurz beantwortet. Weiteres steht unter <a href="/hilfe">Hilfe</a>.</p>
+        <p class="faq__note">Kurz beantwortet. Weiteres steht unter <a href="/hilfe">Hilfe</a>.</p>
       </div>
       <div class="faq__list">
         <details open>
@@ -229,12 +317,12 @@
     </div>
   </section>
 
-  <section class="final" aria-labelledby="final-title">
+  <section class="final dark" aria-labelledby="final-title">
     <div class="wrap final__in">
       <h2 id="final-title">Deine nächste Einheit wartet.</h2>
       <p>Konto erstellen, Training beschreiben, Entwurf speichern.</p>
       <div class="final__actions">
-        <a class="btn btn--dark btn--lg" href="/app">Jetzt starten</a>
+        <a class="btn btn--lime btn--lg" href="/app">Jetzt starten</a>
         <a class="link" href="/app">Anmelden</a>
       </div>
     </div>

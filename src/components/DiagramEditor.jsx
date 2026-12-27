@@ -32,11 +32,13 @@ function ToolGlyph({tool}){
 
 // Zeichnet auf einem Spielfeld im selben Datenmodell wie der Planvertrag.
 // Auf dem Handy legt man per Tippen ab; Ziehen funktioniert mit Touch.
-export default function DiagramEditor({value,onChange,captionLabel='Bildunterschrift',className=''}){
+export default function DiagramEditor({value,onChange,captionLabel='Bildunterschrift',className='',showCaption=true}){
  const diagram=normalizeDiagram(value);
  const [tool,setTool]=useState('select');
  const [selected,setSelected]=useState(null);
  const [pending,setPending]=useState(null);
+ const [canUndo,setCanUndo]=useState(false);
+ const history=useRef([]);
  const drag=useRef(null);
  const svg=useRef(null);
  const marker=useId().replaceAll(':','');
@@ -64,7 +66,17 @@ export default function DiagramEditor({value,onChange,captionLabel='Bilduntersch
 
  function change(next){
   if(!next)return;
+  if(history.current.length>=30)history.current.shift();
+  history.current.push(normalizeDiagram(diagram));
+  setCanUndo(true);
   onChange?.(next);
+ }
+
+ function undo(){
+  const last=history.current.pop();
+  if(last===undefined)return;
+  setCanUndo(history.current.length>0);
+  onChange?.(last);
  }
 
  function down(event){
@@ -137,6 +149,7 @@ export default function DiagramEditor({value,onChange,captionLabel='Bilduntersch
   <div className="flex flex-wrap items-center justify-between gap-2">
    <p className="text-xs text-muted-foreground">{diagram.objects.length}/60 Objekte · {diagram.arrows.length}/20 Pfeile</p>
    <div className="flex gap-2">
+    <Button type="button" variant="ghost" size="xs" disabled={!canUndo} aria-label="Rückgängig" onClick={undo}><Undo2/>Rückgängig</Button>
     <Button type="button" variant="ghost" size="xs" disabled={!diagram.arrows.length} onClick={()=>change(removeArrow(diagram,diagram.arrows.length-1))}><Undo2/>Pfeil zurück</Button>
     <Button type="button" variant="ghost" size="xs" className="text-destructive hover:text-destructive" disabled={!diagram.objects.length&&!diagram.arrows.length} onClick={()=>{if(confirm('Zeichnung vollständig löschen?'))change(clearDrawing(diagram))}}><Trash2/>Leeren</Button>
    </div>
@@ -153,9 +166,9 @@ export default function DiagramEditor({value,onChange,captionLabel='Bilduntersch
    <Button type="button" variant="ghost" size="xs" className="text-destructive hover:text-destructive" onClick={()=>{change(removeObject(diagram,selected));setSelected(null)}}><Trash2/>Objekt entfernen</Button>
   </div>}
 
-  <div>
+  {showCaption&&<div>
    <Label htmlFor="diagram-caption" className="mb-1">{captionLabel}</Label>
    <Input id="diagram-caption" value={diagram.caption} maxLength={2000} placeholder="Zum Beispiel 6 gegen 2 im Feld" onChange={e=>change({...diagram,caption:e.target.value})}/>
-  </div>
+  </div>}
  </div>;
 }

@@ -26,12 +26,12 @@ test('every supported age group has one complete rule set',()=>{
  assert.equal(ageRule('U12'),null);assert.equal(ageRule(undefined),null);
 });
 
-test('heading training is rejected for the youngest groups only',()=>{
+test('heading training is allowed for every age group',()=>{
  const heading=block({title:'Kopfball-Station',steps:['Kopfball nach Anwurf']});
- assert.deepEqual(blockRuleIssues(heading,ageRule('U9')),['heading']);
- assert.deepEqual(blockRuleIssues(heading,ageRule('U11')),['heading']);
+ assert.deepEqual(blockRuleIssues(heading,ageRule('U9')),[]);
+ assert.deepEqual(blockRuleIssues(heading,ageRule('U11')),[]);
  assert.deepEqual(blockRuleIssues(heading,ageRule('U13')),[]);
- assert.deepEqual(blockRuleIssues(block({coaching:['Kopfstoß nur andeuten']}),ageRule('U9')),['heading']);
+ assert.deepEqual(blockRuleIssues(block({coaching:['Kopfstoß nur andeuten']}),ageRule('U9')),[]);
 });
 
 test('ball, field and game format follow the age rules',()=>{
@@ -61,15 +61,15 @@ test('the shared exercise catalogue never violates the rules of the ages it is o
 
 test('plan validation reports age-rule violations as block issues',()=>{
  const c={age:'U9',players:12,minutes:60,goal:'Passen',material:'Bälle',space:'Platz',notes:''};
- const plan={title:'Training',summary:'Passspiel',blocks:[block({minutes:30,fieldSize:'60 × 40 m'}),block({minutes:30,title:'Kopfball-Spiel',phase:'Spielform'})]};
+ const plan={title:'Training',summary:'Passspiel',blocks:[block({minutes:30,fieldSize:'60 × 40 m'}),block({minutes:30,title:'Abschlussspiel 6 gegen 6',phase:'Spielform'})]};
  const issues=planIssues(plan,c,catalog,'new');
- assert.ok(issues.includes('block_2:heading'),issues.join(','));
+ assert.ok(issues.includes('block_2:game_format'),issues.join(','));
  assert.ok(issues.includes('block_1:field'),issues.join(','));
 });
 
 test('the model receives the age rules and a repeated violation ends without a saved plan',async()=>{
  const old=globalThis.fetch;let instructions,rules,calls=0;
- const blockBase={title:'Spiel',phase:'Hauptteil',organization:'Zwei Felder',materials:'Bälle',fieldSize:'20 × 20 m',steps:['Spielen'],coaching:['Anbieten'],easier:'Mehr Raum',harder:'Weniger Raum',diagram:{caption:'Gruppe',objects:[],arrows:[]}};
+ const blockBase={title:'Spiel',phase:'Hauptteil',organization:'Zwei Felder',materials:'Bälle in Größe 4',fieldSize:'20 × 20 m',steps:['Spielen'],coaching:['Anbieten'],easier:'Mehr Raum',harder:'Weniger Raum',diagram:{caption:'Gruppe',objects:[],arrows:[]}};
  const c={age:'U9',players:12,minutes:60,goal:'Passen',material:'Bälle',space:'Platz',notes:''};
  const request=()=>new Request('https://example.com/api/plan',{method:'POST',headers:{origin:'https://example.com',cookie:'__Host-trainer-access=token','x-workspace-id':'11111111-1111-4111-8111-111111111111'},body:JSON.stringify({requestId:crypto.randomUUID(),criteria:c,change:'',mode:'new'})});
  try{
@@ -85,13 +85,15 @@ test('the model receives the age rules and a repeated violation ends without a s
   };
   const response=await api(request(),{OPENAI_API_KEY:'mock',AI_MODEL:'gpt-6-luna',AI_LIMIT_SECRET:'mock'});
   assert.equal(response.status,422);assert.equal(calls,2);
-  assert.match((await response.json()).error,/Kopfball/);
-  assert.match(instructions,/Ballgröße 3/);assert.match(instructions,/Kein Kopfballtraining/);
+  const message=(await response.json()).error;
+  assert.match(message,/Ballgröße/);
+  assert.doesNotMatch(message,/Kopfball/,'Kopfball darf nicht mehr abgelehnt werden');
+  assert.match(instructions,/Ballgröße 3/);assert.match(instructions,/Kopfball erlaubt/);
   assert.match(instructions,/Nettospielzeit-Ziel dieser Einheit: mindestens 24 Minuten netto/);
   assert.match(instructions,/Prüfe vor der Ausgabe und korrigiere den Entwurf noch im selben Lauf/);
   assert.match(instructions,/muss das Nettospielzeit-Ziel erreichen \(24 Minuten\), darf aber höchstens 36 Minuten betragen/);
   assert.match(instructions,/Bevorzuge Übungen mit gleichem Feldaufbau/);
-  assert.equal(rules.ballSize,3);assert.equal(rules.heading,'');
+  assert.equal(rules.ballSize,3);assert.equal(rules.heading,'erlaubt');
  }finally{globalThis.fetch=old}
 });
 

@@ -20,7 +20,6 @@
         "required_material": 0,
         "field_length": 0,
         "ball_size": 0,
-        "heading": 0,
         "game_format": 0
       }
     },
@@ -35,7 +34,6 @@
         "required_material": 0,
         "field_length": 0,
         "ball_size": 0,
-        "heading": 0,
         "game_format": 0
       }
     },
@@ -50,7 +48,6 @@
         "required_material": 0,
         "field_length": 0,
         "ball_size": 0,
-        "heading": 0,
         "game_format": 0
       }
     },
@@ -65,7 +62,6 @@
         "required_material": 0,
         "field_length": 0,
         "ball_size": 0,
-        "heading": 0,
         "game_format": 0
       }
     },
@@ -80,7 +76,6 @@
         "required_material": 0,
         "field_length": 0,
         "ball_size": 0,
-        "heading": 0,
         "game_format": 0
       }
     },
@@ -95,7 +90,6 @@
         "required_material": 0,
         "field_length": 0,
         "ball_size": 0,
-        "heading": 0,
         "game_format": 0
       }
     }
@@ -133,13 +127,6 @@
       "id": "ball_size",
       "label": "Ballgröße",
       "description": "Ballgröße über der Altersgrenze",
-      "count": 0,
-      "exercises": []
-    },
-    {
-      "id": "heading",
-      "label": "Kopfball",
-      "description": "Kopfball bei Altersgruppe ohne Kopfballtraining",
       "count": 0,
       "exercises": []
     },

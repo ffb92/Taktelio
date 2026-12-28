@@ -50,7 +50,6 @@ export function exerciseIssueMessage(issues){
  if(issues.includes('age_range'))return 'Die Altersangabe passt nicht zur gewählten Gruppe.';
  if(issues.includes('players_range'))return 'Die Teilnehmerzahl passt nicht zur Vorgabe.';
  if(issues.includes('duration_range'))return 'Die Übungsdauer ist länger als die ganze Einheit.';
- if(issues.includes('heading'))return 'Der Entwurf enthielt Kopfballtraining, das für diese Altersgruppe nicht vorgesehen ist.';
  if(issues.includes('ball'))return 'Die Ballgröße passt nicht zur Altersgruppe.';
  if(issues.includes('field'))return 'Die Feldgröße passt nicht zur Altersgruppe.';
  if(issues.includes('game_format'))return 'Die Spielform ist für diese Altersgruppe zu groß.';

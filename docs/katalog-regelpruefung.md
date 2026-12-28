@@ -9,20 +9,20 @@ Erzeugt mit `npm run catalog:audit`; prüft ausschließlich lesend und veränder
 - Geprüfte Übungen: **300**
 - Übungen mit mindestens einem Verstoß: **0** (0,0 %)
 - Verstöße insgesamt: **0**
-- Verstöße je Regel: Dauer 0, Spieler/Feld 0, Material 0, Feldlänge 0, Ballgröße 0, Kopfball 0, Spielform 0
+- Verstöße je Regel: Dauer 0, Spieler/Feld 0, Material 0, Feldlänge 0, Ballgröße 0, Spielform 0
 - Das Regelwerk ist ein Planungskorridor (Heuristik) und keine DFB-Regel; die Schwellen stehen in `scripts/catalog-rules.mjs` und sind fachlich zu bestätigen.
 
 ### 1.1 Übungen und Verstöße je Altersgruppe
 
-| Altersgruppe | Übungen | mit Verstoß | Verstöße | Dauer | Spieler/Feld | Material | Feldlänge | Ballgröße | Kopfball | Spielform |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| U9 | 90 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| U11 | 226 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| U13 | 267 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| U15 | 215 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| U17 / U19 | 62 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Senioren | 62 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Summe (Mehrfachnennungen)** | 922 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Altersgruppe | Übungen | mit Verstoß | Verstöße | Dauer | Spieler/Feld | Material | Feldlänge | Ballgröße | Spielform |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| U9 | 90 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| U11 | 226 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| U13 | 267 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| U15 | 215 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| U17 / U19 | 62 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Senioren | 62 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **Summe (Mehrfachnennungen)** | 922 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 Eine Übung zählt bei jeder Altersgruppe, die sie laut Altersbereich bedient; deshalb sind die Spaltensummen größer als die Zahl der Übungen.
 
@@ -35,7 +35,6 @@ Eine Übung zählt bei jeder Altersgruppe, die sie laut Altersbereich bedient; d
 | Material | `required_material` | Pflichtmaterial fehlt (Ball oder Tor) | 0 | 0 |
 | Feldlänge | `field_length` | Feld länger als für die Altersgruppe zulässig | 0 | 0 |
 | Ballgröße | `ball_size` | Ballgröße über der Altersgrenze | 0 | 0 |
-| Kopfball | `heading` | Kopfball bei Altersgruppe ohne Kopfballtraining | 0 | 0 |
 | Spielform | `game_format` | Spielform größer als das Wettbewerbsformat der Altersgruppe | 0 | 0 |
 
 ## 2. Regelwerk (Konfiguration)
@@ -63,12 +62,12 @@ Die Feldkapazität wird aus der Rechteckangabe in `fieldSize` berechnet: `floor(
 
 | Altersgruppe | max. Feldlänge | Ballgröße | Kopfball | Wettbewerbsform | Teamgröße |
 |---|---:|---:|---|---|---:|
-| U9 | 42 m | 3 | kein Kopfballtraining | 3 gegen 3, 4 gegen 4 oder 5 gegen 5 | 5 |
-| U11 | 58 m | 4 | kein Kopfballtraining | 5 gegen 5 oder 7 gegen 7 | 7 |
-| U13 | 72 m | 4 | eingeschränkt: frühestens ab D-Jugend, nur leichte Bälle, wenige Wiederholungen | 7 gegen 7 oder 9 gegen 9 | 9 |
-| U15 | 105 m | 5 | eingeschränkt: nur mit leichten Bällen, wenige Wiederholungen | 9 gegen 9 oder 11 gegen 11 | 11 |
-| U17 / U19 | 105 m | 5 | eingeschränkt: kontrolliert und mit leichten Bällen | 11 gegen 11 | 11 |
-| Senioren | 105 m | 5 | eingeschränkt: erlaubt, Technik sauber vermitteln | 11 gegen 11 | 11 |
+| U9 | 42 m | 3 | erlaubt | 3 gegen 3, 4 gegen 4 oder 5 gegen 5 | 5 |
+| U11 | 58 m | 4 | erlaubt | 5 gegen 5 oder 7 gegen 7 | 7 |
+| U13 | 72 m | 4 | frühestens ab D-Jugend, nur leichte Bälle, wenige Wiederholungen | 7 gegen 7 oder 9 gegen 9 | 9 |
+| U15 | 105 m | 5 | nur mit leichten Bällen, wenige Wiederholungen | 9 gegen 9 oder 11 gegen 11 | 11 |
+| U17 / U19 | 105 m | 5 | kontrolliert und mit leichten Bällen | 11 gegen 11 | 11 |
+| Senioren | 105 m | 5 | erlaubt, Technik sauber vermitteln | 11 gegen 11 | 11 |
 
 ## 3. Auffällige Übungen
 

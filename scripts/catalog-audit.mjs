@@ -91,7 +91,7 @@ export function renderMarkdown(catalog,evaluation,sample,rules=CATALOG_RULES){
  push('| Altersgruppe | max. Feldlänge | Ballgröße | Kopfball | Wettbewerbsform | Teamgröße |');
  push('|---|---:|---:|---|---|---:|');
  for(const [age,rule] of Object.entries(AGE_RULES)){
-  push(`| ${age} | ${rule.maxFieldLength} m | ${rule.ballSize} | ${rule.heading?'eingeschränkt: '+rule.heading:'kein Kopfballtraining'} | ${rule.gameFormat} | ${rule.maxPlayersPerTeam} |`);
+  push(`| ${age} | ${rule.maxFieldLength} m | ${rule.ballSize} | ${rule.heading} | ${rule.gameFormat} | ${rule.maxPlayersPerTeam} |`);
  }
  push('');
 

@@ -20,7 +20,7 @@ const base=catalog.find(e=>e.id==='sc27-001');
 const clean={...base,id:'test-clean',title:'Testübung',topic:'Dribbling',phase:'Hauptteil',ageMin:7,ageMax:11,playersMin:4,playersMax:8,duration:12,fieldSize:'30 × 20 m',materials:'1 Ball pro Person, 8 Hütchen',organization:'Im Feld dribbeln und auf ein Signal die Richtung wechseln.',steps:['Schritt eins.','Schritt zwei.'],coaching:['Punkt eins.']};
 
 test('Regelwerk deckt jede Altersgruppe mit Zeitkorridor und Flächenschwellen ab',()=>{
- assert.deepEqual(Object.keys(RULES),['duration_window','players_per_field','required_material','field_length','ball_size','heading','game_format']);
+ assert.deepEqual(Object.keys(RULES),['duration_window','players_per_field','required_material','field_length','ball_size','game_format']);
  for(const [age] of AGE_GROUPS){
   const config=CATALOG_RULES.ageGroups[age];
   assert.ok(config,`Konfiguration fehlt für ${age}`);
@@ -86,11 +86,12 @@ test('Pflichtmaterial verlangt Ball und bei Tor-Themen ein Tor',()=>{
  assert.equal(rulesHit(exerciseRuleViolations(cone,'U9'),'required_material').length,0,'Hüttentore brauchen kein Tor im Material');
 });
 
-test('Altersregeln melden Kopfball, Ballgröße, Feldlänge und zu große Spielform',()=>{
+test('Altersregeln melden Ballgröße, Feldlänge und zu große Spielform, Kopfball nicht',()=>{
  const bad={...clean,title:'Kopfball-Duell',phase:'Spielform',fieldSize:'50 × 30 m',materials:'1 Ball, Ballgröße 5, 8 Hütchen',organization:'8 gegen 8 auf 50 × 30 m.'};
  const rules=new Set(exerciseRuleViolations(bad,'U9').map(v=>v.rule));
- for(const rule of ['heading','ball_size','field_length','game_format'])assert.ok(rules.has(rule),`${rule} fehlt`);
- assert.deepEqual(exerciseRuleViolations(bad,'U17 / U19').filter(v=>['heading','ball_size','field_length','game_format'].includes(v.rule)),[],'U17 verträgt Ballgröße 5, Kopfball, 50 m Feld und 8 gegen 8');
+ for(const rule of ['ball_size','field_length','game_format'])assert.ok(rules.has(rule),`${rule} fehlt`);
+ assert.ok(!rules.has('heading'),'Kopfball ist keine Regel mehr');
+ assert.deepEqual(exerciseRuleViolations(bad,'U17 / U19').filter(v=>['ball_size','field_length','game_format'].includes(v.rule)),[],'U17 verträgt Ballgröße 5, 50 m Feld und 8 gegen 8');
 });
 
 test('Katalogprüfung zählt je Altersgruppe nur bediente Übungen und bleibt strukturell konsistent',()=>{

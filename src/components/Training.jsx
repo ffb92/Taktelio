@@ -26,7 +26,7 @@ const initial={age:'U11',players:12,minutes:75,goal:'Passspiel und Freilaufen',m
 const TABS=[['ai','Planen',Sparkles],['library','Übungen',LibraryBig],['saved','Einheiten',ClipboardList]];
 
 const WARNING_LABELS={net_play_time:'Unter dem Richtwert für die Nettospielzeit.',game_block:'Kein Spielform-Block mit echter Spielzeit.',...PLAN_QUALITY_LABELS};
-const BLOCK_WARNINGS={ball:'Ballgröße passt nicht zur Altersgruppe',field:'Feldgröße passt nicht zur Altersgruppe',heading:'Kopfballtraining ist hier nicht vorgesehen',game_format:'Spielform ist zu groß für die Altersgruppe',intensity:'Intensität fehlt',recovery:'Belastung und Erholung fehlen',...BLOCK_QUALITY_LABELS};
+const BLOCK_WARNINGS={ball:'Ballgröße passt nicht zur Altersgruppe',field:'Feldgröße passt nicht zur Altersgruppe',game_format:'Spielform ist zu groß für die Altersgruppe',intensity:'Intensität fehlt',recovery:'Belastung und Erholung fehlen',...BLOCK_QUALITY_LABELS};
 function warningLabel(code){
  if(WARNING_LABELS[code])return WARNING_LABELS[code];
  const match=/^block_(\d+):(.+)$/.exec(code);
@@ -37,7 +37,7 @@ const baseCode=code=>String(code).split(':').pop();
 const STATUS_CHECKS=[
  ['Zeiten',code=>code==='duration'],
  ['Personen',code=>baseCode(code)==='players'],
- ['Altersregeln',code=>['heading','ball','field','game_format'].includes(baseCode(code))],
+ ['Altersregeln',code=>['ball','field','game_format'].includes(baseCode(code))],
  ['Nettospielzeit',code=>['net_play_time','game_block','net_play_max'].includes(baseCode(code))],
  ['Progression',code=>['progression_variety','progression_order','progression_type','progression_note'].includes(baseCode(code))],
  ['Torwart',code=>baseCode(code).startsWith('goalkeeper_')],
@@ -50,7 +50,7 @@ function AgeRuleHint({age,minutes}){
  const rule=ageRule(age);
  if(!rule)return null;
  const target=netPlayTarget(age,minutes);
- return <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{rule.level}: {rule.gameFormat} · Ballgröße {rule.ballSize} · {rule.heading?`Kopfball ${rule.heading}`:'kein Kopfballtraining'}{target>0?` · mind. ${target} Min. Nettospielzeit`:''}.</p>;
+ return <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{rule.level}: {rule.gameFormat} · Ballgröße {rule.ballSize} · Kopfball {rule.heading}{target>0?` · mind. ${target} Min. Nettospielzeit`:''}.</p>;
 }
 
 export default function Training({workspaceId,userId,openPlanId,onPlanOpened,onBusy}){
@@ -346,7 +346,7 @@ export default function Training({workspaceId,userId,openPlanId,onPlanOpened,onB
         <div><dt className="text-[11px] font-medium text-muted-foreground">Ballgröße</dt><dd className="mt-1 font-display text-xl font-semibold leading-none">{rule.ballSize}</dd></div>
         <div><dt className="text-[11px] font-medium text-muted-foreground">Nettospielzeit</dt><dd className="mt-1 font-display text-xl font-semibold leading-none">{target>0?`${target} min`:'–'}</dd></div>
        </div>
-       <div className="px-4 py-3"><dt className="text-[11px] font-medium text-muted-foreground">Kopfball</dt><dd className="mt-1 text-xs leading-relaxed text-muted-foreground">{rule.heading||'Kein Kopfballtraining vorgesehen.'}</dd></div>
+       <div className="px-4 py-3"><dt className="text-[11px] font-medium text-muted-foreground">Kopfball</dt><dd className="mt-1 text-xs leading-relaxed text-muted-foreground">{rule.heading}</dd></div>
       </dl>
      </div>})()}
      <div className="rounded-xl border border-dashed border-input px-4 py-3.5 text-xs leading-relaxed text-muted-foreground">

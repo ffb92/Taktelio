@@ -1,12 +1,12 @@
 // Age rules for German youth football, based on the DFB competition formats
-// introduced nationwide in 2024/25 and the DFB heading recommendations.
+// introduced nationwide in 2024/25 and the DFB guidance on heading.
 // One table drives catalogue selection, the model prompt and plan validation.
 // Regional associations may differ in detail; these are the planning guardrails.
 export const AGE_GROUPS=['U9','U11','U13','U15','U17 / U19','Senioren'];
 
 export const AGE_RULES={
- 'U9':{age:9,level:'F-Jugend',gameFormat:'3 gegen 3, 4 gegen 4 oder 5 gegen 5',maxPlayersPerTeam:5,ballSize:3,heading:'',maxFieldLength:42,netPlayPerWeek:48},
- 'U11':{age:11,level:'E-Jugend',gameFormat:'5 gegen 5 oder 7 gegen 7',maxPlayersPerTeam:7,ballSize:4,heading:'',maxFieldLength:58,netPlayPerWeek:48},
+ 'U9':{age:9,level:'F-Jugend',gameFormat:'3 gegen 3, 4 gegen 4 oder 5 gegen 5',maxPlayersPerTeam:5,ballSize:3,heading:'erlaubt',maxFieldLength:42,netPlayPerWeek:48},
+ 'U11':{age:11,level:'E-Jugend',gameFormat:'5 gegen 5 oder 7 gegen 7',maxPlayersPerTeam:7,ballSize:4,heading:'erlaubt',maxFieldLength:58,netPlayPerWeek:48},
  'U13':{age:13,level:'D-Jugend',gameFormat:'7 gegen 7 oder 9 gegen 9',maxPlayersPerTeam:9,ballSize:4,heading:'frühestens ab D-Jugend, nur leichte Bälle, wenige Wiederholungen',maxFieldLength:72,netPlayPerWeek:48},
  'U15':{age:15,level:'C-Jugend',gameFormat:'9 gegen 9 oder 11 gegen 11',maxPlayersPerTeam:11,ballSize:5,heading:'nur mit leichten Bällen, wenige Wiederholungen',maxFieldLength:105,netPlayPerWeek:48},
  'U17 / U19':{age:17,level:'B-/A-Jugend',gameFormat:'11 gegen 11',maxPlayersPerTeam:11,ballSize:5,heading:'kontrolliert und mit leichten Bällen',maxFieldLength:105,netPlayPerWeek:32},
@@ -26,7 +26,6 @@ export function netPlayTarget(age,minutes){
 }
 
 const number=text=>Number(String(text).replace(',','.'));
-const headingPattern=/kopfball|kopfst(?:o|ö)(?:ß|ss)|k(?:o|ö)pfen/i;
 
 // Ball sizes are only read from sentences that talk about balls, so cone or goal sizes are ignored.
 export function mentionedBallSizes(text){
@@ -63,7 +62,6 @@ export function blockRuleIssues(block,rule){
  if(!rule||!block||typeof block!=='object')return [];
  const issues=[];
  const text=[block.title,block.organization,block.fieldSize,block.materials,...(block.steps||[]),...(block.coaching||[])].join(' ');
- if(!rule.heading&&headingPattern.test(text))issues.push('heading');
  if(Math.max(0,...mentionedBallSizes(text))>rule.ballSize)issues.push('ball');
  if(Math.max(0,...fieldLengths(block.fieldSize))>rule.maxFieldLength)issues.push('field');
  if(block.phase==='Spielform'&&mentionedFormats(text).some(teams=>teams.some(n=>n>rule.maxPlayersPerTeam)))issues.push('game_format');
@@ -72,5 +70,5 @@ export function blockRuleIssues(block,rule){
 
 export function ruleSummary(rule){
  if(!rule)return '';
- return `Spielform ${rule.gameFormat}. Ballgröße ${rule.ballSize}. ${rule.heading?`Kopfball ${rule.heading}.`:'Kein Kopfballtraining.'} Feld höchstens ${rule.maxFieldLength} m lang. Gruppen pro Feld entsprechend kleiner als im Wettbewerb. Mindestens ${rule.netPlayPerWeek} Minuten Nettospielzeit pro Woche, verteilt auf kleine Spielformen.`;
+ return `Spielform ${rule.gameFormat}. Ballgröße ${rule.ballSize}. Kopfball ${rule.heading}. Feld höchstens ${rule.maxFieldLength} m lang. Gruppen pro Feld entsprechend kleiner als im Wettbewerb. Mindestens ${rule.netPlayPerWeek} Minuten Nettospielzeit pro Woche, verteilt auf kleine Spielformen.`;
 }

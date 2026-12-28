@@ -1,6 +1,6 @@
 // Fachliches Regelwerk für den Übungskatalog (Planungskorridor, keine Wettbewerbsregel).
 // Alle Schwellen stehen hier als Konfiguration; Prüfung und Bericht lesen nur daraus.
-// Die Altersregeln (Ballgröße, Feldlänge, Kopfball, Spielform) kommen aus shared/age-rules.mjs.
+// Die Altersregeln (Ballgröße, Feldlänge, Spielform) kommen aus shared/age-rules.mjs.
 import {ageRule,blockRuleIssues,fieldLengths,mentionedBallSizes,mentionedFormats} from '../shared/age-rules.mjs';
 import {AGE_GROUPS,PHASES,exerciseAges} from './catalog-lib.mjs';
 
@@ -10,7 +10,6 @@ export const RULES={
  required_material:{label:'Material',description:'Pflichtmaterial fehlt (Ball oder Tor)'},
  field_length:{label:'Feldlänge',description:'Feld länger als für die Altersgruppe zulässig'},
  ball_size:{label:'Ballgröße',description:'Ballgröße über der Altersgrenze'},
- heading:{label:'Kopfball',description:'Kopfball bei Altersgruppe ohne Kopfballtraining'},
  game_format:{label:'Spielform',description:'Spielform größer als das Wettbewerbsformat der Altersgruppe'},
 };
 
@@ -83,8 +82,7 @@ export function exerciseRuleViolations(e,ageGroup,rules=CATALOG_RULES){
   add('required_material',`Material nennt ${missingNoun}${reasons.length?` (${reasons.join(', ')})`:''}.`);
  }
  for(const code of blockRuleIssues(e,ageRuleEntry)){
-  if(code==='heading')add('heading',`Übung nennt Kopfball, für ${ageGroup} ist kein Kopfballtraining vorgesehen.`);
-  else if(code==='ball'){
+  if(code==='ball'){
    const max=Math.max(0,...mentionedBallSizes([e.title,e.organization,e.materials,...(e.steps||[]),...(e.coaching||[])].join(' ')));
    add('ball_size',`Ballgröße ${max} über der für ${ageGroup} zulässigen ${ageRuleEntry.ballSize}.`);
   }else if(code==='field'){

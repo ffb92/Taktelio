@@ -83,7 +83,7 @@ test('the model receives the age rules and a repeated violation ends without a s
    const block=Object.fromEntries(Object.entries(slots).map(([key,s])=>[key,{...blockBase,minutes:s.properties.minutes.enum[0],allocationId:s.properties.allocationId.enum[0],title:'Kopfball-Station',steps:['Kopfball nach Anwurf']}]));
    return Response.json({status:'completed',usage:{input_tokens:1000,output_tokens:1000},output:[{content:[{type:'output_text',text:JSON.stringify({title:'Training',summary:'Kopfball',blocks:block})}]}]});
   };
-  const response=await api(request(),{OPENAI_API_KEY:'mock',AI_MODEL:'gpt-4.1-mini',AI_LIMIT_SECRET:'mock'});
+  const response=await api(request(),{OPENAI_API_KEY:'mock',AI_MODEL:'gpt-6-luna',AI_LIMIT_SECRET:'mock'});
   assert.equal(response.status,422);assert.equal(calls,2);
   assert.match((await response.json()).error,/Kopfball/);
   assert.match(instructions,/Ballgröße 3/);assert.match(instructions,/Kein Kopfballtraining/);

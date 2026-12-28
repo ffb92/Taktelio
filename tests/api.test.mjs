@@ -22,7 +22,7 @@ const fitNet=(keyed,criteria)=>{
 const req=(body,extra={})=>new Request('https://example.com/api/plan',{method:'POST',headers:{origin:'https://example.com',cookie:'__Host-trainer-access=token','x-workspace-id':'11111111-1111-4111-8111-111111111111',...extra},body:JSON.stringify({requestId:crypto.randomUUID(),...body})});
 test('validates duration and group totals',()=>{assert.ok(validatePlan(plan,c));assert.ok(!validatePlan(plan,{...c,minutes:75}));assert.ok(!validatePlan(plan,{...c,players:13}))});
 test('requires real account even with platform header',async()=>assert.equal((await api(new Request('https://example.com/api/exercises',{headers:{'oai-authenticated-user-id':'test'}}),{})).status,401));
-test('API checks origin, arguments, tenant and provider output without live calls',async()=>{const old=globalThis.fetch;let providerCalls=0,forged=false;try{globalThis.fetch=async(url,init)=>{if(url.includes('/auth/v1/user'))return Response.json({id:'user-a',email_confirmed_at:'2026-01-01'});if(url.includes('/memberships'))return Response.json([{role:'owner'}]);if(url.includes('/exercises'))return Response.json(catalog.map(e=>({id:e.id,payload:e,workspace_id:null})));if(url.includes('/rpc/ai_gate'))return Response.json({code:JSON.parse(init.body).action==='reserve'?'reserved':'settled'});assert.equal(url,'https://api.openai.com/v1/responses');providerCalls++;const prompt=JSON.parse(JSON.parse(init.body).input);assert.ok(prompt.catalog.length);return Response.json({status:'completed',output:[{content:[{type:'output_text',text:JSON.stringify(forged?{...plan,blocks:[{...block,sourceExerciseId:'invented'},block]}:plan)}]}]})};assert.equal((await api(req({criteria:c,change:''},{origin:'https://evil.example'}),{})).status,403);assert.equal((await api(req({criteria:{...c,players:100},change:''}),{})).status,400);assert.equal(providerCalls,0);const env={OPENAI_API_KEY:'mock',AI_MODEL:'gpt-4.1-mini',AI_LIMIT_SECRET:'mock'};assert.equal((await api(req({criteria:c,change:''}),env)).status,200);forged=true;assert.equal((await api(req({criteria:c,change:'',mode:'library'}),env)).status,422)}finally{globalThis.fetch=old}});
+test('API checks origin, arguments, tenant and provider output without live calls',async()=>{const old=globalThis.fetch;let providerCalls=0,forged=false;try{globalThis.fetch=async(url,init)=>{if(url.includes('/auth/v1/user'))return Response.json({id:'user-a',email_confirmed_at:'2026-01-01'});if(url.includes('/memberships'))return Response.json([{role:'owner'}]);if(url.includes('/exercises'))return Response.json(catalog.map(e=>({id:e.id,payload:e,workspace_id:null})));if(url.includes('/rpc/ai_gate'))return Response.json({code:JSON.parse(init.body).action==='reserve'?'reserved':'settled'});assert.equal(url,'https://api.openai.com/v1/responses');providerCalls++;const prompt=JSON.parse(JSON.parse(init.body).input);assert.ok(prompt.catalog.length);return Response.json({status:'completed',output:[{content:[{type:'output_text',text:JSON.stringify(forged?{...plan,blocks:[{...block,sourceExerciseId:'invented'},block]}:plan)}]}]})};assert.equal((await api(req({criteria:c,change:''},{origin:'https://evil.example'}),{})).status,403);assert.equal((await api(req({criteria:{...c,players:100},change:''}),{})).status,400);assert.equal(providerCalls,0);const env={OPENAI_API_KEY:'mock',AI_MODEL:'gpt-6-luna',AI_LIMIT_SECRET:'mock'};assert.equal((await api(req({criteria:c,change:''}),env)).status,200);forged=true;assert.equal((await api(req({criteria:c,change:'',mode:'library'}),env)).status,422)}finally{globalThis.fetch=old}});
 
 test('repairs invalid duration once and settles both provider costs in one reservation',async()=>{
  const old=globalThis.fetch;let calls=0,reserves=0,details;
@@ -36,9 +36,9 @@ test('repairs invalid duration once and settles both provider costs in one reser
    if(calls===2){assert.deepEqual(JSON.parse(payload.input).validationErrors,['duration']);assert.match(payload.instructions,/net_play: netPlayingMinutes \+ bufferMinutes darf minutes nicht überschreiten/);assert.match(payload.instructions,/maxNetPlayingMinutes/);assert.match(payload.instructions,/net_play_max: Senke die Summe der netPlayingMinutes/);assert.equal(JSON.parse(payload.input).slots.length,4)}
    return Response.json({status:'completed',usage:{input_tokens:1000,output_tokens:1000},output:[{content:[{type:'output_text',text:JSON.stringify(calls===1?{...plan,blocks:[{...block,minutes:20},game]}:plan)}]}]});
   };
-  const response=await api(req({criteria:c,change:''}),{OPENAI_API_KEY:'mock',AI_MODEL:'gpt-4.1-mini',AI_LIMIT_SECRET:'mock'});
+  const response=await api(req({criteria:c,change:''}),{OPENAI_API_KEY:'mock',AI_MODEL:'gpt-6-luna',AI_LIMIT_SECRET:'mock'});
   assert.equal(response.status,200);assert.equal(calls,2);assert.equal(reserves,1);
-  assert.equal(details.outcome,'succeeded');assert.equal(details.cost_microusd,4000);assert.equal(details.output_tokens,2000);
+  assert.equal(details.outcome,'succeeded');assert.equal(details.cost_microusd,1200);assert.equal(details.output_tokens,2000);
  }finally{globalThis.fetch=old}
 });
 
@@ -53,8 +53,8 @@ test('invalid field groups remain rejected after one correction and do not consu
    calls++;
    return Response.json({status:'completed',usage:{input_tokens:1000,output_tokens:1000},output:[{content:[{type:'output_text',text:JSON.stringify({...plan,blocks:[{...block,sourceExerciseId:'exercise',groups:[4,4,4]},game]})}]}]});
   };
-  const response=await api(req({criteria:c,change:''}),{OPENAI_API_KEY:'mock',AI_MODEL:'gpt-4.1-mini',AI_LIMIT_SECRET:'mock'});
-  assert.equal(response.status,422);assert.equal(calls,2);assert.equal(details.outcome,'failed');assert.equal(details.cost_microusd,4000);
+  const response=await api(req({criteria:c,change:''}),{OPENAI_API_KEY:'mock',AI_MODEL:'gpt-6-luna',AI_LIMIT_SECRET:'mock'});
+  assert.equal(response.status,422);assert.equal(calls,2);assert.equal(details.outcome,'failed');assert.equal(details.cost_microusd,1200);
   assert.match((await response.json()).error,/Übungsfelder/);
  }finally{globalThis.fetch=old}
 });
@@ -89,7 +89,7 @@ test('API accepts schema-bound slots with an odd training duration',async()=>{
    const wireBlocks=Object.fromEntries(Object.entries(slots).map(([key,s],i)=>[key,slotBlock(s,i,s.properties.allocationId.enum[0])]));
    return Response.json({status:'completed',usage:{input_tokens:1000,output_tokens:1000},output:[{content:[{type:'output_text',text:JSON.stringify({...plan,blocks:fitNet(wireBlocks,{...c,minutes:47})})}]}]});
   };
-  const response=await api(req({criteria:{...c,minutes:47},change:'',mode:'new'}),{OPENAI_API_KEY:'mock',AI_MODEL:'gpt-4.1-mini',AI_LIMIT_SECRET:'mock'});
+  const response=await api(req({criteria:{...c,minutes:47},change:'',mode:'new'}),{OPENAI_API_KEY:'mock',AI_MODEL:'gpt-6-luna',AI_LIMIT_SECRET:'mock'});
   assert.equal(response.status,200);assert.equal(calls,1);assert.ok(validatePlan((await response.json()).plan,{...c,minutes:47}));
  }finally{globalThis.fetch=old}
 });

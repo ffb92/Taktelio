@@ -1,12 +1,12 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {api} from '../worker/api.mjs';
-import {usageCost} from '../worker/limits.mjs';
+import {usageCost,maxCostMicroUsd} from '../worker/limits.mjs';
 const wid='11111111-1111-4111-8111-111111111111';
 const criteria={age:'U11',players:12,minutes:60,goal:'Passspiel',material:'Bälle',space:'Platz',notes:''};
 const req=(id=crypto.randomUUID())=>new Request('https://example.com/api/plan',{method:'POST',headers:{origin:'https://example.com',cookie:'__Host-trainer-access=token','x-workspace-id':wid,'oai-authenticated-user-id':'test'},body:JSON.stringify({requestId:id,criteria,change:'',mode:'new'})});
-const env={OPENAI_API_KEY:'mock',AI_MODEL:'gpt-4.1-mini',AI_LIMIT_SECRET:'test-only'};
-test('micro-dollar cost is conservative; malformed usage stays unknown',()=>{assert.deepEqual(usageCost({input_tokens:1000,output_tokens:2000}),{cost_microusd:3600,input_tokens:1000,output_tokens:2000});assert.equal(usageCost({input_tokens:-1,output_tokens:0}),null);assert.equal(usageCost(null),null)});
+const env={OPENAI_API_KEY:'mock',AI_MODEL:'gpt-6-luna',AI_LIMIT_SECRET:'test-only'};
+test('micro-dollar cost follows the model rule; malformed usage stays unknown',()=>{assert.deepEqual(usageCost({input_tokens:1000,output_tokens:2000},'gpt-6-luna'),{cost_microusd:1100,input_tokens:1000,output_tokens:2000});assert.deepEqual(usageCost({input_tokens:1000,output_tokens:2000},'gpt-4.1-mini'),{cost_microusd:3600,input_tokens:1000,output_tokens:2000});assert.equal(usageCost({input_tokens:1000,output_tokens:2000},'unbekannt'),null);assert.equal(usageCost({input_tokens:-1,output_tokens:0},'gpt-6-luna'),null);assert.equal(usageCost(null,'gpt-6-luna'),null);assert.equal(maxCostMicroUsd('gpt-6-luna',4000,4000),2400);assert.equal(maxCostMicroUsd('unbekannt',4000,4000),Infinity)});
 test('quota, concurrent, budget, rate and replay requests never invoke provider; timeout settles unknown',async()=>{
  const old=fetch;let code='quota',calls=0,settlements=[];
  globalThis.fetch=async(url,init)=>{
@@ -49,11 +49,12 @@ test('successful and invalid results settle measured cost; settlement failure is
   if(url.includes('/exercises'))return Response.json([]);
   if(url.includes('/rpc/ai_gate')){const b=JSON.parse(init.body);if(b.action==='finish'){details=b.details;if(settlementFails)throw Error('lost settlement response');return Response.json({code:'settled'})}return Response.json({code:'reserved'})}
   assert.equal(JSON.parse(init.body).service_tier,'default');
+  assert.deepEqual(JSON.parse(init.body).reasoning,{effort:'low'});
   return Response.json({status:'completed',usage:{input_tokens:1000,output_tokens:2000},output:[{content:[{type:'output_text',text:JSON.stringify({title:'Training',summary:'Passspiel',blocks:[block,{...game,minutes:invalid?20:30}]})}]}]});
  };
  try{
-  assert.equal((await api(req(),env)).status,200);assert.equal(details.outcome,'succeeded');assert.equal(details.cost_microusd,3600);assert.equal(details.result.plan.title,'Training');
-  invalid=true;assert.equal((await api(req(),env)).status,422);assert.equal(details.outcome,'failed');assert.equal(details.cost_microusd,7200);
+  assert.equal((await api(req(),env)).status,200);assert.equal(details.outcome,'succeeded');assert.equal(details.cost_microusd,1100);assert.equal(details.result.plan.title,'Training');
+  invalid=true;assert.equal((await api(req(),env)).status,422);assert.equal(details.outcome,'failed');assert.equal(details.cost_microusd,2200);
   invalid=false;settlementFails=true;assert.equal((await api(req(),env)).status,503);
  }finally{globalThis.fetch=old}
 });

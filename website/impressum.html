@@ -6,44 +6,54 @@
 <title>Impressum – Taktelio</title>
 <meta name="description" content="Impressum von Taktelio: Benjamin Westphal, Waldheimer Weg 11, 51515 Kürten.">
 <link rel="canonical" href="https://www.taktelio.app/impressum">
-<meta name="theme-color" content="#0b2a1c">
+<meta name="theme-color" content="#07140d">
 <link rel="icon" href="/img/favicon.png">
 <link rel="stylesheet" href="/style.css">
 </head>
-<body id="top">
+<body id="top" class="subpage">
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 
-<header class="head">
-  <div class="wrap head__row">
-    <a class="brand" href="/" aria-label="Taktelio – zur Startseite"><img class="brand__icon" src="/img/brand-icon.webp" alt="" width="34" height="34"><img class="brand__mark" src="/img/brand-wordmark.webp" alt="Taktelio" width="130" height="28"></a>
-    <nav class="head__nav" aria-label="Seiten">
-      <a href="/">Startseite</a>
-      <a href="/hilfe">Hilfe</a>
-      <a href="/datenschutz">Datenschutz</a>
+<header class="nav">
+  <div class="wrap nav__in">
+    <a class="brand" href="/" aria-label="Taktelio – zur Startseite">
+      <img class="brand__icon" src="/img/brand-icon.webp" alt="" width="30" height="30">
+      <img class="brand__mark" src="/img/brand-wordmark.webp" alt="Taktelio" width="130" height="28">
+    </a>
+    <nav aria-label="Seiten">
+      <ul class="nav__links">
+        <li><a href="/">Startseite</a></li>
+        <li><a href="/hilfe">Hilfe</a></li>
+        <li><a href="/datenschutz">Datenschutz</a></li>
+      </ul>
     </nav>
-    <div class="head__cta">
-      <a class="link" href="/app">Anmelden</a>
-      <a class="btn btn--primary" href="/app">Jetzt starten</a>
+    <div class="nav__actions">
+      <a class="nav__login" href="/app">Anmelden</a>
+      <a class="btn btn--lime nav__cta" href="/app">Jetzt starten</a>
     </div>
   </div>
 </header>
 
-<main id="inhalt" class="section section--paper legal">
-  <div class="wrap">
-    <p class="tag">Rechtliches</p>
-    <h1>Impressum</h1>
+<main id="inhalt">
+  <div class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Rechtliches</p>
+      <h1>Impressum</h1>
+    </div>
+  </div>
+  <div class="legal">
+    <div class="wrap">
+      <h2>Angaben gemäß § 5 DDG</h2>
+      <p>Benjamin Westphal<br>Waldheimer Weg 11<br>51515 Kürten</p>
 
-    <h2>Angaben gemäß § 5 DDG</h2>
-    <p>Benjamin Westphal<br>Waldheimer Weg 11<br>51515 Kürten</p>
+      <h2>Kontakt</h2>
+      <p>E-Mail: <a href="mailto:info@taktelio.app">info@taktelio.app</a></p>
 
-    <h2>Kontakt</h2>
-    <p>E-Mail: <a href="mailto:info@taktelio.app">info@taktelio.app</a></p>
+      <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
+      <p>Benjamin Westphal, Anschrift wie oben</p>
 
-    <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
-    <p>Benjamin Westphal, Anschrift wie oben</p>
-
-    <h2>Datenschutz</h2>
-    <p>Wie Taktelio mit deinen Daten umgeht, steht in der <a href="/datenschutz">Datenschutzerklärung</a>.</p>
+      <h2>Datenschutz</h2>
+      <p>Wie Taktelio mit deinen Daten umgeht, steht in der <a href="/datenschutz">Datenschutzerklärung</a>.</p>
+    </div>
   </div>
 </main>
 
@@ -51,7 +61,10 @@
   <div class="wrap">
     <div class="foot__top">
       <div class="foot__brand">
-        <span class="foot__lockup"><img class="foot__icon" src="/img/brand-icon.webp" alt="" width="30" height="30"><img class="foot__mark" src="/img/brand-wordmark.webp" alt="Taktelio" width="112" height="24"></span>
+        <a class="brand" href="#top" aria-label="Taktelio – zum Seitenanfang">
+          <img class="brand__icon" src="/img/brand-icon.webp" alt="" width="30" height="30">
+          <img class="brand__mark" src="/img/brand-wordmark.webp" alt="Taktelio" width="130" height="28">
+        </a>
         <p>Raum für dein Team. Taktelio unterstützt Fußballtrainer bei Trainingsplanung, Terminen und der Abstimmung im Team.</p>
       </div>
       <nav class="foot__nav" aria-label="Fußzeile">
@@ -61,9 +74,7 @@
         <a href="/impressum">Impressum</a>
       </nav>
     </div>
-    <div class="foot__bottom">
-      <p>© 2026 Taktelio · Benjamin Westphal, AllaboutITBW</p>
-    </div>
+    <div class="foot__bottom">© 2026 Taktelio · Benjamin Westphal, AllaboutITBW</div>
   </div>
 </footer>
 </body>

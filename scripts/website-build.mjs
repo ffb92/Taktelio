@@ -4,6 +4,7 @@ import {pathToFileURL} from 'node:url';
 
 const REQUIRED=[
  'index.html','impressum.html','404.html','style.css','script.js',
+ 'js/vendor/gsap.min.js','js/vendor/ScrollTrigger.min.js','js/v4-g.js','js/vendor/LICENSE.txt',
  'fonts/barlow-latin-400-normal.woff2','img/app-start.webp',
 ];
 

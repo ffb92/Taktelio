@@ -5,34 +5,41 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Seite nicht gefunden – Taktelio</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0b2a1c">
+<meta name="theme-color" content="#07140d">
 <link rel="icon" href="/img/favicon.png">
 <link rel="stylesheet" href="/style.css">
 </head>
-<body id="top">
+<body id="top" class="subpage">
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 
-<header class="head">
-  <div class="wrap head__row">
-    <a class="brand" href="/" aria-label="Taktelio – zur Startseite"><img class="brand__icon" src="/img/brand-icon.webp" alt="" width="34" height="34"><img class="brand__mark" src="/img/brand-wordmark.webp" alt="Taktelio" width="130" height="28"></a>
-    <nav class="head__nav" aria-label="Seiten">
-      <a href="/">Startseite</a>
-      <a href="/hilfe">Hilfe</a>
-      <a href="/datenschutz">Datenschutz</a>
+<header class="nav">
+  <div class="wrap nav__in">
+    <a class="brand" href="/" aria-label="Taktelio – zur Startseite">
+      <img class="brand__icon" src="/img/brand-icon.webp" alt="" width="30" height="30">
+      <img class="brand__mark" src="/img/brand-wordmark.webp" alt="Taktelio" width="130" height="28">
+    </a>
+    <nav aria-label="Seiten">
+      <ul class="nav__links">
+        <li><a href="/">Startseite</a></li>
+        <li><a href="/hilfe">Hilfe</a></li>
+        <li><a href="/datenschutz">Datenschutz</a></li>
+      </ul>
     </nav>
-    <div class="head__cta">
-      <a class="link" href="/app">Anmelden</a>
-      <a class="btn btn--primary" href="/app">Jetzt starten</a>
+    <div class="nav__actions">
+      <a class="nav__login" href="/app">Anmelden</a>
+      <a class="btn btn--lime nav__cta" href="/app">Jetzt starten</a>
     </div>
   </div>
 </header>
 
-<main id="inhalt" class="section section--paper legal">
-  <div class="wrap">
-    <p class="tag">Fehler 404</p>
-    <h1>Seite nicht gefunden.</h1>
-    <p>Die Adresse existiert nicht oder wurde verschoben.</p>
-    <p><a class="btn" href="/">Zur Startseite</a></p>
+<main id="inhalt">
+  <div class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Fehler 404</p>
+      <h1>Seite nicht gefunden.</h1>
+      <p class="hero__lead">Die Adresse existiert nicht oder wurde verschoben.</p>
+      <p class="hero__actions"><a class="btn btn--lime" href="/">Zur Startseite</a></p>
+    </div>
   </div>
 </main>
 
@@ -40,7 +47,10 @@
   <div class="wrap">
     <div class="foot__top">
       <div class="foot__brand">
-        <span class="foot__lockup"><img class="foot__icon" src="/img/brand-icon.webp" alt="" width="30" height="30"><img class="foot__mark" src="/img/brand-wordmark.webp" alt="Taktelio" width="112" height="24"></span>
+        <a class="brand" href="#top" aria-label="Taktelio – zum Seitenanfang">
+          <img class="brand__icon" src="/img/brand-icon.webp" alt="" width="30" height="30">
+          <img class="brand__mark" src="/img/brand-wordmark.webp" alt="Taktelio" width="130" height="28">
+        </a>
         <p>Raum für dein Team. Taktelio unterstützt Fußballtrainer bei Trainingsplanung, Terminen und der Abstimmung im Team.</p>
       </div>
       <nav class="foot__nav" aria-label="Fußzeile">
@@ -50,9 +60,7 @@
         <a href="/impressum">Impressum</a>
       </nav>
     </div>
-    <div class="foot__bottom">
-      <p>© 2026 Taktelio · Benjamin Westphal, AllaboutITBW</p>
-    </div>
+    <div class="foot__bottom">© 2026 Taktelio · Benjamin Westphal, AllaboutITBW</div>
   </div>
 </footer>
 </body>

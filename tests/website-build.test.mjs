@@ -8,12 +8,14 @@ import {buildWebsite} from '../scripts/website-build.mjs';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const read=rel=>readFileSync(join(root,rel),'utf8');
+const animationFiles=['js/vendor/gsap.min.js','js/vendor/ScrollTrigger.min.js','js/v4-g.js'];
+const files=['impressum.html','404.html','style.css','script.js',...animationFiles,'js/vendor/LICENSE.txt'];
 
 function fixture(){
  const dir=mkdtempSync(join(tmpdir(),'taktelio-website-'));
  const write=(rel,content)=>{const full=join(dir,rel);mkdirSync(dirname(full),{recursive:true});writeFileSync(full,content)};
  write('dist/client/index.html','<!doctype html><html><head><script type="module" src="/assets/index-x.js"></script></head><body><div id="root"></div></body></html>');
- for(const file of ['impressum.html','404.html','style.css','script.js'])write('website/'+file,file+' Inhalt');
+ for(const file of files)write('website/'+file,file+' Inhalt');
  write('website/index.html','<h1>Meine Zeit auf dem Platz.</h1>');
  write('website/fonts/barlow-latin-400-normal.woff2','font');
  write('website/img/app-start.webp','bild');
@@ -28,7 +30,7 @@ test('Build legt den Vite-Index als app.html ab und kopiert die Website nach dis
   assert.ok(existsSync(join(out,'app.html')),'app.html existiert');
   assert.ok(readFileSync(join(out,'app.html'),'utf8').includes('<script type="module" src="/assets/index-x.js">'),'Bundle-Tag in app.html');
   assert.match(readFileSync(join(out,'index.html'),'utf8'),/Meine Zeit auf dem Platz/, 'index.html ist die Startseite');
-  for(const file of ['impressum.html','404.html','style.css','script.js','fonts/barlow-latin-400-normal.woff2','img/app-start.webp']){
+  for(const file of [...files,'fonts/barlow-latin-400-normal.woff2','img/app-start.webp']){
    assert.ok(existsSync(join(out,file)),`kopiert: ${file}`);
   }
   assert.ok(result.renamed,'renamed gemeldet');
@@ -39,8 +41,9 @@ test('Build legt den Vite-Index als app.html ab und kopiert die Website nach dis
 test('Build bricht ab, wenn eine Pflichtdatei der Website fehlt',()=>{
  const dir=fixture();
  try{
-  rmSync(join(dir,'website/style.css'));
-  assert.throws(()=>buildWebsite({root:dir}),/style\.css/);
+  const missing=['style.css',...animationFiles];
+  for(const file of missing)rmSync(join(dir,'website',file));
+  assert.throws(()=>buildWebsite({root:dir}),err=>missing.every(file=>err.message.includes(file)));
   assert.ok(!existsSync(join(dir,'dist/client/app.html')),'kein halber Build');
  }finally{rmSync(dir,{recursive:true,force:true})}
 });

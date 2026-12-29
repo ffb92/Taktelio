@@ -3,7 +3,7 @@ import globals from 'globals';
 import react from 'eslint-plugin-react';
 
 export default [
-  {ignores:['dist/**','node_modules/**','public/**','supabase/.temp/**']},
+  {ignores:['dist/**','node_modules/**','public/**','supabase/.temp/**','docs/03-design/vendor/*.min.js','website/js/vendor/*.min.js']},
   js.configs.recommended,
   {
     files:['**/*.{js,mjs,jsx}'],

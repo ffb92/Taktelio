@@ -9,321 +9,329 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="de_DE">
 <meta property="og:site_name" content="Taktelio">
-<meta property="og:title" content="Taktelio – Mehr Zeit auf dem Platz.">
+<meta property="og:title" content="Taktelio – Training. Termine. Taktik. Ein Ort.">
 <meta property="og:description" content="Beschreib deine Trainingsidee und lass dir einen vollständigen Entwurf mit Blöcken, Zeiten und Skizzen erstellen. Am Platz hast du die Einheit auf dem Handy dabei.">
 <meta property="og:url" content="https://www.taktelio.app/">
 <meta property="og:image" content="https://www.taktelio.app/img/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0b2a1c">
-<link rel="icon" href="/img/favicon.png">
-<link rel="stylesheet" href="/style.css">
+<meta name="twitter:title" content="Taktelio – Training. Termine. Taktik. Ein Ort.">
+<meta name="twitter:description" content="Beschreib deine Trainingsidee und lass dir einen vollständigen Entwurf mit Blöcken, Zeiten und Skizzen erstellen. Am Platz hast du die Einheit auf dem Handy dabei.">
+<meta name="twitter:image" content="https://www.taktelio.app/img/og-image.png">
+<meta name="theme-color" content="#07140d">
+<link rel="icon" href="/img/favicon.png" type="image/png">
+<link rel="preload" href="/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Taktelio","applicationCategory":"SportsApplication","operatingSystem":"Web","url":"https://www.taktelio.app/","description":"Taktelio hilft Fußballtrainern, Training mit KI zu planen, Übungen zu finden und Termine, Aufstellung und Verein an einem Ort zu führen."}</script>
-<script src="/script.js" defer></script>
+<link rel="stylesheet" href="/style.css">
+<script defer src="/script.js"></script>
+<script defer src="/js/vendor/gsap.min.js"></script>
+<script defer src="/js/vendor/ScrollTrigger.min.js"></script>
+<script defer src="/js/v4-g.js"></script>
 </head>
 <body id="top">
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 <noscript><p class="noscript">JavaScript ist ausgeschaltet. Wenn du einem Link in die App gefolgt bist: <a href="/app">Zur App</a>.</p></noscript>
 
-<header class="head">
-  <div class="wrap head__row">
-    <a class="brand" href="#top" aria-label="Taktelio – zum Seitenanfang"><img class="brand__icon" src="/img/brand-icon.webp" alt="" width="34" height="34"><img class="brand__mark" src="/img/brand-wordmark.webp" alt="Taktelio" width="130" height="28"></a>
-    <nav class="head__nav" aria-label="Abschnitte">
-      <a href="#funktionen">Funktionen</a>
-      <a href="#ablauf">Ablauf</a>
-      <a href="#verein">Verein</a>
-      <a href="#fragen">Fragen</a>
+<header class="nav">
+  <div class="wrap nav__in">
+    <a class="brand" href="#top" aria-label="Taktelio – zum Seitenanfang">
+      <img class="brand__icon" src="/img/brand-icon.webp" alt="" width="30" height="30">
+      <img class="brand__mark" src="/img/brand-wordmark.webp" alt="Taktelio" width="130" height="28">
+    </a>
+    <nav aria-label="Abschnitte">
+      <ul class="nav__links" id="navlinks">
+        <li><a href="#funktionen">Funktionen</a></li>
+        <li><a href="#ablauf">Ablauf</a></li>
+        <li><a href="#verein">Verein</a></li>
+        <li><a href="#fragen">Fragen</a></li>
+      </ul>
     </nav>
-    <div class="head__cta">
-      <a class="link" href="/app">Anmelden</a>
-      <a class="btn btn--primary" href="/app">Jetzt starten</a>
+    <div class="nav__actions">
+      <a class="nav__login" href="/app">Anmelden</a>
+      <a class="btn btn--lime nav__cta" href="/app">Jetzt starten</a>
+      <button class="burger" type="button" aria-label="Menü öffnen" aria-controls="navlinks" aria-expanded="false">
+        <svg width="18" height="14" viewBox="0 0 18 14" fill="none" aria-hidden="true"><path d="M1 1h16M1 7h16M1 13h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
     </div>
   </div>
 </header>
 
 <main id="inhalt">
-
   <section class="hero" aria-labelledby="hero-title">
-    <div class="wrap hero__in">
-      <div>
-        <p class="tag">Für Fußballtrainer</p>
-        <h1 id="hero-title">Mehr Zeit<br>auf dem Platz.</h1>
-        <p class="hero__lead">Beschreib deine Trainingsidee und lass dir einen vollständigen Entwurf mit Blöcken, Zeiten und Skizzen erstellen. Am Platz hast du die Einheit auf dem Handy dabei.</p>
-        <div class="hero__actions">
-          <a class="btn btn--primary btn--lg" href="/app">Jetzt starten</a>
-          <a class="btn btn--ghost btn--lg" href="/app">Anmelden</a>
+    <div class="wrap">
+      <div class="hero__grid">
+        <div class="hero__copy">
+          <p class="hero__tag"><i aria-hidden="true"></i>Für Fußballtrainer</p>
+          <h1 id="hero-title"><span>Training.</span><span class="out">Termine.</span><span>Taktik.</span></h1>
+          <p class="hero__lead">Beschreib deine Trainingsidee und lass dir einen vollständigen Entwurf mit Blöcken, Zeiten und Skizzen erstellen. Am Platz hast du die Einheit auf dem Handy dabei.</p>
+          <div class="hero__actions">
+            <a class="btn btn--lime btn--lg" href="/app">Jetzt starten</a>
+            <a class="btn btn--line btn--lg" href="#funktionen">Funktionen ansehen</a>
+          </div>
+          <p class="hero__meta"><span><b class="num" data-count="6–24">6–24</b> Teilnehmende</span><span><b class="num" data-count="30–120">30–120</b> Minuten</span><span>Über <b class="num" data-count="300">300</b> Übungen</span></p>
         </div>
-        <p class="hero__meta">Konto mit E-Mail und Passwort. Handy zuerst, am PC genauso.</p>
-      </div>
-      <figure class="hero__art">
-        <div class="hero__board">
-          <svg viewBox="0 0 560 640" role="img" aria-label="Taktikboard: Spielfeld mit Spielern, Hütchen, Pass und Laufweg">
+        <div class="hero__visual" aria-label="Taktikboard, App-Vorschau und drei schwebende Karten">
+          <svg class="boardbig" viewBox="0 0 460 360" role="img" aria-label="Taktikboard: Spielfeld mit Spielern, Pass und Laufweg">
             <defs>
-              <clipPath id="c-clip"><rect x="0" y="0" width="560" height="640" rx="16"/></clipPath>
-              <marker id="c-arrow-lime" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10Z" fill="#c6f24e"/></marker>
-              <marker id="c-arrow-white" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10Z" fill="#eff4ec"/></marker>
+              <marker id="g-arrow-lime" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10Z" fill="#c6f24e"/></marker>
+              <marker id="g-arrow-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10Z" fill="#eff6ef"/></marker>
             </defs>
-            <g clip-path="url(#c-clip)">
-              <rect width="560" height="640" fill="#0b2a1c"/>
-              <g fill="#0e3321"><rect x="0" y="0" width="56" height="640"/><rect x="112" y="0" width="56" height="640"/><rect x="224" y="0" width="56" height="640"/><rect x="336" y="0" width="56" height="640"/><rect x="448" y="0" width="56" height="640"/></g>
-              <g fill="none" stroke="#eff4ec" stroke-opacity=".55" stroke-width="2">
-                <rect x="42" y="42" width="476" height="556"/>
-                <line x1="42" y1="320" x2="518" y2="320"/>
-                <circle cx="280" cy="320" r="62"/>
-                <rect x="170" y="42" width="220" height="78"/>
-                <rect x="170" y="520" width="220" height="78"/>
-                <rect x="232" y="42" width="96" height="28"/>
-                <rect x="232" y="570" width="96" height="28"/>
-              </g>
-              <circle cx="280" cy="320" r="4" fill="#eff4ec" fill-opacity=".7"/>
-              <g fill="none" stroke="#c6f24e" stroke-width="2.5" stroke-opacity=".85">
-                <rect x="252" y="28" width="56" height="14"/>
-                <rect x="252" y="598" width="56" height="14"/>
-              </g>
-              <!-- Hütchen -->
-              <g fill="#c6f24e">
-                <path d="M100 404l9 15H91z"/><path d="M460 404l9 15h-18z"/><path d="M280 176l9 15h-18z"/><path d="M280 458l9 15h-18z"/>
-              </g>
-              <!-- Passwege -->
-              <g fill="none" stroke="#eff4ec" stroke-width="3" stroke-dasharray="9 8" stroke-linecap="round">
-                <path d="M229 470L187 394" marker-end="url(#c-arrow-white)"/>
-                <path d="M186 342L207 274" marker-end="url(#c-arrow-white)"/>
-              </g>
-              <!-- Laufwege -->
-              <g fill="none" stroke="#c6f24e" stroke-width="4.5" stroke-linecap="round">
-                <path d="M355 498C404 526 476 470 466 396" marker-end="url(#c-arrow-lime)"/>
-                <path d="M380 338C358 296 322 272 300 216" marker-end="url(#c-arrow-lime)"/>
-              </g>
-              <!-- Gegner -->
-              <g>
-                <g fill="#c6f24e"><circle cx="280" cy="108" r="15"/><circle cx="162" cy="166" r="15"/><circle cx="398" cy="160" r="15"/><circle cx="146" cy="300" r="15"/><circle cx="414" cy="296" r="15"/></g>
-                <g fill="#0b2a1c" font-family="Barlow Condensed,Arial,sans-serif" font-weight="700" font-size="13" text-anchor="middle"><text x="280" y="112.5">1</text><text x="162" y="170.5">4</text><text x="398" y="164.5">5</text><text x="146" y="304.5">3</text><text x="414" y="300.5">2</text></g>
-              </g>
-              <!-- Eigene Mannschaft -->
-              <g>
-                <g fill="#eff4ec"><circle cx="280" cy="568" r="16"/><circle cx="140" cy="472" r="16"/><circle cx="236" cy="494" r="16"/><circle cx="328" cy="490" r="16"/><circle cx="420" cy="466" r="16"/><circle cx="176" cy="366" r="16"/><circle cx="286" cy="386" r="16"/><circle cx="396" cy="360" r="16"/><circle cx="215" cy="248" r="16"/><circle cx="356" cy="236" r="16"/></g>
-                <g fill="#0b2a1c" font-family="Barlow Condensed,Arial,sans-serif" font-weight="700" font-size="14" text-anchor="middle"><text x="280" y="572.5">1</text><text x="140" y="476.5">4</text><text x="236" y="498.5">5</text><text x="328" y="494.5">3</text><text x="420" y="470.5">2</text><text x="176" y="370.5">8</text><text x="286" y="390.5">6</text><text x="396" y="364.5">10</text><text x="215" y="252.5">11</text><text x="356" y="240.5">9</text></g>
-              </g>
-              <!-- Ball -->
-              <circle cx="302" cy="292" r="7.5" fill="#eff4ec"/><circle cx="302" cy="292" r="2.4" fill="#0b2a1c"/>
+            <rect x="1" y="1" width="458" height="358" rx="22" fill="#0a1e13" stroke="#284a36"/>
+            <g class="b-lines" stroke="#e9f2ea" stroke-opacity=".32" stroke-width="1.6" fill="none">
+              <rect x="26" y="24" width="408" height="312"/>
+              <line x1="26" y1="180" x2="434" y2="180"/>
+              <circle cx="230" cy="180" r="50"/>
+              <rect x="150" y="24" width="160" height="52"/>
+              <rect x="150" y="284" width="160" height="52"/>
+              <rect x="190" y="24" width="80" height="18"/>
+              <rect x="190" y="318" width="80" height="18"/>
             </g>
-            <rect x="0.5" y="0.5" width="559" height="639" rx="16" fill="none" stroke="#d6ded3"/>
+            <g class="b-white" fill="#eff6ef"><circle cx="230" cy="318" r="13"/><circle cx="138" cy="278" r="13"/><circle cx="322" cy="278" r="13"/><circle cx="168" cy="182" r="13"/><circle cx="292" cy="182" r="13"/><circle cx="150" cy="98" r="13"/><circle cx="310" cy="98" r="13"/></g>
+            <g class="b-lime" fill="#c6f24e"><circle class="b-t1" cx="330" cy="112" r="13"/><circle class="b-t2" cx="230" cy="72" r="13"/><circle cx="118" cy="140" r="9"/></g>
+            <g fill="none" stroke="#c6f24e" stroke-width="4" stroke-linecap="round">
+              <path class="draw b-pass1" id="g-pass-1" pathLength="1" d="M334 274C386 250 400 186 338 132" marker-end="url(#g-arrow-lime)"/>
+              <path class="draw b-pass2" id="g-pass-2" pathLength="1" d="M292 172C270 148 246 128 218 96" marker-end="url(#g-arrow-lime)"/>
+            </g>
+            <g fill="none" stroke="#eff6ef" stroke-width="3" stroke-linecap="round" stroke-dasharray="8 9">
+              <path class="draw b-run" pathLength="1" d="M142 268C176 242 204 218 216 196" marker-end="url(#g-arrow-ink)"/>
+            </g>
+            <circle class="b-ball" cx="322" cy="278" r="6.5" fill="#f7fbef" stroke="#07140d" stroke-width="2"/>
           </svg>
+          <div class="phone hero__phone">
+            <img src="/img/taktikboard.webp" alt="Taktikboard in der App mit Spielern, Hütchen, Pass und Laufweg" width="780" height="1688" loading="eager" decoding="async">
+          </div>
+          <div class="hcard hcard--draft" aria-hidden="true">
+            <div class="hcard__float"><div class="hcard__in">
+              <div class="hcard__t">Entwurf</div>
+              <div class="hcard__b">90 Minuten · U13</div>
+              <div class="hcard__bar"><i></i><i></i><i></i></div>
+            </div></div>
+          </div>
+          <div class="hcard hcard--tactics" aria-hidden="true">
+            <div class="hcard__float"><div class="hcard__in">
+              <div class="hcard__t">Taktikboard</div>
+              <svg viewBox="0 0 140 96" aria-hidden="true">
+                <rect width="140" height="96" rx="8" fill="#0a1f14"/>
+                <g stroke="#eaf2ea" stroke-opacity=".28" stroke-width="1" fill="none"><rect x="8" y="7" width="124" height="82"/><line x1="8" y1="48" x2="132" y2="48"/><circle cx="70" cy="48" r="15"/></g>
+                <g fill="#eaf2ea"><circle cx="70" cy="80" r="5"/><circle cx="40" cy="68" r="5"/><circle cx="100" cy="68" r="5"/><circle cx="48" cy="44" r="5"/></g>
+                <g fill="#c6f24e"><circle cx="92" cy="30" r="5"/><circle cx="66" cy="22" r="5"/></g>
+                <path d="M104 66C120 62 126 50 122 36" stroke="#c6f24e" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+              </svg>
+            </div></div>
+          </div>
+          <div class="hcard hcard--lib" aria-hidden="true">
+            <div class="hcard__float"><div class="hcard__in">
+              <div class="hcard__t">Übungsbibliothek</div>
+              <div class="hcard__b"><span class="hcard__dot"></span>301 Übungen</div>
+              <div class="hcard__s">20 Schwerpunkte · Filter nach Alter</div>
+            </div></div>
+          </div>
+          <span class="vchip vchip--a"><b>Board</b> · 9 Objekte</span>
+          <span class="vchip vchip--b">Block 2/3 · <b>45 min</b></span>
         </div>
-      </figure>
+      </div>
     </div>
   </section>
 
-  <div class="facts" aria-hidden="true">
-    <div class="wrap facts__in">
-      <span>KI-Trainingsplan</span><span>Über 300 Übungen</span><span>Termine und Anwesenheit</span><span>Aufstellung und Taktikboard</span><span>Verein</span>
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker__track">
+      <ul class="ticker__list">
+        <li>KI-Trainingsplan</li><li>Über 300 Übungen</li><li>Termine und Anwesenheit</li><li>Aufstellung und Taktikboard</li><li>Verein und Mannschaften</li>
+      </ul>
+      <ul class="ticker__list">
+        <li>KI-Trainingsplan</li><li>Über 300 Übungen</li><li>Termine und Anwesenheit</li><li>Aufstellung und Taktikboard</li><li>Verein und Mannschaften</li>
+      </ul>
     </div>
   </div>
 
-  <section class="section section--paper" id="funktionen" aria-labelledby="funktionen-title">
+  <section class="section" id="funktionen" aria-labelledby="funktionen-title">
     <div class="wrap">
-      <div class="kickerhead">
+      <div class="sec-head" data-reveal>
         <div>
-          <p class="tag">Funktionen</p>
-          <h2 id="funktionen-title">Fünf Bereiche, eine Einheit.</h2>
+          <p class="eyebrow">// Funktionen</p>
+          <h2 id="funktionen-title">Fünf Bereiche.<br>Ein System.</h2>
         </div>
-        <p>Von der Idee bis zur Anwesenheit: alles für Training, Spiel und Mannschaft.</p>
+        <p>Alles für Training, Spiel und Mannschaft: aus einer Beschreibung wird ein Plan, aus dem Plan eine Einheit, aus der Einheit ein Termin.</p>
       </div>
 
-      <div class="features">
-        <article class="feature">
+      <div class="fgrid">
+        <article class="fcard fcard--ki" data-reveal>
           <div>
-            <h3>KI-Trainingsplan</h3>
-            <p>Gib Altersgruppe, Zahl der Teilnehmenden, Dauer, Schwerpunkt, Material, Platz und Wünsche an. Du bekommst einen Entwurf mit Blöcken, Zeiten, Aufbau, Ablauf, Coachingpunkten und Skizzen.</p>
-            <ul class="ticks">
+            <p class="fcard__top"><span>01 / KI-Trainingsplan</span><span>plan</span></p>
+            <h3>Beschreiben. Entwurf bekommen.</h3>
+            <p>Gib Altersgruppe, Teilnehmende, Dauer, Schwerpunkt, Material, Platz und Wünsche an. Du bekommst einen Entwurf mit Blöcken, Zeiten, Aufbau, Ablauf, Coachingpunkten und Skizzen.</p>
+            <ul>
               <li>6 bis 24 Teilnehmende, 30 bis 120 Minuten</li>
               <li>Änderungen per Text, vorheriger Entwurf bleibt</li>
               <li>Altersregeln für Spielform, Ballgröße und Kopfball</li>
             </ul>
           </div>
-          <figure class="shot"><div class="phone"><img src="/img/app-start.webp" alt="App-Start: Wie möchtest du planen? Automatisch mit KI oder manuell" width="780" height="1688"></div></figure>
+          <div class="phone fcard__phone">
+            <img src="/img/app-start.webp" alt="App-Start: Wie möchtest du planen? Automatisch mit KI oder manuell" width="780" height="1688" decoding="async">
+          </div>
         </article>
 
-        <article class="feature feature--flip">
-          <div>
-            <h3>Übungsbibliothek</h3>
-            <p>Über 300 Übungen in 20 Schwerpunkten, jede mit Skizze, Aufbau und Ablauf. Suche nach Übung oder Schwerpunkt und filtere nach Alter.</p>
-            <ul class="ticks">
-              <li>Detailansicht mit Feldskizze</li>
-              <li>Filter nach Alter und Schwerpunkt</li>
-              <li>Eigene Übungen anlegen</li>
-            </ul>
+        <article class="fcard fcard--lib" data-reveal>
+          <p class="fcard__top"><span>02 / Übungsbibliothek</span><span><span class="num" data-count="301">301</span></span></p>
+          <h3>Über 300 Übungen.</h3>
+          <p>Über 300 Übungen in 20 Schwerpunkten, jede mit Skizze, Aufbau und Ablauf. Suche nach Übung oder Schwerpunkt und filtere nach Alter.</p>
+          <ul>
+            <li>Detailansicht mit Feldskizze</li>
+            <li>Filter nach Alter und Schwerpunkt</li>
+            <li>Eigene Übungen anlegen</li>
+          </ul>
+          <div class="phone fcard__phone">
+            <img src="/img/app-bibliothek.webp" alt="Übungsbibliothek in der App mit Suche, Filtern und Übungskarten" width="780" height="1688" decoding="async">
           </div>
-          <figure class="shot"><div class="phone"><img src="/img/app-bibliothek.webp" alt="Übungsbibliothek in der App mit Suche, Filtern und Übungskarten" width="780" height="1688"></div></figure>
         </article>
 
-        <article class="feature">
-          <div>
-            <h3>Termine und Anwesenheit</h3>
-            <p>Trainings, Spiele und sonstige Termine legst du einzeln oder als Serie an. Die Mannschaft sagt in der App zu, ab oder vielleicht, mit Frist und Erinnerung per E-Mail.</p>
-            <ul class="ticks">
-              <li>Zu-, Ab- und Vielleicht-Antwort</li>
-              <li>Frist und Erinnerung per E-Mail</li>
-              <li>Anwesenheit auf einen Blick</li>
-            </ul>
+        <article class="fcard fcard--term" data-reveal>
+          <p class="fcard__top"><span>03 / Termine</span><span>Liste</span></p>
+          <h3>Termine und Anwesenheit.</h3>
+          <p>Trainings, Spiele und sonstige Termine legst du einzeln oder als Serie an. Die Mannschaft sagt in der App zu, ab oder vielleicht, mit Frist und Erinnerung per E-Mail.</p>
+          <ul>
+            <li>Zu-, Ab- und Vielleicht-Antwort</li>
+            <li>Frist und Erinnerung per E-Mail</li>
+            <li>Anwesenheit auf einen Blick</li>
+          </ul>
+          <div class="phone fcard__phone">
+            <img src="/img/app-termine-liste.webp" alt="Terminliste in der App mit Training, Spiel und Antwortknöpfen" width="780" height="1688" decoding="async">
           </div>
-          <figure class="shot"><div class="phone"><img src="/img/app-termine-liste.webp" alt="Terminliste in der App mit Training, Spiel und Antwortknöpfen" width="780" height="1688"></div></figure>
         </article>
 
-        <article class="feature feature--flip">
-          <div>
-            <h3>Aufstellung und Taktikboard</h3>
-            <p>Spieler, Hütchen, Tor, Ball, Pässe und Laufwege setzt du aufs Feld. Die Startelf legst du fest und teilst das Board als Bild, Druck oder PDF.</p>
-            <ul class="ticks">
-              <li>Spieler, Hütchen, Ball und Tor</li>
-              <li>Pässe und Laufwege</li>
-              <li>Teilen, Druck und PDF</li>
-            </ul>
-          </div>
-          <figure class="shot"><div class="phone"><img src="/img/taktikboard.webp" alt="Taktikboard in der App: Spielfeld mit Spielern, Hütchen, Pass und Laufweg" width="780" height="1688"></div></figure>
+        <article class="fcard fcard--takt" data-reveal>
+          <p class="fcard__top"><span>04 / Taktikboard</span><span>Feld</span></p>
+          <h3>Aufstellung und Taktikboard.</h3>
+          <p>Spieler, Hütchen, Tor, Ball, Pässe und Laufwege setzt du aufs Feld. Die Startelf legst du fest und teilst das Board als Bild, Druck oder PDF.</p>
+          <ul>
+            <li>Spieler, Hütchen, Ball und Tor</li>
+            <li>Pässe und Laufwege</li>
+            <li>Teilen, Druck und PDF</li>
+          </ul>
+          <svg viewBox="0 0 320 240" role="img" aria-label="Taktikboard mit Spielern und Laufwegen">
+            <rect width="320" height="240" rx="12" fill="#08160e"/>
+            <g stroke="#e9f2ea" stroke-opacity=".3" stroke-width="1.5" fill="none"><rect x="16" y="14" width="288" height="212"/><line x1="16" y1="120" x2="304" y2="120"/><circle cx="160" cy="120" r="30"/><rect x="108" y="14" width="104" height="30"/><rect x="108" y="196" width="104" height="30"/></g>
+            <g fill="#e9f2ea"><circle cx="160" cy="208" r="8"/><circle cx="98" cy="184" r="8"/><circle cx="222" cy="184" r="8"/><circle cx="118" cy="118" r="8"/><circle cx="202" cy="118" r="8"/><circle cx="106" cy="68" r="8"/></g>
+            <g fill="#c6f24e"><circle cx="220" cy="78" r="8"/><circle cx="160" cy="56" r="8"/></g>
+            <g fill="none" stroke="#c6f24e" stroke-width="2.8" stroke-linecap="round"><path d="M230 182C262 174 280 148 272 108"/><path d="M202 110C188 94 170 82 152 68" stroke="#e9f2ea" stroke-dasharray="5 6" stroke-width="2.2"/></g>
+          </svg>
         </article>
 
-        <article class="feature feature--union">
-          <div>
-            <h3>Verein und Mannschaften</h3>
-            <p>Verein anlegen, Mannschaften mit ihren Trainern führen und per Link einladen. Übungen und Taktik gibst du für die Mannschaft frei.</p>
-            <ul class="ticks">
-              <li>Verein und Mannschaften</li>
-              <li>Einladung per Link</li>
-              <li>Übungen und Taktik teilen</li>
-            </ul>
-            <a class="more" href="#verein">Mehr zum Verein</a>
-          </div>
-          <figure class="union__art" aria-hidden="true">
-            <svg viewBox="0 0 320 300" fill="none">
-              <rect x="18" y="34" width="284" height="232" rx="16" stroke="#eff4ec" stroke-opacity=".28" stroke-width="1.5"/>
-              <rect x="42" y="58" width="236" height="184" rx="12" fill="#0f3b26"/>
-              <path d="M42 150h236" stroke="#eff4ec" stroke-opacity=".25" stroke-width="1.5"/>
-              <circle cx="160" cy="150" r="34" stroke="#eff4ec" stroke-opacity=".25" stroke-width="1.5"/>
-              <g fill="#eff4ec"><circle cx="160" cy="226" r="11"/><circle cx="96" cy="198" r="11"/><circle cx="224" cy="198" r="11"/><circle cx="116" cy="128" r="11"/><circle cx="204" cy="128" r="11"/></g>
-              <g fill="#c6f24e"><circle cx="160" cy="86" r="11"/><circle cx="100" cy="92" r="8"/><circle cx="220" cy="92" r="8"/></g>
-              <path d="M172 226C210 222 232 206 226 178" stroke="#c6f24e" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="8 7"/>
-              <path d="M204 154C188 170 168 178 150 182" stroke="#eff4ec" stroke-width="2.5" stroke-linecap="round"/>
-            </svg>
-          </figure>
+        <article class="fcard fcard--club" data-reveal>
+          <p class="fcard__top"><span>05 / Verein</span><span>Team</span></p>
+          <h3>Verein und Mannschaften.</h3>
+          <p>Verein anlegen, Mannschaften mit ihren Trainern führen und per Link einladen. Übungen und Taktik gibst du für die Mannschaft frei.</p>
+          <ul>
+            <li>Verein und Mannschaften</li>
+            <li>Einladung per Link</li>
+            <li>Übungen und Taktik teilen</li>
+          </ul>
+          <a class="more" href="#verein">Mehr zum Verein</a>
         </article>
       </div>
     </div>
   </section>
 
-  <section class="section section--white" id="ablauf" aria-labelledby="ablauf-title">
-    <div class="wrap">
-      <div class="kickerhead">
-        <div>
-          <p class="tag">Ablauf</p>
-          <h2 id="ablauf-title">So entsteht deine Einheit.</h2>
-        </div>
-        <p>Drei Schritte von der Idee bis zum Platz. Der Plan bleibt in deinem Konto gespeichert.</p>
+  <section class="section" id="ablauf" aria-labelledby="ablauf-title">
+    <div class="wrap ablauf">
+      <div class="ablauf__sticky" data-reveal>
+        <p class="eyebrow">// Ablauf</p>
+        <h2 id="ablauf-title">Drei Schritte. Ein Entwurf.</h2>
+        <p>Von der Idee bis zum Platz. Der Plan bleibt in deinem Konto gespeichert, die Einheit hast du am Handy dabei.</p>
+        <span class="ablauf__big" aria-hidden="true">01→03</span>
+        <div class="ablauf__prog" aria-hidden="true"><i></i></div>
       </div>
       <ol class="steps">
-        <li class="step">
-          <div class="step__num" aria-hidden="true">1</div>
+        <li class="slist">
+          <span class="slist__n">SCHRITT 01</span>
           <h3>Training beschreiben</h3>
           <p>Altersgruppe, Teilnehmende, Dauer, Schwerpunkt, Material, Platz und Wünsche angeben.</p>
-          <div class="step__rule" aria-hidden="true"></div>
         </li>
-        <li class="step">
-          <div class="step__num" aria-hidden="true">2</div>
+        <li class="slist">
+          <span class="slist__n">SCHRITT 02</span>
           <h3>Entwurf prüfen und anpassen</h3>
           <p>Blöcke, Zeiten, Aufbau, Ablauf und Coachingpunkte durchgehen und per Text ändern lassen.</p>
-          <div class="step__rule" aria-hidden="true"></div>
         </li>
-        <li class="step">
-          <div class="step__num" aria-hidden="true">3</div>
+        <li class="slist">
+          <span class="slist__n">SCHRITT 03</span>
           <h3>Speichern und am Platz nutzen</h3>
           <p>Einheit im Konto ablegen, am Handy öffnen, den nächsten Block finden.</p>
-          <div class="step__rule" aria-hidden="true"></div>
         </li>
       </ol>
     </div>
   </section>
 
-  <section class="section section--paper" id="verein" aria-labelledby="verein-title">
-    <div class="wrap verein">
-      <figure class="verein__photo">
-        <img src="/img/auth-hero-photo.webp" alt="Trainer und Jugendmannschaft auf dem beleuchteten Trainingsplatz" width="1392" height="1920">
-      </figure>
-      <div>
-        <p class="tag">Verein</p>
-        <h2 id="verein-title">Wenn mehrere Trainer dasselbe Team vorbereiten.</h2>
-        <p class="verein__lead">Verein, Mannschaften und Trainer bleiben an einem Ort. Was einer anlegt, können die anderen nutzen.</p>
-        <ul class="verein__list">
-          <li>
-            <span class="verein__mark" aria-hidden="true"></span>
-            <div>
-              <h3>Gemeinsam planen</h3>
-              <p>Verein anlegen, Mannschaften mit ihren Trainern führen und Trainer per Link einladen.</p>
-            </div>
-          </li>
-          <li>
-            <span class="verein__mark" aria-hidden="true"></span>
-            <div>
-              <h3>Übungen und Taktik teilen</h3>
-              <p>Eigene Übungen und Bretter für die Mannschaft freigeben, damit alle denselben Stand haben.</p>
-            </div>
-          </li>
-          <li>
-            <span class="verein__mark" aria-hidden="true"></span>
-            <div>
-              <h3>Termine mit Zu- und Absage</h3>
-              <p>Training, Spiel oder Treffen anlegen. Die Mannschaft antwortet in der App, mit Frist und Erinnerung per E-Mail.</p>
-            </div>
-          </li>
-        </ul>
-        <a class="btn btn--primary" href="/app">Jetzt starten</a>
+  <section class="section" id="verein" aria-labelledby="verein-title">
+    <div class="wrap">
+      <div class="vwrap" data-reveal>
+        <figure class="vphoto">
+          <img src="/img/auth-hero-photo.webp" alt="Trainer und Jugendmannschaft auf dem beleuchteten Trainingsplatz" width="1392" height="1920" decoding="async">
+        </figure>
+        <div class="vbody">
+          <p class="eyebrow">// Verein</p>
+          <h2 id="verein-title">Wenn mehrere Trainer dasselbe Team vorbereiten.</h2>
+          <p class="lead">Verein, Mannschaften und Trainer bleiben an einem Ort. Was einer anlegt, können die anderen nutzen.</p>
+          <ul class="vlist">
+            <li><span class="vn">01</span><div><h3>Gemeinsam planen</h3><p>Verein anlegen, Mannschaften mit ihren Trainern führen und Trainer per Link einladen.</p></div></li>
+            <li><span class="vn">02</span><div><h3>Übungen und Taktik teilen</h3><p>Eigene Übungen und Bretter für die Mannschaft freigeben, damit alle denselben Stand haben.</p></div></li>
+            <li><span class="vn">03</span><div><h3>Termine mit Zu- und Absage</h3><p>Training, Spiel oder Treffen anlegen. Die Mannschaft antwortet in der App, mit Frist und Erinnerung per E-Mail.</p></div></li>
+          </ul>
+          <a class="btn btn--lime" href="/app">Jetzt starten</a>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="section section--white" id="fragen" aria-labelledby="fragen-title">
+  <section class="section" id="fragen" aria-labelledby="fragen-title">
     <div class="wrap faq">
-      <div>
-        <p class="tag">Fragen</p>
+      <div data-reveal>
+        <p class="eyebrow">// Fragen</p>
         <h2 id="fragen-title">Häufige Fragen</h2>
         <p class="faq__note">Kurz beantwortet. Weiteres steht unter <a href="/hilfe">Hilfe</a>.</p>
       </div>
-      <div class="faq__list">
+      <div data-reveal>
         <details open>
-          <summary>Wie starte ich?</summary>
-          <div class="answer">Du erstellst ein Konto mit E-Mail und Passwort. Danach legst du deinen Verein an oder folgst einer Einladung. Die App läuft im Browser, auf dem Handy und am PC.</div>
+          <summary>Wie starte ich?<span class="faq__ic" aria-hidden="true">+</span></summary>
+          <div class="faq__a">Du erstellst ein Konto mit E-Mail und Passwort. Danach legst du deinen Verein an oder folgst einer Einladung. Die App läuft im Browser, auf dem Handy und am PC.</div>
         </details>
         <details>
-          <summary>Welche Angaben braucht der KI-Trainingsplan?</summary>
-          <div class="answer">Altersgruppe, 6 bis 24 Teilnehmende, 30 bis 120 Minuten, Schwerpunkt, Material, Platz und Wünsche. Daraus entsteht ein Entwurf mit Blöcken, Zeiten, Aufbau, Ablauf, Coachingpunkten und Skizzen.</div>
+          <summary>Welche Angaben braucht der KI-Trainingsplan?<span class="faq__ic" aria-hidden="true">+</span></summary>
+          <div class="faq__a">Altersgruppe, 6 bis 24 Teilnehmende, 30 bis 120 Minuten, Schwerpunkt, Material, Platz und Wünsche. Daraus entsteht ein Entwurf mit Blöcken, Zeiten, Aufbau, Ablauf, Coachingpunkten und Skizzen.</div>
         </details>
         <details>
-          <summary>Werden Altersregeln berücksichtigt?</summary>
-          <div class="answer">Ja. Spielform, Ballgröße, Kopfball, Feldgröße und Nettospielzeit werden je Altersgruppe geprüft. Grundlage sind die DFB-Wettbewerbsformen 2024/25 und die DFB-Hinweise zu Kopfball; Landesverbände können abweichen.</div>
+          <summary>Werden Altersregeln berücksichtigt?<span class="faq__ic" aria-hidden="true">+</span></summary>
+          <div class="faq__a">Ja. Spielform, Ballgröße, Kopfball, Feldgröße und Nettospielzeit werden je Altersgruppe geprüft. Grundlage sind die DFB-Wettbewerbsformen 2024/25 und die DFB-Hinweise zu Kopfball; Landesverbände können abweichen.</div>
         </details>
         <details>
-          <summary>Kann ich eigene Übungen anlegen?</summary>
-          <div class="answer">Ja. Eigene Übungen sind im Verein sichtbar, damit die Mannschaft sie in der Planung nutzen kann.</div>
+          <summary>Kann ich eigene Übungen anlegen?<span class="faq__ic" aria-hidden="true">+</span></summary>
+          <div class="faq__a">Ja. Eigene Übungen sind im Verein sichtbar, damit die Mannschaft sie in der Planung nutzen kann.</div>
         </details>
         <details>
-          <summary>Funktioniert Taktelio am Platz?</summary>
-          <div class="answer">Ja. Eine gespeicherte Einheit öffnest du auf dem Handy, findest den nächsten Übungsblock und liest Aufbau und Coachingpunkte. Geplant wird am Handy, am PC genauso.</div>
+          <summary>Funktioniert Taktelio am Platz?<span class="faq__ic" aria-hidden="true">+</span></summary>
+          <div class="faq__a">Ja. Eine gespeicherte Einheit öffnest du auf dem Handy, findest den nächsten Übungsblock und liest Aufbau und Coachingpunkte. Geplant wird am Handy, am PC genauso.</div>
         </details>
         <details>
-          <summary>Wo finde ich Hilfe?</summary>
-          <div class="answer">Unter <a href="/hilfe">Hilfe</a> stehen Antworten zu Konto, Verein, Datenexport und Kontolöschung. Die <a href="/datenschutz">Datenschutzerklärung</a> beschreibt, welche Daten Taktelio verarbeitet.</div>
+          <summary>Wo finde ich Hilfe?<span class="faq__ic" aria-hidden="true">+</span></summary>
+          <div class="faq__a">Unter <a href="/hilfe">Hilfe</a> stehen Antworten zu Konto, Verein, Datenexport und Kontolöschung. Die <a href="/datenschutz">Datenschutzerklärung</a> beschreibt, welche Daten Taktelio verarbeitet.</div>
         </details>
       </div>
     </div>
   </section>
 
-  <section class="final dark" aria-labelledby="final-title">
-    <div class="wrap final__in">
-      <h2 id="final-title">Deine nächste Einheit wartet.</h2>
-      <p>Konto erstellen, Training beschreiben, Entwurf speichern.</p>
-      <div class="final__actions">
-        <a class="btn btn--lime btn--lg" href="/app">Jetzt starten</a>
-        <a class="link" href="/app">Anmelden</a>
+  <section class="cta" aria-labelledby="final-title">
+    <div class="wrap">
+      <div data-reveal>
+        <h2 id="final-title">Deine nächste Einheit wartet.</h2>
+        <p>Konto erstellen, Training beschreiben, Entwurf speichern.</p>
+      </div>
+      <div class="cta__side" data-reveal>
+        <div class="cta__actions">
+          <a class="btn btn--dark btn--lg" href="/app">Jetzt starten</a>
+          <a class="cta__link" href="/app">Anmelden</a>
+        </div>
+        <span class="cta__meta">Konto mit E-Mail und Passwort · Handy zuerst, am PC genauso</span>
       </div>
     </div>
   </section>
@@ -333,7 +341,10 @@
   <div class="wrap">
     <div class="foot__top">
       <div class="foot__brand">
-        <span class="foot__lockup"><img class="foot__icon" src="/img/brand-icon.webp" alt="" width="30" height="30"><img class="foot__mark" src="/img/brand-wordmark.webp" alt="Taktelio" width="112" height="24"></span>
+        <a class="brand" href="#top" aria-label="Taktelio – zum Seitenanfang">
+          <img class="brand__icon" src="/img/brand-icon.webp" alt="" width="30" height="30">
+          <img class="brand__mark" src="/img/brand-wordmark.webp" alt="Taktelio" width="130" height="28">
+        </a>
         <p>Raum für dein Team. Taktelio unterstützt Fußballtrainer bei Trainingsplanung, Terminen und der Abstimmung im Team.</p>
       </div>
       <nav class="foot__nav" aria-label="Fußzeile">
@@ -343,9 +354,7 @@
         <a href="/impressum">Impressum</a>
       </nav>
     </div>
-    <div class="foot__bottom">
-      <p>© 2026 Taktelio · Benjamin Westphal, AllaboutITBW</p>
-    </div>
+    <div class="foot__bottom">© 2026 Taktelio · Benjamin Westphal, AllaboutITBW</div>
   </div>
 </footer>
 </body>

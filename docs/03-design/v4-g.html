@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taktelio – Training. Termine. Taktik. Ein Ort.</title>
+<meta name="description" content="Taktelio hilft Fußballtrainern, Training mit KI zu planen, Übungen zu finden und Termine, Aufstellung und Verein an einem Ort zu führen.">
+<link rel="canonical" href="https://www.taktelio.app/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:site_name" content="Taktelio">
+<meta property="og:title" content="Taktelio – Training. Termine. Taktik. Ein Ort.">
+<meta property="og:description" content="Beschreib deine Trainingsidee und lass dir einen vollständigen Entwurf mit Blöcken, Zeiten und Skizzen erstellen. Am Platz hast du die Einheit auf dem Handy dabei.">
+<meta property="og:url" content="https://www.taktelio.app/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07140d">
+<link rel="icon" href="img/favicon.png" type="image/png">
+<link rel="preload" href="fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Taktelio","applicationCategory":"SportsApplication","operatingSystem":"Web","url":"https://www.taktelio.app/","description":"Taktelio hilft Fußballtrainern, Training mit KI zu planen, Übungen zu finden und Termine, Aufstellung und Verein an einem Ort zu führen."}</script>
+<style>
+@font-face{font-family:'Barlow';src:url('fonts/barlow-latin-400-normal.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Barlow';src:url('fonts/barlow-latin-600-normal.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:'Barlow';src:url('fonts/barlow-latin-700-normal.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'Barlow Condensed';src:url('fonts/barlow-condensed-latin-600-normal.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:'Barlow Condensed';src:url('fonts/barlow-condensed-latin-700-normal.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+:root{
+  --bg:#07140d;--bg2:#0a1f15;--surface:#0c2117;--surface2:#0f291c;
+  --line:#1d3a2a;--line-b:#284a36;--ink:#eff6ef;--muted:#9ab0a1;--soft:#7e9587;
+  --lime:#c6f24e;--lime2:#a8dd2f;--green:#0f3b26;--green2:#0b2a1c;
+  --disp:'Barlow Condensed',Arial,sans-serif;--body:'Barlow',system-ui,sans-serif;
+  --mono:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;overflow-x:clip}
+img{max-width:100%;height:auto}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--lime);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--lime);color:#0b2a1c;font-weight:600;padding:10px 16px;border-radius:8px;text-decoration:none;transition:top .2s}
+.skip:focus{top:12px}
+.wrap{width:min(1180px,100% - 40px);margin-inline:auto}
+.mono{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase}
+.num{font-variant-numeric:tabular-nums}
+.eyebrow{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--lime);margin:0 0 18px}
+h1,h2,h3{margin:0;font-family:var(--disp);font-weight:700;line-height:.9;letter-spacing:-.01em;text-transform:uppercase;text-wrap:balance}
+p{margin:0}
+.btn{position:relative;overflow:hidden;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:12px 22px;border-radius:999px;border:1px solid transparent;font-family:var(--body);font-weight:600;font-size:15px;line-height:1;text-decoration:none;cursor:pointer;white-space:nowrap;transition:transform .2s var(--ease),background-color .2s,border-color .2s,box-shadow .2s,color .2s}
+/* Button-Shine: 600-ms-Sweep beim Hover/Fokus */
+.btn::after{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:55%;z-index:-1;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.42) 50%,transparent);transform:translateX(-170%) skewX(-18deg);transition:transform .6s var(--ease)}
+.btn:hover::after,.btn:focus-visible::after{transform:translateX(240%) skewX(-18deg)}
+.btn--line::after{background:linear-gradient(100deg,transparent,rgba(198,242,78,.2) 50%,transparent)}
+.btn--dark::after{background:linear-gradient(100deg,transparent,rgba(198,242,78,.24) 50%,transparent)}
+.btn--lime{background:var(--lime);color:#0b2a1c;box-shadow:0 0 0 1px rgba(198,242,78,.4),0 0 28px -6px rgba(198,242,78,.4)}
+.btn--lime:hover{background:#d4f96a;transform:translateY(-1px)}
+.btn--line{background:rgba(198,242,78,.04);border-color:var(--line-b);color:var(--ink)}
+.btn--line:hover{border-color:var(--lime);background:rgba(198,242,78,.09)}
+.btn--dark{background:#0b2a1c;color:#eaf6ea;box-shadow:0 10px 24px -12px rgba(0,0,0,.5)}
+.btn--dark:hover{background:#082116;transform:translateY(-1px)}
+.btn--lg{min-height:52px;padding:15px 26px;font-size:16px}
+
+/* Header */
+.nav{position:sticky;top:0;z-index:50;background:rgba(7,20,13,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav__in{display:flex;align-items:center;justify-content:space-between;gap:20px;height:64px;transition:height .25s var(--ease)}
+.brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;flex:none}
+.brand img{display:block;transition:width .25s var(--ease),height .25s var(--ease)}
+.brand__icon{width:30px;height:30px;border-radius:7px}
+.brand__mark{width:116px;filter:brightness(0) invert(1);opacity:.95}
+.nav--compact .nav__in{height:52px}
+.nav--compact .brand__icon{width:26px;height:26px}
+.nav--compact .brand__mark{width:100px}
+.nav__links{display:flex;gap:2px;margin:0;padding:0;list-style:none}
+.nav__links a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#b3c6b8;text-decoration:none;transition:color .2s,background-color .2s}
+.nav__links a:hover{color:var(--lime);background:rgba(198,242,78,.06)}
+.nav__actions{display:flex;align-items:center;gap:8px}
+.nav__login{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:#b3c6b8;text-decoration:none}
+.nav__login:hover{color:var(--lime)}
+.burger{display:none;width:44px;height:44px;align-items:center;justify-content:center;background:rgba(198,242,78,.05);border:1px solid var(--line-b);border-radius:10px;color:var(--ink);cursor:pointer}
+@media (max-width:900px){
+  .nav__links{position:absolute;left:20px;right:20px;top:64px;flex-direction:column;gap:2px;padding:10px;background:#0a1b12;border:1px solid var(--line-b);border-radius:14px;box-shadow:0 30px 60px -20px rgba(0,0,0,.8);display:none}
+  .nav__links.open{display:flex}
+  .nav__links a{min-height:48px;font-size:13px;color:var(--ink)}
+  .nav__login{display:none}
+  .burger{display:inline-flex}
+  .nav__cta{padding:0 16px}
+}
+
+/* Hero */
+.hero{position:relative;overflow:hidden;padding:64px 0 0;
+  background:
+    radial-gradient(700px 460px at 82% 28%,rgba(198,242,78,.17),transparent 68%),
+    radial-gradient(600px 420px at 12% 82%,rgba(15,59,38,.75),transparent 70%)}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(198,242,78,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(198,242,78,.06) 1px,transparent 1px);
+  background-size:44px 44px;
+  -webkit-mask-image:radial-gradient(80% 75% at 50% 40%,#000 30%,transparent 100%);mask-image:radial-gradient(80% 75% at 50% 40%,#000 30%,transparent 100%)}
+.hero .wrap{position:relative;z-index:1}
+.hero__grid{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:clamp(22px,4vw,44px);align-items:center;padding-bottom:58px}
+.hero__tag{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line-b);border-radius:999px;background:rgba(198,242,78,.05);font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--lime);margin-bottom:24px}
+.hero__tag i{width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime)}
+.hero h1{font-size:clamp(2.7rem,8.4vw,6rem);line-height:.86;letter-spacing:-.015em}
+.hero h1 span{display:block}
+.hero h1 .out{color:transparent;-webkit-text-stroke:1.5px var(--lime)}
+@supports not (-webkit-text-stroke:1px #000){.hero h1 .out{color:var(--lime)}}
+.hero__lead{margin-top:24px;color:#b4c7ba;font-size:clamp(16px,2vw,18px);max-width:48ch;line-height:1.6}
+.hero__actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.hero__meta{display:flex;flex-wrap:wrap;gap:7px 18px;margin-top:20px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--soft);text-transform:uppercase}
+.hero__meta span{display:inline-flex;align-items:center;gap:7px}
+.hero__meta span::before{content:"";width:4px;height:4px;background:var(--lime);border-radius:1px}
+.hero__meta .num{font-weight:400;letter-spacing:inherit}
+
+.hero__visual{position:relative;min-height:540px;display:flex;align-items:center;justify-content:center}
+.hero__visual::before{content:"";position:absolute;width:88%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(198,242,78,.2),transparent 68%);filter:blur(18px)}
+.boardbig{position:relative;z-index:1;width:min(100%,430px);height:auto;filter:drop-shadow(0 30px 50px rgba(0,0,0,.55))}
+.phone{position:relative;border-radius:34px;padding:6px;background:linear-gradient(160deg,#3a4a3f,#0c1410 55%,#1b2a21);box-shadow:0 0 0 1px rgba(198,242,78,.25),0 40px 70px -26px rgba(0,0,0,.9)}
+.phone img{display:block;width:100%;height:auto;border-radius:28px}
+.hero__phone{position:absolute;z-index:3;left:-1%;bottom:-18px;width:min(150px,30%);transform:rotate(-4deg)}
+.hero__phone::before{content:"";position:absolute;left:50%;top:11px;width:46px;height:13px;transform:translateX(-50%);border-radius:8px;background:#050a07;z-index:2}
+.vchip{position:absolute;z-index:4;padding:8px 11px;border:1px solid var(--line-b);border-radius:8px;background:rgba(8,22,14,.9);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#c9d9cd}
+.vchip b{color:var(--lime);font-weight:500}
+.vchip--a{left:0;right:0;top:0;margin-inline:auto;width:max-content;max-width:100%}
+.vchip--b{left:0;right:0;bottom:0;margin-inline:auto;width:max-content;max-width:100%}
+
+/* Drei weisse Karten aus Entwurf F, in die dunkle Hero uebersetzt */
+.hcard{position:absolute;z-index:5}
+.hcard--draft{left:-2%;top:20%;width:160px;transform:rotate(-3deg)}
+.hcard--tactics{right:-2%;top:2%;width:150px;transform:rotate(4deg)}
+.hcard--lib{right:-2%;bottom:11%;width:190px;transform:rotate(2.4deg)}
+.hcard__float{will-change:transform}
+.hcard__in{background:rgba(255,255,255,.96);border:1px solid rgba(224,230,218,.9);border-radius:16px;padding:13px 14px;color:#0a2418;box-shadow:0 2px 4px rgba(0,0,0,.22),0 28px 50px -22px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.6);transition:border-color .25s,box-shadow .3s}
+.hcard__t{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#566a5e;margin-bottom:6px}
+.hcard__b{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;line-height:1.3;color:#0a2418}
+.hcard__s{font-size:12px;color:#4c6055;margin-top:2px;line-height:1.35}
+.hcard__bar{display:grid;gap:5px;margin-top:9px}
+.hcard__bar i{display:block;height:7px;border-radius:4px;background:#e5ecdf}
+.hcard__bar i:first-child{width:78%;background:var(--lime)}
+.hcard__dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#0e6f57;flex:none}
+.hcard--tactics .hcard__in{padding:11px 12px}
+.hcard--tactics svg{display:block;width:100%;height:auto;border-radius:8px;margin-top:6px}
+@media (hover:hover) and (pointer:fine){
+  .hcard:hover .hcard__in{border-color:var(--lime);box-shadow:0 2px 4px rgba(0,0,0,.22),0 32px 54px -22px rgba(0,0,0,.85),0 0 0 1px rgba(198,242,78,.6),0 0 30px -6px rgba(198,242,78,.55)}
+}
+@media (max-width:900px){
+  .hero{padding-top:44px}
+  .hero__grid{grid-template-columns:1fr;gap:28px;padding-bottom:42px}
+  .hero__visual{min-height:440px;margin-top:6px}
+  .boardbig{width:min(100%,360px)}
+  .hero__phone{left:0;bottom:-8px;width:min(132px,30%)}
+  .hcard--draft{left:0;top:3%;width:150px}
+  .hcard--tactics{right:0;top:0;width:126px}
+  .hcard--lib{right:0;bottom:0;width:168px}
+}
+@media (max-width:640px){
+  .hero__visual{min-height:420px}
+  .boardbig{width:min(100%,330px)}
+  .hero__phone{left:-2px;bottom:-4px;width:120px}
+  .hcard{padding:0}
+  .hcard--draft{left:0;top:0;width:140px}
+  .hcard__in{padding:11px;border-radius:14px}
+  .hcard__t{font-size:10px;margin-bottom:4px}
+  .hcard__b{font-size:13px}
+  .hcard__s{font-size:11.5px}
+  .hcard--tactics{display:none}
+  .hcard--lib{right:0;bottom:0;width:150px}
+  .vchip{font-size:9px;padding:6px 8px}
+  .vchip--a{left:auto;right:0;top:42%;margin:0}
+  .vchip--b{left:auto;right:0;bottom:27%;margin:0}
+}
+@media (max-width:380px){
+  .hcard--draft{width:128px}
+  .hcard--lib{width:138px}
+}
+
+/* Ticker (Bewegung per GSAP, ohne JS/Reduced Motion steht die Zeile still) */
+.ticker{background:var(--lime);color:#0a2418;border-top:1px solid #0a2418;border-bottom:1px solid #0a2418;padding:11px 0;overflow:hidden}
+.ticker__track{display:flex;width:max-content;will-change:transform}
+.ticker__list{display:flex;gap:34px;padding:0 34px 0 0;margin:0;list-style:none}
+.ticker__list li{display:flex;align-items:center;gap:34px;font-family:var(--disp);font-weight:700;font-size:19px;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
+.ticker__list li::after{content:"//";font-family:var(--mono);font-size:14px;font-weight:400}
+
+/* Sections */
+.section{padding:clamp(68px,8vw,112px) 0;position:relative}
+.sec-head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:30px;align-items:end;margin-bottom:42px}
+.sec-head h2{font-size:clamp(2.2rem,5.6vw,4rem);line-height:.9}
+.sec-head p{color:var(--muted);font-size:16px;max-width:44ch;padding-bottom:4px}
+@media (max-width:760px){.sec-head{grid-template-columns:1fr;gap:12px;margin-bottom:30px}}
+
+/* Feature grid */
+.fgrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.fcard{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#0c2117,#0a1b12);padding:26px;transition:transform .35s var(--ease),border-color .3s,box-shadow .3s}
+.fcard::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(420px 220px at 80% 0%,rgba(198,242,78,.14),transparent 70%);opacity:0;transition:opacity .35s}
+.fcard:hover{transform:translateY(-4px);border-color:rgba(198,242,78,.55);box-shadow:0 0 0 1px rgba(198,242,78,.18),0 24px 60px -30px rgba(198,242,78,.45)}
+.fcard:hover::before{opacity:1}
+.fcard>*{position:relative}
+.fcard__top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--lime)}
+.fcard__top span:last-child{color:var(--soft)}
+.fcard h3{font-size:clamp(1.7rem,2.6vw,2.15rem);line-height:.95;margin-bottom:12px}
+.fcard p{color:var(--muted);font-size:15px;line-height:1.6;max-width:46ch}
+.fcard ul{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:7px}
+.fcard li{position:relative;padding-left:18px;font-size:14px;color:#c2d2c6}
+.fcard li::before{content:"+";position:absolute;left:0;top:0;color:var(--lime);font-family:var(--mono);font-size:12px}
+.fcard--ki{grid-column:span 7;display:grid;grid-template-columns:1.08fr .92fr;gap:24px;align-items:center}
+.fcard--lib{grid-column:span 5;display:flex;flex-direction:column}
+.fcard--term{grid-column:span 4;display:flex;flex-direction:column}
+.fcard--takt{grid-column:span 4;display:flex;flex-direction:column}
+.fcard--club{grid-column:span 4;display:flex;flex-direction:column;background:linear-gradient(165deg,#11351f,#0a1e13 70%)}
+.fcard--club .more{display:inline-flex;align-items:center;min-height:44px;margin-top:auto;padding-top:16px;color:var(--lime);font-weight:600;font-size:14px;text-decoration:none;width:fit-content}
+.fcard--club .more:hover{text-decoration:underline}
+.fcard__phone{width:min(190px,58%);margin:24px auto 0;flex:none}
+.fcard__phone.phone{padding:5px;border-radius:26px}
+.fcard__phone.phone img{border-radius:21px}
+.fcard--ki .fcard__phone{width:min(200px,100%);margin:0 auto}
+@media (max-width:980px){
+  .fcard--ki{grid-column:span 12}
+  .fcard--lib,.fcard--term,.fcard--takt,.fcard--club{grid-column:span 6}
+}
+@media (max-width:640px){
+  .fcard--ki{grid-template-columns:1fr}
+  .fcard--lib,.fcard--term,.fcard--takt,.fcard--club{grid-column:span 12}
+  .fcard{padding:22px}
+  .fcard__phone{width:min(180px,56vw)}
+  .fcard--ki .fcard__phone{width:min(190px,58vw)}
+}
+/* terminal mock */
+.term{border:1px solid var(--line-b);border-radius:12px;background:#08160e;padding:14px;font-family:var(--mono);font-size:11px;line-height:1.6;color:#c8d8cc;box-shadow:inset 0 1px 0 rgba(198,242,78,.08)}
+.term__bar{display:flex;align-items:center;justify-content:space-between;color:var(--soft);font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;padding-bottom:10px;border-bottom:1px dashed var(--line)}
+.term__bar b{color:var(--lime);font-weight:500}
+.term p+.term{margin-top:0}
+.term__k{color:var(--soft)}
+.term__v{color:#e8f2e9}
+.term__row{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+.term__row .term__v b{color:var(--lime);font-weight:500}
+.term__ok{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);color:var(--lime)}
+
+/* Ablauf: sticky + Scroll-Story (Story-Zustand nur per JS auf Desktop) */
+.ablauf{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(26px,5vw,64px);align-items:start}
+.ablauf__sticky{position:sticky;top:96px}
+.ablauf__sticky h2{font-size:clamp(2.2rem,5.4vw,3.8rem);margin-bottom:16px}
+.ablauf__sticky p{color:var(--muted);font-size:16px;max-width:38ch}
+.ablauf__big{display:block;margin-top:34px;font-family:var(--disp);font-weight:700;font-size:clamp(4.4rem,10vw,7rem);line-height:.85;color:transparent;-webkit-text-stroke:1px var(--line-b);letter-spacing:-.01em}
+.ablauf__prog{display:none}
+.ablauf.is-story{height:calc(100vh - 130px);min-height:540px;align-items:center}
+.ablauf.is-story .ablauf__sticky{position:static}
+.ablauf.is-story .ablauf__prog{display:block;margin-top:26px;width:min(240px,60%);height:3px;border-radius:2px;background:var(--line);overflow:hidden}
+.ablauf.is-story .ablauf__prog i{display:block;height:100%;background:var(--lime);transform-origin:0 50%;transform:scaleX(0)}
+.ablauf.is-story .steps{height:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-content:center;border-left:1px solid var(--line)}
+.ablauf.is-story .slist{grid-area:1/1;align-self:center;margin:0 0 0 20px}
+.steps{margin:0;padding:0;list-style:none;display:grid;gap:16px;border-left:1px solid var(--line)}
+.slist{position:relative;padding:26px 26px 26px 34px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,#0c2117,#0a1a11);margin-left:20px;transition:border-color .3s,box-shadow .3s}
+.slist::before{content:"";position:absolute;left:-26px;top:34px;width:11px;height:11px;border-radius:50%;background:var(--bg);border:2px solid var(--lime);box-shadow:0 0 16px rgba(198,242,78,.6)}
+.slist:hover{border-color:rgba(198,242,78,.5);box-shadow:0 0 40px -18px rgba(198,242,78,.4)}
+.slist__n{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--lime);display:block;margin-bottom:14px}
+.slist h3{font-size:clamp(1.7rem,2.8vw,2.2rem);margin-bottom:10px}
+.slist p{color:var(--muted);font-size:15px;max-width:44ch}
+@media (max-width:840px){
+  .ablauf{grid-template-columns:1fr}
+  .ablauf__sticky{position:static}
+  .ablauf__big{display:none}
+  .steps{border-left:0}
+  .slist{margin-left:0}
+  .slist::before{display:none}
+}
+
+/* Verein */
+.vwrap{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(24px,4vw,52px);align-items:center;border:1px solid var(--line);border-radius:20px;background:linear-gradient(160deg,#0d2418,#08170f);overflow:hidden;padding:clamp(18px,2.6vw,28px)}
+.vphoto{position:relative;margin:0;border-radius:14px;overflow:hidden;border:1px solid var(--line-b);align-self:stretch;min-height:260px}
+.vphoto img{display:block;width:100%;height:100%;aspect-ratio:4/4.4;object-fit:cover;filter:saturate(.9) contrast(1.05)}
+.vphoto::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(7,20,13,.7),rgba(198,242,78,.06) 55%,transparent);pointer-events:none}
+.vbody{padding:6px 8px 10px}
+.vbody h2{font-size:clamp(2rem,4.4vw,3.2rem);margin-bottom:14px}
+.vbody .lead{color:var(--muted);font-size:16px;max-width:46ch;margin-bottom:22px}
+.vlist{margin:0 0 26px;padding:0;list-style:none;display:grid;gap:0;border-top:1px solid var(--line)}
+.vlist li{display:grid;grid-template-columns:64px 1fr;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.vlist .vn{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--lime);padding-top:3px}
+.vlist h3{font-family:var(--body);font-weight:700;letter-spacing:0;text-transform:none;font-size:16px;line-height:1.3;margin-bottom:3px}
+.vlist p{color:var(--muted);font-size:14.5px;line-height:1.55}
+@media (max-width:860px){.vwrap{grid-template-columns:1fr}.vphoto{max-width:560px;min-height:0}.vphoto img{aspect-ratio:4/3.4}}
+
+/* FAQ */
+.faq{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(26px,5vw,64px);align-items:start}
+.faq h2{font-size:clamp(2.1rem,5vw,3.6rem);margin-bottom:14px}
+.faq__note{color:var(--muted);font-size:14.5px;max-width:30ch}
+.faq__note a{color:var(--lime);text-underline-offset:3px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq details:first-of-type{border-top:1px solid var(--line)}
+.faq summary{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:64px;padding:16px 0;font-weight:600;font-size:16.5px;cursor:pointer;list-style:none;transition:color .2s}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover{color:var(--lime)}
+.faq__ic{display:inline-block;flex:none;font-family:var(--mono);font-size:20px;font-weight:400;color:var(--lime);line-height:1;transform-origin:50% 50%;transition:transform .25s var(--ease)}
+.faq details[open] .faq__ic{transform:rotate(45deg)}
+.faq.is-js .faq__ic{transition:none}
+.faq__a{padding:0 0 20px;color:var(--muted);font-size:15px;max-width:62ch}
+.faq__a a{color:var(--lime);text-underline-offset:3px}
+@media (max-width:800px){.faq{grid-template-columns:1fr}}
+
+/* CTA lime */
+.cta{background:var(--lime);color:#082114;position:relative;overflow:hidden;padding:clamp(56px,8vw,96px) 0}
+.cta::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(8,33,20,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(8,33,20,.09) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(70% 100% at 50% 50%,#000,transparent);mask-image:radial-gradient(70% 100% at 50% 50%,#000,transparent);pointer-events:none}
+.cta .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:30px;align-items:center}
+.cta h2{font-size:clamp(2.4rem,6.4vw,4.8rem);line-height:.86;color:#082114}
+.cta p{margin-top:14px;font-size:16.5px;color:#1d3b2b;max-width:40ch}
+.cta__side{display:grid;gap:16px;justify-items:start}
+.cta__actions{display:flex;flex-wrap:wrap;gap:10px}
+.cta__link{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;color:#0a2418;font-weight:600;font-size:15px;text-underline-offset:4px}
+.cta__meta{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#22412f}
+@media (max-width:820px){.cta .wrap{grid-template-columns:1fr;gap:24px}}
+
+/* Footer */
+.foot{background:#050f0a;border-top:1px solid var(--line);padding:42px 0 28px}
+.foot__top{display:flex;justify-content:space-between;align-items:flex-start;gap:26px;flex-wrap:wrap}
+.foot__brand{display:flex;flex-direction:column;gap:12px;max-width:320px}
+.foot__brand .brand__mark{width:104px}
+.foot__brand p{color:var(--soft);font-size:13.5px;line-height:1.55}
+.foot__nav{display:flex;flex-wrap:wrap;gap:0 8px}
+.foot__nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#a7baab;text-decoration:none;border-radius:6px}
+.foot__nav a:hover{color:var(--lime)}
+.foot__bottom{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);color:#81988a;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase}
+
+/* Kein dauerhaftes Verstecken per CSS: Startzustaende setzt ausschliesslich v4-g.js (gsap.set/from). */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}
+
+@media (max-width:520px){.wrap{width:min(1160px,100% - 32px)}}
+@media (max-width:380px){.brand{gap:6px}.brand__mark{width:86px}.nav__actions{gap:4px}.nav__cta{padding:0 12px;font-size:14px}.nav__in,.nav__bar{gap:6px}}
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+
+<header class="nav">
+  <div class="wrap nav__in">
+    <a class="brand" href="#top" aria-label="Taktelio – zum Seitenanfang">
+      <img class="brand__icon" src="img/brand-icon.webp" alt="" width="30" height="30">
+      <img class="brand__mark" src="img/brand-wordmark.webp" alt="Taktelio" width="130" height="28">
+    </a>
+    <nav aria-label="Abschnitte">
+      <ul class="nav__links" id="navlinks">
+        <li><a href="#funktionen">Funktionen</a></li>
+        <li><a href="#ablauf">Ablauf</a></li>
+        <li><a href="#verein">Verein</a></li>
+        <li><a href="#fragen">Fragen</a></li>
+      </ul>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__login" href="/app">Anmelden</a>
+      <a class="btn btn--lime nav__cta" href="/app">Jetzt starten</a>
+      <button class="burger" type="button" aria-label="Menü öffnen" aria-controls="navlinks" aria-expanded="false">
+        <svg width="18" height="14" viewBox="0 0 18 14" fill="none" aria-hidden="true"><path d="M1 1h16M1 7h16M1 13h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="inhalt">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <div class="hero__grid">
+        <div class="hero__copy">
+          <p class="hero__tag"><i aria-hidden="true"></i>Für Fußballtrainer</p>
+          <h1 id="hero-title"><span>Training.</span><span class="out">Termine.</span><span>Taktik.</span></h1>
+          <p class="hero__lead">Beschreib deine Trainingsidee und lass dir einen vollständigen Entwurf mit Blöcken, Zeiten und Skizzen erstellen. Am Platz hast du die Einheit auf dem Handy dabei.</p>
+          <div class="hero__actions">
+            <a class="btn btn--lime btn--lg" href="/app">Jetzt starten</a>
+            <a class="btn btn--line btn--lg" href="#funktionen">Funktionen ansehen</a>
+          </div>
+          <p class="hero__meta"><span><b class="num" data-count="6–24">6–24</b> Teilnehmende</span><span><b class="num" data-count="30–120">30–120</b> Minuten</span><span>Über <b class="num" data-count="300">300</b> Übungen</span></p>
+        </div>
+        <div class="hero__visual" aria-label="Taktikboard, App-Vorschau und drei schwebende Karten">
+          <svg class="boardbig" viewBox="0 0 460 360" role="img" aria-label="Taktikboard: Spielfeld mit Spielern, Pass und Laufweg">
+            <defs>
+              <marker id="g-arrow-lime" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10Z" fill="#c6f24e"/></marker>
+              <marker id="g-arrow-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10Z" fill="#eff6ef"/></marker>
+            </defs>
+            <rect x="1" y="1" width="458" height="358" rx="22" fill="#0a1e13" stroke="#284a36"/>
+            <g class="b-lines" stroke="#e9f2ea" stroke-opacity=".32" stroke-width="1.6" fill="none">
+              <rect x="26" y="24" width="408" height="312"/>
+              <line x1="26" y1="180" x2="434" y2="180"/>
+              <circle cx="230" cy="180" r="50"/>
+              <rect x="150" y="24" width="160" height="52"/>
+              <rect x="150" y="284" width="160" height="52"/>
+              <rect x="190" y="24" width="80" height="18"/>
+              <rect x="190" y="318" width="80" height="18"/>
+            </g>
+            <g class="b-white" fill="#eff6ef"><circle cx="230" cy="318" r="13"/><circle cx="138" cy="278" r="13"/><circle cx="322" cy="278" r="13"/><circle cx="168" cy="182" r="13"/><circle cx="292" cy="182" r="13"/><circle cx="150" cy="98" r="13"/><circle cx="310" cy="98" r="13"/></g>
+            <g class="b-lime" fill="#c6f24e"><circle class="b-t1" cx="330" cy="112" r="13"/><circle class="b-t2" cx="230" cy="72" r="13"/><circle cx="118" cy="140" r="9"/></g>
+            <g fill="none" stroke="#c6f24e" stroke-width="4" stroke-linecap="round">
+              <path class="draw b-pass1" id="g-pass-1" pathLength="1" d="M334 274C386 250 400 186 338 132" marker-end="url(#g-arrow-lime)"/>
+              <path class="draw b-pass2" id="g-pass-2" pathLength="1" d="M292 172C270 148 246 128 218 96" marker-end="url(#g-arrow-lime)"/>
+            </g>
+            <g fill="none" stroke="#eff6ef" stroke-width="3" stroke-linecap="round" stroke-dasharray="8 9">
+              <path class="draw b-run" pathLength="1" d="M142 268C176 242 204 218 216 196" marker-end="url(#g-arrow-ink)"/>
+            </g>
+            <circle class="b-ball" cx="322" cy="278" r="6.5" fill="#f7fbef" stroke="#07140d" stroke-width="2"/>
+          </svg>
+          <div class="phone hero__phone">
+            <img src="img/taktikboard.webp" alt="Taktikboard in der App mit Spielern, Hütchen, Pass und Laufweg" width="780" height="1688" loading="eager" decoding="async">
+          </div>
+          <div class="hcard hcard--draft" aria-hidden="true">
+            <div class="hcard__float"><div class="hcard__in">
+              <div class="hcard__t">Entwurf</div>
+              <div class="hcard__b">90 Minuten · U13</div>
+              <div class="hcard__bar"><i></i><i></i><i></i></div>
+            </div></div>
+          </div>
+          <div class="hcard hcard--tactics" aria-hidden="true">
+            <div class="hcard__float"><div class="hcard__in">
+              <div class="hcard__t">Taktikboard</div>
+              <svg viewBox="0 0 140 96" aria-hidden="true">
+                <rect width="140" height="96" rx="8" fill="#0a1f14"/>
+                <g stroke="#eaf2ea" stroke-opacity=".28" stroke-width="1" fill="none"><rect x="8" y="7" width="124" height="82"/><line x1="8" y1="48" x2="132" y2="48"/><circle cx="70" cy="48" r="15"/></g>
+                <g fill="#eaf2ea"><circle cx="70" cy="80" r="5"/><circle cx="40" cy="68" r="5"/><circle cx="100" cy="68" r="5"/><circle cx="48" cy="44" r="5"/></g>
+                <g fill="#c6f24e"><circle cx="92" cy="30" r="5"/><circle cx="66" cy="22" r="5"/></g>
+                <path d="M104 66C120 62 126 50 122 36" stroke="#c6f24e" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+              </svg>
+            </div></div>
+          </div>
+          <div class="hcard hcard--lib" aria-hidden="true">
+            <div class="hcard__float"><div class="hcard__in">
+              <div class="hcard__t">Übungsbibliothek</div>
+              <div class="hcard__b"><span class="hcard__dot"></span>301 Übungen</div>
+              <div class="hcard__s">20 Schwerpunkte · Filter nach Alter</div>
+            </div></div>
+          </div>
+          <span class="vchip vchip--a"><b>Board</b> · 9 Objekte</span>
+          <span class="vchip vchip--b">Block 2/3 · <b>45 min</b></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker__track">
+      <ul class="ticker__list">
+        <li>KI-Trainingsplan</li><li>Über 300 Übungen</li><li>Termine und Anwesenheit</li><li>Aufstellung und Taktikboard</li><li>Verein und Mannschaften</li>
+      </ul>
+      <ul class="ticker__list">
+        <li>KI-Trainingsplan</li><li>Über 300 Übungen</li><li>Termine und Anwesenheit</li><li>Aufstellung und Taktikboard</li><li>Verein und Mannschaften</li>
+      </ul>
+    </div>
+  </div>
+
+  <section class="section" id="funktionen" aria-labelledby="funktionen-title">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <div>
+          <p class="eyebrow">// Funktionen</p>
+          <h2 id="funktionen-title">Fünf Bereiche.<br>Ein System.</h2>
+        </div>
+        <p>Alles für Training, Spiel und Mannschaft: aus einer Beschreibung wird ein Plan, aus dem Plan eine Einheit, aus der Einheit ein Termin.</p>
+      </div>
+
+      <div class="fgrid">
+        <article class="fcard fcard--ki" data-reveal>
+          <div>
+            <p class="fcard__top"><span>01 / KI-Trainingsplan</span><span>plan</span></p>
+            <h3>Beschreiben. Entwurf bekommen.</h3>
+            <p>Gib Altersgruppe, Teilnehmende, Dauer, Schwerpunkt, Material, Platz und Wünsche an. Du bekommst einen Entwurf mit Blöcken, Zeiten, Aufbau, Ablauf, Coachingpunkten und Skizzen.</p>
+            <ul>
+              <li>6 bis 24 Teilnehmende, 30 bis 120 Minuten</li>
+              <li>Änderungen per Text, vorheriger Entwurf bleibt</li>
+              <li>Altersregeln für Spielform, Ballgröße und Kopfball</li>
+            </ul>
+          </div>
+          <div class="phone fcard__phone">
+            <img src="img/app-start.webp" alt="App-Start: Wie möchtest du planen? Automatisch mit KI oder manuell" width="780" height="1688" decoding="async">
+          </div>
+        </article>
+
+        <article class="fcard fcard--lib" data-reveal>
+          <p class="fcard__top"><span>02 / Übungsbibliothek</span><span><span class="num" data-count="301">301</span></span></p>
+          <h3>Über 300 Übungen.</h3>
+          <p>Über 300 Übungen in 20 Schwerpunkten, jede mit Skizze, Aufbau und Ablauf. Suche nach Übung oder Schwerpunkt und filtere nach Alter.</p>
+          <ul>
+            <li>Detailansicht mit Feldskizze</li>
+            <li>Filter nach Alter und Schwerpunkt</li>
+            <li>Eigene Übungen anlegen</li>
+          </ul>
+          <div class="phone fcard__phone">
+            <img src="img/app-bibliothek.webp" alt="Übungsbibliothek in der App mit Suche, Filtern und Übungskarten" width="780" height="1688" decoding="async">
+          </div>
+        </article>
+
+        <article class="fcard fcard--term" data-reveal>
+          <p class="fcard__top"><span>03 / Termine</span><span>Liste</span></p>
+          <h3>Termine und Anwesenheit.</h3>
+          <p>Trainings, Spiele und sonstige Termine legst du einzeln oder als Serie an. Die Mannschaft sagt in der App zu, ab oder vielleicht, mit Frist und Erinnerung per E-Mail.</p>
+          <ul>
+            <li>Zu-, Ab- und Vielleicht-Antwort</li>
+            <li>Frist und Erinnerung per E-Mail</li>
+            <li>Anwesenheit auf einen Blick</li>
+          </ul>
+          <div class="phone fcard__phone">
+            <img src="img/app-termine-liste.webp" alt="Terminliste in der App mit Training, Spiel und Antwortknöpfen" width="780" height="1688" decoding="async">
+          </div>
+        </article>
+
+        <article class="fcard fcard--takt" data-reveal>
+          <p class="fcard__top"><span>04 / Taktikboard</span><span>Feld</span></p>
+          <h3>Aufstellung und Taktikboard.</h3>
+          <p>Spieler, Hütchen, Tor, Ball, Pässe und Laufwege setzt du aufs Feld. Die Startelf legst du fest und teilst das Board als Bild, Druck oder PDF.</p>
+          <ul>
+            <li>Spieler, Hütchen, Ball und Tor</li>
+            <li>Pässe und Laufwege</li>
+            <li>Teilen, Druck und PDF</li>
+          </ul>
+          <svg viewBox="0 0 320 240" role="img" aria-label="Taktikboard mit Spielern und Laufwegen" style="margin-top:auto;padding-top:22px;border-radius:12px;display:block;width:100%">
+            <rect width="320" height="240" rx="12" fill="#08160e"/>
+            <g stroke="#e9f2ea" stroke-opacity=".3" stroke-width="1.5" fill="none"><rect x="16" y="14" width="288" height="212"/><line x1="16" y1="120" x2="304" y2="120"/><circle cx="160" cy="120" r="30"/><rect x="108" y="14" width="104" height="30"/><rect x="108" y="196" width="104" height="30"/></g>
+            <g fill="#e9f2ea"><circle cx="160" cy="208" r="8"/><circle cx="98" cy="184" r="8"/><circle cx="222" cy="184" r="8"/><circle cx="118" cy="118" r="8"/><circle cx="202" cy="118" r="8"/><circle cx="106" cy="68" r="8"/></g>
+            <g fill="#c6f24e"><circle cx="220" cy="78" r="8"/><circle cx="160" cy="56" r="8"/></g>
+            <g fill="none" stroke="#c6f24e" stroke-width="2.8" stroke-linecap="round"><path d="M230 182C262 174 280 148 272 108"/><path d="M202 110C188 94 170 82 152 68" stroke="#e9f2ea" stroke-dasharray="5 6" stroke-width="2.2"/></g>
+          </svg>
+        </article>
+
+        <article class="fcard fcard--club" data-reveal>
+          <p class="fcard__top"><span>05 / Verein</span><span>Team</span></p>
+          <h3>Verein und Mannschaften.</h3>
+          <p>Verein anlegen, Mannschaften mit ihren Trainern führen und per Link einladen. Übungen und Taktik gibst du für die Mannschaft frei.</p>
+          <ul>
+            <li>Verein und Mannschaften</li>
+            <li>Einladung per Link</li>
+            <li>Übungen und Taktik teilen</li>
+          </ul>
+          <a class="more" href="#verein">Mehr zum Verein</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="ablauf" aria-labelledby="ablauf-title">
+    <div class="wrap ablauf">
+      <div class="ablauf__sticky" data-reveal>
+        <p class="eyebrow">// Ablauf</p>
+        <h2 id="ablauf-title">Drei Schritte. Ein Entwurf.</h2>
+        <p>Von der Idee bis zum Platz. Der Plan bleibt in deinem Konto gespeichert, die Einheit hast du am Handy dabei.</p>
+        <span class="ablauf__big" aria-hidden="true">01→03</span>
+        <div class="ablauf__prog" aria-hidden="true"><i></i></div>
+      </div>
+      <ol class="steps">
+        <li class="slist">
+          <span class="slist__n">SCHRITT 01</span>
+          <h3>Training beschreiben</h3>
+          <p>Altersgruppe, Teilnehmende, Dauer, Schwerpunkt, Material, Platz und Wünsche angeben.</p>
+        </li>
+        <li class="slist">
+          <span class="slist__n">SCHRITT 02</span>
+          <h3>Entwurf prüfen und anpassen</h3>
+          <p>Blöcke, Zeiten, Aufbau, Ablauf und Coachingpunkte durchgehen und per Text ändern lassen.</p>
+        </li>
+        <li class="slist">
+          <span class="slist__n">SCHRITT 03</span>
+          <h3>Speichern und am Platz nutzen</h3>
+          <p>Einheit im Konto ablegen, am Handy öffnen, den nächsten Block finden.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="verein" aria-labelledby="verein-title">
+    <div class="wrap">
+      <div class="vwrap" data-reveal>
+        <figure class="vphoto">
+          <img src="img/auth-hero-photo.webp" alt="Trainer und Jugendmannschaft auf dem beleuchteten Trainingsplatz" width="1392" height="1920" decoding="async">
+        </figure>
+        <div class="vbody">
+          <p class="eyebrow">// Verein</p>
+          <h2 id="verein-title">Wenn mehrere Trainer dasselbe Team vorbereiten.</h2>
+          <p class="lead">Verein, Mannschaften und Trainer bleiben an einem Ort. Was einer anlegt, können die anderen nutzen.</p>
+          <ul class="vlist">
+            <li><span class="vn">01</span><div><h3>Gemeinsam planen</h3><p>Verein anlegen, Mannschaften mit ihren Trainern führen und Trainer per Link einladen.</p></div></li>
+            <li><span class="vn">02</span><div><h3>Übungen und Taktik teilen</h3><p>Eigene Übungen und Bretter für die Mannschaft freigeben, damit alle denselben Stand haben.</p></div></li>
+            <li><span class="vn">03</span><div><h3>Termine mit Zu- und Absage</h3><p>Training, Spiel oder Treffen anlegen. Die Mannschaft antwortet in der App, mit Frist und Erinnerung per E-Mail.</p></div></li>
+          </ul>
+          <a class="btn btn--lime" href="/app">Jetzt starten</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="fragen" aria-labelledby="fragen-title">
+    <div class="wrap faq">
+      <div data-reveal>
+        <p class="eyebrow">// Fragen</p>
+        <h2 id="fragen-title">Häufige Fragen</h2>
+        <p class="faq__note">Kurz beantwortet. Weiteres steht unter <a href="/hilfe">Hilfe</a>.</p>
+      </div>
+      <div data-reveal>
+        <details open>
+          <summary>Wie starte ich?<span class="faq__ic" aria-hidden="true">+</span></summary>
+          <div class="faq__a">Du erstellst ein Konto mit E-Mail und Passwort. Danach legst du deinen Verein an oder folgst einer Einladung. Die App läuft im Browser, auf dem Handy und am PC.</div>
+        </details>
+        <details>
+          <summary>Welche Angaben braucht der KI-Trainingsplan?<span class="faq__ic" aria-hidden="true">+</span></summary>
+          <div class="faq__a">Altersgruppe, 6 bis 24 Teilnehmende, 30 bis 120 Minuten, Schwerpunkt, Material, Platz und Wünsche. Daraus entsteht ein Entwurf mit Blöcken, Zeiten, Aufbau, Ablauf, Coachingpunkten und Skizzen.</div>
+        </details>
+        <details>
+          <summary>Werden Altersregeln berücksichtigt?<span class="faq__ic" aria-hidden="true">+</span></summary>
+          <div class="faq__a">Ja. Spielform, Ballgröße, Kopfball, Feldgröße und Nettospielzeit werden je Altersgruppe geprüft. Grundlage sind die DFB-Wettbewerbsformen 2024/25 und die DFB-Hinweise zu Kopfball; Landesverbände können abweichen.</div>
+        </details>
+        <details>
+          <summary>Kann ich eigene Übungen anlegen?<span class="faq__ic" aria-hidden="true">+</span></summary>
+          <div class="faq__a">Ja. Eigene Übungen sind im Verein sichtbar, damit die Mannschaft sie in der Planung nutzen kann.</div>
+        </details>
+        <details>
+          <summary>Funktioniert Taktelio am Platz?<span class="faq__ic" aria-hidden="true">+</span></summary>
+          <div class="faq__a">Ja. Eine gespeicherte Einheit öffnest du auf dem Handy, findest den nächsten Übungsblock und liest Aufbau und Coachingpunkte. Geplant wird am Handy, am PC genauso.</div>
+        </details>
+        <details>
+          <summary>Wo finde ich Hilfe?<span class="faq__ic" aria-hidden="true">+</span></summary>
+          <div class="faq__a">Unter <a href="/hilfe">Hilfe</a> stehen Antworten zu Konto, Verein, Datenexport und Kontolöschung. Die <a href="/datenschutz">Datenschutzerklärung</a> beschreibt, welche Daten Taktelio verarbeitet.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta" aria-labelledby="final-title">
+    <div class="wrap">
+      <div data-reveal>
+        <h2 id="final-title">Deine nächste Einheit wartet.</h2>
+        <p>Konto erstellen, Training beschreiben, Entwurf speichern.</p>
+      </div>
+      <div class="cta__side" data-reveal>
+        <div class="cta__actions">
+          <a class="btn btn--dark btn--lg" href="/app">Jetzt starten</a>
+          <a class="cta__link" href="/app">Anmelden</a>
+        </div>
+        <span class="cta__meta">Konto mit E-Mail und Passwort · Handy zuerst, am PC genauso</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__top">
+      <div class="foot__brand">
+        <a class="brand" href="#top" aria-label="Taktelio – zum Seitenanfang">
+          <img class="brand__icon" src="img/brand-icon.webp" alt="" width="30" height="30">
+          <img class="brand__mark" src="img/brand-wordmark.webp" alt="Taktelio" width="130" height="28">
+        </a>
+        <p>Raum für dein Team. Taktelio unterstützt Fußballtrainer bei Trainingsplanung, Terminen und der Abstimmung im Team.</p>
+      </div>
+      <nav class="foot__nav" aria-label="Fußzeile">
+        <a href="/app">Anmelden</a>
+        <a href="/hilfe">Hilfe</a>
+        <a href="/datenschutz">Datenschutz</a>
+        <a href="/impressum">Impressum</a>
+      </nav>
+    </div>
+    <div class="foot__bottom">© 2026 Taktelio · Benjamin Westphal, AllaboutITBW</div>
+  </div>
+</footer>
+
+<script defer src="vendor/gsap.min.js"></script>
+<script defer src="vendor/ScrollTrigger.min.js"></script>
+<script defer src="v4-g.js"></script>
+</body>
+</html>

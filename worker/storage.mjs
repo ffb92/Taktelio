@@ -68,7 +68,9 @@ async function listTrainingPlans(ctx,url){
  const total=records.length?Number(rows[0].total_count??records.length):offset===0?0:null;
  return dbJson({records,nextOffset:records.length===PLAN_PAGE_SIZE?offset+PLAN_PAGE_SIZE:null,total});
 }
-// POST /api/storage {action:'duplicate',id} kopiert eine sichtbare Einheit.
+// POST /api/storage {action:'duplicate',id} → {record}; nur im aktiven Verein.
+// Die neue ID gehört der Einheit. Blöcke haben keine eigene ID;
+// sourceExerciseId verweist weiterhin auf dieselbe Übung.
 // Die Kopie gehört dem angemeldeten Nutzer, ist privat (keine Mannschafts-
 // freigabe) und erhält einen neuen Namen ("Name (Kopie)", "Name (Kopie 2)" …).
 // rpc/duplicate_training_plan liest und schreibt in einer Transaktion; alle
@@ -77,13 +79,17 @@ async function listTrainingPlans(ctx,url){
 // KI-Aufruf und kein Kontingent: dieser Pfad spricht nur die Datenbank an.
 async function duplicateTrainingPlan(ctx,b){
  if(!/^[a-f0-9-]{36}$/.test(b.id||''))return dbJson({error:'Ungültige ID'},400);
- let rows;
- try{rows=await cloudQuery(ctx,'rpc/duplicate_training_plan','POST',{plan_id:b.id})}
- catch(e){if(e.upstream?.code==='P0002')return dbJson({error:'Diese Einheit ist nicht mehr vorhanden.'},404);throw e}
- if(!rows?.length)return dbJson({error:'Diese Einheit ist nicht mehr vorhanden.'},404);
- return dbJson({record:planRecord(ctx,rows[0])});
+ // Bei mehreren Mitgliedschaften umfasst RLS auch sichtbare Pläne anderer Vereine.
+ const source=await cloudQuery(ctx,'training_plans?id=eq.'+b.id+'&workspace_id=eq.'+ctx.workspaceId+'&select=id');
+ if(source.length){
+  try{
+   const rows=await cloudQuery(ctx,'rpc/duplicate_training_plan','POST',{plan_id:b.id});
+   if(rows?.length)return dbJson({record:planRecord(ctx,rows[0])});
+  }catch(e){if(e.upstream?.code!=='P0002')throw e}
+ }
+ return dbJson({error:'Diese Einheit ist nicht mehr vorhanden.'},404);
 }
-export async function storageApi(request){try{const ctx=await cloudContext(request);if(request.method==='GET')return listTrainingPlans(ctx,new URL(request.url));if(request.method!=='POST')return dbJson({error:'Methode nicht erlaubt'},405);if(request.headers.get('origin')!==new URL(request.url).origin)return dbJson({error:'Anfrage nicht erlaubt'},403);const raw=await request.text();if(raw.length>100000)return dbJson({error:'Einheit zu groß'},413);const b=JSON.parse(raw);if(b.action==='save'){const payload=normalizeRecord(b.payload);if(!payload)return dbJson({error:'Ungültige Einheit. Bitte Trainingsvorgaben und vollständige Übungen prüfen.'},400);delete payload.id;delete payload.created_at;delete payload.updated_at;
+export async function storageApi(request){try{const ctx=await cloudContext(request);if(request.method==='GET')return await listTrainingPlans(ctx,new URL(request.url));if(request.method!=='POST')return dbJson({error:'Methode nicht erlaubt'},405);if(request.headers.get('origin')!==new URL(request.url).origin)return dbJson({error:'Anfrage nicht erlaubt'},403);const raw=await request.text();if(raw.length>100000)return dbJson({error:'Einheit zu groß'},413);const b=JSON.parse(raw);if(b.action==='save'){const payload=normalizeRecord(b.payload);if(!payload)return dbJson({error:'Ungültige Einheit. Bitte Trainingsvorgaben und vollständige Übungen prüfen.'},400);delete payload.id;delete payload.created_at;delete payload.updated_at;
  // Mannschaftsfreigabe: Nur wer die Mannschaft betreut (oder Administrator ist)
  // darf die Einheit dort sichtbar machen. Ohne Mannschaft bleibt sie privat.
  let teamId=null;
@@ -97,7 +103,7 @@ export async function storageApi(request){try{const ctx=await cloudContext(reque
   }
   teamId=b.teamId;
  }
- if(b.id!==undefined&&b.id!==null){if(!/^[a-f0-9-]{36}$/.test(b.id||''))return dbJson({error:'Ungültige ID'},400);const rows=await cloudQuery(ctx,'training_plans?id=eq.'+b.id+'&workspace_id=eq.'+ctx.workspaceId,'PATCH',{payload,team_id:teamId});if(!rows.length)return dbJson({error:'Diese Einheit ist nicht mehr vorhanden. Bitte erneut speichern.'},404);return dbJson({record:rows[0]})}const rows=await cloudQuery(ctx,'training_plans','POST',{workspace_id:ctx.workspaceId,created_by:ctx.user.id,payload,team_id:teamId});return dbJson({record:rows[0]})}if(b.action==='delete'){if(!/^[a-f0-9-]{36}$/.test(b.id||''))return dbJson({error:'Ungültige ID'},400);await cloudQuery(ctx,'training_plans?id=eq.'+b.id+'&workspace_id=eq.'+ctx.workspaceId,'DELETE');return dbJson({ok:true})}if(b.action==='duplicate')return duplicateTrainingPlan(ctx,b);if(b.action==='saveExercise'){const e=b.exercise;const problem=exerciseProblem(e);if(problem)return dbJson({error:problem},400);
+ if(b.id!==undefined&&b.id!==null){if(!/^[a-f0-9-]{36}$/.test(b.id||''))return dbJson({error:'Ungültige ID'},400);const rows=await cloudQuery(ctx,'training_plans?id=eq.'+b.id+'&workspace_id=eq.'+ctx.workspaceId,'PATCH',{payload,team_id:teamId});if(!rows.length)return dbJson({error:'Diese Einheit ist nicht mehr vorhanden. Bitte erneut speichern.'},404);return dbJson({record:rows[0]})}const rows=await cloudQuery(ctx,'training_plans','POST',{workspace_id:ctx.workspaceId,created_by:ctx.user.id,payload,team_id:teamId});return dbJson({record:rows[0]})}if(b.action==='delete'){if(!/^[a-f0-9-]{36}$/.test(b.id||''))return dbJson({error:'Ungültige ID'},400);await cloudQuery(ctx,'training_plans?id=eq.'+b.id+'&workspace_id=eq.'+ctx.workspaceId,'DELETE');return dbJson({ok:true})}if(b.action==='duplicate')return await duplicateTrainingPlan(ctx,b);if(b.action==='saveExercise'){const e=b.exercise;const problem=exerciseProblem(e);if(problem)return dbJson({error:problem},400);
  if(b.id!==undefined&&b.id!==null){
   // Bearbeiten: nur eigene Vereinsübungen. Kennung, Version und Erstelldatum bleiben erhalten.
   if(!/^ex-[a-f0-9]{24}$/.test(b.id||''))return dbJson({error:'Ungültige Übung.'},400);

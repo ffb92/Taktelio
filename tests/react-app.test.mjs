@@ -853,20 +853,108 @@ test('the unit list searches by term and duplicates a unit',async()=>{
   assert.ok(screen.getByText('1 gespeichert'));
   assert.ok(screen.getByText('· U13'));
   assert.ok(screen.getByText('· Passspiel'));
-  fireEvent.click(screen.getByRole('button',{name:'Kopieren'}));
-  await screen.findByText('Einheit kopiert.');
+  fireEvent.click(screen.getByRole('button',{name:'Duplizieren'}));
+  await screen.findByText('Einheit dupliziert.');
   assert.deepEqual(posted,{action:'duplicate',id:row.id});
   await screen.findByText('Passspiel am Dienstag (Kopie)');
   fireEvent.change(screen.getByLabelText('Einheiten durchsuchen'),{target:{value:'dribbling'}});
-  await screen.findByText('Keine passende Einheit gefunden.');
-  // Bei aktiver Suche zählt das Abzeichen Treffer, nicht den Bestand.
-  assert.ok(screen.getByText('0 Treffer'));
+  await waitFor(()=>assert.ok(screen.getByText('0 Treffer')));
+  // Leere Trefferliste zeigt weder eine Ergebnis- noch die Leerstands-Meldung.
+  assert.equal(screen.queryByText('Keine passende Einheit gefunden.'),null);
+  assert.equal(screen.queryByText('Noch keine Einheit gespeichert.'),null);
   assert.equal(screen.queryByText('0 gespeichert'),null);
   assert.ok(calls.some(call=>call.path==='/api/storage?q=dribbling'));
   // Leere Suche zeigt wieder alle Einheiten.
   fireEvent.change(screen.getByLabelText('Einheiten durchsuchen'),{target:{value:''}});
   await screen.findByText('Passspiel am Dienstag');
   assert.ok(screen.getByText('2 gespeichert'));
+ }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
+});
+
+test('duplicating from a filtered list clears the search so the copy shows',async()=>{
+ const {default:SavedPlans}=await import('../src/components/SavedPlans.jsx');
+ const row={id:'11111111-1111-4111-8111-111111111111',payload:{plan:{title:'Passspiel am Dienstag'},criteria:{minutes:60,age:'U13',goal:'Passspiel'}},mine:true};
+ const copy={id:'22222222-2222-4222-8222-222222222222',payload:{plan:{title:'Passspiel (Kopie)'},criteria:{minutes:60,age:'U13',goal:'Passspiel'}},mine:true};
+ const store=[row];const calls=[];
+ globalThis.fetch=async(path,options={})=>{
+  calls.push({path,method:options.method||'GET'});
+  const u=new URL(path,'https://example.com');
+  if(u.pathname==='/api/storage'&&(options.method||'GET')==='GET'){const q=u.searchParams.get('q')||'';const records=store.filter(r=>r.payload.plan.title.toLowerCase().includes(q.toLowerCase()));return Response.json({records,nextOffset:null,total:records.length})}
+  if(u.pathname==='/api/storage'&&options.method==='POST'){store.unshift(copy);return Response.json({record:copy})}
+  throw Error('Unexpected request: '+path);
+ };
+ try{
+  render(React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(SavedPlans,{workspaceId:clubA.id,onOpen:()=>{}})));
+  await screen.findByText('Passspiel am Dienstag');
+  fireEvent.change(screen.getByLabelText('Einheiten durchsuchen'),{target:{value:'dienstag'}});
+  await waitFor(()=>assert.ok(calls.some(call=>call.path==='/api/storage?q=dienstag')));
+  await screen.findByText('1 Treffer');
+  fireEvent.click(screen.getByRole('button',{name:'Duplizieren'}));
+  await screen.findByText('Einheit dupliziert.');
+  await screen.findByText('Passspiel (Kopie)');
+  assert.equal(screen.getByLabelText('Einheiten durchsuchen').value,'');
+  assert.ok(screen.getByText('Passspiel am Dienstag'));
+  assert.ok(calls.some(call=>call.method==='GET'&&call.path==='/api/storage'));
+ }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
+});
+
+test('using a unit as template opens an editable copy without an AI call',async()=>{
+ const {default:Training}=await import('../src/components/Training.jsx');
+ const {trainingRecord}=await import('./fixtures/training-plan.mjs');
+ const original=trainingRecord();original.plan.title='Passspiel am Dienstag';
+ const copy=trainingRecord();copy.plan.title='Passspiel am Dienstag (Kopie)';
+ const originalId='11111111-1111-4111-8111-111111111111',copyId='22222222-2222-4222-8222-222222222222';
+ const calls=[];let saved=null;
+ globalThis.fetch=async(path,options={})=>{
+  const body=options.body?JSON.parse(options.body):null;
+  calls.push({path,method:options.method||'GET',body});
+  if(path==='/api/status')return Response.json({ready:false,message:'KI deaktiviert'});
+  if(path==='/api/exercises')return Response.json({exercises:[]});
+  if(path==='/api/teams')return Response.json({role:'trainer',canManage:true,teams:[]});
+  if(path==='/api/storage'&&(options.method||'GET')==='GET')return Response.json({records:[{id:originalId,payload:original,team_id:null,mine:true}],nextOffset:null,total:1});
+  if(path==='/api/storage'&&body?.action==='duplicate')return Response.json({record:{id:copyId,payload:copy,created_by:'test-user',team_id:null,mine:true}});
+  if(path==='/api/storage'&&body?.action==='save'){saved=body;return Response.json({record:{id:body.id}})}
+  throw Error('Unexpected request: '+path);
+ };
+ try{
+  sessionStorage.clear();localStorage.clear();
+  render(React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(Training,{workspaceId:clubA.id,userId:'test-user',onBusy:()=>{}})));
+  fireEvent.click(screen.getByRole('button',{name:'Einheiten',exact:true}));
+  await screen.findByRole('heading',{name:'Passspiel am Dienstag'});
+  fireEvent.click(screen.getByRole('button',{name:'Als Vorlage verwenden'}));
+  await screen.findByRole('heading',{name:'Passspiel am Dienstag (Kopie)'});
+  assert.equal(calls.some(call=>call.path==='/api/plan'),false);
+  assert.ok(calls.some(call=>call.method==='POST'&&call.body?.action==='duplicate'&&call.body.id===originalId));
+  // Die Kopie öffnet bearbeitbar und speichert auf ihre eigene ID, das Original bleibt liegen.
+  assert.ok(screen.getAllByRole('button',{name:'Bearbeiten'}).length>0);
+  const save=screen.getByRole('button',{name:'Einheit speichern'});
+  assert.equal(save.disabled,false);
+  fireEvent.click(save);
+  await waitFor(()=>assert.ok(saved));
+  assert.equal(saved.action,'save');
+  assert.equal(saved.id,copyId);
+  assert.equal(saved.payload.plan.title,'Passspiel am Dienstag (Kopie)');
+  assert.equal(original.plan.title,'Passspiel am Dienstag');
+ }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear();sessionStorage.clear()}
+});
+
+test('the unit list shows a loading error with a retry instead of the empty state',async()=>{
+ const {default:SavedPlans}=await import('../src/components/SavedPlans.jsx');
+ const row={id:'11111111-1111-4111-8111-111111111111',payload:{plan:{title:'Passspiel am Dienstag'},criteria:{minutes:60,age:'U13',goal:'Passspiel'}},mine:true};
+ let attempts=0;
+ globalThis.fetch=async(path,options={})=>{
+  if(path==='/api/storage'&&(options.method||'GET')==='GET'){attempts++;return attempts===1?Response.json({error:'Daten konnten nicht geladen werden.'},{status:500}):Response.json({records:[row],nextOffset:null,total:1})}
+  throw Error('Unexpected request: '+path);
+ };
+ try{
+  render(React.createElement(SavedPlans,{workspaceId:clubA.id,onOpen:()=>{}}));
+  const alert=await screen.findByRole('alert');
+  assert.match(alert.textContent,/Einheiten konnten nicht geladen werden/);
+  assert.equal(screen.queryByText('Noch keine Einheit gespeichert.'),null);
+  fireEvent.click(screen.getByRole('button',{name:'Erneut versuchen'}));
+  await screen.findByText('Passspiel am Dienstag');
+  assert.equal(attempts,2);
+  assert.equal(screen.queryByRole('alert'),null);
  }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
 });
 
@@ -959,6 +1047,32 @@ test('a legacy saved plan shows one bundled notice instead of dozens of individu
  }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
 });
 
+test('the unit search shows only matching units next to the server total',async()=>{
+ const {default:SavedPlans}=await import('../src/components/SavedPlans.jsx');
+ const make=(id,title)=>({id,payload:{plan:{title},criteria:{minutes:60,age:'U13',goal:'Passspiel'}},mine:true});
+ const store=[make('11111111-1111-4111-8111-111111111111','Passspiel am Dienstag'),make('22222222-2222-4222-8222-222222222222','Abschluss am Donnerstag')];
+ const queries=[];
+ globalThis.fetch=async(path,options={})=>{
+  const u=new URL(path,'https://example.com');
+  if(u.pathname==='/api/storage'&&(options.method||'GET')==='GET'){
+   const q=u.searchParams.get('q')||'';queries.push(q);
+   const records=store.filter(r=>r.payload.plan.title.toLowerCase().includes(q.toLowerCase()));
+   return Response.json({records,nextOffset:null,total:records.length});
+  }
+  throw Error('Unexpected request: '+path);
+ };
+ try{
+  render(React.createElement(SavedPlans,{workspaceId:clubA.id,onOpen:()=>{}}));
+  await screen.findByText('Abschluss am Donnerstag');
+  assert.ok(screen.getByText('2 gespeichert'));
+  fireEvent.change(screen.getByLabelText('Einheiten durchsuchen'),{target:{value:'PASSSPIEL'}});
+  await waitFor(()=>assert.ok(screen.getByText('1 Treffer')));
+  assert.ok(screen.getByText('Passspiel am Dienstag'));
+  assert.equal(screen.queryByText('Abschluss am Donnerstag'),null);
+  assert.equal(queries.at(-1),'PASSSPIEL');
+ }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
+});
+
 test('the unit search waits for a typing pause and the local drafts section has an empty sentence',async()=>{
  const {default:SavedPlans}=await import('../src/components/SavedPlans.jsx');
  const calls=[];
@@ -978,7 +1092,8 @@ test('the unit search waits for a typing pause and the local drafts section has 
   fireEvent.change(input,{target:{value:'drib'}});
   await waitFor(()=>assert.ok(calls.some(call=>call.path==='/api/storage?q=drib')));
   assert.equal(calls.filter(call=>call.path.includes('?q=')).length,1);
-  await screen.findByText('Keine passende Einheit gefunden.');
+  await screen.findByText('0 Treffer');
+  assert.equal(screen.queryByText('Keine passende Einheit gefunden.'),null);
   fireEvent.click(screen.getByText('Frühere lokale Entwürfe auf diesem Gerät'));
   await screen.findByText('Keine lokalen Entwürfe auf diesem Gerät.');
  }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}

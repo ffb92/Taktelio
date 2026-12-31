@@ -24,10 +24,10 @@ Nicht übernommen: automatische Standard-Zusage, Zu-/Absagen ausblenden je Rolle
 
 - Die Auswahl „Aus Kader“ in `TacticBoardEditor` und `LineupEditor` bekommt einen Filter „Zugesagt / Alle“.
 - „Zugesagt“ zeigt die Spieler mit Antwort `accepted` zum verknüpften Termin der Mannschaft.
-- Welcher Termin: zuerst der Termin, aus dem der Editor geöffnet wurde (Termin-Detail → „In Taktik bearbeiten“, Prop-Kette `openTactic`); ohne Terminbezug der nächste kommende Termin der gewählten Mannschaft, an dem der Spieler zugesagt hat.
+- Welcher Termin: der nächste kommende Termin der gewählten Mannschaft (ab heute, laufend oder später). Die Editoren kennen heute keinen Terminbezug (`initialOpen` in `Tactics.jsx` trägt nur `kind` und `id`); eine Öffnung aus dem Termin reicht den Termin in v1 nicht durch.
 - Spieler ohne Antwort und Absagen erscheinen im Filter „Alle“ wie bisher. Automatisch gefüllte Plätze gibt es nicht (Benni: Trainer entscheidet).
-- Datenquelle: `event_responses` (`event_id`, `user_id`, `status`) und `/api/teams/roster?teamId=`. Der Editor lädt zusätzlich die Zusagen; Endpunkt: `GET /api/events/responses?teamId=&eventId=` (neu, Trainerrolle) oder Erweiterung von `/api/teams/roster` um `eventId`. Gewählt: Erweiterung des Roster-Endpunkts um optionale `eventId`, Antwort bleibt dieselbe Liste, ergänzt um `response: 'accepted'|'declined'|'maybe'|null`. Ein Aufruf, keine zweite Route.
-- Anzeige: gleiche Liste wie heute, zugesagte zuerst, Status als kleiner Vermerk hinter dem Namen.
+- Datenquelle: `event_responses` (`event_id`, `user_id`, `status`) und `/api/teams/roster?teamId=`. Gewählt: Erweiterung des Roster-Endpunkts (`worker/teams.mjs`, Zweig `/api/teams/roster`) um optionale `eventId`; ohne `eventId` nimmt der Server den nächsten kommenden Termin der Mannschaft. Antwort bleibt `{members:[…]}`, ergänzt um `eventId` (verwendeter Termin oder null) und je Mitglied `response: 'accepted'|'declined'|'maybe'|null`. Ein Aufruf, keine zweite Route.
+- Anzeige: gleiche Liste wie heute; im Filter „Zugesagt“ nur `accepted`, zugesagte zuerst, Status als kleiner Vermerk hinter dem Namen.
 
 ### 3.2 Skizzen: Tor und Ball mit dunkler Umrandung
 

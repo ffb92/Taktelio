@@ -1,5 +1,5 @@
 import {cloudContext,cloudQuery,upstreamDetail} from './storage.mjs';
-import {isUuid,validTeamName} from '../shared/events.mjs';
+import {RESPONSE_STATUSES,isUuid,validTeamName} from '../shared/events.mjs';
 
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
 const sameOrigin=request=>request.headers.get('origin')===new URL(request.url).origin;
@@ -32,7 +32,25 @@ export async function teamsApi(request){
     const teamId=url.searchParams.get('teamId');
     if(!isUuid(teamId))return json({error:'Ungültige Mannschaft.'},400);
     const rows=await cloudQuery(ctx,'rpc/workspace_roster','POST',{wid:ctx.workspaceId});
-    return json({members:(rows||[]).filter(r=>r.team_id===teamId).map(r=>({userId:r.user_id,name:r.name,email:r.email,phone:r.phone||null,deleted:!!r.deleted,role:r.team_role}))});
+    // Rückmeldungen gehören zum nächsten kommenden Termin der Mannschaft. Eine
+    // angefragte eventId gilt nur, wenn sie zum Verein und zur Mannschaft passt;
+    // sonst fällt die Auswahl auf den nächsten eigenen Termin zurück.
+    const requestedEvent=url.searchParams.get('eventId');
+    let eventId=null;
+    if(isUuid(requestedEvent)){
+     const chosen=await cloudQuery(ctx,'events?id=eq.'+requestedEvent+'&workspace_id=eq.'+ctx.workspaceId+'&team_id=eq.'+teamId+'&select=id');
+     if(chosen?.length)eventId=chosen[0].id;
+    }
+    if(!eventId){
+     const next=await cloudQuery(ctx,'events?workspace_id=eq.'+ctx.workspaceId+'&team_id=eq.'+teamId+'&starts_at=gte.'+encodeURIComponent(new Date().toISOString())+'&select=id&order=starts_at.asc&limit=1');
+     eventId=next?.[0]?.id||null;
+    }
+    const responses=eventId?await cloudQuery(ctx,'event_responses?event_id=eq.'+eventId+'&select=user_id,status'):[];
+    const answered=new Map((responses||[]).map(row=>[row.user_id,row.status]));
+    return json({eventId,members:(rows||[]).filter(r=>r.team_id===teamId).map(r=>{
+     const status=answered.get(r.user_id);
+     return {userId:r.user_id,name:r.name,email:r.email,phone:r.phone||null,deleted:!!r.deleted,role:r.team_role,response:RESPONSE_STATUSES.includes(status)?status:null};
+    })});
    }
    return json({error:'Nicht gefunden.'},404);
   }

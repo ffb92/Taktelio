@@ -41,6 +41,9 @@ export default function TacticBoardEditor({workspaceId,teams=[],initial=null,onS
  const team=teams.find(entry=>entry.id===teamId)||null;
  const teamName=team?.name||'';
  const kader=useMemo(()=>members.map(member=>member.name),[members]);
+ // Zugesagte Spieler des nächsten Termins; ohne Antwort oder mit Absage
+ // erscheinen sie nur im Filter „Alle“.
+ const zugesagt=useMemo(()=>members.filter(member=>!member.deleted&&member.response==='accepted').map(member=>member.name),[members]);
 
  // Kader der gewählten Mannschaft laden. Fehler leeren den Kader still und
  // melden sich nur als Toast, damit freie Beschriftungen nutzbar bleiben.
@@ -137,7 +140,7 @@ export default function TacticBoardEditor({workspaceId,teams=[],initial=null,onS
     </NativeSelect>
    </div>
 
-   <DiagramEditor value={diagram} onChange={setDiagram} showCaption={false} kader={kader}/>
+   <DiagramEditor value={diagram} onChange={setDiagram} showCaption={false} kader={kader} zugesagt={zugesagt}/>
 
    <div className="flex flex-wrap gap-2 border-t border-border pt-3.5">
     <Button type="button" className="min-h-11" disabled={saving} onClick={save}><Save/>Speichern</Button>

@@ -32,10 +32,12 @@ function ToolGlyph({tool}){
 
 // Zeichnet auf einem Spielfeld im selben Datenmodell wie der Planvertrag.
 // Auf dem Handy legt man per Tippen ab; Ziehen funktioniert mit Touch.
-export default function DiagramEditor({value,onChange,captionLabel='Bildunterschrift',className='',showCaption=true,kader=[]}){
+export default function DiagramEditor({value,onChange,captionLabel='Bildunterschrift',className='',showCaption=true,kader=[],zugesagt=[]}){
  const diagram=normalizeDiagram(value);
  const kaderNames=Array.from(new Set((Array.isArray(kader)?kader:[]).filter(name=>typeof name==='string'&&name.trim()).map(name=>name.trim().slice(0,20))));
+ const zugesagtNames=Array.from(new Set((Array.isArray(zugesagt)?zugesagt:[]).filter(name=>typeof name==='string'&&name.trim()).map(name=>name.trim().slice(0,20))));
  const [tool,setTool]=useState('select');
+ const [kaderFilter,setKaderFilter]=useState('alle');
  const [selected,setSelected]=useState(null);
  const [pending,setPending]=useState(null);
  const [canUndo,setCanUndo]=useState(false);
@@ -121,6 +123,7 @@ export default function DiagramEditor({value,onChange,captionLabel='Bilduntersch
  }
 
  const selectedObject=selected===null?null:diagram.objects[selected];
+ const kaderOptions=kaderFilter==='zugesagt'?kaderNames.filter(name=>zugesagtNames.includes(name)):kaderNames;
 
  return <div className={cn('space-y-2',className)}>
   <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="Werkzeug">
@@ -163,7 +166,7 @@ export default function DiagramEditor({value,onChange,captionLabel='Bilduntersch
      <option value="player">Spieler</option><option value="cone">Hütchen</option><option value="goal">Tor</option><option value="ball">Ball</option>
     </NativeSelect></div>
     {selectedObject.kind==='player'&&<div className="col-span-2"><Label htmlFor="diagram-team" className="mb-1">Mannschaft</Label><NativeSelect id="diagram-team" className="min-h-11" value={selectedObject.team} onChange={e=>change(updateObject(diagram,selected,{team:+e.target.value}))}><option value={1}>A (weiß)</option><option value={2}>B (grün)</option></NativeSelect></div>}
-    {selectedObject.kind==='player'&&selectedObject.team===1&&kaderNames.length>0&&<div className="col-span-2"><Label htmlFor="diagram-kader" className="mb-1">Aus Kader</Label><NativeSelect id="diagram-kader" className="min-h-11" value={kaderNames.includes(selectedObject.label)?selectedObject.label:''} onChange={e=>{if(e.target.value)change(updateObject(diagram,selected,{label:e.target.value}))}}><option value="">Aus Kader wählen …</option>{kaderNames.map((name,index)=><option key={name+'-'+index} value={name}>{name}</option>)}</NativeSelect></div>}
+    {selectedObject.kind==='player'&&selectedObject.team===1&&kaderNames.length>0&&<div className="col-span-2"><Label htmlFor="diagram-kader" className="mb-1">Aus Kader</Label><div className="mb-2 flex gap-2" role="group" aria-label="Kaderfilter">{[['zugesagt','Zugesagt'],['alle','Alle']].map(([filter,label])=><button key={filter} type="button" aria-pressed={kaderFilter===filter} onClick={()=>setKaderFilter(filter)} className={cn('min-h-11 rounded-lg border px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50',kaderFilter===filter?'border-primary bg-primary text-primary-foreground':'border-border bg-card text-muted-foreground hover:bg-secondary')}>{label}</button>)}</div><NativeSelect id="diagram-kader" className="min-h-11" value={kaderOptions.includes(selectedObject.label)?selectedObject.label:''} onChange={e=>{if(e.target.value)change(updateObject(diagram,selected,{label:e.target.value}))}}><option value="">Aus Kader wählen …</option>{kaderOptions.map((name,index)=><option key={name+'-'+index} value={name}>{name}</option>)}</NativeSelect>{kaderFilter==='zugesagt'&&kaderOptions.length===0&&<p className="mt-1 text-xs text-muted-foreground">Niemand zugesagt</p>}</div>}
    </div>
    <Button type="button" variant="ghost" size="xs" className="min-h-11 text-destructive hover:text-destructive" onClick={()=>{change(removeObject(diagram,selected));setSelected(null)}}><Trash2/>Objekt entfernen</Button>
   </div>}

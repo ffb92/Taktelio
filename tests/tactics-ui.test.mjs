@@ -21,13 +21,13 @@ const teamA='22222222-2222-4222-8222-222222222222';
 
 // Simuliert die Taktik-API für Bretter: Speichern (POST) und Ändern (PUT)
 // antworten mit dem gespeicherten Brett und protokollieren jeden Aufruf.
-function backend(members=[{userId:'u1',name:'Anna'},{userId:'u2',name:'Bastian'}]){
+function backend(members=[{userId:'u1',name:'Anna',response:'accepted'},{userId:'u2',name:'Bastian',response:null}]){
  const state={requests:[],saved:[],roster:[]};
  globalThis.fetch=async(path,options={})=>{
   const method=options.method||'GET';
   if(String(path).startsWith('/api/teams/roster')){
    state.roster.push({path:String(path),method,headers:options.headers||{}});
-   return Response.json({members});
+   return Response.json({eventId:null,members});
   }
   if(!String(path).startsWith('/api/tactics/boards'))throw Error('Unexpected request: '+path);
   const body=options.body?JSON.parse(options.body):{};
@@ -153,7 +153,7 @@ test('the board keeps a stored formation on save and broken input falls back to 
 });
 
 test('a selected player of team A can be labelled from the team roster',async()=>{
- const state=backend([{userId:'u1',name:'Anna'},{userId:'u2',name:'Bastian'}]);
+ const state=backend([{userId:'u1',name:'Anna',response:'accepted'},{userId:'u2',name:'Bastian',response:null}]);
  try{
   mount({teams:[{id:teamA,name:'C-Jugend'}],initial:{id:'b1',name:'Spielzug',teamId:teamA,formation:'4-4-2',diagram:diagramWithOnePlayer()}});
   await waitFor(()=>assert.equal(state.roster.length,1));
@@ -172,6 +172,55 @@ test('a selected player of team A can be labelled from the team roster',async()=
   // Mannschaft B (Gegner) hat keine Kaderauswahl.
   fireEvent.change(document.getElementById('diagram-team'),{target:{value:'2'}});
   assert.equal(screen.queryByLabelText('Aus Kader'),null);
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('der Kaderfilter Zugesagt beschraenkt im Taktikboard auf zugesagte Spieler',async()=>{
+ const state=backend([{userId:'u1',name:'Anna',response:'accepted'},{userId:'u2',name:'Bastian',response:null},{userId:'u3',name:'Clara',response:'declined'}]);
+ try{
+  mount({teams:[{id:teamA,name:'C-Jugend'}],initial:{id:'b1',name:'Spielzug',teamId:teamA,formation:'4-4-2',diagram:diagramWithOnePlayer()}});
+  await waitFor(()=>assert.equal(state.roster.length,1));
+  const svg=document.querySelector('svg[aria-label="Spielfeld zum Zeichnen"]');
+  svg.getBoundingClientRect=()=>({left:0,top:0,right:280,bottom:440,width:280,height:440,x:0,y:0,toJSON(){}});
+  fireEvent.pointerDown(svg,{pointerId:1,button:0,clientX:68,clientY:380});
+  fireEvent.pointerUp(svg,{pointerId:1,button:0,clientX:68,clientY:380});
+  const zugesagt=screen.getByRole('button',{name:'Zugesagt'});
+  const alle=screen.getByRole('button',{name:'Alle'});
+  assert.equal(zugesagt.getAttribute('type'),'button');
+  assert.ok(zugesagt.className.includes('min-h-11'));
+  assert.ok(alle.className.includes('min-h-11'));
+  assert.equal(alle.getAttribute('aria-pressed'),'true');
+  assert.equal(zugesagt.getAttribute('aria-pressed'),'false');
+  const options=()=>Array.from(screen.getByLabelText('Aus Kader').options).map(option=>option.textContent);
+  assert.deepEqual(options(),['Aus Kader wählen …','Anna','Bastian','Clara']);
+  fireEvent.click(zugesagt);
+  assert.equal(zugesagt.getAttribute('aria-pressed'),'true');
+  assert.equal(alle.getAttribute('aria-pressed'),'false');
+  assert.deepEqual(options(),['Aus Kader wählen …','Anna']);
+  fireEvent.change(screen.getByLabelText('Aus Kader'),{target:{value:'Anna'}});
+  assert.equal(screen.getByLabelText('Beschriftung').value,'Anna');
+  fireEvent.click(alle);
+  assert.deepEqual(options(),['Aus Kader wählen …','Anna','Bastian','Clara']);
+  assert.equal(state.roster.length,1);
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('ohne Zusagen zeigt der Kaderfilter Zugesagt im Taktikboard nur die leere Auswahl mit Hinweis',async()=>{
+ const state=backend([{userId:'u1',name:'Anna',response:'declined'},{userId:'u2',name:'Bastian',response:null}]);
+ try{
+  mount({teams:[{id:teamA,name:'C-Jugend'}],initial:{id:'b1',name:'Spielzug',teamId:teamA,formation:'4-4-2',diagram:diagramWithOnePlayer()}});
+  await waitFor(()=>assert.equal(state.roster.length,1));
+  const svg=document.querySelector('svg[aria-label="Spielfeld zum Zeichnen"]');
+  svg.getBoundingClientRect=()=>({left:0,top:0,right:280,bottom:440,width:280,height:440,x:0,y:0,toJSON(){}});
+  fireEvent.pointerDown(svg,{pointerId:1,button:0,clientX:68,clientY:380});
+  fireEvent.pointerUp(svg,{pointerId:1,button:0,clientX:68,clientY:380});
+  assert.equal(screen.queryByText('Niemand zugesagt'),null);
+  fireEvent.click(screen.getByRole('button',{name:'Zugesagt'}));
+  assert.deepEqual(Array.from(screen.getByLabelText('Aus Kader').options).map(option=>option.textContent),['Aus Kader wählen …']);
+  assert.ok(screen.getByText('Niemand zugesagt'));
+  fireEvent.click(screen.getByRole('button',{name:'Alle'}));
+  assert.deepEqual(Array.from(screen.getByLabelText('Aus Kader').options).map(option=>option.textContent),['Aus Kader wählen …','Anna','Bastian']);
+  assert.equal(screen.queryByText('Niemand zugesagt'),null);
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
 
@@ -231,14 +280,14 @@ test('unsaved changes are gone after a successful save so back does not ask',asy
 
 // Simuliert die Aufstellungs-API und den Kaderabruf: Speichern antwortet mit
 // der gespeicherten Aufstellung, der Kader liefert die vorgegebenen Mitglieder.
-function lineupBackend(members=[{userId:'u1',name:'Anna'}]){
+function lineupBackend(members=[{userId:'u1',name:'Anna',response:'accepted'}]){
  const state={requests:[],saved:[],roster:[]};
  globalThis.fetch=async(path,options={})=>{
   const method=options.method||'GET';
   const url=String(path);
   if(url.startsWith('/api/teams/roster')){
    state.roster.push({path:url,method,headers:options.headers||{}});
-   return Response.json({members});
+   return Response.json({eventId:null,members});
   }
   if(!url.startsWith('/api/tactics/lineups'))throw Error('Unexpected request: '+url);
   const body=options.body?JSON.parse(options.body):{};
@@ -307,6 +356,57 @@ test('choosing a team loads the roster and picking a member labels the selected 
   assert.ok(svg.textContent.includes('Anna'));
   assert.equal(state.roster.length,1);
   assert.ok(state.roster[0].path.includes('teamId='+teamA));
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('der Kaderfilter Zugesagt beschraenkt in der Aufstellung auf zugesagte Spieler',async()=>{
+ const state=lineupBackend([{userId:'u1',name:'Anna',response:'accepted'},{userId:'u2',name:'Bastian',response:null},{userId:'u3',name:'Clara',response:'declined'}]);
+ try{
+  mountLineup({teams:[{id:teamA,name:'C-Jugend'}]});
+  fireEvent.change(screen.getByLabelText('Mannschaft'),{target:{value:teamA}});
+  await waitFor(()=>assert.equal(state.roster.length,1));
+  const svg=screen.getByRole('img',{name:'Spielfeld Aufstellung'});
+  fireEvent.pointerDown(svg.querySelectorAll('circle[fill="#ffffff"]')[0],{pointerId:1,button:0});
+  fireEvent.pointerUp(svg.querySelectorAll('circle[fill="#ffffff"]')[0],{pointerId:1,button:0});
+  await screen.findByLabelText('Aus Kader');
+  const zugesagt=screen.getByRole('button',{name:'Zugesagt'});
+  const alle=screen.getByRole('button',{name:'Alle'});
+  assert.equal(zugesagt.getAttribute('type'),'button');
+  assert.ok(zugesagt.className.includes('min-h-11'));
+  assert.ok(alle.className.includes('min-h-11'));
+  assert.equal(alle.getAttribute('aria-pressed'),'true');
+  assert.equal(zugesagt.getAttribute('aria-pressed'),'false');
+  const options=()=>Array.from(screen.getByLabelText('Aus Kader').options).map(option=>option.textContent);
+  assert.deepEqual(options(),['Aus Kader wählen …','Anna','Bastian','Clara']);
+  fireEvent.click(zugesagt);
+  assert.equal(zugesagt.getAttribute('aria-pressed'),'true');
+  assert.equal(alle.getAttribute('aria-pressed'),'false');
+  assert.deepEqual(options(),['Aus Kader wählen …','Anna']);
+  fireEvent.change(screen.getByLabelText('Aus Kader'),{target:{value:'Anna'}});
+  assert.equal(screen.getByLabelText('Bezeichnung').value,'Anna');
+  fireEvent.click(alle);
+  assert.deepEqual(options(),['Aus Kader wählen …','Anna','Bastian','Clara']);
+  assert.equal(state.roster.length,1);
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('ohne Zusagen zeigt der Kaderfilter Zugesagt in der Aufstellung nur die leere Auswahl mit Hinweis',async()=>{
+ const state=lineupBackend([{userId:'u1',name:'Anna',response:'declined'},{userId:'u2',name:'Bastian',response:null}]);
+ try{
+  mountLineup({teams:[{id:teamA,name:'C-Jugend'}]});
+  fireEvent.change(screen.getByLabelText('Mannschaft'),{target:{value:teamA}});
+  await waitFor(()=>assert.equal(state.roster.length,1));
+  const svg=screen.getByRole('img',{name:'Spielfeld Aufstellung'});
+  fireEvent.pointerDown(svg.querySelectorAll('circle[fill="#ffffff"]')[0],{pointerId:1,button:0});
+  fireEvent.pointerUp(svg.querySelectorAll('circle[fill="#ffffff"]')[0],{pointerId:1,button:0});
+  await screen.findByLabelText('Aus Kader');
+  assert.equal(screen.queryByText('Niemand zugesagt'),null);
+  fireEvent.click(screen.getByRole('button',{name:'Zugesagt'}));
+  assert.deepEqual(Array.from(screen.getByLabelText('Aus Kader').options).map(option=>option.textContent),['Aus Kader wählen …']);
+  assert.ok(screen.getByText('Niemand zugesagt'));
+  fireEvent.click(screen.getByRole('button',{name:'Alle'}));
+  assert.deepEqual(Array.from(screen.getByLabelText('Aus Kader').options).map(option=>option.textContent),['Aus Kader wählen …','Anna','Bastian']);
+  assert.equal(screen.queryByText('Niemand zugesagt'),null);
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
 

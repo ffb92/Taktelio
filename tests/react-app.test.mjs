@@ -1047,6 +1047,32 @@ test('a legacy saved plan shows one bundled notice instead of dozens of individu
  }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
 });
 
+test('the unit search shows only matching units next to the server total',async()=>{
+ const {default:SavedPlans}=await import('../src/components/SavedPlans.jsx');
+ const make=(id,title)=>({id,payload:{plan:{title},criteria:{minutes:60,age:'U13',goal:'Passspiel'}},mine:true});
+ const store=[make('11111111-1111-4111-8111-111111111111','Passspiel am Dienstag'),make('22222222-2222-4222-8222-222222222222','Abschluss am Donnerstag')];
+ const queries=[];
+ globalThis.fetch=async(path,options={})=>{
+  const u=new URL(path,'https://example.com');
+  if(u.pathname==='/api/storage'&&(options.method||'GET')==='GET'){
+   const q=u.searchParams.get('q')||'';queries.push(q);
+   const records=store.filter(r=>r.payload.plan.title.toLowerCase().includes(q.toLowerCase()));
+   return Response.json({records,nextOffset:null,total:records.length});
+  }
+  throw Error('Unexpected request: '+path);
+ };
+ try{
+  render(React.createElement(SavedPlans,{workspaceId:clubA.id,onOpen:()=>{}}));
+  await screen.findByText('Abschluss am Donnerstag');
+  assert.ok(screen.getByText('2 gespeichert'));
+  fireEvent.change(screen.getByLabelText('Einheiten durchsuchen'),{target:{value:'PASSSPIEL'}});
+  await waitFor(()=>assert.ok(screen.getByText('1 Treffer')));
+  assert.ok(screen.getByText('Passspiel am Dienstag'));
+  assert.equal(screen.queryByText('Abschluss am Donnerstag'),null);
+  assert.equal(queries.at(-1),'PASSSPIEL');
+ }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
+});
+
 test('the unit search waits for a typing pause and the local drafts section has an empty sentence',async()=>{
  const {default:SavedPlans}=await import('../src/components/SavedPlans.jsx');
  const calls=[];

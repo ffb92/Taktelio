@@ -351,7 +351,7 @@ export async function eventsApi(request){
    const rows=await cloudQuery(ctx,'events?id=eq.'+b.id+'&workspace_id=eq.'+ctx.workspaceId,'PATCH',{
     team_id:input.teamId,kind:input.kind,title:input.title,starts_at:input.startsAt,ends_at:input.endsAt,
     meet_at:input.meetAt,location:input.location,notes:input.notes,response_deadline:input.responseDeadline,
-    ...planField,...tacticFields,...(before?.series_id?{series_status:'modified'}:{}),updated_at:new Date().toISOString(),
+    ...planField,...tacticFields,...(before?.series_id?{series_status:before.cancelled_at?'cancelled':'modified'}:{}),updated_at:new Date().toISOString(),
    });
    if(!rows.length)return json({error:'Termin nicht gefunden.'},404);
    if(before)await notifyEventUpdated(ctx,rows[0],before,new URL(request.url).origin);

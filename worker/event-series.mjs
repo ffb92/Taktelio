@@ -116,16 +116,22 @@ export async function endSeries(ctx,{id,fromDate}){
  const [series]=await cloudQuery(ctx,path+'&select=id,team_id,starts_on,ends_on,time_zone');
  if(!series)throw problem(404,'Serie nicht gefunden.');
  if(!canManage(ctx,await coachedTeams(ctx),series.team_id))throw problem(403,'Keine Berechtigung für diese Mannschaft.');
- if(fromDate<localDate(Date.now(),series.time_zone))throw problem(400,'Eine Serie kann nur ab heute beendet werden.');
+ const timestamp=Date.now();
+ if(fromDate<localDate(timestamp,series.time_zone))throw problem(400,'Eine Serie kann nur ab heute beendet werden.');
  const events=eventsPath(ctx,id);
- if(fromDate<=series.starts_on){
-  const rows=await cloudQuery(ctx,events+'&select=id');
-  const deleted=await cloudQuery(ctx,path,'DELETE');
-  if(!deleted.length)throw problem(403,'Die Serie konnte nicht gelöscht werden.');
-  return {removed:rows.length};
+ const fromStart=fromDate<=series.starts_on;
+ if(fromStart){
+  // Vorverlegte Termine behalten ihr series_date. Nur ohne Historie per Kaskade löschen.
+  const rows=await cloudQuery(ctx,events+'&select=starts_at&order=starts_at.asc');
+  if(rows.every(row=>Date.parse(row.starts_at)>=timestamp)){
+   const deleted=await cloudQuery(ctx,path,'DELETE');
+   if(!deleted.length)throw problem(403,'Die Serie konnte nicht gelöscht werden.');
+   return {removed:rows.length};
+  }
  }
- const rows=await cloudQuery(ctx,events+'&series_date=gte.'+fromDate,'DELETE');
- const until=addDays(fromDate,-1),now=new Date().toISOString();
+ const now=new Date(timestamp).toISOString();
+ const rows=await cloudQuery(ctx,events+'&series_date=gte.'+fromDate+'&starts_at=gte.'+encodeURIComponent(now),'DELETE');
+ const until=fromStart?series.starts_on:addDays(fromDate,-1);
  const updated=await cloudQuery(ctx,path,'PATCH',{
   ends_on:series.ends_on&&series.ends_on<until?series.ends_on:until,ended_at:now,updated_at:now,
  });

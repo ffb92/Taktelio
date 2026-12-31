@@ -447,6 +447,21 @@ test('a second coach ends a series from the second slot, then removes the first 
  });
 });
 
+test('ending a series keeps past occurrences even if their original slot is still ahead',async t=>{
+ t.mock.method(Date,'now',()=>Date.parse('2027-01-04T18:00:00Z'));
+ const moved={...occurrence,id:crypto.randomUUID(),series_date:'2027-01-07',series_status:'modified',starts_at:'2027-01-03T17:00:00.000Z'};
+ for(const fromDate of ['2027-01-07','2027-01-04']){
+  const series=[{...rule}],eventGet=[{...occurrence},{...moved},{...occurrence,id:crypto.randomUUID(),series_date:'2027-01-11',starts_at:'2027-01-11T17:00:00.000Z'}];
+  await withStub({series,eventGet,teamMembers:[coach]},async()=>{
+   const response=await seriesRequest({action:'end',id:seriesId,fromDate});
+   assert.deepEqual(await response.json(),{ok:true,removed:1});
+   assert.deepEqual(eventGet,[occurrence,moved]);
+   assert.ok(series[0].ended_at);
+   assert.deepEqual(await (await seriesRequest({action:'extend'})).json(),{extended:0});
+  });
+ }
+});
+
 test('series endpoint rejects invalid dates, unknown series, oversized bodies and unauthorized writes',async()=>{
  const end={action:'end',id:seriesId,fromDate:rule.starts_on};
  await withStub({series:[{...rule}]},async calls=>{
@@ -464,9 +479,13 @@ test('a series occurrence can be edited, cancelled and reactivated but not delet
  const eventGet=[{...occurrence}];
  await withStub({eventGet,teamMembers:[coach]},async()=>{
   const change=body=>eventsApi(req('/api/events',{...base,id:eventId,...body}));
-  for(const [body,status] of [[{action:'update'},'modified'],[{action:'cancel',cancelled:true},'cancelled'],[{action:'cancel',cancelled:false},'modified']]){
+  for(const [body,status] of [
+   [{action:'update'},'modified'],[{action:'cancel',cancelled:true},'cancelled'],
+   [{action:'update',title:'Halle'},'cancelled'],[{action:'cancel',cancelled:false},'modified'],
+  ]){
    assert.equal((await change(body)).status,200);
    assert.equal(eventGet[0].series_status,status);
+   assert.equal(!!eventGet[0].cancelled_at,status==='cancelled');
    assert.equal(eventGet[0].series_date,rule.starts_on);
   }
   const result=await change({action:'delete'});

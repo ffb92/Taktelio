@@ -300,8 +300,8 @@ export default function Training({workspaceId,userId,openPlanId,onPlanOpened,onB
        <div>
         <Label htmlFor="ai-mode" className="mb-1.5">Planungsmodus</Label>
         <NativeSelect id="ai-mode" value={mode} onChange={e=>setMode(e.target.value)}>
-         <option value="hybrid">Grundstock + neue Ideen</option>
-         <option value="library">Nur auf Basis des Grundstocks</option>
+         <option value="hybrid">Fertige Übungen + neue Ideen</option>
+         <option value="library">Nur fertige Übungen</option>
          <option value="new">Neue Übungen entwerfen</option>
         </NativeSelect>
        </div>

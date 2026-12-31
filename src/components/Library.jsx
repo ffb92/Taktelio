@@ -47,7 +47,7 @@ export default function Library({catalog,onPlan,message,workspaceId,onCreated}){
  const [query,setQuery]=useState(''),[topic,setTopic]=useState(''),[age,setAge]=useState(''),[detail,setDetail]=useState(null),[creating,setCreating]=useState(false),[editing,setEditing]=useState(null),[aiOpen,setAiOpen]=useState(false),[aiDraft,setAiDraft]=useState(null);
  const found=catalog.filter(e=>(!query||(e.title+' '+e.topic+' '+e.organization).toLowerCase().includes(query.toLowerCase()))&&(!topic||e.topic===topic)&&(!age||(+age>=e.ageMin&&+age<=e.ageMax)));
  return <section>
-  <SectionHeader title="Übungsbibliothek" description="Übungen als Grundstock für eure Planung." actions={<>
+  <SectionHeader title="Übungsbibliothek" description="Fertige Übungen als Auswahl für eure Planung." actions={<>
     <Button variant="outline" className="min-h-11" onClick={()=>{setAiDraft(null);setCreating(true)}}><Plus/>Übung anlegen</Button>
     <Button className="min-h-11" onClick={()=>setAiOpen(true)}><Sparkles/>Mit KI entwerfen</Button>
    </>}/>
@@ -94,7 +94,7 @@ export default function Library({catalog,onPlan,message,workspaceId,onCreated}){
      </div>
     </div>
     <div className="flex items-center justify-between gap-2 border-t border-border bg-background/45 px-5 py-2.5 text-[11px] text-muted-foreground">
-     <span>{e.scope==='global'?'Gemeinsamer Grundstock':'Eigener Verein'}</span>
+     <span>{e.scope==='global'?'Fertige Übungen':'Eigener Verein'}</span>
     </div>
    </Card>)}
   </div>

@@ -121,7 +121,7 @@ function PlanBlock({block,index,total,record,busy,editable,onAdopt,onEdit,onMove
    <button type="button" onClick={()=>setOpen(value=>!value)} aria-expanded={open} aria-controls={bodyId} className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-lg text-left focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
     <span className="min-w-0">
      <span role="heading" aria-level={3} className="block truncate font-display text-[1.45rem] font-semibold leading-tight">{block.title}</span>
-     <span className="mt-0.5 block text-[11px] text-muted-foreground">{block.sourceExerciseId?'Grundstock · angepasst':'Eigener Entwurf'}</span>
+     <span className="mt-0.5 block text-[11px] text-muted-foreground">{block.sourceExerciseId?'Fertige Übung · angepasst':'Eigener Entwurf'}</span>
     </span>
     <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-border bg-background/50 text-muted-foreground transition-colors hover:bg-secondary"><ChevronDown className={cn('print-hidden size-4 transition-transform',open&&'rotate-180')}/></span>
    </button>

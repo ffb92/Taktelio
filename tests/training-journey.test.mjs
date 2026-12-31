@@ -233,3 +233,15 @@ test('a library exercise starts the planner with the shared criteria and one of 
   assert.match(screen.getByLabelText(/Weitere Wünsche/).value,/Passdreieck/);
  }finally{cleanup();globalThis.fetch=originalFetch;localStorage.clear()}
 });
+
+test('Planungsmodus nennt die fertigen Übungen',async()=>{
+ mockBackend();
+ try{
+  renderTraining();
+  await waitFor(()=>assert.equal(screen.getByRole('button',{name:'KI-Training erstellen'}).disabled,false));
+  const select=screen.getByLabelText('Planungsmodus');
+  assert.deepEqual(Array.from(select.options).map(o=>o.textContent),[
+   'Fertige Übungen + neue Ideen','Nur fertige Übungen','Neue Übungen entwerfen',
+  ]);
+ }finally{cleanup();globalThis.fetch=originalFetch;localStorage.clear()}
+});

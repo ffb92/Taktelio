@@ -407,7 +407,7 @@ test('Wochenansicht: the team filter narrows the days, keeps seven columns and r
 
 test('Wochenansicht: a card opens the existing detail dialog with the event from the week answer',async()=>{
  const event=makeEvent({title:'Training mit Dialog',startsAt:at(day(0),17),endsAt:at(day(0),18,30),location:'Sportplatz Nord'});
- const state=backend({weekEvents:[event]});
+ const state=backend({weekEvents:[event],listEvents:[{...event,location:'Alter Platz'}]});
  try{
   const grid=await openWeekView();
   const card=within(grid).getByRole('button',{name:/Training mit Dialog/});

@@ -60,10 +60,10 @@ export function timeLabel(event,timeZone){
 
 function WeekNav({week,isCurrent,onPrev,onNext,onToday}){
  const arrow='size-11 shrink-0';
- return <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3">
+ return <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
   <div className="grid grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-2 sm:flex sm:items-center sm:gap-3">
    <Button type="button" variant="outline" size="icon" className={arrow} aria-label="Vorherige Woche" onClick={onPrev}><ChevronLeft/></Button>
-   <div className="min-w-0 text-center sm:w-[15.5rem] sm:shrink-0 sm:text-left">
+   <div className="min-w-0 text-center sm:w-[21.5rem] sm:shrink-0 sm:text-left">
     <p id="week-title" className="flex items-center justify-center gap-1.5 text-[11px] font-semibold uppercase leading-4 tracking-[.09em] text-muted-foreground sm:justify-start">
      <span className="whitespace-nowrap">{`KW ${week.isoWeek}`}</span>
      {isCurrent&&<span className="flex items-center gap-1.5 whitespace-nowrap"><span aria-hidden="true" className="size-1.5 rounded-full bg-primary"/>Diese Woche</span>}
@@ -73,7 +73,7 @@ function WeekNav({week,isCurrent,onPrev,onNext,onToday}){
    <Button type="button" variant="outline" size="icon" className={arrow} aria-label="Nächste Woche" onClick={onNext}><ChevronRight/></Button>
   </div>
   <span aria-hidden="true" className="hidden sm:block sm:flex-1"/>
-  <Button type="button" variant="outline" size="sm" className="min-h-11 self-end sm:min-h-9 sm:self-auto" disabled={isCurrent} onClick={onToday}>Diese Woche</Button>
+  <Button type="button" variant="outline" size="sm" className="min-h-11 self-end sm:ml-auto sm:min-h-9 sm:self-auto" disabled={isCurrent} onClick={onToday}>Diese Woche</Button>
  </div>;
 }
 

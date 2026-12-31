@@ -568,7 +568,9 @@ export default function Events({workspaceId,onOpenPlan,onOpenTactic}){
  const filtered=useMemo(()=>filter==='all'?events:events.filter(e=>e.teamId===filter),[events,filter]);
  const upcoming=filtered.filter(event=>!isPast(event)).sort((a,b)=>Date.parse(a.startsAt)-Date.parse(b.startsAt));
  const past=filtered.filter(isPast).sort((a,b)=>Date.parse(b.startsAt)-Date.parse(a.startsAt));
- const selected=events.find(e=>e.id===selectedId)||(weekEvent&&weekEvent.id===selectedId?weekEvent:null)||null;
+ // In der Wochenansicht hat die Wochenantwort Vorrang: sie hält den Termin
+ // samt Rückmeldestand aktuell, auch wenn die Liste ihn noch nicht neu geladen hat.
+ const selected=(view==='week'&&weekEvent?.id===selectedId?weekEvent:null)||events.find(e=>e.id===selectedId)||null;
  // Ohne Mannschaft zeigen beide Ansichten die bestehenden Hinweiskarten
  // anstelle von Raster und Navigation.
  const hasTeams=canManage?teams.length>0:visibleTeams.length>0;

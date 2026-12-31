@@ -1,4 +1,4 @@
-import {test} from 'node:test';import assert from 'node:assert/strict';import {api,validatePlan} from '../worker/api.mjs';import {catalog} from '../worker/catalog.mjs';import {netPlayBounds} from '../shared/plan-quality.mjs';
+import {test} from 'node:test';import assert from 'node:assert/strict';import {api,planIssues,validatePlan} from '../worker/api.mjs';import {catalog} from '../worker/catalog.mjs';import {netPlayBounds} from '../shared/plan-quality.mjs';
 const c={age:'U11',players:12,minutes:60,goal:'Passen',material:'Bälle',space:'Platz',notes:''};
 const block={sourceExerciseId:'',title:'Spiel',phase:'Hauptteil',minutes:30,groups:[6,6],organization:'Zwei Felder',materials:'Bälle',fieldSize:'20 x 20',steps:['Spielen'],coaching:['Anbieten'],easier:'Mehr Raum',harder:'Weniger Raum',intensity:'mittel',workRest:'3 × 4 Min., 90 Sek. Pause',netPlayingMinutes:12,learningGoal:'Passspiel unter Gegnerdruck sicher ausführen',successCriteria:'8 von 10 Pässen kommen in 4 Minuten zum Mitspieler',progressionType:'isoliert',progressionNote:'Steigert das Passspiel gegenüber dem Einstieg durch Gegnerdruck.',goalkeeperRole:'eigene_torwartuebung',goalkeeperNote:'Torwart übt parallel Fangtechnik mit dem Co-Trainer.',bufferMinutes:2,diagram:{caption:'Gruppe',objects:[],arrows:[]}};
 const game={...block,phase:'Spielform',title:'Abschlussspiel',progressionType:'spielform',progressionNote:'Überträgt das Passspiel in die Spielform 4 gegen 4 plus Torwart.',goalkeeperRole:'integriert_aktiv',goalkeeperNote:'Torwart spielt aktiv mit und wird angespielt.',bufferMinutes:3};
@@ -222,4 +222,41 @@ test('the schema windows for progressionType make a falling rank and a single ty
   }
  }
  assert.deepEqual(planSlots(timedPlanSchema(30,null,null,{...c,minutes:30})).map(slot=>slot.progressionTypes),[['einstieg','isoliert'],['isoliert','spielform'],['spielform','spiel','abschluss']]);
+});
+
+test('C-Jugend 90 minutes with 18 players passes generation and validation with all quality fields',async t=>{
+ // Integrationstest mit festem Fixture-Output statt echtem Modell; der echte KI-Probelauf ist ein separater Lauf und kostet Kontingent.
+ const c15={age:'U15',players:18,minutes:90,goal:'Passspiel und Verlagerung',material:'Bälle, Hütchen, 2 Tore',space:'Großfeld',notes:''};
+ let calls=0,input=null;
+ t.mock.method(globalThis,'fetch',async(url,init)=>{
+  if(url.includes('/auth/v1/user'))return Response.json({id:'user-a',email_confirmed_at:'2026-01-01'});
+  if(url.includes('/memberships'))return Response.json([{role:'owner'}]);
+  if(url.includes('/exercises'))return Response.json([]);
+  if(url.includes('/rpc/ai_gate'))return Response.json({code:JSON.parse(init.body).action==='reserve'?'reserved':'settled'});
+  calls++;const body=JSON.parse(init.body);input=JSON.parse(body.input);
+  const slots=body.text.format.schema.properties.blocks.properties;
+  const wire=Object.fromEntries(Object.entries(slots).map(([key,s],i)=>{
+   const allocationId=s.properties.allocationId.enum[0];
+   return [key,i===4?{...slotBlock(s,3,allocationId),phase:'Abschluss',progressionType:'abschluss'}:slotBlock(s,i,allocationId)];
+  }));
+  return Response.json({status:'completed',usage:{input_tokens:1000,output_tokens:1000},output:[{content:[{type:'output_text',text:JSON.stringify({...plan,blocks:fitNet(wire,c15)})}]}]});
+ });
+ const response=await api(req({criteria:c15,change:'',mode:'new'}),{OPENAI_API_KEY:'mock',AI_MODEL:'gpt-6-luna',AI_LIMIT_SECRET:'mock'});
+ assert.equal(response.status,200);
+ assert.equal(calls,1);
+ assert.equal(input.criteria.age,'U15');
+ assert.equal(input.slots.length,5);
+ const {plan:generated}=await response.json();
+ assert.equal(generated.blocks.length,5);
+ assert.ok(validatePlan(generated,c15));
+ assert.deepEqual(planIssues(generated,c15,[],'new'),[]);
+ for(const b of generated.blocks){
+  assert.ok(typeof b.learningGoal==='string'&&b.learningGoal.length>=5);
+  assert.match(b.successCriteria,/\d/);
+  assert.ok(['einstieg','isoliert','spielform','spiel','abschluss'].includes(b.progressionType));
+  assert.ok(b.progressionNote.length>=10);
+  assert.ok(['eigene_torwartuebung','integriert_aktiv','integriert_passiv','nicht_beteiligt'].includes(b.goalkeeperRole));
+  assert.ok(b.goalkeeperNote.length>=8);
+  assert.ok(Number.isInteger(b.bufferMinutes));
+ }
 });

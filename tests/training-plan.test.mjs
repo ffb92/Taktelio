@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {matches,normalizeRecord,schema,strictSchema} from '../shared/training-plan.mjs';
+import {readFileSync} from 'node:fs';
+import {matches,normalizeRecord,schema,strictSchema,validatePlan} from '../shared/training-plan.mjs';
 import {trainingRecord} from './fixtures/training-plan.mjs';
 
 const blankRecord={criteria:{age:'U11',players:12,minutes:60,goal:'Passen',material:'',space:'',notes:''},mode:'new',plan:{title:'Neue Einheit',summary:'Selbst geplant.',blocks:['Einstieg','Abschluss'].map(phase=>({sourceExerciseId:'',title:phase,phase,minutes:30,groups:[12],organization:'',materials:'',fieldSize:'',steps:[''],coaching:[''],easier:'',harder:'',diagram:{caption:'',objects:[],arrows:[]}}))}};
@@ -50,5 +51,24 @@ test('stored plans tolerate empty free text, fresh AI output stays strict',()=>{
   const record=structuredClone(trainingRecord());change(record.plan.blocks[0]);
   assert.ok(!matches(record.plan,schema));
   assert.ok(!matches(record.plan,strictSchema));
+ }
+});
+
+test('plan quality fields keep old plans readable and reject invalid values in both schemas',()=>{
+ const legacy=trainingRecord().plan;
+ assert.ok(matches(legacy,schema));
+ const example=JSON.parse(readFileSync(new URL('../docs/beispiel-plan-c-jugend.json',import.meta.url),'utf8'));
+ assert.ok(matches(example,schema)&&matches(example,strictSchema));
+ assert.ok(validatePlan(example,{minutes:90,players:18}));
+ const withChange=change=>({...example,blocks:example.blocks.map((b,i)=>i?b:{...b,...change})});
+ // Ungültige Werte lehnen beide Schemata ab.
+ for(const change of [{bufferMinutes:-1},{bufferMinutes:2.5},{bufferMinutes:121},{progressionType:'aufwaermen'},{goalkeeperRole:'zuschauer'},{learningGoal:'x'.repeat(301)}]){
+  assert.ok(!matches(withChange(change),schema),JSON.stringify(change));
+  assert.ok(!matches(withChange(change),strictSchema),JSON.stringify(change));
+ }
+ // Zu kurze Texte duldet das gespeicherte Schema (Warnung im Editor), frische KI-Ausgaben nicht.
+ for(const change of [{learningGoal:'kurz'},{successCriteria:'8 von 10'},{progressionNote:'zu kurz'},{goalkeeperNote:'hilft'}]){
+  assert.ok(matches(withChange(change),schema),JSON.stringify(change));
+  assert.ok(!matches(withChange(change),strictSchema),JSON.stringify(change));
  }
 });

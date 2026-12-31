@@ -241,6 +241,50 @@
   }
 }
 
+/* Druck des Trainingsplans: PlanPrint wird nur für den Kompaktdruck gerendert
+   und per Portal direkt an body gehängt. Die Ausblendregel greift nur, solange
+   kein .tactic-print im Dokument steht; display: none nimmt #root aus dem Fluss,
+   damit die AppShell keine leeren Folgeseiten erzeugt. !important nötig, weil
+   body:has(.plan-print) #root (0,2,1) höhere Spezifität hat als spätere Regeln. */
+.plan-print {
+  display: none;
+}
+
+@media print {
+  body:has(.plan-print):not(:has(.tactic-print)) #root {
+    display: none !important;
+  }
+
+  .plan-print {
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    color: #111;
+    display: block;
+  }
+
+  .plan-print-page {
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .plan-print-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .plan-print-block {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .plan-print-diagram svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
 @media (max-width: 767px) {
   [data-slot="input"],
   [data-slot="native-select"] {

@@ -105,8 +105,8 @@ function objectMarkup(object,number){
  const shape=object.kind==='cone'
   ?`<path d="M${x} ${trimNumber(y-7)}l7 14h-14z" fill="${LIME}"/>`
   :object.kind==='goal'
-   ?`<rect x="${trimNumber(x-10)}" y="${trimNumber(y-5)}" width="20" height="10" fill="none" stroke="#ffffff"/>`
-   :`<circle cx="${x}" cy="${y}" r="${object.kind==='ball'?4:10}" fill="${object.team===2?LIME:'#ffffff'}"/>`;
+   ?`<rect x="${trimNumber(x-10)}" y="${trimNumber(y-5)}" width="20" height="10" fill="none" stroke="#0b1220" stroke-width="1.8"/>`
+   :`<circle cx="${x}" cy="${y}" r="${object.kind==='ball'?4:10}" fill="${object.team===2?LIME:'#ffffff'}"${object.kind==='ball'?' stroke="#0b1220" stroke-width="1.8"':''}/>`;
  const numberText=isPlayer&&number?`<text x="${x}" y="${trimNumber(y+3.5)}" fill="${GRASS}" font-family="${FONT}" font-size="${PLAYER_NUMBER_SIZE}" font-weight="700" text-anchor="middle">${number}</text>`:'';
  const label=!isPlayer&&object.label
   ?`<text x="${x}" y="${trimNumber(y-13)}" fill="#ffffff" font-family="${FONT}" font-size="10" text-anchor="middle">${escapeXml(object.label)}</text>`

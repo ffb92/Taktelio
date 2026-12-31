@@ -16,7 +16,7 @@ const PHASE_COLORS={
  'Pause':'bg-[#c3cdc3]',
 };
 
-export function Diagram({diagram:d}){
+export function Diagram({diagram:d,compact=false}){
  const id=useId().replaceAll(':','');
  if(!d)return null;
  return <div className="overflow-hidden rounded-lg border border-brand-deep/30 bg-brand-deep">
@@ -28,11 +28,11 @@ export function Diagram({diagram:d}){
    <circle cx="220" cy="140" r="34" fill="none" stroke="#c6f24e" strokeOpacity=".55"/>
    {d.arrows?.map((a,i)=><line key={i} x1={20+a.x1*4} y1={20+a.y1*2.4} x2={20+a.x2*4} y2={20+a.y2*2.4} stroke="white" strokeWidth="2" strokeDasharray={a.kind==='pass'?'6 4':undefined} markerEnd={`url(#${id})`}/>)}
    {d.objects?.map((o,i)=>{const x=20+o.x*4,y=20+o.y*2.4;return <g key={i}>
-    {o.kind==='cone'?<path d={`M${x} ${y-7}l7 14h-14z`} fill="#c6f24e"/>:o.kind==='goal'?<rect x={x-10} y={y-5} width="20" height="10" fill="none" stroke="white"/>:<circle cx={x} cy={y} r={o.kind==='ball'?4:10} fill={o.team===2?'#c6f24e':o.team===1?'#ffffff':'white'}/>}
+    {o.kind==='cone'?<path d={`M${x} ${y-7}l7 14h-14z`} fill="#c6f24e"/>:o.kind==='goal'?<rect x={x-10} y={y-5} width="20" height="10" fill="none" stroke="#0b1220" strokeWidth="1.8"/>:<circle cx={x} cy={y} r={o.kind==='ball'?4:10} fill={o.team===2?'#c6f24e':o.team===1?'#ffffff':'white'} stroke={o.kind==='ball'?'#0b1220':undefined} strokeWidth={o.kind==='ball'?1.8:undefined}/>}
     <text x={x} y={y-13} fill="white" textAnchor="middle" fontSize="10">{o.label}</text>
    </g>})}
   </svg>
-  <p className="border-t border-white/10 bg-black/15 px-3 py-2 text-[11px] text-white/65">{d.caption} · Gestrichelt: Pass · Durchgezogen: Laufweg</p>
+  {!compact&&<p className="border-t border-white/10 bg-black/15 px-3 py-2 text-[11px] text-white/65">{d.caption} · Gestrichelt: Pass · Durchgezogen: Laufweg</p>}
  </div>;
 }
 
@@ -121,7 +121,7 @@ function PlanBlock({block,index,total,record,busy,editable,onAdopt,onEdit,onMove
    <button type="button" onClick={()=>setOpen(value=>!value)} aria-expanded={open} aria-controls={bodyId} className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-lg text-left focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
     <span className="min-w-0">
      <span role="heading" aria-level={3} className="block truncate font-display text-[1.45rem] font-semibold leading-tight">{block.title}</span>
-     <span className="mt-0.5 block text-[11px] text-muted-foreground">{block.sourceExerciseId?'Grundstock · angepasst':'Eigener Entwurf'}</span>
+     <span className="mt-0.5 block text-[11px] text-muted-foreground">{block.sourceExerciseId?'Fertige Übung · angepasst':'Eigener Entwurf'}</span>
     </span>
     <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-border bg-background/50 text-muted-foreground transition-colors hover:bg-secondary"><ChevronDown className={cn('print-hidden size-4 transition-transform',open&&'rotate-180')}/></span>
    </button>

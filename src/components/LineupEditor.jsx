@@ -8,6 +8,8 @@ import {NativeSelect} from '@/components/ui/native-select';
 import {apiFetch} from '../lib/api.js';
 import {notify} from '../lib/toast.js';
 import {lineupSvg,printSvg,sharePng,tacticFilename} from '../lib/tactic-export.js';
+import {cn} from '@/lib/utils';
+import {RESPONSE_LABELS} from '../../shared/events.mjs';
 import {SLOT_LABEL_MAX,TACTIC_FORMATIONS,formationPositions,normalizeLineupInput,normalizeSlots} from '../../shared/tactics.mjs';
 
 // Vergleichsstand für ungespeicherte Änderungen: dieselbe Form, die auch
@@ -31,6 +33,7 @@ export default function LineupEditor({workspaceId,teams=[],initial=null,onSaved,
  const [slots,setSlots]=useState(initialSlots);
  const [selected,setSelected]=useState(null);
  const [members,setMembers]=useState([]);
+ const [kaderFilter,setKaderFilter]=useState('alle');
  const [saved,setSaved]=useState(()=>snapshotOf({name:initialName,teamId:initialTeam,formation,slots:initialSlots}));
  const [saving,setSaving]=useState(false);
  const [sharing,setSharing]=useState(false);
@@ -43,6 +46,12 @@ export default function LineupEditor({workspaceId,teams=[],initial=null,onSaved,
  const teamName=team?.name||'';
  const selectedSlot=selected===null?null:slots[selected]||null;
  const showRoster=Boolean(teamId)&&members.length>0&&selected!==null;
+ // Zugesagte Spieler stehen oben; die übrigen behalten ihre Reihenfolge. Der
+ // Status erscheint als Vermerk hinter dem Namen, der Optionswert bleibt der Name.
+ const istZugesagt=member=>member.response==='accepted';
+ const sortierteMitglieder=useMemo(()=>[...members].sort((a,b)=>Number(istZugesagt(b))-Number(istZugesagt(a))),[members]);
+ const kaderMembers=kaderFilter==='zugesagt'?sortierteMitglieder.filter(istZugesagt):sortierteMitglieder;
+ const mitgliedLabel=member=>{const text=RESPONSE_LABELS[member.response];return text?member.name+' · '+text.toLowerCase():member.name};
 
  // Kader der gewählten Mannschaft laden. Fehler leeren den Kader still und
  // melden sich nur als Toast, damit die freie Bezeichnung nutzbar bleibt.
@@ -234,10 +243,14 @@ export default function LineupEditor({workspaceId,teams=[],initial=null,onSaved,
      </div>
      {showRoster&&<div>
       <Label htmlFor="lineup-slot-squad" className="mb-1.5">Aus Kader</Label>
+      <div className="mb-2 flex gap-2" role="group" aria-label="Kaderfilter">
+       {[['zugesagt','Zugesagt'],['alle','Alle']].map(([value,label])=><button key={value} type="button" aria-pressed={kaderFilter===value} onClick={()=>setKaderFilter(value)} className={cn('min-h-11 rounded-lg border px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50',kaderFilter===value?'border-primary bg-primary text-primary-foreground':'border-border bg-card text-muted-foreground hover:bg-secondary')}>{label}</button>)}
+      </div>
       <NativeSelect id="lineup-slot-squad" className="min-h-11" value="" onChange={e=>changeLabel(e.target.value)}>
        <option value="">Aus Kader wählen …</option>
-       {members.map((member,index)=><option key={member.userId||member.name+'-'+index} value={member.name}>{member.name}</option>)}
+       {kaderMembers.map((member,index)=><option key={member.userId||member.name+'-'+index} value={member.name}>{mitgliedLabel(member)}</option>)}
       </NativeSelect>
+      {kaderFilter==='zugesagt'&&kaderMembers.length===0&&<p className="mt-1 text-xs text-muted-foreground">Niemand zugesagt</p>}
      </div>}
     </div>
     <p className="text-xs text-muted-foreground">Ohne Mannschaft bleibt nur die freie Bezeichnung. Aus dem Kader übernommene Namen werden auf 20 Zeichen gekürzt.</p>

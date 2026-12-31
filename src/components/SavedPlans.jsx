@@ -10,7 +10,7 @@ import {Card} from '@/components/ui/card';
 import {Badge} from '@/components/ui/badge';
 import {Input} from '@/components/ui/input';
 import {Label} from '@/components/ui/label';
-import {ClipboardList,Clock3,HardDrive,Trash2,FolderOpen,LoaderCircle,Copy,CircleAlert} from 'lucide-react';
+import {ClipboardList,Clock3,HardDrive,Trash2,FolderOpen,LoaderCircle,Copy,CircleAlert,LayoutTemplate} from 'lucide-react';
 
 const editedFmt=new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
 const edited=r=>{const value=r.updated_at||r.created_at;const date=value?new Date(value):null;return date&&!Number.isNaN(date.getTime())?editedFmt.format(date):null};
@@ -26,6 +26,8 @@ export default function SavedPlans({workspaceId,onOpen}){
  // Suche und Liste laufen über denselben Endpunkt; eine leere Eingabe zeigt alle Einheiten.
  useEffect(()=>{const controller=new AbortController();setBusy(true);apiFetch('/api/storage'+(debounced?'?q='+encodeURIComponent(debounced):''),{workspaceId,signal:controller.signal}).then(d=>{setRows(d.records);setNext(d.nextOffset);setTotal(typeof d.total==='number'?d.total:null);setMessage('');setLoadError('')}).catch(e=>{if(e.name!=='AbortError')setLoadError(e.message)}).finally(()=>{if(!controller.signal.aborted)setBusy(false)});return()=>controller.abort()},[workspaceId,debounced,reload]);
  async function more(){setBusy(true);try{const d=await apiFetch('/api/storage?offset='+next+(debounced?'&q='+encodeURIComponent(debounced):''),{workspaceId});setRows(old=>[...old,...d.records]);setNext(d.nextOffset);if(typeof d.total==='number')setTotal(d.total)}catch(e){setMessage(e.message)}finally{setBusy(false)}}
+ // Kopie anlegen und direkt im Planer öffnen; der Pfad spricht nur die Datenbank an, kein KI-Aufruf.
+ async function useTemplate(row){setBusy(true);try{const d=await apiFetch('/api/storage',{workspaceId,body:{action:'duplicate',id:row.id}});const valid=d.record&&normalizeRecord(d.record.payload);if(!valid)throw Error('Die Kopie konnte nicht geöffnet werden.');onOpen({...valid,id:d.record.id,teamId:d.record.team_id||null,mine:d.record.mine!==false})}catch(e){notify.error(e.message)}finally{setBusy(false)}}
  // Die Kopie ist privat und kann im aktiven Suchfilter fehlen; deshalb dessen Feld leeren.
  async function copy(row){setBusy(true);try{await apiFetch('/api/storage',{workspaceId,body:{action:'duplicate',id:row.id}});notify.success('Einheit dupliziert.');if(debounced){setQuery('');setDebounced('')}else setReload(value=>value+1)}catch(e){notify.error(e.message);setBusy(false)}}
  async function remove(id){if(!confirm('Diese Einheit löschen?'))return;setBusy(true);try{await apiFetch('/api/storage',{workspaceId,body:{action:'delete',id}});setRows(old=>old.filter(r=>r.id!==id));setTotal(old=>typeof old==='number'?Math.max(0,old-1):old);setNext(old=>old===null?null:Math.max(0,old-1));notify.success('Einheit gelöscht.')}catch(e){setMessage(e.message)}finally{setBusy(false)}}
@@ -60,6 +62,7 @@ export default function SavedPlans({workspaceId,onOpen}){
     </div>
     <div className="flex flex-wrap gap-2 sm:shrink-0">
      <Button variant="outline" size="sm" className="min-h-11" disabled={busy} onClick={()=>copy(r)}><Copy/>Duplizieren</Button>
+     <Button variant="outline" size="sm" className="min-h-11" disabled={busy} onClick={()=>useTemplate(r)}><LayoutTemplate/>Als Vorlage verwenden</Button>
      <Button variant="outline" size="sm" className="min-h-11" disabled={busy} onClick={()=>open(r)}><FolderOpen/>Öffnen</Button>
      {r.mine!==false&&<Button variant="ghost" size="sm" className="min-h-11 text-destructive hover:text-destructive" disabled={busy} onClick={()=>remove(r.id)}><Trash2/>Löschen</Button>}
     </div>

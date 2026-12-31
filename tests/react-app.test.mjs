@@ -898,6 +898,46 @@ test('duplicating from a filtered list clears the search so the copy shows',asyn
  }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
 });
 
+test('using a unit as template opens an editable copy without an AI call',async()=>{
+ const {default:Training}=await import('../src/components/Training.jsx');
+ const {trainingRecord}=await import('./fixtures/training-plan.mjs');
+ const original=trainingRecord();original.plan.title='Passspiel am Dienstag';
+ const copy=trainingRecord();copy.plan.title='Passspiel am Dienstag (Kopie)';
+ const originalId='11111111-1111-4111-8111-111111111111',copyId='22222222-2222-4222-8222-222222222222';
+ const calls=[];let saved=null;
+ globalThis.fetch=async(path,options={})=>{
+  const body=options.body?JSON.parse(options.body):null;
+  calls.push({path,method:options.method||'GET',body});
+  if(path==='/api/status')return Response.json({ready:false,message:'KI deaktiviert'});
+  if(path==='/api/exercises')return Response.json({exercises:[]});
+  if(path==='/api/teams')return Response.json({role:'trainer',canManage:true,teams:[]});
+  if(path==='/api/storage'&&(options.method||'GET')==='GET')return Response.json({records:[{id:originalId,payload:original,team_id:null,mine:true}],nextOffset:null,total:1});
+  if(path==='/api/storage'&&body?.action==='duplicate')return Response.json({record:{id:copyId,payload:copy,created_by:'test-user',team_id:null,mine:true}});
+  if(path==='/api/storage'&&body?.action==='save'){saved=body;return Response.json({record:{id:body.id}})}
+  throw Error('Unexpected request: '+path);
+ };
+ try{
+  sessionStorage.clear();localStorage.clear();
+  render(React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(Training,{workspaceId:clubA.id,userId:'test-user',onBusy:()=>{}})));
+  fireEvent.click(screen.getByRole('button',{name:'Einheiten',exact:true}));
+  await screen.findByRole('heading',{name:'Passspiel am Dienstag'});
+  fireEvent.click(screen.getByRole('button',{name:'Als Vorlage verwenden'}));
+  await screen.findByRole('heading',{name:'Passspiel am Dienstag (Kopie)'});
+  assert.equal(calls.some(call=>call.path==='/api/plan'),false);
+  assert.ok(calls.some(call=>call.method==='POST'&&call.body?.action==='duplicate'&&call.body.id===originalId));
+  // Die Kopie öffnet bearbeitbar und speichert auf ihre eigene ID, das Original bleibt liegen.
+  assert.ok(screen.getAllByRole('button',{name:'Bearbeiten'}).length>0);
+  const save=screen.getByRole('button',{name:'Einheit speichern'});
+  assert.equal(save.disabled,false);
+  fireEvent.click(save);
+  await waitFor(()=>assert.ok(saved));
+  assert.equal(saved.action,'save');
+  assert.equal(saved.id,copyId);
+  assert.equal(saved.payload.plan.title,'Passspiel am Dienstag (Kopie)');
+  assert.equal(original.plan.title,'Passspiel am Dienstag');
+ }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear();sessionStorage.clear()}
+});
+
 test('the unit list shows a loading error with a retry instead of the empty state',async()=>{
  const {default:SavedPlans}=await import('../src/components/SavedPlans.jsx');
  const row={id:'11111111-1111-4111-8111-111111111111',payload:{plan:{title:'Passspiel am Dienstag'},criteria:{minutes:60,age:'U13',goal:'Passspiel'}},mine:true};

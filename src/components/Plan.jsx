@@ -28,7 +28,7 @@ export function Diagram({diagram:d}){
    <circle cx="220" cy="140" r="34" fill="none" stroke="#c6f24e" strokeOpacity=".55"/>
    {d.arrows?.map((a,i)=><line key={i} x1={20+a.x1*4} y1={20+a.y1*2.4} x2={20+a.x2*4} y2={20+a.y2*2.4} stroke="white" strokeWidth="2" strokeDasharray={a.kind==='pass'?'6 4':undefined} markerEnd={`url(#${id})`}/>)}
    {d.objects?.map((o,i)=>{const x=20+o.x*4,y=20+o.y*2.4;return <g key={i}>
-    {o.kind==='cone'?<path d={`M${x} ${y-7}l7 14h-14z`} fill="#c6f24e"/>:o.kind==='goal'?<rect x={x-10} y={y-5} width="20" height="10" fill="none" stroke="white"/>:<circle cx={x} cy={y} r={o.kind==='ball'?4:10} fill={o.team===2?'#c6f24e':o.team===1?'#ffffff':'white'}/>}
+    {o.kind==='cone'?<path d={`M${x} ${y-7}l7 14h-14z`} fill="#c6f24e"/>:o.kind==='goal'?<rect x={x-10} y={y-5} width="20" height="10" fill="none" stroke="#0b1220" strokeWidth="1.8"/>:<circle cx={x} cy={y} r={o.kind==='ball'?4:10} fill={o.team===2?'#c6f24e':o.team===1?'#ffffff':'white'} stroke={o.kind==='ball'?'#0b1220':undefined} strokeWidth={o.kind==='ball'?1.8:undefined}/>}
     <text x={x} y={y-13} fill="white" textAnchor="middle" fontSize="10">{o.label}</text>
    </g>})}
   </svg>

@@ -139,7 +139,7 @@ export default function DiagramEditor({value,onChange,captionLabel='Bilduntersch
      const x=20+object.y*2.4,y=420-object.x*4,chosen=index===selected;
      return <g key={index}>
       {chosen&&<circle cx={x} cy={y} r="15" fill="none" stroke="#c6f24e" strokeWidth="2" strokeDasharray="3 3"/>}
-      {object.kind==='cone'?<path d={'M'+x+' '+(y-7)+'l7 14h-14z'} fill="#c6f24e"/>:object.kind==='goal'?<rect x={x-10} y={y-5} width="20" height="10" fill="none" stroke="white"/>:<circle cx={x} cy={y} r={object.kind==='ball'?4:10} fill={object.team===2?'#c6f24e':object.team===1?'#ffffff':'white'}/>}
+      {object.kind==='cone'?<path d={'M'+x+' '+(y-7)+'l7 14h-14z'} fill="#c6f24e"/>:object.kind==='goal'?<rect x={x-10} y={y-5} width="20" height="10" fill="none" stroke="#0b1220" strokeWidth="1.8"/>:<circle cx={x} cy={y} r={object.kind==='ball'?4:10} fill={object.team===2?'#c6f24e':object.team===1?'#ffffff':'white'} stroke={object.kind==='ball'?'#0b1220':undefined} strokeWidth={object.kind==='ball'?1.8:undefined}/>}
       {object.label&&<text x={x} y={y+24} fill="white" stroke="#0b2f1f" strokeWidth="3" paintOrder="stroke" textAnchor="middle" fontSize="9">{object.label}</text>}
      </g>;
     })}

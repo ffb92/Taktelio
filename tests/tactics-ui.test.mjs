@@ -49,6 +49,31 @@ function diagramWithOnePlayer(){
  return {caption:'',objects:[{x:10,y:20,label:'Tor',kind:'player',team:1}],arrows:[]};
 }
 
+function diagramWithPlayerBallAndGoal(){
+ return {caption:'',objects:[
+  {x:10,y:20,label:'',kind:'player',team:1},
+  {x:30,y:40,label:'',kind:'ball',team:0},
+  {x:80,y:50,label:'',kind:'goal',team:0},
+ ],arrows:[]};
+}
+
+test('Tor und Ball tragen eine dunkle Kontur, Spieler bleiben weiss',async()=>{
+ backend();
+ try{
+  mount({initial:{id:'b1',name:'Skizze',teamId:null,formation:'4-4-2',diagram:diagramWithPlayerBallAndGoal()}});
+  const svg=document.querySelector('svg[aria-label="Spielfeld zum Zeichnen"]');
+  const ball=svg.querySelector('circle[r="4"]');
+  const goal=svg.querySelector('rect[stroke="#0b1220"]');
+  assert.equal(ball.getAttribute('fill'),'white');
+  assert.equal(ball.getAttribute('stroke'),'#0b1220');
+  assert.equal(ball.getAttribute('stroke-width'),'1.8');
+  assert.ok(goal);
+  assert.equal(goal.getAttribute('stroke-width'),'1.8');
+  assert.equal(svg.querySelectorAll('circle[fill="#ffffff"]').length,1);
+  assert.equal(svg.querySelectorAll('circle[fill="#ffffff"][stroke="#0b1220"]').length,0);
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
 test('a new board saves name and no team via POST, has no formation field and reports the saved board',async()=>{
  const state=backend();
  const saved=[];

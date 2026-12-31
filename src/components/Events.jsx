@@ -516,6 +516,8 @@ export default function Events({workspaceId,onOpenPlan,onOpenTactic}){
  // Anzahl der Termine in der angezeigten Woche (nach Filter) für die Pill.
  const viewPill=useSlidingPill(view==='week'?1:0);
  const [weekCount,setWeekCount]=useState(null);
+ // Die in der Wochenansicht gewählte Woche bleibt beim Wechsel zur Liste erhalten.
+ const [weekStart,setWeekStart]=useState(null);
  // Zähler, der die Wochenansicht nach Anlegen, Rückmeldung oder Absage neu lädt.
  const [weekReload,setWeekReload]=useState(0);
  // Terminobjekt aus der Wochenantwort, damit der Detail-Dialog auch ohne
@@ -630,7 +632,7 @@ export default function Events({workspaceId,onOpenPlan,onOpenTactic}){
     :<Badge variant="secondary" className="w-fit tabular-nums">{upcoming.length} anstehend</Badge>}
   </div>
 
-  {view==='week'&&(loading||hasTeams)&&<EventsWeek workspaceId={workspaceId} teamFilter={filter} canManage={canManage} reloadKey={weekReload} selectedId={selectedId} onSelectedEvent={updateWeekEvent} onCountChange={setWeekCount} onOpenEvent={openWeekEvent} onCreate={openCreate} onShowList={()=>changeView('list')}/>}
+  {view==='week'&&(loading||hasTeams)&&<EventsWeek workspaceId={workspaceId} teamFilter={filter} canManage={canManage} reloadKey={weekReload} selectedId={selectedId} weekStart={weekStart} onWeekChange={setWeekStart} onSelectedEvent={updateWeekEvent} onCountChange={setWeekCount} onOpenEvent={openWeekEvent} onCreate={openCreate} onShowList={()=>changeView('list')}/>}
 
   {view==='list'&&loading&&<p role="status" className="flex min-h-5 items-center gap-2 text-sm text-muted-foreground"><LoaderCircle className="size-4 animate-spin"/>Termine werden geladen …</p>}
 

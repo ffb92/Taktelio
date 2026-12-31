@@ -189,13 +189,17 @@ function WeekGrid({days,today,expanded,onToggleMore,onOpenEvent,timeZone}){
  </ol>;
 }
 
-export default function EventsWeek({workspaceId,teamFilter='all',canManage=false,reloadKey=0,selectedId=null,onSelectedEvent,onCountChange,onOpenEvent,onCreate,onShowList}){
+export default function EventsWeek({workspaceId,teamFilter='all',canManage=false,reloadKey=0,selectedId=null,weekStart:weekStartProp,onWeekChange,onSelectedEvent,onCountChange,onOpenEvent,onCreate,onShowList}){
  const [timeZone]=useState(deviceTimeZone);
  // Tagesgrenze „heute“ in der Zeitzone der Woche; nach Mitternacht wird sie
  // beim nächsten Rendern neu bestimmt.
  const today=localDate(Date.now(),timeZone);
  const currentWeek=useMemo(()=>weekRange(null,{timeZone}),[timeZone,today]);
- const [weekStart,setWeekStart]=useState(()=>weekRange(null,{timeZone})?.startDate||null);
+ // Ohne Steuerung von außen merkt sich die Ansicht die Woche selbst; Events
+ // reicht sie durch, damit der Wechsel Liste ↔ Woche sie behält.
+ const [ownWeekStart,setOwnWeekStart]=useState(()=>weekRange(null,{timeZone})?.startDate||null);
+ const weekStart=weekStartProp??ownWeekStart;
+ const changeWeek=next=>{setOwnWeekStart(next);onWeekChange?.(next)};
  const [state,setState]=useState({status:'loading',data:null,error:''});
  const [attempt,setAttempt]=useState(0);
  const [expanded,setExpanded]=useState(()=>new Set());
@@ -261,7 +265,7 @@ export default function EventsWeek({workspaceId,teamFilter='all',canManage=false
  }
 
  return <section aria-labelledby="week-title" aria-busy={state.status==='loading'} className="space-y-4">
-  {shownWeek&&<WeekNav week={shownWeek} isCurrent={shownWeek.startDate===(currentWeek?.startDate||'')} onPrev={()=>setWeekStart(value=>addDays(value,-7)||value)} onNext={()=>setWeekStart(value=>addDays(value,7)||value)} onToday={()=>setWeekStart(currentWeek?.startDate||null)}/>}
+  {shownWeek&&<WeekNav week={shownWeek} isCurrent={shownWeek.startDate===(currentWeek?.startDate||'')} onPrev={()=>changeWeek(addDays(weekStart,-7)||weekStart)} onNext={()=>changeWeek(addDays(weekStart,7)||weekStart)} onToday={()=>changeWeek(currentWeek?.startDate||null)}/>}
   {state.status==='loading'&&<WeekSkeleton/>}
   {state.status==='error'&&<WeekError message={state.error} onRetry={()=>setAttempt(value=>value+1)} onShowList={onShowList}/>}
   {state.status==='ready'&&count===0&&<WeekEmptyHint canManage={canManage} onCreate={onCreate}/>}

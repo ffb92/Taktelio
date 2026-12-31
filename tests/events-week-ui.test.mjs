@@ -189,6 +189,77 @@ test('Serie: ohne neue Termine lädt extend die Ansichten nicht erneut',async()=
  }finally{cleanup();globalThis.fetch=originalFetch;dom.window.localStorage.clear()}
 });
 
+test('Umschalter: Ein Klick aus der Liste zeigt die Woche, Filter und gewählte Woche bleiben erhalten',async()=>{
+ const nextWeekStart=addDays(thisWeek.startDate,7);
+ const nextWeekEvents=[
+  makeEvent({title:'U13 Training',startsAt:at(nextWeekStart,9),endsAt:at(nextWeekStart,10,30)}),
+  makeEvent({title:'U15 Spiel',teamId:otherTeam.id,teamName:'U15',kind:'match',startsAt:at(nextWeekStart,15)}),
+  makeEvent({title:'U15 Ausblick',teamId:otherTeam.id,teamName:'U15',startsAt:at(nextWeekStart,10),endsAt:at(nextWeekStart,11,30)}),
+ ];
+ const state=backend({
+  weekEvents:week=>week.startDate===nextWeekStart?nextWeekEvents:[],
+  listEvents:nextWeekEvents,
+ });
+ try{
+  await renderEvents();
+  await screen.findByText('U13 Training');
+  const group=screen.getByRole('group',{name:'Darstellung der Termine'});
+  const listButton=within(group).getByRole('button',{name:'Liste'});
+  const weekButton=within(group).getByRole('button',{name:'Woche'});
+  assert.equal(listButton.getAttribute('aria-pressed'),'true');
+  assert.equal(weekButton.getAttribute('aria-pressed'),'false');
+  // Native Buttons, per Tastatur fokussierbar, nicht aus der Tab-Reihenfolge genommen.
+  for(const button of [listButton,weekButton]){
+   assert.equal(button.tagName,'BUTTON');
+   assert.equal(button.getAttribute('type'),'button');
+   assert.equal(button.disabled,false);
+   assert.equal(button.getAttribute('tabindex'),null);
+   button.focus();
+   assert.equal(document.activeElement,button);
+  }
+
+  // Filter in der Liste wählen, dann mit einem Klick in die Woche.
+  fireEvent.change(screen.getByLabelText('Mannschaft filtern'),{target:{value:otherTeam.id}});
+  await waitFor(()=>assert.equal(screen.queryByText('U13 Training'),null));
+  assert.ok(screen.getByText('U15 Spiel'));
+  fireEvent.click(weekButton);
+  const grid=await screen.findByRole('list',{name:'Termine der Woche'});
+  assert.equal(weekButton.getAttribute('aria-pressed'),'true');
+  assert.equal(dayColumns(grid).length,7);
+  assert.equal(screen.getByLabelText('Mannschaft filtern').value,otherTeam.id);
+  assert.equal(state.weekCalls.length,1);
+  assert.equal(state.weekCalls[0].week,thisWeek.startDate);
+
+  // Gewählte Woche bleibt beim Wechsel zur Liste und zurück erhalten.
+  fireEvent.click(screen.getByRole('button',{name:'Nächste Woche'}));
+  await waitFor(()=>assert.equal(state.weekCalls.length,2));
+  assert.equal(state.weekCalls[1].week,nextWeekStart);
+  const nextGrid=await screen.findByRole('list',{name:'Termine der Woche'});
+  assert.ok(within(nextGrid).getByText('U15 Spiel'));
+  assert.ok(within(nextGrid).getByText('U15 Ausblick'));
+  assert.equal(within(nextGrid).queryByText('U13 Training'),null);
+  assert.ok(await screen.findByText('2 Termine in dieser Woche'));
+
+  fireEvent.click(screen.getByRole('button',{name:'Liste'}));
+  assert.equal(screen.getByRole('button',{name:'Liste'}).getAttribute('aria-pressed'),'true');
+  assert.equal(screen.getByLabelText('Mannschaft filtern').value,otherTeam.id);
+  await screen.findByText('U15 Ausblick');
+  assert.ok(screen.getByText('U15 Spiel'));
+  assert.equal(screen.queryByText('U13 Training'),null);
+  assert.equal(state.weekCalls.length,2);
+
+  fireEvent.click(screen.getByRole('button',{name:'Woche'}));
+  await waitFor(()=>assert.equal(state.weekCalls.length,3));
+  assert.equal(state.weekCalls[2].week,nextWeekStart);
+  const backGrid=await screen.findByRole('list',{name:'Termine der Woche'});
+  assert.ok(within(backGrid).getByText('U15 Spiel'));
+  assert.ok(within(backGrid).getByText('U15 Ausblick'));
+  assert.equal(within(backGrid).queryByText('U13 Training'),null);
+  assert.ok(screen.getByRole('heading',{name:formatWeekRange(weekRange(nextWeekStart,{timeZone:tz}))}));
+  assert.equal(screen.getByLabelText('Mannschaft filtern').value,otherTeam.id);
+ }finally{cleanup();globalThis.fetch=originalFetch;dom.window.localStorage.clear()}
+});
+
 test('Wochenansicht: an empty week shows the hint and seven empty columns',async()=>{
  const state=backend({weekEvents:[]});
  try{

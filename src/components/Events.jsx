@@ -18,7 +18,7 @@ import {Dialog,DialogContent,DialogDescription,DialogFooter,DialogHeader,DialogT
 import {cn} from '@/lib/utils';
 import {useSlidingPill} from '../lib/sliding-pill.js';
 import {EVENT_KIND_LABELS,RESPONSE_LABELS} from '../../shared/events.mjs';
-import {WEEKDAY_LABELS,resolveSeriesStart,seriesLabel,validRepeatInput} from '../../shared/event-series.mjs';
+import {WEEKDAY_LABELS,resolveSeriesStart,seriesHorizon,seriesLabel,seriesSlots,validRepeatInput} from '../../shared/event-series.mjs';
 import {Bell,CalendarDays,CalendarPlus,Check,Clock3,HelpCircle,LoaderCircle,MapPin,Pencil,Repeat,Trash2,Users,X,Ban,ClipboardList,ClipboardPaste} from 'lucide-react';
 
 const dateFmt=new Intl.DateTimeFormat('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'});
@@ -108,6 +108,11 @@ function EventForm({workspaceId,teams,event,plans,boards=[],lineups=[],onSaved,o
  const weekdays=form.weekdays??(form.startsAt?[start.getDay()||7]:[]);
  const dayOfMonth=form.dayOfMonth??(form.startsAt?start.getDate():'');
  const dayError='Bitte einen Tag zwischen 1 und 31 wählen.';
+ // Vorschau derselben Slots, die der Server anlegen würde: passendes Startdatum bis zum Horizont.
+ const repeatPreview=repeating?validRepeatInput({frequency:form.frequency,...(monthly?{dayOfMonth:Number(dayOfMonth)}:{weekdays}),endsOn:form.endsOn||null,timeZone:deviceTimeZone()}):null;
+ const previewStart=repeatPreview&&resolveSeriesStart(repeatPreview,form.startsAt.slice(0,10));
+ const previewHorizon=repeatPreview?seriesHorizon(new Date(),repeatPreview.timeZone):'';
+ const previewSlots=previewStart?seriesSlots({...repeatPreview,startsOn:previewStart.startsOn},{to:previewHorizon<previewStart.startsOn?previewStart.startsOn:previewHorizon}):[];
  const [busy,setBusy]=useState(false);
  // Eine Kennung je Formularsitzung: Ein Wiederholungsversuch nach einem Fehler
  // legt keinen zweiten Termin an, sondern setzt dieselbe Anfrage fort.
@@ -148,7 +153,7 @@ function EventForm({workspaceId,teams,event,plans,boards=[],lineups=[],onSaved,o
   <DialogContent className="max-h-[92dvh] overflow-y-auto bg-card sm:max-w-xl">
    <DialogHeader>
     <DialogTitle>{editing?'Termin bearbeiten':'Neuer Termin'}</DialogTitle>
-    <DialogDescription>Mannschaft, Zeitpunkt und Treffpunkt. Die Mannschaft bestimmt, wer den Termin sieht.</DialogDescription>
+    <DialogDescription>{editing&&event.series?'Änderungen gelten nur für diesen Termin. Die Serie läuft mit ihren übrigen Terminen weiter.':'Mannschaft, Zeitpunkt und Treffpunkt. Die Mannschaft bestimmt, wer den Termin sieht.'}</DialogDescription>
    </DialogHeader>
    <form className="space-y-4" onSubmit={submit}>
     <div className="grid gap-3 sm:grid-cols-2">
@@ -186,6 +191,7 @@ function EventForm({workspaceId,teams,event,plans,boards=[],lineups=[],onSaved,o
         <Input id="event-series-end" type="date" value={form.endsOn} onChange={e=>field('endsOn',e.target.value)} aria-describedby="event-series-hint"/>
         <p id="event-series-hint" className="mt-1 text-xs text-muted-foreground">Ohne Ende werden Termine rollierend für zwölf Wochen im Voraus angelegt.</p>
        </div>
+       <p id="event-series-preview" aria-live="polite" className="text-xs text-muted-foreground">{previewSlots.length?`Nächste Termine: ${previewSlots.slice(0,5).map(slot=>dateFmt.format(new Date(slot+'T12:00'))).join(', ')}${previewSlots.length>5?', …':''}`:'Keine Termine im gewählten Zeitraum.'}</p>
       </>}
      </div>}
      <div><Label htmlFor="event-meet" className="mb-1.5">Treffpunkt (optional)</Label><Input id="event-meet" type="datetime-local" value={form.meetAt} onChange={e=>field('meetAt',e.target.value)}/><p className="mt-1 text-xs text-muted-foreground">Zum Beispiel 15 Minuten vor Beginn.</p></div>
@@ -484,22 +490,24 @@ function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onOpenTactic
 
    {event.canManage&&<DialogFooter className="flex-wrap">
     <Button variant="outline" disabled={!!busy} onClick={onEdit}><Pencil/>Bearbeiten</Button>
-    <Button variant="outline" disabled={!!busy} onClick={()=>manage('cancel')}><Ban/>{event.cancelledAt?'Reaktivieren':'Absagen'}</Button>
+    <Button variant="outline" disabled={!!busy} onClick={()=>{if(event.series&&event.seriesDate&&!isPast(event)&&!event.cancelledAt)setSeriesStep('cancel');else manage('cancel')}}><Ban/>{event.cancelledAt?'Reaktivieren':'Absagen'}</Button>
     {!event.seriesId&&!event.series&&<Button variant="ghost" className="text-destructive hover:text-destructive" disabled={!!busy} onClick={()=>{if(confirm('Diesen Termin endgültig löschen? Die Rückmeldungen werden mit gelöscht.'))manage('delete','delete')}}><Trash2/>Löschen</Button>}
     {event.series&&event.seriesDate&&!isPast(event)&&<>
      <Button variant="outline" disabled={!!busy} onClick={()=>setSeriesStep('manage')}><Repeat/>Serie</Button>
      {seriesStep&&<Dialog open onOpenChange={open=>{if(!open&&!busy)setSeriesStep(null)}}>
       <DialogContent className="sm:max-w-md">
        <DialogHeader>
-        <DialogTitle>Serie verwalten</DialogTitle>
+        <DialogTitle>{seriesStep==='cancel'?'Termin absagen':'Serie verwalten'}</DialogTitle>
         <DialogDescription>{rule}</DialogDescription>
        </DialogHeader>
+       {seriesStep==='cancel'&&<p className="text-sm">Die Serie läuft mit ihren folgenden Terminen weiter. Nur der gewählte Termin wird abgesagt.</p>}
        {seriesStep==='confirm'&&<p role="alert" className="text-sm">Dieser und alle folgenden Termine der Serie werden entfernt. Frühere Termine bleiben.</p>}
        <DialogFooter>
         <Button variant="outline" disabled={!!busy} onClick={()=>setSeriesStep(null)}>Abbrechen</Button>
+        {seriesStep==='cancel'&&<Button variant="destructive" disabled={!!busy} onClick={()=>{setSeriesStep(null);manage('cancel')}}>Nur diesen Termin absagen</Button>}
         {seriesStep==='confirm'
          ?<Button variant="destructive" disabled={!!busy} onClick={endSeries}>Bestätigen</Button>
-         :<Button variant="destructive" onClick={()=>setSeriesStep('confirm')}>Serie ab hier beenden</Button>}
+         :<Button variant="destructive" disabled={!!busy} onClick={()=>setSeriesStep('confirm')}>Serie ab hier beenden</Button>}
        </DialogFooter>
       </DialogContent>
      </Dialog>}

@@ -162,6 +162,7 @@ async function openRepeatForm(){
  assert.equal(form.queryByLabelText('Rhythmus'),null);
  fireEvent.click(toggle);
  fireEvent.change(form.getByLabelText('Beginn'),{target:{value:'2027-01-04T00:15'}});
+ assert.match(form.getByText(/Nächste Termine:/).textContent,/Mo\., 04\.01\.2027, Mo\., 11\.01\.2027/);
  return form;
 }
 
@@ -180,6 +181,7 @@ test('Serie: Wochentage folgen dem Beginn und mindestens einer ist nötig',async
   assert.equal(state.writes.length,0);
   fireEvent.click(days.getByRole('button',{name:'Do'}));
   fireEvent.click(days.getByRole('button',{name:'Mo'}));
+  assert.match(form.getByText(/Nächste Termine:/).textContent,/Mo\., 04\.01\.2027, Do\., 07\.01\.2027/);
   fireEvent.change(form.getByLabelText('Serienende (optional)'),{target:{value:'2027-03-31'}});
   fireEvent.click(save);
   await screen.findByText('Serientraining');
@@ -266,6 +268,38 @@ test('Serie: nur nach Bestätigung ab dem ursprünglichen Seriendatum beenden',a
   fireEvent.click(previous.getByRole('button',{name:'Bearbeiten'}));
   const edit=within(await screen.findByRole('dialog',{name:'Termin bearbeiten'}));
   assert.ok(!edit.queryByRole('switch',{name:'Wiederholen'}));
+  assert.ok(edit.getByText(/Änderungen gelten nur für diesen Termin/));
+ }finally{cleanup();globalThis.fetch=originalFetch}
+});
+
+test('Serie: Absagen fragt nach einzelnem Termin oder Serie und lässt die Folgetermine stehen',async()=>{
+ const series={id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',frequency:'weekly',weekdays:[1],endsOn:null};
+ const base={teamId:team.id,teamName:team.name,kind:'training',canManage:true,myTeamRole:'coach',summary:{accepted:0,maybe:0,declined:0,open:0},
+  seriesId:series.id,series,cancelledAt:null};
+ const event={...base,id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',title:'Serientraining',startsAt:new Date(inDays(2)).toISOString(),seriesDate:inDays(2).slice(0,10)};
+ const next={...base,id:'dddddddd-dddd-4ddd-8ddd-dddddddddddd',title:'Folgetraining',startsAt:new Date(inDays(9)).toISOString(),seriesDate:inDays(9).slice(0,10)};
+ const state=backend({events:[event,next]});
+ try{
+  await mount();
+  fireEvent.click(screen.getByText(event.title));
+  const detail=within(await screen.findByRole('dialog'));
+  fireEvent.click(detail.getByRole('button',{name:'Absagen'}));
+  const ask=within(await screen.findByRole('dialog',{name:'Termin absagen'}));
+  assert.ok(ask.getByRole('button',{name:'Nur diesen Termin absagen'}));
+  assert.deepEqual(state.writes,[]);
+  // Der zweite Weg fuehrt in die Bestaetigung fuer die ganze Serie und schreibt nichts.
+  fireEvent.click(ask.getByRole('button',{name:'Serie ab hier beenden'}));
+  assert.ok(ask.getByText('Dieser und alle folgenden Termine der Serie werden entfernt. Frühere Termine bleiben.'));
+  assert.deepEqual(state.seriesWrites,[]);
+  fireEvent.click(ask.getByRole('button',{name:'Abbrechen'}));
+  fireEvent.click(detail.getByRole('button',{name:'Absagen'}));
+  fireEvent.click(within(await screen.findByRole('dialog',{name:'Termin absagen'})).getByRole('button',{name:'Nur diesen Termin absagen'}));
+  await waitFor(()=>assert.ok(state.events.find(e=>e.id===event.id).cancelledAt));
+  assert.equal(state.writes.at(-1).action,'cancel');
+  assert.equal(state.writes.at(-1).cancelled,true);
+  assert.deepEqual(state.seriesWrites,[]);
+  assert.equal(state.events.find(e=>e.id===next.id).cancelledAt,null);
+  assert.ok(await screen.findByText(next.title));
  }finally{cleanup();globalThis.fetch=originalFetch}
 });
 

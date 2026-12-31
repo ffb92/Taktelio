@@ -10,7 +10,7 @@ import {Card} from '@/components/ui/card';
 import {Badge} from '@/components/ui/badge';
 import {Input} from '@/components/ui/input';
 import {Label} from '@/components/ui/label';
-import {ClipboardList,Clock3,HardDrive,Trash2,FolderOpen,LoaderCircle,Copy} from 'lucide-react';
+import {ClipboardList,Clock3,HardDrive,Trash2,FolderOpen,LoaderCircle,Copy,CircleAlert} from 'lucide-react';
 
 const editedFmt=new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
 const edited=r=>{const value=r.updated_at||r.created_at;const date=value?new Date(value):null;return date&&!Number.isNaN(date.getTime())?editedFmt.format(date):null};
@@ -18,15 +18,16 @@ const edited=r=>{const value=r.updated_at||r.created_at;const date=value?new Dat
 export default function SavedPlans({workspaceId,onOpen}){
  function open(row){const source=row&&row.payload&&row.payload.plan?row.payload:row;const valid=normalizeRecord(source);if(valid)onOpen({...valid,id:row.id||valid.id,teamId:row.team_id||valid.teamId||null,mine:row.mine!==false});else setMessage('Diese Einheit ist unvollständig und kann nicht geöffnet werden. Die gespeicherten Daten bleiben erhalten.')}
  const [rows,setRows]=useState([]),[next,setNext]=useState(null),[total,setTotal]=useState(null),[local,setLocal]=useState(loadLocalDrafts),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
- const [query,setQuery]=useState(''),[reload,setReload]=useState(0);
+ const [query,setQuery]=useState(''),[reload,setReload]=useState(0),[loadError,setLoadError]=useState('');
  const term=query.trim();
  // 250 ms warten, bevor die Suche abgeschickt wird; sonst feuert jeder Tastendruck eine Anfrage.
  const [debounced,setDebounced]=useState(term);
  useEffect(()=>{const id=setTimeout(()=>setDebounced(term),250);return()=>clearTimeout(id)},[term]);
  // Suche und Liste laufen über denselben Endpunkt; eine leere Eingabe zeigt alle Einheiten.
- useEffect(()=>{const controller=new AbortController();setBusy(true);apiFetch('/api/storage'+(debounced?'?q='+encodeURIComponent(debounced):''),{workspaceId,signal:controller.signal}).then(d=>{setRows(d.records);setNext(d.nextOffset);setTotal(typeof d.total==='number'?d.total:null);setMessage('')}).catch(e=>{if(e.name!=='AbortError')setMessage(e.message)}).finally(()=>{if(!controller.signal.aborted)setBusy(false)});return()=>controller.abort()},[workspaceId,debounced,reload]);
+ useEffect(()=>{const controller=new AbortController();setBusy(true);apiFetch('/api/storage'+(debounced?'?q='+encodeURIComponent(debounced):''),{workspaceId,signal:controller.signal}).then(d=>{setRows(d.records);setNext(d.nextOffset);setTotal(typeof d.total==='number'?d.total:null);setMessage('');setLoadError('')}).catch(e=>{if(e.name!=='AbortError')setLoadError(e.message)}).finally(()=>{if(!controller.signal.aborted)setBusy(false)});return()=>controller.abort()},[workspaceId,debounced,reload]);
  async function more(){setBusy(true);try{const d=await apiFetch('/api/storage?offset='+next+(debounced?'&q='+encodeURIComponent(debounced):''),{workspaceId});setRows(old=>[...old,...d.records]);setNext(d.nextOffset);if(typeof d.total==='number')setTotal(d.total)}catch(e){setMessage(e.message)}finally{setBusy(false)}}
- async function copy(row){setBusy(true);try{await apiFetch('/api/storage',{workspaceId,body:{action:'duplicate',id:row.id}});notify.success('Einheit kopiert.');setReload(value=>value+1)}catch(e){notify.error(e.message);setBusy(false)}}
+ // Die Kopie ist privat und kann im aktiven Suchfilter fehlen; deshalb dessen Feld leeren.
+ async function copy(row){setBusy(true);try{await apiFetch('/api/storage',{workspaceId,body:{action:'duplicate',id:row.id}});notify.success('Einheit dupliziert.');if(debounced){setQuery('');setDebounced('')}else setReload(value=>value+1)}catch(e){notify.error(e.message);setBusy(false)}}
  async function remove(id){if(!confirm('Diese Einheit löschen?'))return;setBusy(true);try{await apiFetch('/api/storage',{workspaceId,body:{action:'delete',id}});setRows(old=>old.filter(r=>r.id!==id));setTotal(old=>typeof old==='number'?Math.max(0,old-1):old);setNext(old=>old===null?null:Math.max(0,old-1));notify.success('Einheit gelöscht.')}catch(e){setMessage(e.message)}finally{setBusy(false)}}
  function removeLocal(index){if(!confirm('Gespeicherten lokalen Entwurf löschen?'))return;try{const updated=local.filter((_,i)=>i!==index);localStorage.setItem(LOCAL_DRAFTS_KEY,JSON.stringify(updated));setLocal(updated)}catch{setMessage('Lokaler Speicher nicht verfügbar. Der Entwurf bleibt erhalten.')}}
 
@@ -40,7 +41,15 @@ export default function SavedPlans({workspaceId,onOpen}){
 
   <p role="status" className="mb-4 flex min-h-5 items-center gap-2 text-sm text-muted-foreground">{busy&&<LoaderCircle className="size-4 animate-spin"/>}{busy?'Einheiten werden geladen …':message}</p>
 
-  {rows.length>0&&<Card className="gap-0 divide-y divide-border overflow-hidden py-0">
+  {loadError
+   ? <Card role="alert" className="gap-3 border-l-[3px] border-destructive/25 border-l-destructive px-4 py-4 sm:flex-row sm:items-start">
+      <div className="min-w-0 flex-1 space-y-1">
+       <p className="flex items-center gap-2 text-sm font-semibold"><CircleAlert className="size-4 shrink-0 text-destructive" aria-hidden="true"/>Einheiten konnten nicht geladen werden.</p>
+       <p className="text-xs leading-relaxed text-muted-foreground">{loadError}</p>
+      </div>
+      <Button type="button" variant="outline" className="min-h-11 sm:min-h-9" onClick={()=>setReload(value=>value+1)}>Erneut versuchen</Button>
+     </Card>
+   : rows.length>0&&<Card className="gap-0 divide-y divide-border overflow-hidden py-0">
    {rows.map(r=><div key={r.id} className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
     <div className="flex min-w-0 items-center gap-3.5">
      <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-secondary text-primary"><ClipboardList className="size-5"/></span>
@@ -50,22 +59,20 @@ export default function SavedPlans({workspaceId,onOpen}){
      </div>
     </div>
     <div className="flex flex-wrap gap-2 sm:shrink-0">
-     <Button variant="outline" size="sm" className="min-h-11" disabled={busy} onClick={()=>copy(r)}><Copy/>Kopieren</Button>
+     <Button variant="outline" size="sm" className="min-h-11" disabled={busy} onClick={()=>copy(r)}><Copy/>Duplizieren</Button>
      <Button variant="outline" size="sm" className="min-h-11" disabled={busy} onClick={()=>open(r)}><FolderOpen/>Öffnen</Button>
      {r.mine!==false&&<Button variant="ghost" size="sm" className="min-h-11 text-destructive hover:text-destructive" disabled={busy} onClick={()=>remove(r.id)}><Trash2/>Löschen</Button>}
     </div>
    </div>)}
   </Card>}
 
-  {!busy&&!rows.length&&(term
-   ? <Card className="items-center border-dashed border-input bg-card/60 px-6 py-10 text-center"><p className="text-sm font-medium">Keine passende Einheit gefunden.</p></Card>
-   : <Card className="items-center border-dashed border-input bg-card/60 px-6 py-10 text-center">
-      <EmptyPitch className="max-w-[11rem]"/>
-      <p className="mt-4 text-sm font-medium">Noch keine Einheit gespeichert.</p>
-      <p className="mt-1 text-xs text-muted-foreground">Erstelle im Bereich „Planen“ deinen ersten Trainingsentwurf.</p>
-     </Card>)}
+  {!loadError&&!busy&&!rows.length&&!term&&<Card className="items-center border-dashed border-input bg-card/60 px-6 py-10 text-center">
+     <EmptyPitch className="max-w-[11rem]"/>
+     <p className="mt-4 text-sm font-medium">Noch keine Einheit gespeichert.</p>
+     <p className="mt-1 text-xs text-muted-foreground">Erstelle im Bereich „Planen“ deinen ersten Trainingsentwurf.</p>
+    </Card>}
 
-  {next!==null&&<Button variant="outline" className="mt-4 min-h-11" disabled={busy} onClick={more}>Weitere laden</Button>}
+  {!loadError&&next!==null&&<Button variant="outline" className="mt-4 min-h-11" disabled={busy} onClick={more}>Weitere laden</Button>}
 
   <details className="group mt-8 rounded-xl border border-border bg-card px-4 py-3">
    <summary className="flex cursor-pointer list-none items-center gap-2.5 text-sm font-medium marker:hidden">

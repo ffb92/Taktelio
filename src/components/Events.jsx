@@ -509,8 +509,11 @@ function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onOpenTactic
  </Dialog>;
 }
 
-export default function Events({workspaceId,onOpenPlan,onOpenTactic}){
- const [events,setEvents]=useState([]),[teams,setTeams]=useState([]),[plans,setPlans]=useState([]),[tactics,setTactics]=useState({boards:[],lineups:[]}),[preview,setPreview]=useState(null),[loading,setLoading]=useState(true),[filter,setFilter]=useState('all'),[selectedId,setSelectedId]=useState(null),[formOpen,setFormOpen]=useState(false),[importOpen,setImportOpen]=useState(false),[editing,setEditing]=useState(null),[canManage,setCanManage]=useState(false);
+export default function Events({workspaceId,onOpenPlan,onOpenTactic,initialEventId=null,onInitialEventHandled}){
+ // Der Antwortlink aus der Terminmail führt auf /app?event=<id>. Die ID kommt
+ // aus der App und öffnet den Termin, sobald die Liste geladen ist.
+ const linkedEvent=useRef(initialEventId||null);
+ const [events,setEvents]=useState([]),[teams,setTeams]=useState([]),[plans,setPlans]=useState([]),[tactics,setTactics]=useState({boards:[],lineups:[]}),[preview,setPreview]=useState(null),[loading,setLoading]=useState(true),[filter,setFilter]=useState('all'),[selectedId,setSelectedId]=useState(()=>initialEventId||null),[formOpen,setFormOpen]=useState(false),[importOpen,setImportOpen]=useState(false),[editing,setEditing]=useState(null),[canManage,setCanManage]=useState(false);
  // Ansicht „Liste“ oder „Woche“; die Wahl bleibt auf diesem Gerät gespeichert.
  const [view,setView]=useState(()=>storage.get('taktelio.events.view')==='week'?'week':'list');
  // Anzahl der Termine in der angezeigten Woche (nach Filter) für die Pill.
@@ -543,6 +546,30 @@ export default function Events({workspaceId,onOpenPlan,onOpenTactic}){
   }).catch(error=>{if(!signal.aborted)notify.error(error.message)});
   return()=>controller.abort();
  },[load,workspaceId]);
+ // Termin aus dem Mail-Link: liegt er außerhalb des Listenfensters, holt ihn
+ // die Terminansicht einzeln. Danach ist der Link verbraucht.
+ useEffect(()=>{
+  const eventId=linkedEvent.current;
+  if(!eventId||loading)return undefined;
+  const controller=new AbortController(),{signal}=controller;
+  (async()=>{
+   if(!events.some(event=>event.id===eventId)){
+    try{
+     const data=await apiFetch('/api/events/attendance?eventId='+encodeURIComponent(eventId),{workspaceId,signal});
+     if(signal.aborted)return;
+     if(data?.event)setWeekEvent(data.event);
+    }catch(error){
+     if(signal.aborted)return;
+     if(error.status===404){setSelectedId(null);notify.info('Der Termin aus dem Link ist nicht mehr verfügbar.')}
+     else notify.error(error.message);
+    }
+   }
+   if(signal.aborted)return;
+   linkedEvent.current=null;
+   onInitialEventHandled?.();
+  })();
+  return()=>controller.abort();
+ },[events,loading,workspaceId,onInitialEventHandled]);
  // Eigene gespeicherte Einheiten für den optionalen Planbezug. Die Liste ist
  // durch die Datenbankregeln auf den eigenen Bestand begrenzt.
  useEffect(()=>{const controller=new AbortController();apiFetch('/api/storage',{workspaceId,signal:controller.signal}).then(d=>setPlans((d.records||[]).map(r=>({id:r.id,title:typeof r.payload?.plan?.title==='string'?r.payload.plan.title:'Eigene Einheit'})))).catch(()=>{});return()=>controller.abort()},[workspaceId]);

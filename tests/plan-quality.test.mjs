@@ -173,6 +173,23 @@ test('fresh AI plans are checked strictly and the error message names the concre
  assert.deepEqual(missing,['block_1:learning_goal','block_1:goalkeeper_role']);
 });
 
+test('falling progression warns without rejecting a varied plan; a single stage still fails',()=>{
+ const game=goodBlock({phase:'Spielform',progressionType:'spielform',goalkeeperRole:'integriert_aktiv',minutes:60});
+ const plan=goodPlan([game,goodBlock()]);
+ assert.deepEqual(planProblems({criteria,plan}).warnings,['progression_order']);
+ assert.deepEqual(planIssues(plan,criteria,catalog,'new'),[]);
+ assert.deepEqual(planIssues(goodPlan([game,goodBlock({progressionType:'spielform'})]),criteria,catalog,'new'),['progression_variety']);
+});
+
+test('a fresh plan that breaks the hard schema falls back to the generic schema code',()=>{
+ // Grenzen wie Zusatzfelder oder Enum-Verstöße scheitern schon an strictSchema;
+ // das Modellschema erzwingt sie, deshalb greift dort nur die Sammelmeldung.
+ const game=goodBlock({phase:'Spielform',progressionType:'spielform',goalkeeperRole:'integriert_aktiv',minutes:60});
+ for(const bad of [null,{blocks:[null,{}]},goodPlan([game,goodBlock({groups:null})]),goodPlan([game,goodBlock({learningGoal:'x'.repeat(301)})])]){
+  assert.deepEqual(planIssues(bad,criteria,catalog,'new'),['schema']);
+ }
+});
+
 test('buffer tolerance is documented and enforced at the boundaries',()=>{
  // 15 % Richtwert, mindestens 1 Minute ab 10 Minuten Blockzeit, höchstens ein Viertel.
  assert.equal(bufferProblem(goodBlock({minutes:5,bufferMinutes:0})),null);

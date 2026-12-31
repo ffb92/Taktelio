@@ -59,6 +59,29 @@ test('invalid field groups remain rejected after one correction and do not consu
  }finally{globalThis.fetch=old}
 });
 
+test('422 names the affected block and the quality problem instead of a generic schema or time error',async t=>{
+ let fields;
+ t.mock.method(globalThis,'fetch',async (url,init)=>{
+  if(url.includes('/auth/v1/user'))return Response.json({id:'user-a',email_confirmed_at:'2026-01-01'});
+  if(url.includes('/memberships'))return Response.json([{role:'owner'}]);
+  if(url.includes('/exercises'))return Response.json([]);
+  if(url.includes('/rpc/ai_gate'))return Response.json({code:JSON.parse(init.body).action==='reserve'?'reserved':'settled'});
+  return Response.json({status:'completed',output:[{content:[{type:'output_text',text:JSON.stringify({...plan,blocks:[block,{...game,...fields}]})}]}]});
+ });
+ // Längen- und Enumgrenzen prüft schon strictSchema; diese Fälle erreichen die Qualitätsregeln.
+ for(const [patch,message] of [
+  [{successCriteria:'Die Pässe kommen sicher beim Mitspieler an'},/Block 2: Das Erfolgskriterium enthält keine Zahl/],
+  [{successCriteria:'3 Punkte durch besseres zusammenspiel'},/Block 2: Das Erfolgskriterium ist eine Floskel \(„besseres zusammenspiel“\)/],
+  [{goalkeeperRole:'nicht_beteiligt'},/Block 2 ist eine Spielform ohne Torwart/],
+  [{progressionType:'isoliert'},/Alle 2 Trainingsblöcke haben denselben Progressionstyp/],
+ ]){
+  fields=patch;
+  const response=await api(req({criteria:c,change:'',mode:'new'}),{OPENAI_API_KEY:'mock',AI_MODEL:'gpt-6-luna',AI_LIMIT_SECRET:'mock'});
+  assert.equal(response.status,422);
+  assert.match((await response.json()).error,message);
+ }
+});
+
 test('server fixes exact slot durations for every supported total and preserves adjustment block count',async()=>{
  const {timedPlanSchema,unpackTimedPlan}=await import('../worker/api.mjs');
  for(let minutes=30;minutes<=120;minutes++){

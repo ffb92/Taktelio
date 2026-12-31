@@ -146,7 +146,8 @@ export function planIssues(plan,c,candidates,mode){
  if(!plan.blocks.some(b=>b.phase==='Spielform'&&Number.isInteger(b.netPlayingMinutes)&&b.netPlayingMinutes>0))issues.push('game_block');
  // Frische KI-Ausgaben werden gegen die neuen Qualitätsfelder hart geprüft;
  // gespeicherte Altpläne laufen nur über planProblems (Warnungen).
- issues.push(...planQualityIssues(plan,c));
+ // progression_order ist laut Spezifikation nur ein Hinweis, kein Ablehnungsgrund.
+ issues.push(...planQualityIssues(plan,c).filter(code=>code!=='progression_order'));
  return issues;
 }
 const validationMessage=(issues,plan,c)=>{

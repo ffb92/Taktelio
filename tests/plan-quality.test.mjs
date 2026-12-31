@@ -9,7 +9,7 @@ import {
  progressionOrderIssue,progressionTypeIssue,progressionVarietyIssue,successCriteriaIssue,successCriteriaProblem,
 } from '../shared/plan-quality.mjs';
 import {planProblems} from '../shared/plan-edit.mjs';
-import {planIssues} from '../worker/api.mjs';
+import {planIssues,planPrompt} from '../worker/api.mjs';
 import {trainingRecord} from './fixtures/training-plan.mjs';
 import {catalog} from '../worker/catalog.mjs';
 
@@ -173,6 +173,23 @@ test('fresh AI plans are checked strictly and the error message names the concre
  assert.deepEqual(missing,['block_1:learning_goal','block_1:goalkeeper_role']);
 });
 
+test('falling progression warns without rejecting a varied plan; a single stage still fails',()=>{
+ const game=goodBlock({phase:'Spielform',progressionType:'spielform',goalkeeperRole:'integriert_aktiv',minutes:60});
+ const plan=goodPlan([game,goodBlock()]);
+ assert.deepEqual(planProblems({criteria,plan}).warnings,['progression_order']);
+ assert.deepEqual(planIssues(plan,criteria,catalog,'new'),[]);
+ assert.deepEqual(planIssues(goodPlan([game,goodBlock({progressionType:'spielform'})]),criteria,catalog,'new'),['progression_variety']);
+});
+
+test('a fresh plan that breaks the hard schema falls back to the generic schema code',()=>{
+ // Grenzen wie Zusatzfelder oder Enum-Verstöße scheitern schon an strictSchema;
+ // das Modellschema erzwingt sie, deshalb greift dort nur die Sammelmeldung.
+ const game=goodBlock({phase:'Spielform',progressionType:'spielform',goalkeeperRole:'integriert_aktiv',minutes:60});
+ for(const bad of [null,{blocks:[null,{}]},goodPlan([game,goodBlock({groups:null})]),goodPlan([game,goodBlock({learningGoal:'x'.repeat(301)})])]){
+  assert.deepEqual(planIssues(bad,criteria,catalog,'new'),['schema']);
+ }
+});
+
 test('buffer tolerance is documented and enforced at the boundaries',()=>{
  // 15 % Richtwert, mindestens 1 Minute ab 10 Minuten Blockzeit, höchstens ein Viertel.
  assert.equal(bufferProblem(goodBlock({minutes:5,bufferMinutes:0})),null);
@@ -225,4 +242,26 @@ test('net playing time is capped at 1.5 times the target and 70 percent of the s
  // 30 Minuten U11: 15 ist Pflicht, mehr als 21 wird angemahnt.
  const short=goodPlan([goodBlock({netPlayingMinutes:22})]);
  assert.equal(netPlayCeilingIssue(short,{age:'U11',minutes:30}),'net_play_max');
+});
+
+test('every quality rule explains itself in a concrete German message',()=>{
+ const message=block=>blockQualityMessages(block,0).join(' ');
+ assert.match(message(goodBlock({learningGoal:''})),/^Block 1 hat kein Lernziel\./);
+ assert.match(message(goodBlock({successCriteria:''})),/^Block 1 hat kein Erfolgskriterium\./);
+ assert.match(message(goodBlock({successCriteria:'Die Pässe kommen sicher beim Mitspieler an'})),/^Block 1: Das Erfolgskriterium enthält keine Zahl/);
+ assert.match(message(goodBlock({progressionType:'aufwaermen'})),/^Block 1 hat keinen gültigen Progressionstyp\. Erlaubt sind: einstieg, isoliert, spielform, spiel, abschluss\./);
+ assert.match(message(goodBlock({progressionNote:'kurz'})),/^Block 1: Die Progressionsnotiz fehlt oder ist zu kurz/);
+ assert.match(message(goodBlock({goalkeeperRole:'zuschauer'})),/^Block 1 hat keine gültige Torwartrolle\. Erlaubt sind:/);
+ assert.match(message(goodBlock({goalkeeperNote:'hilft'})),/^Block 1: Die Torwartaufgabe fehlt oder ist zu kurz/);
+ assert.match(message(goodBlock({bufferMinutes:undefined})),/^Block 1 hat keinen Zeitpuffer\./);
+ assert.match(message(goodBlock({bufferMinutes:-1})),/^Block 1: Der Zeitpuffer darf nicht negativ sein\./);
+ assert.match(message(goodBlock({bufferMinutes:2.5})),/^Block 1: Der Zeitpuffer \(bufferMinutes\) muss eine ganze Zahl/);
+ assert.ok(planQualityMessages(goodPlan([goodBlock(),goodBlock()]),criteria).some(m=>/^Alle 2 Trainingsblöcke haben denselben Progressionstyp \(„isoliert“\)\./.test(m)));
+});
+
+test('the plan prompt states the quality requirements for every new field',()=>{
+ const prompt=planPrompt(criteria);
+ for(const marker of ['learningGoal','successCriteria','Ziffer','Floskel','progressionType','progressionNote','mindestens zwei verschiedene Typen','goalkeeperRole','goalkeeperNote','bufferMinutes']){
+  assert.ok(prompt.includes(marker),marker);
+ }
 });

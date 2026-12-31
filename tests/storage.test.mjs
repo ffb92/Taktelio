@@ -216,8 +216,9 @@ test('duplicate only copies a visible plan in the active workspace, without AI o
  const id='22222222-2222-4222-8222-222222222222';
  const copy={id:'33333333-3333-4333-8333-333333333333',created_by:'user-a',payload:trainingRecord()};
  let visible=false;
- const calls=[];
+ const calls=[];const requested=[];
  t.mock.method(globalThis,'fetch',async(url,options)=>{
+  requested.push(new URL(url).host+new URL(url).pathname);
   if(url.includes('/auth/'))return Response.json({id:'user-a',email_confirmed_at:'2026-01-01'});
   if(url.includes('/memberships'))return Response.json([{role:'trainer'}]);
   const {pathname,searchParams}=new URL(url);
@@ -240,6 +241,28 @@ test('duplicate only copies a visible plan in the active workspace, without AI o
  assert.equal(record.mine,true);
  assert.deepEqual(record.payload,copy.payload);
  assert.deepEqual(calls,[['POST','/rest/v1/rpc/duplicate_training_plan',{plan_id:id}]]);
+ // Kein KI- oder Kontingentpfad: keine Anfrage an OpenAI und keine Kontingenttabelle/RPC.
+ assert.equal(requested.some(u=>/openai|ai_usage|quota|limits/i.test(u)),false);
+});
+
+test('duplicate rejects an invalid id and maps a vanished plan from the rpc to 404',async t=>{
+ const id='22222222-2222-4222-8222-222222222222';
+ const calls=[];
+ t.mock.method(globalThis,'fetch',async(url,options={})=>{
+  if(url.includes('/auth/'))return Response.json({id:'user-a',email_confirmed_at:'2026-01-01'});
+  if(url.includes('/memberships'))return Response.json([{role:'trainer'}]);
+  const {pathname}=new URL(url);
+  calls.push([options.method||'GET',pathname]);
+  if(pathname.endsWith('/training_plans'))return Response.json([{id}]);
+  return Response.json({code:'P0002',message:'not found'},{status:404});
+ });
+ const bad=await storageApi(req({action:'duplicate',id:'not-a-uuid'}));
+ assert.equal(bad.status,400);
+ assert.deepEqual(calls,[]);
+ const gone=await storageApi(req({action:'duplicate',id}));
+ assert.equal(gone.status,404);
+ assert.match((await gone.json()).error,/nicht mehr vorhanden/);
+ assert.deepEqual(calls,[['GET','/rest/v1/training_plans'],['POST','/rest/v1/rpc/duplicate_training_plan']]);
 });
 
 test('duplicate and search return a storage error when the database is unavailable',async t=>{

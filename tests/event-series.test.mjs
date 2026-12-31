@@ -53,6 +53,21 @@ test('the horizon ends on Sunday and slot wall time survives DST',()=>{
  assert.equal(slotInstant('2027-01-04','18:00:30',zone),'2027-01-04T17:00:30.000Z');
 });
 
+test('weekly slots cross the year boundary and stay on wall time at both DST switches',()=>{
+ const zone='Europe/Berlin';
+ const mondays={frequency:'weekly',weekdays:[1],startsOn:'2026-12-21'};
+ assert.deepEqual(seriesSlots(mondays,{to:'2027-01-11'}),['2026-12-21','2026-12-28','2027-01-04','2027-01-11']);
+ assert.equal(seriesSlots(mondays,{to:'2027-12-31'}).length,54);
+ const sundays={frequency:'weekly',weekdays:[7],startsOn:'2027-03-21'};
+ assert.deepEqual(seriesSlots(sundays,{to:'2027-04-11'}),['2027-03-21','2027-03-28','2027-04-04','2027-04-11']);
+ assert.deepEqual(seriesSlots(sundays,{to:'2027-11-07'}).slice(-3),['2027-10-24','2027-10-31','2027-11-07']);
+ assert.equal(slotInstant('2027-03-21','18:00',zone),'2027-03-21T17:00:00.000Z');
+ assert.equal(slotInstant('2027-03-28','18:00',zone),'2027-03-28T16:00:00.000Z');
+ assert.equal(slotInstant('2027-10-24','18:00',zone),'2027-10-24T16:00:00.000Z');
+ assert.equal(slotInstant('2027-10-31','18:00',zone),'2027-10-31T17:00:00.000Z');
+ assert.deepEqual(seriesSlots({...mondays,endsOn:'2027-01-04'},{to:'2027-01-31'}),['2026-12-21','2026-12-28','2027-01-04']);
+});
+
 test('series labels describe frequency, weekdays and end date',()=>{
  assert.equal(seriesLabel({...weekly,endsOn:'2027-03-31'}),'Jede Woche Mo und Do · bis 31.03.2027');
  assert.equal(seriesLabel({...weekly,weekdays:[1,2,4]}),'Jede Woche Mo, Di und Do · unbegrenzt');

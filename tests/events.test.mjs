@@ -373,6 +373,16 @@ test('series creation shifts the start, materializes offsets and mails only the 
   assert.deepEqual(calls.filter(c=>c.url.includes('/rpc/mail_claim')).map(c=>[c.body.p_template,c.body.p_event]),[['event_created',eventGet[0].id]]);
   assert.equal(calls.filter(c=>c.url==='https://api.resend.com/emails').length,1);
   assert.ok(calls.filter(c=>c.method==='POST'&&c.url.includes('/rest/v1/event')).every(c=>c.headers.Prefer.includes('resolution=ignore-duplicates')));
+  // Einzeltermin absagen: die Folgetermine der Serie bleiben stehen.
+  const [slotA,slotB,slotC]=eventGet;
+  const cancel=await eventsApi(req('/api/events',{...base,id:slotB.id,action:'cancel',cancelled:true}));
+  assert.equal(cancel.status,200);
+  assert.deepEqual(eventGet.map(e=>e.series_date),['2026-12-31','2027-01-04','2027-01-07']);
+  assert.equal(slotB.series_status,'cancelled');
+  assert.ok(slotB.cancelled_at);
+  assert.deepEqual([slotA.series_status,slotC.series_status],['regular','regular']);
+  assert.equal(slotA.cancelled_at,undefined);
+  assert.equal(slotC.cancelled_at,undefined);
  });
 });
 
@@ -460,19 +470,25 @@ test('series endpoint rejects invalid dates, unknown series, oversized bodies an
  await withStub({role:'player'},async()=>assert.equal((await seriesRequest({action:'extend'})).status,403));
 });
 
-test('a series occurrence can be edited, cancelled and reactivated but not deleted',async()=>{
- const eventGet=[{...occurrence}];
+test('a series occurrence can be edited, cancelled and reactivated without touching the rest',async()=>{
+ const eventGet=[{...occurrence},{...occurrence,id:crypto.randomUUID(),series_date:'2027-01-07'},{...occurrence,id:crypto.randomUUID(),series_date:'2027-01-11'}];
  await withStub({eventGet,teamMembers:[coach]},async()=>{
   const change=body=>eventsApi(req('/api/events',{...base,id:eventId,...body}));
-  for(const [body,status] of [[{action:'update'},'modified'],[{action:'cancel',cancelled:true},'cancelled'],[{action:'cancel',cancelled:false},'modified']]){
+  for(const [body,status] of [[{action:'update',title:'Verschoben'},'modified'],[{action:'cancel',cancelled:true},'cancelled'],[{action:'cancel',cancelled:false},'modified']]){
    assert.equal((await change(body)).status,200);
    assert.equal(eventGet[0].series_status,status);
    assert.equal(eventGet[0].series_date,rule.starts_on);
+   assert.deepEqual(eventGet.map(e=>e.series_date),['2027-01-04','2027-01-07','2027-01-11']);
+   assert.deepEqual(eventGet.slice(1).map(e=>e.series_status),['regular','regular']);
+   assert.equal(eventGet[1].cancelled_at,undefined);
+   assert.equal(eventGet[2].cancelled_at,undefined);
   }
+  assert.equal(eventGet[0].title,'Verschoben');
+  assert.equal(eventGet[1].title,undefined);
   const result=await change({action:'delete'});
   assert.equal(result.status,400);
   assert.equal((await result.json()).error,'Serientermine werden abgesagt oder über die Serie beendet.');
-  assert.equal(eventGet.length,1);
+  assert.equal(eventGet.length,3);
  });
 });
 

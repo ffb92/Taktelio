@@ -599,7 +599,8 @@ export default function Events({workspaceId,onOpenPlan,onOpenTactic,initialEvent
  const past=filtered.filter(isPast).sort((a,b)=>Date.parse(b.startsAt)-Date.parse(a.startsAt));
  // In der Wochenansicht hat die Wochenantwort Vorrang: sie hält den Termin
  // samt Rückmeldestand aktuell, auch wenn die Liste ihn noch nicht neu geladen hat.
- const selected=(view==='week'&&weekEvent?.id===selectedId?weekEvent:null)||events.find(e=>e.id===selectedId)||null;
+ // In der Liste kommt der Termin aus der Liste, sonst der einzelne aus dem Mail-Link geladene.
+ const selected=(view==='week'&&weekEvent?.id===selectedId?weekEvent:null)||events.find(e=>e.id===selectedId)||(weekEvent&&weekEvent.id===selectedId?weekEvent:null)||null;
  // Ohne Mannschaft zeigen beide Ansichten die bestehenden Hinweiskarten
  // anstelle von Raster und Navigation.
  const hasTeams=canManage?teams.length>0:visibleTeams.length>0;

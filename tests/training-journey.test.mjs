@@ -234,6 +234,28 @@ test('a library exercise starts the planner with the shared criteria and one of 
  }finally{cleanup();globalThis.fetch=originalFetch;localStorage.clear()}
 });
 
+test('Druckumfang steht auf kompakt und laesst sich auf ausfuehrlich umschalten',async()=>{
+ mockBackend();
+ try{
+  renderTraining();
+  await waitFor(()=>assert.equal(screen.getByRole('button',{name:'KI-Training erstellen'}).disabled,false));
+  fireEvent.click(screen.getByRole('button',{name:'KI-Training erstellen'}));
+  await screen.findByRole('heading',{name:'Plan A'});
+  assert.ok(screen.getByRole('group',{name:'Druckumfang'}));
+  const compact=screen.getByRole('button',{name:'Kompakt (4 pro Seite)'});
+  const full=screen.getByRole('button',{name:'Ausführlich'});
+  // Standard ist der Kompaktdruck.
+  assert.equal(compact.getAttribute('aria-pressed'),'true');
+  assert.equal(full.getAttribute('aria-pressed'),'false');
+  fireEvent.click(full);
+  assert.equal(full.getAttribute('aria-pressed'),'true');
+  assert.equal(compact.getAttribute('aria-pressed'),'false');
+  fireEvent.click(compact);
+  assert.equal(compact.getAttribute('aria-pressed'),'true');
+  assert.equal(full.getAttribute('aria-pressed'),'false');
+ }finally{cleanup();globalThis.fetch=originalFetch;localStorage.clear()}
+});
+
 test('Planungsmodus nennt die fertigen Übungen',async()=>{
  mockBackend();
  try{

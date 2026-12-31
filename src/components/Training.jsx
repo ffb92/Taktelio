@@ -12,6 +12,7 @@ import Plan from './Plan.jsx';
 import Library from './Library.jsx';
 import SavedPlans from './SavedPlans.jsx';
 import DiagramEditor from './DiagramEditor.jsx';
+import PlanPrint from './PlanPrint.jsx';
 import SectionHeader from './SectionHeader.jsx';
 import {Button} from '@/components/ui/button';
 import {Card} from '@/components/ui/card';
@@ -68,6 +69,8 @@ export default function Training({workspaceId,userId,openPlanId,onPlanOpened,onB
  // Mannschaftsfreigabe und Blockbearbeitung.
  const [teams,setTeams]=useState([]),[teamId,setTeamId]=useState('');
  const [editing,setEditing]=useState(null);
+ // Druckumfang: kompakt (vier Blöcke je Seite) ist der Standard, ausführlich druckt wie bisher.
+ const [printMode,setPrintMode]=useState('compact'),[printing,setPrinting]=useState(false);
  // Startauswahl: erst KI oder selbst erstellen, dann das Formular.
  const [startMode,setStartMode]=useState(()=>(restored?.draft||restored?.pending)?'ai':null);
  const [formOpen,setFormOpen]=useState(true);
@@ -89,6 +92,19 @@ export default function Training({workspaceId,userId,openPlanId,onPlanOpened,onB
   return()=>controller.abort();
  },[workspaceId]);
  useEffect(()=>{const up=()=>setOnline(true),down=()=>setOnline(false);window.addEventListener('online',up);window.addEventListener('offline',down);return()=>{window.removeEventListener('online',up);window.removeEventListener('offline',down)}},[]);
+ // Kompaktdruck: erst die Druckansicht zeichnen lassen, dann drucken und nach dem
+ // Druckdialog wieder ausblenden. Ohne Auswahl bleibt der bisherige Ausdruck.
+ useEffect(()=>{
+  if(!printing)return;
+  const frame=requestAnimationFrame(()=>window.print());
+  const done=()=>setPrinting(false);
+  window.addEventListener('afterprint',done);
+  return()=>{cancelAnimationFrame(frame);window.removeEventListener('afterprint',done)};
+ },[printing]);
+ function printPlan(){
+  if(printMode==='ausführlich')return window.print();
+  setPrinting(true);
+ }
  // Der letzte Entwurf wird bei jeder Änderung gesichert, damit ein Neuladen ihn nicht verliert.
  useEffect(()=>{saveTrainingSession(userId,workspaceId,{draft:record,pending:pending.current})},[userId,workspaceId,record]);
  // Gültige Trainingsvorgaben bleiben je Konto und Verein für die nächste Einheit gemerkt.
@@ -417,7 +433,11 @@ export default function Training({workspaceId,userId,openPlanId,onPlanOpened,onB
        <Button variant="default" className={cn('min-h-11',busy&&'btn-progress disabled:opacity-100')} disabled={busy||saving||!online||!(status.ready||pending.current)} onClick={()=>generate(true)}><WandSparkles/>Anpassung vorschlagen</Button>
        <Button variant="outline" className="min-h-11" disabled={busy||saving||!previous} onClick={()=>{setPrevious(record);setRecord(previous);setCriteria(previous.criteria);setMode(previous.mode||'hybrid')}}><Undo2/>Vorherige Version</Button>
        <Button variant="outline" className="min-h-11" disabled={busy||saving||!online||!canSave} onClick={save}><Save/>Einheit speichern</Button>
-       <Button variant="ghost" className="min-h-11" onClick={()=>window.print()}><Printer/>Drucken / PDF</Button>
+       <Button variant="ghost" className="min-h-11" onClick={printPlan}><Printer/>Drucken / PDF</Button>
+       <div role="group" aria-label="Druckumfang" className="flex gap-1 print-hidden">
+        <Button type="button" variant={printMode==='compact'?'default':'outline'} className="min-h-11" aria-pressed={printMode==='compact'} onClick={()=>setPrintMode('compact')}>Kompakt (4 pro Seite)</Button>
+        <Button type="button" variant={printMode==='ausführlich'?'default':'outline'} className="min-h-11" aria-pressed={printMode==='ausführlich'} onClick={()=>setPrintMode('ausführlich')}>Ausführlich</Button>
+       </div>
       </div>
       {record.mine===false&&<p className="text-xs leading-relaxed text-muted-foreground">Diese Einheit gehört einer anderen Trainerin oder einem anderen Trainer. Du kannst sie lesen und drucken, aber nicht überschreiben.</p>}
       {record.mine!==false&&!canSave&&<p className="text-xs leading-relaxed text-muted-foreground">Speichern wird frei, sobald die fehlenden Angaben ergänzt sind.</p>}
@@ -553,5 +573,6 @@ export default function Training({workspaceId,userId,openPlanId,onPlanOpened,onB
     </DialogContent>
    </Dialog>;
   })()}
+  {printing&&record&&<PlanPrint record={record}/>}
  </section>;
 }

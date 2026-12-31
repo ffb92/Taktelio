@@ -241,6 +241,54 @@
   }
 }
 
+/* Druck des Trainingsplans: PlanPrint wird nur für den Kompaktdruck gerendert.
+   Die Ausblendregel greift nur, solange kein .tactic-print im Dokument steht,
+   und !important ist nötig, weil body:has(.plan-print) #root > * (0,2,1) sonst
+   die Kinder von .plan-print (0,1,0) verdeckt. */
+.plan-print {
+  display: none;
+}
+
+@media print {
+  body:has(.plan-print):not(:has(.tactic-print)) #root > * {
+    visibility: hidden;
+  }
+
+  body:has(.plan-print):not(:has(.tactic-print)) .plan-print,
+  body:has(.plan-print):not(:has(.tactic-print)) .plan-print * {
+    visibility: visible !important;
+  }
+
+  .plan-print {
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    color: #111;
+    display: block;
+  }
+
+  .plan-print-page {
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .plan-print-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .plan-print-block {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .plan-print-diagram svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
 @media (max-width: 767px) {
   [data-slot="input"],
   [data-slot="native-select"] {

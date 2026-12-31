@@ -211,6 +211,51 @@ test('GET /api/storage?id= loads one unit inside the active workspace',async()=>
  }finally{globalThis.fetch=original}
 });
 
+test('duplicate only copies a visible plan in the active workspace, without AI or quota calls',async t=>{
+ const workspace='11111111-1111-4111-8111-111111111111';
+ const id='22222222-2222-4222-8222-222222222222';
+ const copy={id:'33333333-3333-4333-8333-333333333333',created_by:'user-a',payload:trainingRecord()};
+ let visible=false;
+ const calls=[];
+ t.mock.method(globalThis,'fetch',async(url,options)=>{
+  if(url.includes('/auth/'))return Response.json({id:'user-a',email_confirmed_at:'2026-01-01'});
+  if(url.includes('/memberships'))return Response.json([{role:'trainer'}]);
+  const {pathname,searchParams}=new URL(url);
+  if(pathname.endsWith('/training_plans')&&options.method==='GET'){
+   assert.equal(searchParams.get('workspace_id'),'eq.'+workspace);
+   assert.equal(searchParams.get('id'),'eq.'+id);
+   return Response.json(visible?[{id}]:[]);
+  }
+  calls.push([options.method,pathname,JSON.parse(options.body)]);
+  return Response.json([copy]);
+ });
+ const duplicate=()=>storageApi(req({action:'duplicate',id,workspace_id:id}));
+ assert.equal((await duplicate()).status,404);
+ assert.deepEqual(calls,[]);
+ visible=true;
+ const response=await duplicate();
+ assert.equal(response.status,200);
+ const {record}=await response.json();
+ assert.equal(record.id,copy.id);
+ assert.equal(record.mine,true);
+ assert.deepEqual(record.payload,copy.payload);
+ assert.deepEqual(calls,[['POST','/rest/v1/rpc/duplicate_training_plan',{plan_id:id}]]);
+});
+
+test('duplicate and search return a storage error when the database is unavailable',async t=>{
+ t.mock.method(globalThis,'fetch',async url=>{
+  if(url.includes('/auth/'))return Response.json({id:'user-a',email_confirmed_at:'2026-01-01'});
+  if(url.includes('/memberships'))return Response.json([{role:'trainer'}]);
+  return Response.json({message:'Database unavailable'},{status:503});
+ });
+ const post=req({action:'duplicate',id:'22222222-2222-4222-8222-222222222222'});
+ for(const request of [post,new Request(post.url+'?q=training',{headers:post.headers})]){
+  const response=await storageApi(request);
+  assert.equal(response.ok,false);
+  assert.match((await response.json()).error,/Daten konnten nicht/);
+ }
+});
+
 test('GET /api/storage lists a page with the total match count from the database function',async()=>{
  const original=globalThis.fetch;const bodies=[];let page=0;
  try{

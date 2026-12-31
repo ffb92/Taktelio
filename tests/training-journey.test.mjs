@@ -7,7 +7,7 @@ Object.defineProperty(globalThis,'navigator',{value:dom.window.navigator,configu
 Object.defineProperty(globalThis,'getComputedStyle',{value:dom.window.getComputedStyle.bind(dom.window),configurable:true,writable:true});
 globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 const React=(await import('react')).default;
-const {render,screen,fireEvent,waitFor,cleanup}=await import('@testing-library/react');
+const {render,screen,fireEvent,waitFor,cleanup,act}=await import('@testing-library/react');
 const {default:Training}=await import('../src/components/Training.jsx');
 const {default:Toaster}=await import('../src/components/Toaster.jsx');
 const originalFetch=globalThis.fetch;
@@ -28,7 +28,7 @@ const rx=text=>new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
 const savedId='22222222-2222-4222-8222-222222222222';
 
 function mockBackend(){
- const state={planCalls:[],statusCalls:0,saves:[],deleted:[],listing:[],catalog:[],failNextPlan:false,failNextSave:false};
+ const state={planCalls:[],statusCalls:0,saves:[],deleted:[],listing:[],catalog:[],failNextPlan:false,failNextSave:false,planOverride:null};
  globalThis.fetch=async(path,options={})=>{
   // Der zweite Aufruf liefert bewusst einen anderen Wert: Nur so belegt die
   // Oberfläche, dass nach der Generierung der Serverwert erneut gelesen wird.
@@ -37,7 +37,7 @@ function mockBackend(){
   if(path==='/api/plan'){
    const body=JSON.parse(options.body);state.planCalls.push(body);
    if(state.failNextPlan){state.failNextPlan=false;return Response.json({error:'Vorübergehend nicht erreichbar'},{status:503})}
-   return Response.json({plan:body.change?planB:planA,mode:'hybrid',source:'ai'});
+   return Response.json({plan:state.planOverride||(body.change?planB:planA),mode:'hybrid',source:'ai'});
   }
   if(path==='/api/storage'){
    const method=options.method||'GET';
@@ -254,6 +254,52 @@ test('Druckumfang steht auf kompakt und laesst sich auf ausfuehrlich umschalten'
   assert.equal(compact.getAttribute('aria-pressed'),'true');
   assert.equal(full.getAttribute('aria-pressed'),'false');
  }finally{cleanup();globalThis.fetch=originalFetch;localStorage.clear()}
+});
+
+test('Kompaktdruck haengt per Portal an body und raeumt nach afterprint auf',async()=>{
+ const originalPrint=dom.window.print;
+ const originalRaf=globalThis.requestAnimationFrame,originalCancel=globalThis.cancelAnimationFrame;
+ let printed=0;
+ dom.window.print=()=>{printed++};
+ globalThis.requestAnimationFrame=callback=>setTimeout(callback,0);
+ globalThis.cancelAnimationFrame=id=>clearTimeout(id);
+ mockBackend();
+ try{
+  renderTraining();
+  await waitFor(()=>assert.equal(screen.getByRole('button',{name:'KI-Training erstellen'}).disabled,false));
+  fireEvent.click(screen.getByRole('button',{name:'KI-Training erstellen'}));
+  await screen.findByRole('heading',{name:'Plan A'});
+  fireEvent.click(screen.getByRole('button',{name:/Drucken/}));
+  await waitFor(()=>assert.equal(printed,1));
+  const print=document.querySelector('.plan-print');
+  assert.ok(print,'Kompaktansicht rendert');
+  assert.equal(print.parentElement,document.body);
+  assert.equal(print.querySelectorAll('.plan-print-page').length,1);
+  await act(async()=>{dom.window.dispatchEvent(new dom.window.Event('afterprint'))});
+  assert.equal(document.querySelector('.plan-print'),null);
+ }finally{
+  cleanup();globalThis.fetch=originalFetch;localStorage.clear();
+  dom.window.print=originalPrint;
+  if(originalRaf===undefined)delete globalThis.requestAnimationFrame;else globalThis.requestAnimationFrame=originalRaf;
+  if(originalCancel===undefined)delete globalThis.cancelAnimationFrame;else globalThis.cancelAnimationFrame=originalCancel;
+ }
+});
+
+test('Plan ohne Bloecke druckt normal statt eine leere Kompaktansicht zu zeigen',async()=>{
+ const originalPrint=dom.window.print;
+ let printed=0;
+ dom.window.print=()=>{printed++};
+ const state=mockBackend();
+ state.planOverride={title:'Leer',summary:'',blocks:[]};
+ try{
+  renderTraining();
+  await waitFor(()=>assert.equal(screen.getByRole('button',{name:'KI-Training erstellen'}).disabled,false));
+  fireEvent.click(screen.getByRole('button',{name:'KI-Training erstellen'}));
+  await screen.findByRole('heading',{name:'Leer'});
+  fireEvent.click(screen.getByRole('button',{name:/Drucken/}));
+  await waitFor(()=>assert.equal(printed,1));
+  assert.equal(document.querySelector('.plan-print'),null);
+ }finally{cleanup();globalThis.fetch=originalFetch;localStorage.clear();dom.window.print=originalPrint}
 });
 
 test('Planungsmodus nennt die fertigen Übungen',async()=>{

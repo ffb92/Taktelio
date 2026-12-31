@@ -16,7 +16,7 @@ const PHASE_COLORS={
  'Pause':'bg-[#c3cdc3]',
 };
 
-export function Diagram({diagram:d}){
+export function Diagram({diagram:d,compact=false}){
  const id=useId().replaceAll(':','');
  if(!d)return null;
  return <div className="overflow-hidden rounded-lg border border-brand-deep/30 bg-brand-deep">
@@ -32,7 +32,7 @@ export function Diagram({diagram:d}){
     <text x={x} y={y-13} fill="white" textAnchor="middle" fontSize="10">{o.label}</text>
    </g>})}
   </svg>
-  <p className="border-t border-white/10 bg-black/15 px-3 py-2 text-[11px] text-white/65">{d.caption} · Gestrichelt: Pass · Durchgezogen: Laufweg</p>
+  {!compact&&<p className="border-t border-white/10 bg-black/15 px-3 py-2 text-[11px] text-white/65">{d.caption} · Gestrichelt: Pass · Durchgezogen: Laufweg</p>}
  </div>;
 }
 

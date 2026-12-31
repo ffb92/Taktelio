@@ -98,11 +98,13 @@ export default function Training({workspaceId,userId,openPlanId,onPlanOpened,onB
   if(!printing)return;
   const frame=requestAnimationFrame(()=>window.print());
   const done=()=>setPrinting(false);
+  const timer=setTimeout(done,2000);
   window.addEventListener('afterprint',done);
-  return()=>{cancelAnimationFrame(frame);window.removeEventListener('afterprint',done)};
+  return()=>{cancelAnimationFrame(frame);clearTimeout(timer);window.removeEventListener('afterprint',done)};
  },[printing]);
  function printPlan(){
-  if(printMode==='ausführlich')return window.print();
+  const blocks=record?.plan?.blocks||[];
+  if(printMode==='ausführlich'||blocks.length===0)return window.print();
   setPrinting(true);
  }
  // Der letzte Entwurf wird bei jeder Änderung gesichert, damit ein Neuladen ihn nicht verliert.
@@ -573,6 +575,6 @@ export default function Training({workspaceId,userId,openPlanId,onPlanOpened,onB
     </DialogContent>
    </Dialog>;
   })()}
-  {printing&&record&&<PlanPrint record={record}/>}
+  {printing&&record?.plan?.blocks?.length>0&&<PlanPrint record={record}/>}
  </section>;
 }

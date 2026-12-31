@@ -241,22 +241,18 @@
   }
 }
 
-/* Druck des Trainingsplans: PlanPrint wird nur für den Kompaktdruck gerendert.
-   Die Ausblendregel greift nur, solange kein .tactic-print im Dokument steht,
-   und !important ist nötig, weil body:has(.plan-print) #root > * (0,2,1) sonst
-   die Kinder von .plan-print (0,1,0) verdeckt. */
+/* Druck des Trainingsplans: PlanPrint wird nur für den Kompaktdruck gerendert
+   und per Portal direkt an body gehängt. Die Ausblendregel greift nur, solange
+   kein .tactic-print im Dokument steht; display: none nimmt #root aus dem Fluss,
+   damit die AppShell keine leeren Folgeseiten erzeugt. !important nötig, weil
+   body:has(.plan-print) #root (0,2,1) höhere Spezifität hat als spätere Regeln. */
 .plan-print {
   display: none;
 }
 
 @media print {
-  body:has(.plan-print):not(:has(.tactic-print)) #root > * {
-    visibility: hidden;
-  }
-
-  body:has(.plan-print):not(:has(.tactic-print)) .plan-print,
-  body:has(.plan-print):not(:has(.tactic-print)) .plan-print * {
-    visibility: visible !important;
+  body:has(.plan-print):not(:has(.tactic-print)) #root {
+    display: none !important;
   }
 
   .plan-print {

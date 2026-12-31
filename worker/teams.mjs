@@ -1,5 +1,5 @@
 import {cloudContext,cloudQuery,upstreamDetail} from './storage.mjs';
-import {RESPONSE_STATUSES,isUuid,validTeamName} from '../shared/events.mjs';
+import {DEFAULT_TIME_ZONE,RESPONSE_STATUSES,isUuid,validTeamName,zonedParts,zonedTimeToUtc} from '../shared/events.mjs';
 
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
 const sameOrigin=request=>request.headers.get('origin')===new URL(request.url).origin;
@@ -12,6 +12,18 @@ async function body(request,limit=4000){
  return value;
 }
 const pickTeam=t=>({id:t.id,name:t.name});
+// Ende eines Termins wie in der Oberfläche (isPast in Events.jsx): ends_at,
+// sonst das Ende des Starttages in der Zeitzone des Vereins.
+function eventEnd(row){
+ const start=Date.parse(row.starts_at);
+ if(!Number.isFinite(start))return -Infinity;
+ if(row.ends_at){
+  const end=Date.parse(row.ends_at);
+  if(Number.isFinite(end))return end;
+ }
+ const day=zonedParts(start,DEFAULT_TIME_ZONE);
+ return zonedTimeToUtc({year:day.year,month:day.month,day:day.day+1,hour:0,minute:0,second:0},DEFAULT_TIME_ZONE);
+}
 
 export async function teamsApi(request){
  try{
@@ -38,12 +50,18 @@ export async function teamsApi(request){
     const requestedEvent=url.searchParams.get('eventId');
     let eventId=null;
     if(isUuid(requestedEvent)){
-     const chosen=await cloudQuery(ctx,'events?id=eq.'+requestedEvent+'&workspace_id=eq.'+ctx.workspaceId+'&team_id=eq.'+teamId+'&select=id');
+     const chosen=await cloudQuery(ctx,'events?id=eq.'+requestedEvent+'&workspace_id=eq.'+ctx.workspaceId+'&team_id=eq.'+teamId+'&cancelled_at=is.null&select=id');
      if(chosen?.length)eventId=chosen[0].id;
     }
     if(!eventId){
-     const next=await cloudQuery(ctx,'events?workspace_id=eq.'+ctx.workspaceId+'&team_id=eq.'+teamId+'&starts_at=gte.'+encodeURIComponent(new Date().toISOString())+'&select=id&order=starts_at.asc&limit=1');
-     eventId=next?.[0]?.id||null;
+     // Laufende Termine zählen mit: der Beginn darf vor jetzt liegen, solange
+     // das Ende (bzw. das Ende des Starttages) nicht vorbei ist. Abgesagte
+     // Termine bleiben außen vor, weil dort keine Rückmeldung mehr gilt.
+     const now=Date.now(),today=zonedParts(now,DEFAULT_TIME_ZONE);
+     // Ein Tag Puffer, damit ein über Mitternacht laufender Termin enthalten bleibt.
+     const from=zonedTimeToUtc({year:today.year,month:today.month,day:today.day-1,hour:0,minute:0,second:0},DEFAULT_TIME_ZONE);
+     const next=await cloudQuery(ctx,'events?workspace_id=eq.'+ctx.workspaceId+'&team_id=eq.'+teamId+'&cancelled_at=is.null&starts_at=gte.'+encodeURIComponent(new Date(from).toISOString())+'&select=id,starts_at,ends_at&order=starts_at.asc&limit=50');
+     eventId=(next||[]).find(row=>eventEnd(row)>=now)?.id||null;
     }
     const responses=eventId?await cloudQuery(ctx,'event_responses?event_id=eq.'+eventId+'&select=user_id,status'):[];
     const answered=new Map((responses||[]).map(row=>[row.user_id,row.status]));

@@ -9,6 +9,7 @@ import {apiFetch} from '../lib/api.js';
 import {notify} from '../lib/toast.js';
 import {lineupSvg,printSvg,sharePng,tacticFilename} from '../lib/tactic-export.js';
 import {cn} from '@/lib/utils';
+import {RESPONSE_LABELS} from '../../shared/events.mjs';
 import {SLOT_LABEL_MAX,TACTIC_FORMATIONS,formationPositions,normalizeLineupInput,normalizeSlots} from '../../shared/tactics.mjs';
 
 // Vergleichsstand für ungespeicherte Änderungen: dieselbe Form, die auch
@@ -45,10 +46,12 @@ export default function LineupEditor({workspaceId,teams=[],initial=null,onSaved,
  const teamName=team?.name||'';
  const selectedSlot=selected===null?null:slots[selected]||null;
  const showRoster=Boolean(teamId)&&members.length>0&&selected!==null;
- // Zugesagte Spieler des nächsten Termins; ohne Antwort oder mit Absage
- // erscheinen sie nur im Filter „Alle“.
- const zugesagt=useMemo(()=>members.filter(member=>!member.deleted&&member.response==='accepted').map(member=>member.name),[members]);
- const kaderMembers=kaderFilter==='zugesagt'?members.filter(member=>zugesagt.includes(member.name)):members;
+ // Zugesagte Spieler stehen oben; die übrigen behalten ihre Reihenfolge. Der
+ // Status erscheint als Vermerk hinter dem Namen, der Optionswert bleibt der Name.
+ const istZugesagt=member=>member.response==='accepted';
+ const sortierteMitglieder=useMemo(()=>[...members].sort((a,b)=>Number(istZugesagt(b))-Number(istZugesagt(a))),[members]);
+ const kaderMembers=kaderFilter==='zugesagt'?sortierteMitglieder.filter(istZugesagt):sortierteMitglieder;
+ const mitgliedLabel=member=>{const text=RESPONSE_LABELS[member.response];return text?member.name+' · '+text.toLowerCase():member.name};
 
  // Kader der gewählten Mannschaft laden. Fehler leeren den Kader still und
  // melden sich nur als Toast, damit die freie Bezeichnung nutzbar bleibt.
@@ -245,7 +248,7 @@ export default function LineupEditor({workspaceId,teams=[],initial=null,onSaved,
       </div>
       <NativeSelect id="lineup-slot-squad" className="min-h-11" value="" onChange={e=>changeLabel(e.target.value)}>
        <option value="">Aus Kader wählen …</option>
-       {kaderMembers.map((member,index)=><option key={member.userId||member.name+'-'+index} value={member.name}>{member.name}</option>)}
+       {kaderMembers.map((member,index)=><option key={member.userId||member.name+'-'+index} value={member.name}>{mitgliedLabel(member)}</option>)}
       </NativeSelect>
       {kaderFilter==='zugesagt'&&kaderMembers.length===0&&<p className="mt-1 text-xs text-muted-foreground">Niemand zugesagt</p>}
      </div>}

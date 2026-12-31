@@ -166,7 +166,7 @@ test('a selected player of team A can be labelled from the team roster',async()=
   fireEvent.pointerDown(svg,{pointerId:1,button:0,clientX:68,clientY:380});
   fireEvent.pointerUp(svg,{pointerId:1,button:0,clientX:68,clientY:380});
   const picker=screen.getByLabelText('Aus Kader');
-  assert.deepEqual(Array.from(picker.options).map(option=>option.textContent),['Aus Kader wählen …','Anna','Bastian']);
+  assert.deepEqual(Array.from(picker.options).map(option=>option.textContent),['Aus Kader wählen …','Anna · zugesagt','Bastian']);
   fireEvent.change(picker,{target:{value:'Anna'}});
   assert.equal(screen.getByLabelText('Beschriftung').value,'Anna');
   // Mannschaft B (Gegner) hat keine Kaderauswahl.
@@ -176,7 +176,7 @@ test('a selected player of team A can be labelled from the team roster',async()=
 });
 
 test('der Kaderfilter Zugesagt beschraenkt im Taktikboard auf zugesagte Spieler',async()=>{
- const state=backend([{userId:'u1',name:'Anna',response:'accepted'},{userId:'u2',name:'Bastian',response:null},{userId:'u3',name:'Clara',response:'declined'}]);
+ const state=backend([{userId:'u2',name:'Bastian',response:null},{userId:'u3',name:'Clara',response:'declined'},{userId:'u1',name:'Anna',response:'accepted'}]);
  try{
   mount({teams:[{id:teamA,name:'C-Jugend'}],initial:{id:'b1',name:'Spielzug',teamId:teamA,formation:'4-4-2',diagram:diagramWithOnePlayer()}});
   await waitFor(()=>assert.equal(state.roster.length,1));
@@ -192,15 +192,17 @@ test('der Kaderfilter Zugesagt beschraenkt im Taktikboard auf zugesagte Spieler'
   assert.equal(alle.getAttribute('aria-pressed'),'true');
   assert.equal(zugesagt.getAttribute('aria-pressed'),'false');
   const options=()=>Array.from(screen.getByLabelText('Aus Kader').options).map(option=>option.textContent);
-  assert.deepEqual(options(),['Aus Kader wählen …','Anna','Bastian','Clara']);
+  // Zugesagte stehen zuerst, der Status steht als Vermerk hinter dem Namen.
+  assert.deepEqual(options(),['Aus Kader wählen …','Anna · zugesagt','Bastian','Clara · abgesagt']);
   fireEvent.click(zugesagt);
   assert.equal(zugesagt.getAttribute('aria-pressed'),'true');
   assert.equal(alle.getAttribute('aria-pressed'),'false');
-  assert.deepEqual(options(),['Aus Kader wählen …','Anna']);
+  assert.deepEqual(options(),['Aus Kader wählen …','Anna · zugesagt']);
+  // Der Optionswert bleibt der reine Name.
   fireEvent.change(screen.getByLabelText('Aus Kader'),{target:{value:'Anna'}});
   assert.equal(screen.getByLabelText('Beschriftung').value,'Anna');
   fireEvent.click(alle);
-  assert.deepEqual(options(),['Aus Kader wählen …','Anna','Bastian','Clara']);
+  assert.deepEqual(options(),['Aus Kader wählen …','Anna · zugesagt','Bastian','Clara · abgesagt']);
   assert.equal(state.roster.length,1);
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
@@ -219,7 +221,7 @@ test('ohne Zusagen zeigt der Kaderfilter Zugesagt im Taktikboard nur die leere A
   assert.deepEqual(Array.from(screen.getByLabelText('Aus Kader').options).map(option=>option.textContent),['Aus Kader wählen …']);
   assert.ok(screen.getByText('Niemand zugesagt'));
   fireEvent.click(screen.getByRole('button',{name:'Alle'}));
-  assert.deepEqual(Array.from(screen.getByLabelText('Aus Kader').options).map(option=>option.textContent),['Aus Kader wählen …','Anna','Bastian']);
+  assert.deepEqual(Array.from(screen.getByLabelText('Aus Kader').options).map(option=>option.textContent),['Aus Kader wählen …','Anna · abgesagt','Bastian']);
   assert.equal(screen.queryByText('Niemand zugesagt'),null);
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
@@ -360,7 +362,7 @@ test('choosing a team loads the roster and picking a member labels the selected 
 });
 
 test('der Kaderfilter Zugesagt beschraenkt in der Aufstellung auf zugesagte Spieler',async()=>{
- const state=lineupBackend([{userId:'u1',name:'Anna',response:'accepted'},{userId:'u2',name:'Bastian',response:null},{userId:'u3',name:'Clara',response:'declined'}]);
+ const state=lineupBackend([{userId:'u2',name:'Bastian',response:null},{userId:'u3',name:'Clara',response:'declined'},{userId:'u1',name:'Anna',response:'accepted'}]);
  try{
   mountLineup({teams:[{id:teamA,name:'C-Jugend'}]});
   fireEvent.change(screen.getByLabelText('Mannschaft'),{target:{value:teamA}});
@@ -377,15 +379,17 @@ test('der Kaderfilter Zugesagt beschraenkt in der Aufstellung auf zugesagte Spie
   assert.equal(alle.getAttribute('aria-pressed'),'true');
   assert.equal(zugesagt.getAttribute('aria-pressed'),'false');
   const options=()=>Array.from(screen.getByLabelText('Aus Kader').options).map(option=>option.textContent);
-  assert.deepEqual(options(),['Aus Kader wählen …','Anna','Bastian','Clara']);
+  // Zugesagte stehen zuerst, der Status steht als Vermerk hinter dem Namen.
+  assert.deepEqual(options(),['Aus Kader wählen …','Anna · zugesagt','Bastian','Clara · abgesagt']);
   fireEvent.click(zugesagt);
   assert.equal(zugesagt.getAttribute('aria-pressed'),'true');
   assert.equal(alle.getAttribute('aria-pressed'),'false');
-  assert.deepEqual(options(),['Aus Kader wählen …','Anna']);
+  assert.deepEqual(options(),['Aus Kader wählen …','Anna · zugesagt']);
+  // Der Optionswert bleibt der reine Name.
   fireEvent.change(screen.getByLabelText('Aus Kader'),{target:{value:'Anna'}});
   assert.equal(screen.getByLabelText('Bezeichnung').value,'Anna');
   fireEvent.click(alle);
-  assert.deepEqual(options(),['Aus Kader wählen …','Anna','Bastian','Clara']);
+  assert.deepEqual(options(),['Aus Kader wählen …','Anna · zugesagt','Bastian','Clara · abgesagt']);
   assert.equal(state.roster.length,1);
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
@@ -405,7 +409,7 @@ test('ohne Zusagen zeigt der Kaderfilter Zugesagt in der Aufstellung nur die lee
   assert.deepEqual(Array.from(screen.getByLabelText('Aus Kader').options).map(option=>option.textContent),['Aus Kader wählen …']);
   assert.ok(screen.getByText('Niemand zugesagt'));
   fireEvent.click(screen.getByRole('button',{name:'Alle'}));
-  assert.deepEqual(Array.from(screen.getByLabelText('Aus Kader').options).map(option=>option.textContent),['Aus Kader wählen …','Anna','Bastian']);
+  assert.deepEqual(Array.from(screen.getByLabelText('Aus Kader').options).map(option=>option.textContent),['Aus Kader wählen …','Anna · abgesagt','Bastian']);
   assert.equal(screen.queryByText('Niemand zugesagt'),null);
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });

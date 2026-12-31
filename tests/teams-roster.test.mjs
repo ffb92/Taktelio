@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {teamsApi} from '../worker/teams.mjs';
+import {DEFAULT_TIME_ZONE,zonedParts,zonedTimeToUtc} from '../shared/events.mjs';
 
 const ws='11111111-1111-4111-8111-111111111111';
 const teamA='22222222-2222-4222-8222-222222222222';
@@ -91,15 +92,18 @@ test('Roster mit kommendem Termin liefert eventId und die Zusagen der Mitglieder
   // Ohne Antwort bleibt response null; fremde Mannschaft und fremder Termin tauchen nicht auf.
   assert.equal(byName.Clara.response,null);
   assert.equal(data.members.some(m=>m.name==='Dora'),false);
-  // Der Termin-Abruf schraenkt auf Verein, Mannschaft, kommende Termine und das naechste Ereignis ein.
+  // Der Termin-Abruf schraenkt auf Verein, Mannschaft, nicht abgesagte Termine
+  // und das naechste Ereignis ein; laufende Termine sind eingeschlossen.
   const eventCall=calls.find(c=>c.url.includes('/rest/v1/events'));
   assert.ok(eventCall);
   const params=new URL(eventCall.url).searchParams;
   assert.equal(params.get('workspace_id'),'eq.'+ws);
   assert.equal(params.get('team_id'),'eq.'+teamA);
+  assert.equal(params.get('cancelled_at'),'is.null');
   assert.match(params.get('starts_at'),/^gte\.\d{4}-\d{2}-\d{2}T/);
+  assert.equal(params.get('select'),'id,starts_at,ends_at');
   assert.equal(params.get('order'),'starts_at.asc');
-  assert.equal(params.get('limit'),'1');
+  assert.equal(params.get('limit'),'50');
   const responseCall=calls.find(c=>c.url.includes('/rest/v1/event_responses'));
   assert.ok(responseCall);
   const responseParams=new URL(responseCall.url).searchParams;
@@ -151,5 +155,70 @@ test('eine gueltige eventId der eigenen Mannschaft hat Vorrang vor dem naechsten
   assert.equal(data.eventId,later);
   assert.equal(data.members.find(m=>m.name==='Anna').response,'maybe');
   assert.ok(calls.some(c=>c.url.includes('/rest/v1/event_responses')&&c.url.includes('event_id=eq.'+later)));
+ });
+});
+
+test('ein laufender Termin wird gewaehlt und ein abgesagter uebersprungen',async()=>{
+ const now=Date.now();
+ const eventPast='12121212-1212-4121-8121-121212121212';
+ const eventRunning='13131313-1313-4131-8131-131313131313';
+ const eventCancelled='14141414-1414-4141-8141-141414141414';
+ const eventLater='15151515-1515-4151-8151-151515151515';
+ const events=[
+  {id:eventPast,workspace_id:ws,team_id:teamA,starts_at:new Date(now-7200000).toISOString(),ends_at:new Date(now-3600000).toISOString(),cancelled_at:null},
+  {id:eventRunning,workspace_id:ws,team_id:teamA,starts_at:new Date(now-3600000).toISOString(),ends_at:new Date(now+3600000).toISOString(),cancelled_at:null},
+  {id:eventCancelled,workspace_id:ws,team_id:teamA,starts_at:new Date(now+60000).toISOString(),ends_at:new Date(now+7200000).toISOString(),cancelled_at:new Date(now-60000).toISOString()},
+  {id:eventLater,workspace_id:ws,team_id:teamA,starts_at:new Date(now+10800000).toISOString(),ends_at:new Date(now+14400000).toISOString(),cancelled_at:null},
+ ];
+ await withStub({
+  events,
+  responses:[
+   {event_id:eventRunning,user_id:userA,status:'accepted'},
+   {event_id:eventLater,user_id:userA,status:'declined'},
+  ],
+ },async calls=>{
+  const response=await teamsApi(req('/api/teams/roster?teamId='+teamA));
+  assert.equal(response.status,200);
+  const data=await response.json();
+  // Der beendete Termin zaehlt nicht, der laufende hat Vorrang vor dem spaeteren.
+  assert.equal(data.eventId,eventRunning);
+  assert.equal(data.members.find(m=>m.name==='Anna').response,'accepted');
+  const eventCall=calls.find(c=>c.url.includes('/rest/v1/events'));
+  assert.equal(new URL(eventCall.url).searchParams.get('cancelled_at'),'is.null');
+ });
+});
+
+test('ein abgesagter kommender Termin wird uebersprungen',async()=>{
+ const eventCancelled='16161616-1616-4161-8161-161616161616';
+ const eventLater='17171717-1717-4171-8171-171717171717';
+ const events=[
+  {id:eventCancelled,workspace_id:ws,team_id:teamA,starts_at:'2099-01-01T18:00:00.000Z',ends_at:'2099-01-01T20:00:00.000Z',cancelled_at:'2026-12-30T10:00:00.000Z'},
+  {id:eventLater,workspace_id:ws,team_id:teamA,starts_at:'2099-02-01T18:00:00.000Z',ends_at:'2099-02-01T20:00:00.000Z',cancelled_at:null},
+ ];
+ await withStub({
+  events,
+  responses:[
+   {event_id:eventCancelled,user_id:userA,status:'accepted'},
+   {event_id:eventLater,user_id:userA,status:'maybe'},
+  ],
+ },async()=>{
+  const data=await (await teamsApi(req('/api/teams/roster?teamId='+teamA))).json();
+  assert.equal(data.eventId,eventLater);
+  assert.equal(data.members.find(m=>m.name==='Anna').response,'maybe');
+ });
+});
+
+test('ein Termin ohne Ende gilt bis zum Ende seines Starttages',async()=>{
+ const today=zonedParts(Date.now(),DEFAULT_TIME_ZONE);
+ const dayStart=zonedTimeToUtc({year:today.year,month:today.month,day:today.day,hour:0,minute:0,second:0},DEFAULT_TIME_ZONE);
+ const eventToday='18181818-1818-4181-8181-181818181818';
+ const events=[
+  {id:eventToday,workspace_id:ws,team_id:teamA,starts_at:new Date(dayStart).toISOString(),ends_at:null,cancelled_at:null},
+  {id:eventUpcoming,workspace_id:ws,team_id:teamA,starts_at:'2099-01-01T18:00:00.000Z',ends_at:null,cancelled_at:null},
+ ];
+ await withStub({events,responses:[{event_id:eventToday,user_id:userA,status:'accepted'}]},async()=>{
+  const data=await (await teamsApi(req('/api/teams/roster?teamId='+teamA))).json();
+  assert.equal(data.eventId,eventToday);
+  assert.equal(data.members.find(m=>m.name==='Anna').response,'accepted');
  });
 });

@@ -2,7 +2,9 @@ import {printPages} from '../lib/plan-print.js';
 import {Diagram} from './Plan.jsx';
 
 // Kompakte Druckansicht: vier Blöcke je Seite, je Block Nummer, Titel, Dauer,
-// Skizze und zwei Zeilen Text. Keine Bedienelemente, nur Inhalt fürs Papier.
+// Skizze, Aufbau auf zwei Zeilen und die ersten zwei Ablaufschritte auf je
+// einer Zeile. Die Kürzung hält jeden Block gleich hoch, damit vier Blöcke
+// samt Skizze auf eine Seite passen. Keine Bedienelemente, nur Inhalt fürs Papier.
 export default function PlanPrint({record}){
  const blocks=record?.plan?.blocks||[];
  const pages=printPages(blocks);
@@ -29,9 +31,12 @@ export default function PlanPrint({record}){
        <div className={block.diagram?'mt-1.5 grid grid-cols-[minmax(0,30%)_minmax(0,1fr)] items-start gap-3':'mt-1.5 space-y-1 text-[13px] leading-snug'}>
         {block.diagram&&<div className="plan-print-diagram"><Diagram diagram={block.diagram}/></div>}
         <div className="space-y-1 text-[13px] leading-snug">
-         {block.organization&&<p><span className="font-semibold">Aufbau: </span>{block.organization}</p>}
-         {steps.length>0&&<ol className="list-decimal space-y-0.5 pl-4">
-          {steps.map((step,i)=><li key={i}>{step}</li>)}
+         {block.organization&&<p className="line-clamp-2"><span className="font-semibold">Aufbau: </span>{block.organization}</p>}
+         {steps.length>0&&<ol className="space-y-0.5">
+          {steps.map((step,i)=><li key={i} className="flex gap-1.5">
+           <span className="shrink-0 font-semibold tabular-nums">{i+1}.</span>
+           <span className="line-clamp-1 min-w-0 flex-1">{step}</span>
+          </li>)}
          </ol>}
         </div>
        </div>

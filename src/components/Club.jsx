@@ -11,7 +11,15 @@ import {Label} from '@/components/ui/label';
 import {Badge} from '@/components/ui/badge';
 import {NativeSelect} from '@/components/ui/native-select';
 import {Separator} from '@/components/ui/separator';
-import {ROLE_LABELS as roles,TEAM_ROLE_LABELS} from '../../shared/permissions.mjs';
+import {ROLE_LABELS as roles,TEAM_ROLE_LABELS,EXTRA_PERMISSION_GRANTS} from '../../shared/permissions.mjs';
+
+// cash.write ist kraft Vereinsrolle oder Teamrolle wirksam; ein Vereins-Spieler
+// erhält keine Rechte aus einer Coach-Zeile (Rollenpräzedenz). Abgeleitet aus
+// dem Katalog, damit die Anzeige nicht von shared/permissions.mjs abdriftet.
+const cashGrant=EXTRA_PERMISSION_GRANTS['cash.write']||{workspace:[],team:[]};
+function effectiveCash(workspaceRole,teamRole){
+ return cashGrant.workspace.includes(workspaceRole)||(!(workspaceRole==='player'&&teamRole==='coach')&&cashGrant.team.includes(teamRole));
+}
 
 function Field({label,htmlFor,children,hint}){
  return <div className="space-y-1.5"><Label htmlFor={htmlFor}>{label}</Label>{children}{hint&&<p className="text-xs leading-relaxed text-muted-foreground">{hint}</p>}</div>;
@@ -27,7 +35,7 @@ export default function Club({workspaceId,onRename,user}){
  const request=(path,body)=>apiFetch(path,{workspaceId,body});
  const applyClub=d=>{setClub({...d.club,role:d.role,members:d.members||[],invitations:d.invitations||[],memberTeams:d.memberTeams||[]});setName(d.club.name)};
  async function reload(){const d=await request('/api/club');applyClub(d)}
- useEffect(()=>{const controller=new AbortController();apiFetch('/api/club',{workspaceId,signal:controller.signal}).then(applyClub).catch(e=>{if(e.name!=='AbortError')notify.error(e.message)});apiFetch('/api/teams',{workspaceId,signal:controller.signal}).then(d=>setTeams(d.teams||[])).catch(e=>{if(e.name!=='AbortError')notify.error(e.message)});apiFetch('/api/cash',{workspaceId,signal:controller.signal}).then(d=>{if(!controller.signal.aborted)setCashTeams(Array.isArray(d?.teams)?d.teams:[])}).catch(()=>{});return()=>controller.abort()},[workspaceId]);
+ useEffect(()=>{const controller=new AbortController();setTab('verein');setCashTeams([]);apiFetch('/api/club',{workspaceId,signal:controller.signal}).then(applyClub).catch(e=>{if(e.name!=='AbortError')notify.error(e.message)});apiFetch('/api/teams',{workspaceId,signal:controller.signal}).then(d=>setTeams(d.teams||[])).catch(e=>{if(e.name!=='AbortError')notify.error(e.message)});apiFetch('/api/cash',{workspaceId,signal:controller.signal}).then(d=>{if(!controller.signal.aborted)setCashTeams(Array.isArray(d?.teams)?d.teams:[])}).catch(()=>{});return()=>controller.abort()},[workspaceId]);
  async function run(action){setBusy(true);try{await action()}catch(error){notify.error(error.message)}finally{setBusy(false)}}
  async function changeRole(member,role){
   setMemberBusy(member.user_id);
@@ -62,13 +70,13 @@ export default function Club({workspaceId,onRename,user}){
   </div>
 
   {cashTeams.length>0&&<div role="tablist" aria-label="Verein und Kasse" className="flex flex-wrap gap-2">
-   <Button type="button" role="tab" aria-selected={tab==='verein'} variant={tab==='verein'?'default':'outline'} className="min-h-11" onClick={()=>setTab('verein')}>Verein</Button>
-   <Button type="button" role="tab" aria-selected={tab==='kasse'} variant={tab==='kasse'?'default':'outline'} className="min-h-11" onClick={()=>setTab('kasse')}>Kasse</Button>
+   <Button id="club-tab-verein" type="button" role="tab" aria-selected={tab==='verein'} aria-controls="club-panel-verein" tabIndex={tab==='verein'?0:-1} variant={tab==='verein'?'default':'outline'} className="min-h-11" onClick={()=>setTab('verein')} onKeyDown={e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();setTab('kasse')}}}>Verein</Button>
+   <Button id="club-tab-kasse" type="button" role="tab" aria-selected={tab==='kasse'} aria-controls="club-panel-kasse" tabIndex={tab==='kasse'?0:-1} variant={tab==='kasse'?'default':'outline'} className="min-h-11" onClick={()=>setTab('kasse')} onKeyDown={e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();setTab('verein')}}}>Kasse</Button>
   </div>}
 
   {cashTeams.length>0&&tab==='kasse'
-   ? <Cash workspaceId={workspaceId}/>
-   : <>
+   ? <div role="tabpanel" id="club-panel-kasse" aria-labelledby="club-tab-kasse"><Cash workspaceId={workspaceId}/></div>
+   : <div role="tabpanel" id="club-panel-verein" aria-labelledby={cashTeams.length>0?'club-tab-verein':undefined}>
   <Card className="gap-0 overflow-hidden py-0">
    <form onSubmit={e=>{e.preventDefault();run(async()=>{const d=await request('/api/club',{name});onRename(d.club);setClub(old=>old?{...old,name:d.club.name}:old);notify.success('Vereinsdaten gespeichert.')})}}>
     <div className="px-5 py-5"><Field label="Vereinsname" htmlFor="club-name"><Input id="club-name" value={name} onChange={e=>setName(e.target.value)} minLength={2} maxLength={100} disabled={!admin} required/></Field></div>
@@ -84,10 +92,15 @@ export default function Club({workspaceId,onRename,user}){
       {club.members.map(m=>{
        const self=m.user_id===user?.id,ownerRow=m.role==='owner';
        const busyRow=memberBusy===m.user_id;
-       const adminRole=m.role==='owner'||m.role==='admin';
        // Je Mannschaft eine Zeile; die RPC liefert pro Person und Mannschaft eine
-       // Zeile je Zusatzrecht, deshalb nach team_id gruppieren.
-       const memberTeams=[...new Map(club.memberTeams.filter(t=>t.user_id===m.user_id).map(t=>[t.team_id,t])).values()];
+       // Zeile je Zusatzrecht, deshalb nach team_id gruppieren und Rechte sammeln.
+       const byTeam=new Map();
+       for(const row of club.memberTeams.filter(t=>t.user_id===m.user_id)){
+        const entry=byTeam.get(row.team_id)||{...row,permissions:[]};
+        if(row.permission)entry.permissions.push(row.permission);
+        byTeam.set(row.team_id,entry);
+       }
+       const memberTeams=[...byTeam.values()];
        return <div className="px-3 py-2.5" key={m.user_id}>
         <div className="flex flex-wrap items-center justify-between gap-2">
          <span className="min-w-0 flex-1">
@@ -108,12 +121,13 @@ export default function Club({workspaceId,onRename,user}){
          {memberTeams.map(t=>{
           // Admin und Team-Coach haben cash.write ohnehin; ein Vereins-Spieler
           // bekommt keine Rechte aus einer Coach-Zeile (Rollenpräzedenz).
-          const coachEffective=t.team_role==='coach'&&m.role!=='player';
-          const hint=adminRole?'darf als Vereinsadmin':coachEffective?'darf als Trainer':'';
+          const effective=effectiveCash(m.role,t.team_role);
+          const adminRole=cashGrant.workspace.includes(m.role);
+          const hint=adminRole?'darf als Vereinsadmin':effective?'darf als Trainer':'';
           return <div className="flex flex-wrap items-center justify-between gap-2 text-xs" key={t.team_id}>
            <span className="min-w-0 truncate text-muted-foreground">{t.team_name} · {TEAM_ROLE_LABELS[t.team_role]||t.team_role}</span>
-           <label className="flex min-h-11 cursor-pointer items-center gap-2">
-            <input type="checkbox" className="size-5 accent-primary" aria-label={`Kassenwart für ${t.team_name}`} checked={Boolean(hint)||t.permission==='cash.write'} disabled={Boolean(hint)||busyRow} onChange={e=>changePermission(m,t.team_id,e.target.checked)}/>
+           <label className={`flex min-h-11 items-center gap-2 ${hint||busyRow?'':'cursor-pointer'}`}>
+            <input type="checkbox" className="size-5 accent-primary" aria-label={`Kassenwart für ${t.team_name} (${m.email})`} checked={effective||t.permissions.includes('cash.write')} disabled={effective||busyRow} onChange={e=>changePermission(m,t.team_id,e.target.checked)}/>
             <span>Kassenwart</span>
             {hint&&<span className="text-muted-foreground">{hint}</span>}
            </label>
@@ -185,6 +199,6 @@ export default function Club({workspaceId,onRename,user}){
   </Card>}
 
   {busy&&<p role="status" className="flex min-h-5 items-center gap-2 text-sm text-muted-foreground"><LoaderCircle className="size-4 animate-spin"/>Wird gespeichert …</p>}
-   </>}
+   </div>}
  </section>;
 }

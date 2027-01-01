@@ -339,14 +339,19 @@
 
   .cash-print-section {
     margin-top: 16px;
-    break-inside: avoid;
-    page-break-inside: avoid;
   }
 
   .cash-print-subtitle {
     margin-bottom: 6px;
     font-size: 15px;
     font-weight: 700;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .cash-print-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 
   .cash-print-table {

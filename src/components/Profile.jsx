@@ -4,6 +4,7 @@ import {notify} from '../lib/toast.js';
 import ImageUpload from './ImageUpload.jsx';
 import {UserRound,LockKeyhole,ShieldCheck,Building2,LoaderCircle,Eye,Trash2,Bell,Download,LifeBuoy,ArrowRight,Wallet} from 'lucide-react';
 import {CASH_STATUS_LABELS,formatEuro} from '../../shared/cash.mjs';
+import {formatDateGerman as formatDate} from '../../shared/format-date.mjs';
 import {Button} from '@/components/ui/button';
 import {Card} from '@/components/ui/card';
 import {Input} from '@/components/ui/input';
@@ -13,12 +14,6 @@ import {NativeSelect} from '@/components/ui/native-select';
 import {Switch} from '@/components/ui/switch';
 
 const roles={owner:'Vereinsinhaber',admin:'Administrator',trainer:'Trainer',player:'Spieler'};
-const dateFmt=new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
-function formatDate(value){
- if(!value)return '';
- const date=new Date(value+'T12:00:00');
- return Number.isFinite(date.getTime())?dateFmt.format(date):value;
-}
 
 function Field({label,htmlFor,children,hint}){
  return <div className="space-y-1.5"><Label htmlFor={htmlFor}>{label}</Label>{children}{hint&&<p className="text-xs leading-relaxed text-muted-foreground">{hint}</p>}</div>;

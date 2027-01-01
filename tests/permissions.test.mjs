@@ -78,3 +78,28 @@ test('unbekanntes Recht, unbekannte Rolle, fehlende teamId ergeben false',()=>{
  assert.equal(can(workspaceAccess('gast'),'events.respond'),false);
  assert.equal(can({role:'trainer',teams:[{teamId:'A',role:'coach',permissions:[]}]},'events.manage'),false);
 });
+
+test('Kataloge und Rechte-Arrays sind eingefroren und teilbar ohne Mutation',()=>{
+ assert.ok(Object.isFrozen(PERMISSIONS));
+ assert.ok(Object.isFrozen(PERMISSIONS[0]));
+ assert.ok(Object.isFrozen(ROLE_PERMISSIONS.owner));
+ assert.ok(Object.isFrozen(ROLE_PERMISSIONS.admin));
+ assert.ok(Object.isFrozen(TEAM_ROLE_PERMISSIONS.coach));
+ assert.ok(Object.isFrozen(ASSIGNABLE_PERMISSIONS));
+ assert.equal(Object.isFrozen(TEAM_ROLE_PERMISSIONS.coach),true);
+});
+
+test('Rollenmatrix: alle Rollen x Teamrollen x Rechte einzeln gegen den Katalog',()=>{
+ const teamId='T';
+ for(const role of ['owner','admin','trainer','player','gast']){
+  for(const teamRole of ['coach','player',null]){
+   for(const permission of [...new Set([...PERMISSIONS.map(p=>p.key),'gibt.es.nicht'])]){
+    const access=teamRole===null?{role,teams:[]}:{role,teams:[{teamId,role:teamRole,permissions:[]}]};
+    const workspaceHas=(ROLE_PERMISSIONS[role]||[]).includes(permission);
+    const teamHas=teamRole!==null&&(TEAM_ROLE_PERMISSIONS[teamRole]||[]).includes(permission)&&!(role==='player'&&teamRole==='coach');
+    const expected=workspaceHas||teamHas;
+    assert.equal(can(access,permission,teamId),expected,`${role}/${teamRole}/${permission}`);
+   }
+  }
+ }
+});

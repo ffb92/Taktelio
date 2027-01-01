@@ -540,3 +540,72 @@ test('alle Bedienelemente tragen die 44-Pixel-Klasse',async()=>{
   assert.equal(CASH_STATUS_LABELS.paid,'Bezahlt');
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
+
+test('leere Beitragsliste und Ladefehler zeigen die vorgesehenen Zustaende',async()=>{
+ backend({overview:{...seedOverview(),fees:[]}});
+ try{
+  mount();
+  await screen.findByText('Kassenstand');
+  await screen.findByText('Noch keine Beiträge.');
+  assert.equal(screen.queryByText(/Jahresbeitrag/),null);
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+ backend({fail:{match:(method,path)=>method==='GET'&&path==='/api/cash',status:500,error:'Die Mannschaftskasse konnte nicht geladen werden.'}});
+ try{
+  mount();
+  await screen.findByText('Die Mannschaftskasse konnte nicht geladen werden.');
+  assert.ok(screen.getByRole('button',{name:'Erneut versuchen'}));
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('Fehler beim Anlegen eines Beitrags bleibt im Dialog sichtbar',async()=>{
+ const state=backend({fail:{match:(method,path)=>method==='POST'&&path==='/api/cash/fees',status:500,error:'Der Beitrag konnte nicht gespeichert werden.'}});
+ try{
+  mount();
+  await openOverview();
+  fireEvent.click(screen.getByRole('button',{name:'Beitrag anlegen'}));
+  const dialog=await screen.findByRole('dialog',{name:'Beitrag anlegen'});
+  fireEvent.change(within(dialog).getByLabelText('Titel'),{target:{value:'Turnierkasse'}});
+  fireEvent.change(within(dialog).getByLabelText('Betrag in Euro'),{target:{value:'12,50'}});
+  fireEvent.click(within(dialog).getByRole('button',{name:'Speichern'}));
+  const alert=await within(dialog).findByRole('alert');
+  assert.equal(alert.textContent,'Der Beitrag konnte nicht gespeichert werden.');
+  assert.ok(screen.getByRole('dialog',{name:'Beitrag anlegen'}));
+  assert.equal(state.writes.length,0);
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('Notiz wird getrimmt gesendet und ein erneutes Verlassen sendet kein zweites PATCH',async()=>{
+ const state=backend();
+ try{
+  mount();
+  await openOverview();
+  const note=screen.getByLabelText('Notiz für Lena Beispiel');
+  fireEvent.change(note,{target:{value:'  Kasse offen  '}});
+  fireEvent.blur(note);
+  await waitFor(()=>assert.equal(state.writes.length,1));
+  assert.equal(state.writes[0].method,'PATCH');
+  assert.equal(state.writes[0].body.note,'Kasse offen');
+  await waitFor(()=>assert.equal(screen.getByLabelText('Notiz für Lena Beispiel').value,'Kasse offen'));
+  fireEvent.blur(screen.getByLabelText('Notiz für Lena Beispiel'));
+  await new Promise(resolve=>setTimeout(resolve,30));
+  assert.equal(state.writes.length,1);
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('ein zweiter Statuswechsel waehrend laufendem PATCH wird ignoriert und entsperrt erst nach Abschluss',async()=>{
+ const state=backend({deferPatch:true});
+ try{
+  mount();
+  await openOverview();
+  const select=within(chargeRow('Lena Beispiel')).getByLabelText('Status für Lena Beispiel');
+  fireEvent.change(select,{target:{value:'waived'}});
+  await waitFor(()=>assert.ok(state.releasePatch));
+  fireEvent.change(within(chargeRow('Lena Beispiel')).getByLabelText('Status für Lena Beispiel'),{target:{value:'paid'}});
+  await new Promise(resolve=>setTimeout(resolve,20));
+  assert.equal(state.releasePatch!==null,true);
+  await act(async()=>{state.releasePatch()});
+  await waitFor(()=>assert.equal(state.writes.length,1));
+  assert.equal(state.writes[0].body.status,'waived');
+  await waitFor(()=>assert.equal(within(chargeRow('Lena Beispiel')).getByLabelText('Status für Lena Beispiel').value,'waived'));
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});

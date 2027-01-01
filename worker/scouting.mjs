@@ -157,7 +157,7 @@ export async function scoutingApi(request){
   if(!can(workspaceAccess(ctx.role),'scouting.write'))return json({error:PLAYER_FORBIDDEN},403);
 
   const access=await loadAccess(ctx);
-  const workspaceTeams=await cloudQuery(ctx,'teams?workspace_id=eq.'+ctx.workspaceId+'&select=id,name');
+  const workspaceTeams=access.workspaceTeams;
   const teamNames=new Map((workspaceTeams||[]).map(team=>[team.id,team.name]));
   const writable=new Set((workspaceTeams||[]).filter(t=>can(access,'scouting.share',t.id)).map(t=>t.id));
 

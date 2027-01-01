@@ -1,7 +1,8 @@
 import {cloudQuery} from './storage.mjs';
 import {berlinDay} from './event-reminders.mjs';
 import {validRecipient} from './mail.mjs';
-import {cashTeamIds} from './cash.mjs';
+import {cashTeamIds} from './cash-access.mjs';
+import {chargesByFee} from './cash-charges.mjs';
 import {formatEuro,validCashDate} from '../shared/cash.mjs';
 import {APP_BASE} from '../shared/app-paths.mjs';
 
@@ -100,11 +101,10 @@ export async function remindOpenCharges(ctx,teamId,feeId=null,options={}){
 
  const feeById=new Map(selected.map(fee=>[fee.id,fee]));
  const feeOrder=new Map(selected.map((fee,index)=>[fee.id,index]));
- const chargeQuery=feeId
-  ?'team_fee_charges?fee_id=eq.'+feeId+'&status=eq.open&select=fee_id,user_id'
-  :'team_fee_charges?fee_id=in.('+selected.map(fee=>fee.id).join(',')+')&status=eq.open&select=fee_id,user_id';
  const [chargeRows,playerRows,roster]=await Promise.all([
-  cloudQuery(ctx,chargeQuery),
+  feeId
+   ?cloudQuery(ctx,'team_fee_charges?fee_id=eq.'+feeId+'&status=eq.open&select=fee_id,user_id')
+   :chargesByFee(ctx,selected.map(fee=>fee.id),{status:'open',select:'fee_id,user_id'}),
   cloudQuery(ctx,'team_members?team_id=eq.'+teamId+'&role=eq.player&select=user_id'),
   cloudQuery(ctx,'rpc/workspace_roster','POST',{wid:ctx.workspaceId}),
  ]);
@@ -137,8 +137,8 @@ export async function remindOpenCharges(ctx,teamId,feeId=null,options={}){
 
  const candidates=[];
  for(const person of people){
-  if(!validRecipient(person.email)){result.unreachable.push({userId:person.userId,name:person.name,reason:'no_email'});continue}
   if(person.notify===false){result.unreachable.push({userId:person.userId,name:person.name,reason:'opted_out'});continue}
+  if(!validRecipient(person.email)){result.unreachable.push({userId:person.userId,name:person.name,reason:'no_email'});continue}
   candidates.push(person);
  }
  if(!candidates.length)return result;

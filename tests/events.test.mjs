@@ -642,3 +642,34 @@ test('Spielplan: vor dem ersten Schreiben alle Spiele und Grenzen prüfen',async
  assert.equal((await importGames([{...game,venue:'x'.repeat(60000)}])).status,413);
  assert.ok(calls.every(c=>c.method==='GET'));
 }));
+
+test('Team-Coach loescht fremden Termin seiner Mannschaft, Nicht-Coach bekommt 403 mit Team-Trainer-Hinweis',async()=>{
+ const row={id:eventId,workspace_id:ws,team_id:teamId,created_by:'user-b',series_id:null,kind:'training',title:'Training',starts_at:'2099-01-01T18:00:00Z'};
+ await withStub({role:'trainer',eventGet:[{...row}],teamMembers:[coach]},async calls=>{
+  const ok=await eventsApi(req('/api/events',{...base,id:eventId,action:'delete'}));
+  assert.equal(ok.status,200);
+  assert.ok(calls.some(c=>c.method==='DELETE'&&c.url.includes('/rest/v1/events')));
+ });
+ const otherTeam='33333333-3333-4333-8333-333333333333';
+ await withStub({role:'trainer',eventGet:[{...row}],teamGet:[{id:teamId,name:'U13'},{id:otherTeam,name:'U14'}],teamMembers:[{team_id:otherTeam,user_id:'user-a',team_role:'coach'}]},async()=>{
+  const denied=await eventsApi(req('/api/events',{...base,id:eventId,action:'delete'}));
+  assert.equal(denied.status,403);
+  assert.equal((await denied.json()).error,'Nur Ersteller, Team-Trainer oder Vereinsadministratoren können diesen Termin löschen.');
+ });
+});
+
+test('Trainer ohne Mannschaft bekommt die allgemeine 403-Meldung fuer Termine',async()=>{
+ await withStub({role:'trainer',teamMembers:[]},async()=>{
+  const res=await eventsApi(req('/api/events',{...base,action:'create'}));
+  assert.equal(res.status,403);
+  assert.equal((await res.json()).error,'Nur Trainer können Termine verwalten.');
+ });
+});
+
+test('Serienanlage prueft die Eingabe vor der Mannschaftsberechtigung',async()=>{
+ const otherTeam='33333333-3333-4333-8333-333333333333';
+ await withStub({role:'trainer',teamGet:[{id:teamId,name:'U13'},{id:otherTeam,name:'U14'}],teamMembers:[{team_id:otherTeam,user_id:'user-a',team_role:'coach'}]},async()=>{
+  const res=await eventsApi(req('/api/events/series',{teamId,title:'Training',kind:'training',startsAt:'2099-01-01T18:00:00.000Z',endsAt:'2099-01-01T17:00:00.000Z',frequency:'weekly',weekdays:[1],timeZone:'Europe/Berlin'}));
+  assert.equal(res.status,400);
+ });
+});

@@ -85,7 +85,7 @@ async function visibleTactic(ctx,table,value){
  const rows=await cloudQuery(ctx,table+'?id=eq.'+value+'&workspace_id=eq.'+ctx.workspaceId+'&select=id').catch(()=>[]);
  return rows?.length?value:undefined;
 }
-async function load(ctx,options){
+async function load(ctx,options,access){
  const rows=await eventRows(ctx,options);
  if(!rows.length)return [];
  const [teams,roster,responses,plans,series,tactics]=await Promise.all([
@@ -110,7 +110,7 @@ async function load(ctx,options){
   if(!byEvent.has(response.event_id))byEvent.set(response.event_id,[]);
   byEvent.get(response.event_id).push(response);
  }
- const access=await loadAccess(ctx);
+ const resolved=access||await loadAccess(ctx);
  return rows.map(row=>{
   const group=byTeam.get(row.team_id)||[], answered=byEvent.get(row.id)||[];
   const summary={accepted:0,declined:0,maybe:0};
@@ -121,7 +121,7 @@ async function load(ctx,options){
   const mine=answered.find(r=>r.user_id===ctx.user.id)||null;
   const rosterRole=group.find(person=>person.user_id===ctx.user.id);
   // Verwalten darf, wer das Recht für diese Mannschaft hat.
-  const canManage=can(access,'events.manage',row.team_id);
+  const canManage=can(resolved,'events.manage',row.team_id);
   return {
    id:row.id,teamId:row.team_id,teamName:teamName.get(row.team_id)||'Mannschaft',
    kind:row.kind,title:row.title,startsAt:row.starts_at,endsAt:row.ends_at,meetAt:row.meet_at,
@@ -208,7 +208,7 @@ export async function eventsApi(request){
     // Anlegen dürfen Administratoren und Trainer mit mindestens einer eigenen Mannschaft.
     const access=await loadAccess(ctx);
     const canManage=canAnywhere(access,'events.manage');
-    const [events,extend]=await Promise.all([load(ctx,{from,to}),canManage&&needsExtend(ctx,access,now)]);
+    const [events,extend]=await Promise.all([load(ctx,{from,to},access),canManage&&needsExtend(ctx,access,now)]);
     return json({role:ctx.role,canManage,events,needsExtend:extend});
    }
    if(path==='/api/events/attendance'){
@@ -238,9 +238,10 @@ export async function eventsApi(request){
     const week=weekRange(url.searchParams.get('week'),{timeZone});
     if(!week)return json({error:'Ungültige Woche. Bitte Startdatum (JJJJ-MM-TT) oder ISO-Woche (JJJJ-Www) angeben.'},400);
     // Anlegen dürfen Administratoren und Trainer mit mindestens einer eigenen Mannschaft.
-    const canManage=canAnywhere(await loadAccess(ctx),'events.manage');
+    const access=await loadAccess(ctx);
+    const canManage=canAnywhere(access,'events.manage');
     // Trainer sind die Coaches der Mannschaft; die Termine selbst führen keine Trainerperson.
-    const events=(await load(ctx,{from:week.from,to:week.to})).map(event=>({
+    const events=(await load(ctx,{from:week.from,to:week.to},access)).map(event=>({
      ...event,
      trainers:event.roster.filter(person=>person.teamRole==='coach').map(person=>({userId:person.userId,name:person.name})),
     }));
@@ -373,7 +374,7 @@ export async function eventsApi(request){
    const rows=await cloudQuery(ctx,'events?id=eq.'+b.id+'&workspace_id=eq.'+ctx.workspaceId+'&select=id,created_by,series_id,team_id');
    if(!rows.length)return json({error:'Termin nicht gefunden.'},404);
    if(rows[0].series_id)return json({error:'Serientermine werden abgesagt oder über die Serie beendet.'},400);
-   if(rows[0].created_by!==ctx.user.id&&!can(await loadAccess(ctx),'events.delete',rows[0].team_id))return json({error:'Nur Ersteller oder Vereinsadministratoren können diesen Termin löschen.'},403);
+   if(rows[0].created_by!==ctx.user.id&&!can(await loadAccess(ctx),'events.delete',rows[0].team_id))return json({error:'Nur Ersteller, Team-Trainer oder Vereinsadministratoren können diesen Termin löschen.'},403);
    await cloudQuery(ctx,'events?id=eq.'+b.id+'&workspace_id=eq.'+ctx.workspaceId,'DELETE');
    return json({ok:true});
   }

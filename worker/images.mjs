@@ -24,7 +24,12 @@ async function imageVersions(ctx,scope,id){
 async function mayManage(ctx,scope,id){
  if(scope==='user')return id===ctx.user.id;
  if(scope==='workspace')return can(workspaceAccess(ctx.role),'club.manage');
- if(scope==='team')return can(await loadAccess(ctx),'images.manage',id);
+ if(scope==='team'){
+  // Administratoren duerfen ohne Zusatzabfrage; alle anderen brauchen die
+  // Teamrollen-Abfrage.
+  if(can(workspaceAccess(ctx.role),'images.manage'))return true;
+  return can(await loadAccess(ctx),'images.manage',id);
+ }
  return false;
 }
 

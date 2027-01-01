@@ -33,3 +33,22 @@ test('can_manage_team_cash prueft Admin, Team-Coach und cash.write-Eintrag',()=>
  assert.match(body,/is_team_coach\s*\(/);
  assert.match(body,/has_team_permission\s*\(\s*tid\s*,\s*'cash\.write'\s*\)/);
 });
+
+test('alle Funktionen der Migration setzen search_path und entziehen anon vor dem Grant',()=>{
+ const creations=(migration.match(/create or replace function /gi)||[]).length;
+ const searchPaths=(migration.match(/set search_path\s*=\s*''/gi)||[]).length;
+ assert.equal(searchPaths,creations,'jede Funktion braucht set search_path=\'\'');
+ assert.ok(/create or replace function private\.club_member_teams\b[^;]*security definer/i.test(migration));
+ assert.match(migration,/create or replace function public\.club_member_teams\b[^;]*security invoker/i);
+ for(const match of migration.matchAll(/grant execute on function ([^;]+?) to (authenticated|service_role)/gi)){
+  const targets=match[1];
+  const grantAt=match.index;
+  const before=migration.slice(0,grantAt);
+  for(const fn of targets.split(/,(?![^(]*\))/)){
+   const signature=fn.trim().replace(/^where\s+/,'');
+   const name=signature.split('(')[0];
+   assert.ok(before.includes('revoke all on function')||before.includes(name),'revoke vor grant fehlt für '+name);
+  }
+  assert.ok(/revoke all on function [^;]*from [^;]*(public|anon|authenticated)/i.test(before),'revoke vor grant fehlt vor '+targets);
+ }
+});

@@ -1,0 +1,423 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {JSDOM} from 'jsdom';
+const dom=new JSDOM('<!doctype html><html><body></body></html>',{url:'https://example.com/'});
+for(const name of ['window','document','HTMLElement','HTMLInputElement','HTMLTextAreaElement','HTMLSelectElement','HTMLDivElement','HTMLButtonElement','HTMLFormElement','SVGElement','NodeFilter','NodeList','Text','ShadowRoot','Event','CustomEvent','KeyboardEvent','MouseEvent','PointerEvent','InputEvent','FocusEvent','Element','Node','location','history','localStorage','sessionStorage','MutationObserver','IntersectionObserver','ResizeObserver','getComputedStyle','DOMRect','DOMRectReadOnly','requestAnimationFrame','cancelAnimationFrame','CSS'])Object.defineProperty(globalThis,name,{value:dom.window[name],configurable:true,writable:true});
+Object.defineProperty(globalThis,'navigator',{value:dom.window.navigator,configurable:true});
+Object.defineProperty(globalThis,'getComputedStyle',{value:dom.window.getComputedStyle.bind(dom.window),configurable:true,writable:true});
+globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+const React=(await import('react')).default;
+const {render,screen,fireEvent,waitFor,cleanup,within}=await import('@testing-library/react');
+const {default:Cash}=await import('../src/components/Cash.jsx');
+const {default:Toaster}=await import('../src/components/Toaster.jsx');
+const {clearToasts}=await import('../src/lib/toast.js');
+const {CASH_STATUS_LABELS,formatEuro,todayBerlinDate}=await import('../shared/cash.mjs');
+const originalFetch=globalThis.fetch;
+const workspaceId='11111111-1111-4111-8111-111111111111';
+const teamA='22222222-2222-4222-8222-222222222222';
+const teamB='33333333-3333-4333-8333-333333333333';
+const feeId='44444444-4444-4444-8444-444444444444';
+const entryIncomeId='55555555-5555-4555-8555-555555555551';
+const entryExpenseId='55555555-5555-4555-8555-555555555552';
+const userMax='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+const userLena='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+const today=todayBerlinDate();
+const TOUCH=/\b(min-h-11|h-12)\b/;
+// Intl setzt vor das Eurozeichen ein geschuetztes Leerzeichen; die Testbibliothek
+// normalisiert es zu einem normalen Leerzeichen.
+const euro=cents=>new RegExp(formatEuro(cents).replace(/\u00a0/g,' ').replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+const AMOUNT_MESSAGE='Betrag in Euro angeben, z. B. 12,50.';
+const TITLE_MESSAGE='Titel: 1 bis 120 Zeichen.';
+const FEE_PAID_EDIT='Der Beitrag hat schon bezahlte Zahlungen und lässt sich nicht mehr ändern.';
+
+function seedOverview(){
+ return {
+  teamId:teamA,teamName:'C-Jugend',
+  stand:{paidCents:2500,incomeCents:1000,expenseCents:400,balanceCents:3100},
+  fees:[{
+   id:feeId,title:'Jahresbeitrag',season:'2026/27',amountCents:2500,dueOn:'2027-03-01',createdAt:'2027-01-01T10:00:00.000Z',
+   counts:{open:1,paid:1,waived:0},paidCents:2500,openCents:2500,
+   charges:[
+    {userId:userMax,name:'Max Muster',status:'paid',paidOn:'2026-12-20',note:''},
+    {userId:userLena,name:'Lena Beispiel',status:'open',paidOn:null,note:''},
+   ],
+  }],
+  entries:[
+   {id:entryIncomeId,kind:'income',amountCents:1000,entryDate:'2026-12-15',description:'Spendenlauf',createdAt:'2026-12-15T10:00:00.000Z'},
+   {id:entryExpenseId,kind:'expense',amountCents:400,entryDate:'2026-12-18',description:'Neue Bälle',createdAt:'2026-12-18T10:00:00.000Z'},
+  ],
+ };
+}
+
+// Simuliert die Kassen-API mit echtem Zustand: Anlegen, Statuswechsel,
+// Loeschen und Erinnerung wirken auf denselben Bestand, den ein erneutes Laden sieht.
+function backend({teams=[{id:teamA,name:'C-Jugend'},{id:teamB,name:'D-Jugend'}],overview=seedOverview(),remind=null,fail=null}={}){
+ const state={teams,overview:JSON.parse(JSON.stringify(overview)),remind:remind||{teamId:teamA,day:today,sent:2,skipped:[],failed:[],unreachable:[]},fail,requests:[],writes:[],feeSeq:1,entrySeq:1};
+ const recompute=()=>{
+  const fees=state.overview.fees;
+  for(const fee of fees){
+   const counts={open:0,paid:0,waived:0};
+   for(const charge of fee.charges||[])if(charge.status in counts)counts[charge.status]++;
+   fee.counts=counts;
+   fee.paidCents=counts.paid*fee.amountCents;
+   fee.openCents=counts.open*fee.amountCents;
+  }
+  const paidCents=fees.reduce((sum,fee)=>sum+fee.paidCents,0);
+  const incomeCents=state.overview.entries.filter(entry=>entry.kind==='income').reduce((sum,entry)=>sum+entry.amountCents,0);
+  const expenseCents=state.overview.entries.filter(entry=>entry.kind==='expense').reduce((sum,entry)=>sum+entry.amountCents,0);
+  state.overview.stand={paidCents,incomeCents,expenseCents,balanceCents:paidCents+incomeCents-expenseCents};
+ };
+ recompute();
+ const write=({method,path,id=null,body=null})=>{const entry={method,path,id,body};state.writes.push(entry);return entry};
+ globalThis.fetch=async(path,options={})=>{
+  const method=options.method||'GET';
+  const url=new URL(String(path),'https://example.com');
+  const body=options.body?JSON.parse(options.body):null;
+  state.requests.push({method,path:url.pathname,params:Object.fromEntries(url.searchParams),body,headers:options.headers||{}});
+  if(state.fail&&state.fail.match(method,url.pathname))return Response.json({error:state.fail.error},{status:state.fail.status});
+  if(url.pathname==='/api/cash'&&method==='GET'){
+   const teamId=url.searchParams.get('teamId');
+   if(!teamId)return Response.json({teams:state.teams});
+   const team=state.teams.find(entry=>entry.id===teamId);
+   state.overview.teamId=teamId;
+   state.overview.teamName=team?.name||state.overview.teamName;
+   return Response.json(state.overview);
+  }
+  if(url.pathname==='/api/cash/fees'&&method==='POST'){
+   write({method,path:url.pathname,body});
+   const id='66666666-6666-4666-8666-'+String(state.feeSeq++).padStart(12,'0');
+   state.overview.fees.unshift({id,title:body.title,season:body.season??'',amountCents:body.amountCents,dueOn:body.dueOn??null,createdAt:'2027-01-01T12:00:00.000Z',counts:{open:0,paid:0,waived:0},paidCents:0,openCents:0,charges:[]});
+   recompute();
+   return Response.json({fee:{id}});
+  }
+  if(url.pathname==='/api/cash/charges'&&method==='PATCH'){
+   write({method,path:url.pathname,id:body?.feeId??null,body});
+   for(const fee of state.overview.fees){
+    if(fee.id!==body.feeId)continue;
+    const charge=(fee.charges||[]).find(entry=>entry.userId===body.userId);
+    if(charge){
+     charge.status=body.status;
+     charge.paidOn=body.status==='paid'?body.paidOn:null;
+     if(body.note!==undefined)charge.note=body.note;
+    }
+   }
+   recompute();
+   return Response.json({charge:{feeId:body.feeId,userId:body.userId,status:body.status,paidOn:body.status==='paid'?body.paidOn:null,note:body.note??''}});
+  }
+  if(url.pathname==='/api/cash/entries'&&method==='POST'){
+   write({method,path:url.pathname,body});
+   const entry={id:'77777777-7777-4777-8777-'+String(state.entrySeq++).padStart(12,'0'),kind:body.kind,amountCents:body.amountCents,entryDate:body.entryDate,description:body.description,createdAt:'2027-01-01T12:00:00.000Z'};
+   state.overview.entries.unshift(entry);
+   recompute();
+   return Response.json({entry});
+  }
+  if(url.pathname==='/api/cash/entries'&&method==='DELETE'){
+   const id=url.searchParams.get('id');
+   write({method,path:url.pathname,id});
+   state.overview.entries=state.overview.entries.filter(entry=>entry.id!==id);
+   recompute();
+   return Response.json({ok:true});
+  }
+  if(url.pathname==='/api/cash/remind'&&method==='POST'){
+   write({method,path:url.pathname,body});
+   return Response.json(state.remind);
+  }
+  throw Error('Unexpected request: '+method+' '+path);
+ };
+ return state;
+}
+
+function mount(props={}){
+ return render(React.createElement(React.Fragment,null,
+  React.createElement(Cash,{workspaceId,...props}),
+  React.createElement(Toaster)));
+}
+
+const chargeRow=name=>screen.getAllByRole('listitem').find(node=>node.textContent.includes(name));
+
+async function openOverview(){
+ const select=await screen.findByLabelText('Mannschaft');
+ await screen.findByText('Kassenstand');
+ await screen.findByText(euro(3100));
+ return select;
+}
+
+test('eine leere Mannschaftsliste rendert nichts und fragt keine Mannschaft ab',async()=>{
+ const state=backend({teams:[]});
+ const view=mount();
+ try{
+  await waitFor(()=>assert.equal(state.requests.length,1));
+  await new Promise(resolve=>setTimeout(resolve,30));
+  assert.equal(state.requests.length,1);
+  assert.equal(state.requests[0].path,'/api/cash');
+  assert.equal(state.requests[0].params.teamId,undefined);
+  assert.equal(view.container.textContent,'');
+  assert.equal(screen.queryByRole('combobox'),null);
+  assert.equal(screen.queryByText('Kassenstand'),null);
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('die Uebersicht zeigt Kassenstand, Beitraege und Ein-/Ausgaben und laedt die gewaehlte Mannschaft',async()=>{
+ const state=backend();
+ try{
+  mount();
+  const select=await openOverview();
+  await waitFor(()=>assert.equal(select.value,teamA));
+  assert.deepEqual([...select.options].map(option=>option.textContent),['C-Jugend','D-Jugend']);
+  assert.equal(screen.getByText(euro(3100)).textContent,formatEuro(3100));
+  const standLine=screen.getByText(/Beiträge bezahlt/).textContent;
+  assert.ok(standLine.includes(formatEuro(2500)),standLine);
+  assert.ok(standLine.includes(formatEuro(1000)),standLine);
+  assert.ok(standLine.includes(formatEuro(400)),standLine);
+  assert.ok(screen.getByText('Jahresbeitrag'));
+  assert.ok(screen.getAllByText(euro(2500)).length>=1);
+  assert.ok(screen.getByText('2026/27'));
+  assert.ok(screen.getByText('1 von 2 bezahlt'));
+  assert.ok(screen.getByText('Spendenlauf'));
+  assert.ok(screen.getByText('Neue Bälle'));
+  assert.match(screen.getByText('Spendenlauf').closest('div').textContent,/·\s*Einnahme/);
+  assert.match(screen.getByText('Neue Bälle').closest('div').textContent,/·\s*Ausgabe/);
+  const load=state.requests.find(request=>request.path==='/api/cash'&&request.params.teamId===teamA);
+  assert.ok(load);
+  assert.equal(load.headers['x-workspace-id'],workspaceId);
+  fireEvent.change(select,{target:{value:teamB}});
+  await waitFor(()=>assert.ok(state.requests.some(request=>request.path==='/api/cash'&&request.params.teamId===teamB)));
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('ein Statuswechsel sendet PATCH mit Offen, Bezahlt am heutigen Tag und Befreit und blendet das Zahldatum ein',async()=>{
+ const state=backend();
+ try{
+  mount();
+  await openOverview();
+  assert.equal(chargeRow('Lena Beispiel').querySelector('input[aria-label="Bezahlt am"]'),null);
+  const maxDate=within(chargeRow('Max Muster')).getByLabelText('Bezahlt am');
+  assert.equal(maxDate.value,'2026-12-20');
+  const lenaSelect=within(chargeRow('Lena Beispiel')).getByLabelText('Status für Lena Beispiel');
+  assert.deepEqual([...lenaSelect.options].map(option=>option.textContent),['Offen','Bezahlt','Befreit']);
+  assert.equal(lenaSelect.value,'open');
+
+  fireEvent.change(lenaSelect,{target:{value:'paid'}});
+  await waitFor(()=>assert.equal(state.writes.length,1));
+  assert.equal(state.writes[0].method,'PATCH');
+  assert.equal(state.writes[0].path,'/api/cash/charges');
+  assert.deepEqual(state.writes[0].body,{feeId,userId:userLena,status:'paid',paidOn:today,note:''});
+  await waitFor(()=>assert.equal(within(chargeRow('Lena Beispiel')).getByLabelText('Bezahlt am').value,today));
+
+  fireEvent.change(within(chargeRow('Lena Beispiel')).getByLabelText('Bezahlt am'),{target:{value:'2026-12-30'}});
+  await waitFor(()=>assert.equal(state.writes.length,2));
+  assert.deepEqual(state.writes[1].body,{feeId,userId:userLena,status:'paid',paidOn:'2026-12-30',note:''});
+  await waitFor(()=>assert.equal(within(chargeRow('Lena Beispiel')).getByLabelText('Bezahlt am').value,'2026-12-30'));
+
+  fireEvent.change(within(chargeRow('Lena Beispiel')).getByLabelText('Status für Lena Beispiel'),{target:{value:'waived'}});
+  await waitFor(()=>assert.equal(state.writes.length,3));
+  assert.deepEqual(state.writes[2].body,{feeId,userId:userLena,status:'waived',paidOn:null,note:''});
+  await waitFor(()=>assert.equal(within(chargeRow('Lena Beispiel')).queryByLabelText('Bezahlt am'),null));
+  assert.equal(within(chargeRow('Lena Beispiel')).getByLabelText('Status für Lena Beispiel').value,'waived');
+
+  // Zurueck auf offen.
+  fireEvent.change(within(chargeRow('Lena Beispiel')).getByLabelText('Status für Lena Beispiel'),{target:{value:'open'}});
+  await waitFor(()=>assert.equal(state.writes.length,4));
+  assert.deepEqual(state.writes[3].body,{feeId,userId:userLena,status:'open',paidOn:null,note:''});
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('die Notiz einer Zahlung wird beim Verlassen des Feldes gespeichert',async()=>{
+ const state=backend();
+ try{
+  mount();
+  await openOverview();
+  const note=within(chargeRow('Lena Beispiel')).getByLabelText('Notiz für Lena Beispiel');
+  fireEvent.change(note,{target:{value:'Zahlt in zwei Raten'}});
+  fireEvent.blur(note);
+  await waitFor(()=>assert.equal(state.writes.length,1));
+  assert.equal(state.writes[0].method,'PATCH');
+  assert.equal(state.writes[0].path,'/api/cash/charges');
+  assert.deepEqual(state.writes[0].body,{feeId,userId:userLena,status:'open',paidOn:null,note:'Zahlt in zwei Raten'});
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('Beitrag anlegen oeffnet den Dialog, prueft Betrag und Titel und sendet den Cent-Betrag',async()=>{
+ const state=backend();
+ try{
+  mount();
+  await openOverview();
+  fireEvent.click(screen.getByRole('button',{name:'Beitrag anlegen'}));
+  const dialog=await screen.findByRole('dialog',{name:'Beitrag anlegen'});
+  for(const label of ['Titel','Betrag in Euro','Saison','Fällig am'])assert.ok(within(dialog).getByLabelText(label),label);
+  assert.equal(within(dialog).getByLabelText('Betrag in Euro').getAttribute('inputmode'),'decimal');
+
+  // Ungueltiger Betrag: Meldung unter dem Feld, kein Aufruf.
+  fireEvent.change(within(dialog).getByLabelText('Titel'),{target:{value:'Turnierkasse'}});
+  fireEvent.change(within(dialog).getByLabelText('Betrag in Euro'),{target:{value:'zwölf'}});
+  fireEvent.click(within(dialog).getByRole('button',{name:'Speichern'}));
+  await within(dialog).findByText(AMOUNT_MESSAGE);
+  assert.equal(state.writes.length,0);
+
+  // Leerer Titel: Meldung vom gemeinsamen Normalisierer.
+  fireEvent.change(within(dialog).getByLabelText('Titel'),{target:{value:'   '}});
+  fireEvent.change(within(dialog).getByLabelText('Betrag in Euro'),{target:{value:'12,50'}});
+  fireEvent.click(within(dialog).getByRole('button',{name:'Speichern'}));
+  await within(dialog).findByText(TITLE_MESSAGE);
+  assert.equal(state.writes.length,0);
+  assert.equal(within(dialog).queryByText(AMOUNT_MESSAGE),null);
+
+  fireEvent.change(within(dialog).getByLabelText('Titel'),{target:{value:'Turnierkasse'}});
+  fireEvent.change(within(dialog).getByLabelText('Saison'),{target:{value:'2027'}});
+  fireEvent.change(within(dialog).getByLabelText('Fällig am'),{target:{value:'2027-05-01'}});
+  fireEvent.click(within(dialog).getByRole('button',{name:'Speichern'}));
+  await waitFor(()=>assert.equal(state.writes.length,1));
+  assert.equal(state.writes[0].method,'POST');
+  assert.equal(state.writes[0].path,'/api/cash/fees');
+  assert.deepEqual(state.writes[0].body,{teamId:teamA,title:'Turnierkasse',amountCents:1250,season:'2027',dueOn:'2027-05-01'});
+  await screen.findByText('Beitrag angelegt.');
+  await waitFor(()=>assert.equal(screen.queryByRole('dialog',{name:'Beitrag anlegen'}),null));
+  await screen.findByText('Turnierkasse');
+  await waitFor(()=>assert.ok(state.requests.filter(request=>request.path==='/api/cash'&&request.params.teamId===teamA).length>=2));
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('Einnahme oder Ausgabe erfassen sendet Art, Cent-Betrag, Datum und Beschreibung',async()=>{
+ const state=backend();
+ try{
+  mount();
+  await openOverview();
+  fireEvent.click(screen.getByRole('button',{name:'Einnahme/Ausgabe erfassen'}));
+  const dialog=await screen.findByRole('dialog',{name:'Einnahme/Ausgabe erfassen'});
+  for(const label of ['Art','Betrag in Euro','Datum','Beschreibung'])assert.ok(within(dialog).getByLabelText(label),label);
+  assert.deepEqual([...within(dialog).getByLabelText('Art').options].map(option=>option.textContent),['Einnahme','Ausgabe']);
+  assert.equal(within(dialog).getByLabelText('Datum').value,today);
+
+  fireEvent.change(within(dialog).getByLabelText('Art'),{target:{value:'expense'}});
+  fireEvent.change(within(dialog).getByLabelText('Beschreibung'),{target:{value:'Turnierbälle'}});
+  fireEvent.change(within(dialog).getByLabelText('Betrag in Euro'),{target:{value:'0'}});
+  fireEvent.click(within(dialog).getByRole('button',{name:'Speichern'}));
+  await within(dialog).findByText(AMOUNT_MESSAGE);
+  assert.equal(state.writes.length,0);
+
+  fireEvent.change(within(dialog).getByLabelText('Betrag in Euro'),{target:{value:'25'}});
+  fireEvent.change(within(dialog).getByLabelText('Datum'),{target:{value:'2027-01-01'}});
+  fireEvent.click(within(dialog).getByRole('button',{name:'Speichern'}));
+  await waitFor(()=>assert.equal(state.writes.length,1));
+  assert.equal(state.writes[0].method,'POST');
+  assert.equal(state.writes[0].path,'/api/cash/entries');
+  assert.deepEqual(state.writes[0].body,{teamId:teamA,kind:'expense',amountCents:2500,entryDate:'2027-01-01',description:'Turnierbälle'});
+  await screen.findByText('Eintrag gespeichert.');
+  await waitFor(()=>assert.equal(screen.queryByRole('dialog',{name:'Einnahme/Ausgabe erfassen'}),null));
+  await screen.findByText('Turnierbälle');
+  // Neuer Stand: 3.100,00 minus 2.500,00 = 600,00.
+  await screen.findByText(euro(600));
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('das Loeschen einer Ausgabe fragt nach und sendet DELETE mit der Kennung',async()=>{
+ const state=backend();
+ const previous=globalThis.confirm;
+ const asks=[];
+ let answer=true;
+ globalThis.confirm=message=>{asks.push(message);return answer};
+ try{
+  mount();
+  await openOverview();
+  await screen.findByText('Neue Bälle');
+  fireEvent.click(screen.getByRole('button',{name:'Neue Bälle löschen'}));
+  await waitFor(()=>assert.deepEqual(asks,['Eintrag löschen?']));
+  await waitFor(()=>assert.equal(state.writes.length,1));
+  assert.equal(state.writes[0].method,'DELETE');
+  assert.equal(state.writes[0].path,'/api/cash/entries');
+  assert.equal(state.writes[0].id,entryExpenseId);
+  await screen.findByText('Eintrag gelöscht.');
+  await waitFor(()=>assert.equal(screen.queryByText('Neue Bälle'),null));
+  assert.ok(screen.getByText('Spendenlauf'));
+
+  // Abgebrochene Rueckfrage sendet nichts.
+  answer=false;
+  fireEvent.click(screen.getByRole('button',{name:'Spendenlauf löschen'}));
+  assert.deepEqual(asks,['Eintrag löschen?','Eintrag löschen?']);
+  await new Promise(resolve=>setTimeout(resolve,30));
+  assert.equal(state.writes.length,1);
+  assert.ok(screen.getByText('Spendenlauf'));
+ }finally{globalThis.confirm=previous;cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('Erinnerung an Offene sendet die Mannschaft und zeigt die Zahl der gesendeten Erinnerungen',async()=>{
+ const state=backend();
+ try{
+  mount();
+  await openOverview();
+  const button=await screen.findByRole('button',{name:'Erinnerung an Offene'});
+  fireEvent.click(button);
+  await waitFor(()=>assert.equal(state.writes.length,1));
+  assert.equal(state.writes[0].method,'POST');
+  assert.equal(state.writes[0].path,'/api/cash/remind');
+  assert.deepEqual(state.writes[0].body,{teamId:teamA});
+  await screen.findByText('Erinnerung gesendet: 2');
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('ohne Versand zeigt die Erinnerung einen Hinweis und ohne offene Zahlungen fehlt der Knopf',async()=>{
+ backend({remind:{teamId:teamA,day:today,sent:0,skipped:[{userId:userLena,name:'Lena Beispiel'}],failed:[],unreachable:[{userId:'cccccccc-cccc-4ccc-8ccc-cccccccccccc',name:'Tom',reason:'no_email'}]}});
+ try{
+  mount();
+  await openOverview();
+  fireEvent.click(screen.getByRole('button',{name:'Erinnerung an Offene'}));
+  await screen.findByText('Keine Erinnerung gesendet: 1 heute bereits erinnert, 1 nicht erreichbar.');
+  assert.equal(screen.queryByText('Erinnerung gesendet: 2'),null);
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+
+ const paid=seedOverview();
+ paid.fees[0].charges[1]={userId:userLena,name:'Lena Beispiel',status:'paid',paidOn:'2026-12-28',note:''};
+ const paidState=backend({overview:paid});
+ try{
+  mount();
+  await screen.findByText('Jahresbeitrag');
+  await waitFor(()=>assert.ok(screen.getByText(euro(5600))));
+  assert.equal(screen.queryByRole('button',{name:'Erinnerung an Offene'}),null);
+  assert.equal(paidState.writes.length,0);
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('eine 409-Antwort erscheint als Servermeldung im Toast und laesst den Status unveraendert',async()=>{
+ const state=backend({fail:{status:409,error:FEE_PAID_EDIT,match:(method,path)=>method==='PATCH'&&path==='/api/cash/charges'}});
+ try{
+  mount();
+  await openOverview();
+  fireEvent.change(within(chargeRow('Lena Beispiel')).getByLabelText('Status für Lena Beispiel'),{target:{value:'paid'}});
+  await screen.findByText(FEE_PAID_EDIT);
+  assert.equal(within(chargeRow('Lena Beispiel')).getByLabelText('Status für Lena Beispiel').value,'open');
+  assert.equal(state.writes.length,0);
+  assert.equal(state.requests.filter(request=>request.method==='PATCH').length,1);
+  assert.equal(state.requests.filter(request=>request.path==='/api/cash'&&request.params.teamId===teamA).length,1);
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('alle Bedienelemente tragen die 44-Pixel-Klasse',async()=>{
+ backend();
+ try{
+  mount();
+  await openOverview();
+  assert.match(screen.getByLabelText('Mannschaft').className,TOUCH);
+  assert.match(screen.getByRole('button',{name:'Beitrag anlegen'}).className,TOUCH);
+  assert.match(screen.getByRole('button',{name:'Einnahme/Ausgabe erfassen'}).className,TOUCH);
+  assert.match(screen.getByRole('button',{name:'Erinnerung an Offene'}).className,TOUCH);
+  assert.match(within(chargeRow('Lena Beispiel')).getByLabelText('Status für Lena Beispiel').className,TOUCH);
+  assert.match(within(chargeRow('Lena Beispiel')).getByLabelText('Notiz für Lena Beispiel').className,TOUCH);
+  assert.match(within(chargeRow('Max Muster')).getByLabelText('Bezahlt am').className,TOUCH);
+  assert.match(screen.getByRole('button',{name:'Neue Bälle löschen'}).className,TOUCH);
+
+  fireEvent.click(screen.getByRole('button',{name:'Beitrag anlegen'}));
+  const feeDialog=await screen.findByRole('dialog',{name:'Beitrag anlegen'});
+  for(const label of ['Titel','Betrag in Euro','Saison','Fällig am'])assert.match(within(feeDialog).getByLabelText(label).className,TOUCH,label);
+  assert.match(within(feeDialog).getByRole('button',{name:'Speichern'}).className,TOUCH);
+  assert.match(within(feeDialog).getByRole('button',{name:'Abbrechen'}).className,TOUCH);
+  fireEvent.click(within(feeDialog).getByRole('button',{name:'Abbrechen'}));
+  await waitFor(()=>assert.equal(screen.queryByRole('dialog',{name:'Beitrag anlegen'}),null));
+
+  fireEvent.click(screen.getByRole('button',{name:'Einnahme/Ausgabe erfassen'}));
+  const entryDialog=await screen.findByRole('dialog',{name:'Einnahme/Ausgabe erfassen'});
+  for(const label of ['Art','Betrag in Euro','Datum','Beschreibung'])assert.match(within(entryDialog).getByLabelText(label).className,TOUCH,label);
+  assert.match(within(entryDialog).getByRole('button',{name:'Speichern'}).className,TOUCH);
+  assert.match(within(entryDialog).getByRole('button',{name:'Abbrechen'}).className,TOUCH);
+  assert.equal(CASH_STATUS_LABELS.paid,'Bezahlt');
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});

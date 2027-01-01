@@ -238,4 +238,48 @@ do $$ declare r jsonb:=current_setting('test.export')::jsonb; tp jsonb; begin
  if not (r ? 'scoutingPlayers') or not (r ? 'events') then raise exception 'TEST: export lost fields'; end if;
 end $$;
 
+-- 8. club_member_teams: Admins lesen Mannschaftsrollen und Zusatzrechte,
+-- Nicht-Admins bekommen eine Exception. Beide Funktionen (private und Wrapper).
+insert into public.teams(id,workspace_id,name,created_by) values
+('83000000-0000-4000-8000-000000000003',current_setting('test.wid')::uuid,'C-Jugend','82000000-0000-4000-8000-000000000001');
+insert into public.team_members(team_id,user_id,role) values
+('83000000-0000-4000-8000-000000000003','82000000-0000-4000-8000-000000000005','player'),
+('83000000-0000-4000-8000-000000000003','82000000-0000-4000-8000-000000000006','player');
+insert into public.team_permissions(team_id,user_id,permission,created_by) values
+('83000000-0000-4000-8000-000000000003','82000000-0000-4000-8000-000000000005','cash.write','82000000-0000-4000-8000-000000000001');
+
+-- Admin (user 2) sieht fuer C-Jugend zwei Zeilen: Mitgliedschaft und Kassenwart-Eintrag.
+select set_config('request.jwt.claims','{"sub":"82000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
+set local role authenticated;
+do $$ declare n int; begin
+ select count(*) into n from public.club_member_teams(current_setting('test.wid')::uuid) where team_name='C-Jugend';
+ if n<>2 then raise exception 'TEST: public club_member_teams returns % rows for C-Jugend instead of 2',n; end if;
+ select count(*) into n from private.club_member_teams(current_setting('test.wid')::uuid) where team_name='C-Jugend';
+ if n<>2 then raise exception 'TEST: private club_member_teams returns % rows for C-Jugend instead of 2',n; end if;
+ select count(*) into n from public.club_member_teams(current_setting('test.wid')::uuid)
+  where team_name='C-Jugend' and user_id='82000000-0000-4000-8000-000000000005'
+   and team_id='83000000-0000-4000-8000-000000000003' and team_role='player' and permission='cash.write';
+ if n<>1 then raise exception 'TEST: treasurer row missing in club_member_teams'; end if;
+ select count(*) into n from public.club_member_teams(current_setting('test.wid')::uuid)
+  where team_name='C-Jugend' and user_id='82000000-0000-4000-8000-000000000006'
+   and team_id='83000000-0000-4000-8000-000000000003' and team_role='player' and permission is null;
+ if n<>1 then raise exception 'TEST: plain membership row missing in club_member_teams'; end if;
+end $$;
+
+-- Nicht-Admin (Trainer 3) wird fuer beide Funktionen abgewiesen.
+select set_config('request.jwt.claims','{"sub":"82000000-0000-4000-8000-000000000003","role":"authenticated"}',true);
+do $$ begin
+ begin
+  perform public.club_member_teams(current_setting('test.wid')::uuid);
+  raise exception 'TEST: non-admin read public club_member_teams';
+ exception when raise_exception then if SQLERRM like 'TEST:%' or SQLERRM<>'Keine Berechtigung' then raise; end if;
+ end;
+ begin
+  perform private.club_member_teams(current_setting('test.wid')::uuid);
+  raise exception 'TEST: non-admin read private club_member_teams';
+ exception when raise_exception then if SQLERRM like 'TEST:%' or SQLERRM<>'Keine Berechtigung' then raise; end if;
+ end;
+end $$;
+reset role;
+
 rollback;

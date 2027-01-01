@@ -350,3 +350,31 @@ returns jsonb language sql security invoker set search_path='' as $$ select priv
 
 revoke all on function private.export_user_data(),public.export_user_data() from public,anon;
 grant execute on function private.export_user_data(),public.export_user_data() to authenticated;
+
+-- 6. Mitgliedschaften je Mannschaft inklusive Teamrolle und Zusatzrechten.
+-- Liefert fuer die Vereinsverwaltung alle Mannschaftsmitglieder des Vereins mit
+-- ihrer Teamrolle und einem etwaigen Eintrag aus team_permissions. Ohne
+-- Eintrag bleibt permission null. Nur Inhaber und Administratoren duerfen lesen.
+create or replace function private.club_member_teams(wid uuid)
+returns table(user_id uuid,team_id uuid,team_name text,team_role text,permission text)
+language plpgsql stable security definer set search_path='' as $$
+begin
+ if auth.uid() is null or not exists(
+  select 1 from public.memberships m
+   where m.workspace_id=wid and m.user_id=auth.uid() and m.role in('owner','admin')
+ ) then raise exception 'Keine Berechtigung'; end if;
+ return query
+  select tm.user_id,t.id,t.name::text,tm.role,tp.permission
+   from public.team_members tm
+   join public.teams t on t.id=tm.team_id
+   left join public.team_permissions tp on tp.team_id=t.id and tp.user_id=tm.user_id
+   where t.workspace_id=wid
+   order by t.name,tm.user_id,tp.permission;
+end $$;
+
+create or replace function public.club_member_teams(wid uuid)
+returns table(user_id uuid,team_id uuid,team_name text,team_role text,permission text)
+language sql security invoker set search_path='' as $$ select * from private.club_member_teams(wid) $$;
+
+revoke all on function private.club_member_teams(uuid),public.club_member_teams(uuid) from public,anon;
+grant execute on function private.club_member_teams(uuid),public.club_member_teams(uuid) to authenticated;

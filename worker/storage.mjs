@@ -5,7 +5,7 @@ import {profileName} from './profile.mjs';
 import {verifiedUser,authToken} from './auth.mjs';
 import {notifyClubInvitation} from './event-mail.mjs';
 import {APP_BASE} from '../shared/app-paths.mjs';
-import {can,workspaceAccess} from '../shared/permissions.mjs';
+import {can,workspaceAccess,ASSIGNABLE_PERMISSIONS} from '../shared/permissions.mjs';
 import {loadAccess} from './permissions.mjs';
 const dbJson=(x,status=200)=>new Response(JSON.stringify(x),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
 export async function cloudContext(request,requireWorkspace=true){const user=await verifiedUser(request);if(!user)throw Error('Bitte anmelden.');const ctx={user,headers:{apikey:supabaseConfig().key,Authorization:'Bearer '+authToken(request),'Content-Type':'application/json'}};if(!requireWorkspace)return ctx;const wid=request.headers.get('x-workspace-id');if(!/^[a-f0-9-]{36}$/.test(wid||''))throw Error('Bitte zuerst deinen Verein einrichten.');const rows=await cloudQuery(ctx,'memberships?workspace_id=eq.'+wid+'&user_id=eq.'+user.id+'&select=role');if(!rows.length)throw Error('Kein Zugriff auf diesen Verein.');ctx.workspaceId=wid;ctx.role=rows[0].role;return ctx}
@@ -157,11 +157,12 @@ export async function clubApi(request){
   if(request.method==='GET'&&path==='/api/club'){
    const clubs=await cloudQuery(ctx,'workspaces?id=eq.'+ctx.workspaceId+'&select=id,name,tier');
    const select='club_invitations?workspace_id=eq.'+ctx.workspaceId+'&select=id,email,role,team_id,created_at,expires_at,accepted_at,revoked_at&order=created_at.desc&limit=100';
-   const [members,invitations]=await Promise.all([
+   const [members,invitations,memberTeams]=await Promise.all([
     admin?cloudQuery(ctx,'rpc/club_members','POST',{wid:ctx.workspaceId}):[],
     admin?cloudQuery(ctx,select):can(workspaceAccess(ctx.role),'invite.own')?cloudQuery(ctx,select+'&created_by=eq.'+ctx.user.id):[],
+    admin?cloudQuery(ctx,'rpc/club_member_teams','POST',{wid:ctx.workspaceId}):[],
    ]);
-   return dbJson({club:clubs[0],role:ctx.role,members,invitations});
+   return dbJson({club:clubs[0],role:ctx.role,members,invitations,memberTeams});
   }
   // Trainer dürfen ausschließlich Spieler für eine ihrer Mannschaften einladen.
   // Einladungen mit Trainerrolle bleiben Vereinsadministratoren vorbehalten.
@@ -197,6 +198,19 @@ export async function clubApi(request){
   // Form der Anfrage geprüft, damit die Meldung verständlich bleibt.
   if(path==='/api/club/member'&&request.method==='POST'){
    if(!/^[a-f0-9-]{36}$/.test(b.userId||''))return dbJson({error:'Bitte eine Person wählen.'},400);
+   if(b.action==='permission'){
+    if(!can(workspaceAccess(ctx.role),'club.manage'))return dbJson({error:'Nur Vereinsadministratoren können Rechte vergeben.'},403);
+    if(!ASSIGNABLE_PERMISSIONS.includes(b.permission))return dbJson({error:'Unbekanntes Recht.'},400);
+    if(!/^[a-f0-9-]{36}$/.test(b.teamId||''))return dbJson({error:'Bitte eine Mannschaft wählen.'},400);
+    if(typeof b.enabled!=='boolean')return dbJson({error:'Ungültige Anfrage.'},400);
+    const team=await cloudQuery(ctx,'teams?id=eq.'+b.teamId+'&workspace_id=eq.'+ctx.workspaceId+'&select=id');
+    if(!team.length)return dbJson({error:'Mannschaft nicht gefunden.'},400);
+    const member=await cloudQuery(ctx,'team_members?team_id=eq.'+b.teamId+'&user_id=eq.'+b.userId+'&select=user_id');
+    if(!member.length)return dbJson({error:'Die Person ist kein Mitglied dieser Mannschaft.'},400);
+    if(b.enabled)await cloudQuery(ctx,'team_permissions','POST',{team_id:b.teamId,user_id:b.userId,permission:b.permission,created_by:ctx.user.id},'resolution=ignore-duplicates,return=representation');
+    else await cloudQuery(ctx,'team_permissions?team_id=eq.'+b.teamId+'&user_id=eq.'+b.userId+'&permission=eq.'+encodeURIComponent(b.permission),'DELETE');
+    return dbJson({ok:true});
+   }
    if(b.action==='role'){
     if(!['admin','trainer','player'].includes(b.role))return dbJson({error:'Bitte eine gültige Rolle wählen.'},400);
     await cloudQuery(ctx,'rpc/set_member_role','POST',{wid:ctx.workspaceId,member:b.userId,new_role:b.role});

@@ -451,8 +451,7 @@ function FeeCard({fee,busyKeys,onChangeCharge,onOpenDetail}){
  </Card>;
 }
 
-// Unterreiter der Kassenseite. Reihenfolge und Beschriftung wie festgelegt;
-// der Inhalt von "Meine Kasse" folgt in einem eigenen Schritt.
+// Unterreiter der Kassenseite. Reihenfolge und Beschriftung wie festgelegt.
 const CASH_SECTIONS=[
  {id:'fees',label:'Beiträge'},
  {id:'entries',label:'Ein-/Ausgaben'},

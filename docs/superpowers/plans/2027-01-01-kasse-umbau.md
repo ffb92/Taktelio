@@ -8,6 +8,11 @@
 
 **Spec:** `docs/superpowers/specs/2027-01-01-kasse-umbau-design.md`
 
+**Abweichungen von der Spec (mit Begründung):**
+- Die Umsatzsuche prüft nur die Beschreibung, nicht den Spielernamen: Einträge aus `GET /api/cash` tragen keinen Spielerbezug (`userName`), eine Spielersuche bräuchte eine API-Änderung. Platzhalter und Spec sind entsprechend angepasst.
+- Die drei Panels tragen `role="tabpanel"`; der Club-Test fragt das Tabpanel über `getByRole('tabpanel',{name:'Kasse'})` ab, weil der Club-Wrapper selbst ein Tabpanel ist.
+- Die Erfolgsfarbe der Einnahme-Knöpfe und positiven Beträge ist `emerald-700`, weil `src/index.css` keinen Success-Token hat und `emerald-600` mit weißem Text unter 4,5:1 Kontrast läge.
+
 ## Global Constraints
 
 - Keine neuen npm-Pakete, keine API-/DB-Änderung, keine Migration.
@@ -94,7 +99,7 @@
 **Verhalten:**
 
 - Panel „Ein-/Ausgaben“: oben zwei gleich breite Knöpfe nebeneinander, „+ Einnahme“ (Erfolgsfarbe, öffnet Formular mit `income`) und „− Ausgabe“ (Gefahrfarbe, öffnet Formular mit `expense`), beide `min-h-11`.
-- Darunter Filterzeile: Suchfeld (Platzhalter „Suche in Beschreibung oder Spieler“) und Art-Auswahl („Alle“, „Einnahmen“, „Ausgaben“, wie bestehende Selects/NativeSelect). Filter clientseitig; ohne Filtertreffer „Keine Umsätze für diesen Filter.“
+- Darunter Filterzeile: Suchfeld (Platzhalter „Suche in Beschreibung“) und Art-Auswahl („Alle“, „Einnahmen“, „Ausgaben“, wie bestehende Selects/NativeSelect). Filter clientseitig; ohne Filtertreffer „Keine Umsätze für diesen Filter.“
 - Liste nach Datum gruppiert, absteigend: je Gruppe Überschrift „TT.MM.JJJJ“ (deutsches Kurzformat, gleiche Formatierung wie bestehende Datumsanzeigen) und darunter die Zeilen mit Beschreibung, Betrag mit „+“/„−“ und Erfolgs-/Gefahrfarbe, Löschen wie bisher.
 - Formular und Löschen unverändert; nach Speichern wird die Übersicht wie bisher neu geladen.
 

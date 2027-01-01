@@ -14,7 +14,7 @@ Quelle: live beobachtet am 01.01.2027 mit dem eigenen Konto (SC 27, Team 18) üb
 4. Beitrag-Detail als Dialog mit Bezahldatum oben und Spieler-Checkboxen, Speichern.
 5. Ein-/Ausgaben: „+ Einnahme“ und „− Ausgabe“ als zwei große Farbknöpfe nebeneinander.
 6. Ein-/Ausgaben nach Datum gruppiert mit Tagesüberschrift, Beträge farbig +/−.
-7. Umsätze filtern: Suche nach Spieler/Text und Art (Alle, Einnahmen, Ausgaben).
+7. Umsätze filtern: Suche im Text (Beschreibung) und Art (Alle, Einnahmen, Ausgaben).
 
 ## Bewusst nicht übernommen
 

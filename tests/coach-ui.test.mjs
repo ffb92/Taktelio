@@ -124,7 +124,7 @@ test('Senden zeigt die Antwort, Übernehmen speichert den Plan und öffnet ihn',
  const state=backend();
  const opened=[];
  try{
-  renderStart({onOpenPlan:record=>opened.push(record)});
+  const {container}=renderStart({onOpenPlan:record=>opened.push(record)});
   await screen.findByText('Guten Tag, Benni');
   await screen.findByText('U13');
   const textarea=screen.getByLabelText('Nachricht an den Co-Trainer');
@@ -138,6 +138,19 @@ test('Senden zeigt die Antwort, Übernehmen speichert den Plan und öffnet ihn',
   assert.match(state.chatCalls[0].requestId,/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i);
   assert.ok(state.chatCalls[0].requestId);
   assert.equal(state.chatCalls[0].conversationId,undefined);
+
+  // Der Wurzel-Container darf kein Scroll-Container sein (overflow-hidden),
+  // sonst klebt der Gesprächs-Composer nicht am Viewport; das Raster bleibt
+  // über overflow-x-clip beschnitten.
+  const rootClasses=container.firstElementChild.getAttribute('class')||'';
+  assert.doesNotMatch(rootClasses,/(^|\s)overflow-hidden(\s|$)/,'Wurzel-Container ohne overflow-hidden');
+  assert.match(rootClasses,/(^|\s)overflow-x-clip(\s|$)/);
+  const composerForm=screen.getByLabelText('Nachricht an den Co-Trainer').closest('form');
+  const bar=composerForm.closest('.sticky');
+  assert.ok(bar,'Composer-Leiste im Gespräch trägt sticky');
+  const barClasses=bar.getAttribute('class')||'';
+  assert.match(barClasses,/(^|\s)sticky(\s|$)/,'Composer im Gespräch bleibt sticky');
+  assert.match(barClasses,/(^|\s)bottom-0(\s|$)/,'Composer klebt am unteren Rand');
 
   await screen.findByRole('heading',{name:'Passspiel unter Druck'});
   assert.ok(screen.getByText('2 Blöcke · 60 Minuten'));
@@ -282,6 +295,49 @@ test('Fehler: Alert zeigt die Meldung und stellt Text und Feld wieder her',async
   assert.equal(state.chatCalls.length,1);
   assert.equal(screen.getByLabelText('Nachricht an den Co-Trainer').value,'Plan für Dienstag');
   assert.equal(screen.queryByRole('list',{name:'Verlauf'}),null,'die offene Nachricht verschwindet wieder');
+ }finally{cleanup();globalThis.fetch=realFetch;clearToasts();localStorage.clear();sessionStorage.clear()}
+});
+
+test('Folge-Chip lässt einen getippten Entwurf stehen, auch wenn der Versand scheitert',async()=>{
+ let calls=0;
+ const state=backend({chat:()=>{
+  calls+=1;
+  if(calls===1)return Response.json({conversationId:'c9',messageId:'m1',reply:'Hier ist dein Plan.',proposal:{kind:'plan',record:planRecord,teamId:null}});
+  if(calls===2)return Response.json({conversationId:'c9',messageId:'m2',reply:'Hier ist deine zweite Antwort.',proposal:null});
+  return Response.json({error:'Der Co-Trainer antwortet gerade nicht. Bitte erneut versuchen.'},{status:502});
+ }});
+ try{
+  renderStart();
+  await screen.findByText('Guten Tag, Benni');
+  await screen.findByText('U13');
+  fireEvent.change(screen.getByLabelText('Nachricht an den Co-Trainer'),{target:{value:'Plan für Dienstag'}});
+  fireEvent.click(screen.getByRole('button',{name:'Senden'}));
+  await screen.findByText('Hier ist dein Plan.');
+  await waitFor(()=>assert.equal(screen.getByLabelText('Nachricht an den Co-Trainer').disabled,false));
+
+  // Eigener Entwurf im Composer, dann einen Folge-Chip senden.
+  fireEvent.change(screen.getByLabelText('Nachricht an den Co-Trainer'),{target:{value:'Noch ein eigener Entwurf'}});
+  const group=await screen.findByRole('group',{name:'Folgefragen'});
+  const chip=[...group.querySelectorAll('button')].find(button=>button.textContent==='Plan kürzer machen');
+  assert.ok(chip,'Chip „Plan kürzer machen“ fehlt');
+  fireEvent.click(chip);
+  await waitFor(()=>assert.equal(state.chatCalls.length,2));
+  assert.equal(state.chatCalls[1].message,'Plan kürzer machen');
+  await screen.findByText('Hier ist deine zweite Antwort.');
+  await waitFor(()=>assert.equal(screen.getByLabelText('Nachricht an den Co-Trainer').disabled,false));
+  assert.equal(screen.getByLabelText('Nachricht an den Co-Trainer').value,'Noch ein eigener Entwurf','der Chip-Versand lässt den Entwurf stehen');
+
+  // Zweiter Chip scheitert: der Entwurf bleibt stehen, der Chip-Text landet nicht im Feld.
+  const secondGroup=await screen.findByRole('group',{name:'Folgefragen'});
+  const failing=[...secondGroup.querySelectorAll('button')].find(button=>button.textContent==='Wer hat für Donnerstag zugesagt?');
+  assert.ok(failing,'Chip „Wer hat für Donnerstag zugesagt?“ fehlt');
+  fireEvent.click(failing);
+  await waitFor(()=>assert.equal(state.chatCalls.length,3));
+  assert.equal(state.chatCalls[2].message,'Wer hat für Donnerstag zugesagt?');
+  const alert=await screen.findByRole('alert');
+  assert.match(alert.textContent,/antwortet gerade nicht/);
+  await waitFor(()=>assert.equal(screen.getByLabelText('Nachricht an den Co-Trainer').disabled,false));
+  assert.equal(screen.getByLabelText('Nachricht an den Co-Trainer').value,'Noch ein eigener Entwurf','der Fehler beim Chip-Versand überschreibt den Entwurf nicht');
  }finally{cleanup();globalThis.fetch=realFetch;clearToasts();localStorage.clear();sessionStorage.clear()}
 });
 

@@ -224,13 +224,17 @@ export default function CoachChat({workspaceId,userName,teamId,teams,onTeamChang
   return()=>clearInterval(timer);
  },[busy]);
 
- async function sendText(raw){
+ // `fromComposer` unterscheidet das Senden aus dem Eingabefeld von einem
+ // Klick auf Starter-Chips: ein Chip lässt einen abweichenden getippten
+ // Entwurf stehen und ueberschreibt ihn auch im Fehlerfall nicht.
+ async function sendText(raw,{fromComposer=false}={}){
   const text=(raw??'').trim();
   if(!text||busy)return;
   setError('');
   const pendingMessage={role:'user',content:text,pending:true};
   setMessages(old=>[...old,pendingMessage]);
-  setInput('');
+  // Eingabe nur leeren, wenn sie leer ist oder dem gesendeten Text entspricht.
+  setInput(current=>current.trim()===text?'':current);
   setBusy(true);
   const requestId=crypto.randomUUID();
   try{
@@ -249,7 +253,8 @@ export default function CoachChat({workspaceId,userName,teamId,teams,onTeamChang
   }catch(e){
    if(!alive.current)return;
    setMessages(old=>old.filter(message=>message!==pendingMessage));
-   setInput(text);
+   // Nur das Senden aus dem Composer stellt den Text im Feld wieder her.
+   if(fromComposer)setInput(text);
    setError(e?.message||'Der Co-Trainer antwortet gerade nicht. Bitte erneut versuchen.');
   }finally{
    if(alive.current)setBusy(false);
@@ -258,13 +263,13 @@ export default function CoachChat({workspaceId,userName,teamId,teams,onTeamChang
 
  function send(event){
   event?.preventDefault();
-  sendText(input);
+  sendText(input,{fromComposer:true});
  }
 
  function onKeyDown(event){
   if(event.key==='Enter'&&!event.shiftKey){
    event.preventDefault();
-   if(!busy&&input.trim())sendText(input);
+   if(!busy&&input.trim())sendText(input,{fromComposer:true});
   }
  }
 
@@ -506,7 +511,7 @@ export default function CoachChat({workspaceId,userName,teamId,teams,onTeamChang
       </ol>
       {errorBlock}
      </div>
-     <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 -mx-4 mt-7 border-t border-white/[0.10] bg-[#08261a] px-4 pb-3 pt-3 sm:-mx-6 sm:px-6 lg:bottom-0 lg:-mx-10 lg:px-10 lg:pb-4">
+     <div className="sticky bottom-0 z-10 -mx-4 mt-7 border-t border-white/[0.10] bg-[#08261a] px-4 pb-[calc(4.5rem+env(safe-area-inset-bottom))] pt-3 sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10 lg:pb-4">
       <div className="mx-auto w-full max-w-[46rem]">{composer(true)}</div>
      </div>
     </>}

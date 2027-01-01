@@ -5,6 +5,7 @@ import {Button} from '@/components/ui/button';
 import {Card} from '@/components/ui/card';
 import {Badge} from '@/components/ui/badge';
 import {Input} from '@/components/ui/input';
+import {Textarea} from '@/components/ui/textarea';
 import {Label} from '@/components/ui/label';
 import {NativeSelect} from '@/components/ui/native-select';
 import {Switch} from '@/components/ui/switch';
@@ -13,7 +14,7 @@ import {
  CASH_STATUSES,CASH_STATUS_LABELS,CASH_KINDS,CASH_KIND_LABELS,CASH_LIMITS,
  parseEuroToCents,formatEuro,todayBerlinDate,cashReportCsv,cashStandDate,
  cashFeeSummary,penaltySummary,draftFromCharges,changedChargePatches,validCashDate,
- normalizeFeeInput,normalizeEntryInput,normalizeChargeInput,
+ normalizeFeeInput,normalizeFeeEdit,normalizeEntryInput,normalizeChargeInput,
  normalizePenaltyInput,normalizePenaltyEdit,normalizeCatalogInput,
  groupEntriesByDate,filterCashEntries,
 } from '../../shared/cash.mjs';
@@ -55,6 +56,9 @@ function probeMessages(normalize,base,probes){
 const FEE_MESSAGES=probeMessages(normalizeFeeInput,
  {teamId:'00000000-0000-4000-8000-000000000000',title:'Titel',amountCents:100,season:'',dueOn:null},
  {title:{title:''},amount:{amountCents:null},season:{season:'x'.repeat(CASH_LIMITS.seasonMax+1)},dueOn:{dueOn:'kaputt'}});
+const FEE_EDIT_MESSAGES=probeMessages(normalizeFeeEdit,
+ {title:'Titel',amountCents:100,season:'',dueOn:null},
+ {title:{title:''},amount:{amountCents:null},season:{season:'x'.repeat(CASH_LIMITS.seasonMax+1)},dueOn:{dueOn:'kaputt'}});
 const ENTRY_MESSAGES=probeMessages(normalizeEntryInput,
  {teamId:'00000000-0000-4000-8000-000000000000',kind:'income',amountCents:100,entryDate:'2027-01-01',description:'Beschreibung'},
  {kind:{kind:'kaputt'},amount:{amountCents:null},entryDate:{entryDate:'kaputt'},description:{description:''}});
@@ -70,21 +74,6 @@ function fieldFor(messages,error){
  return hits.length===1?hits[0][0]:null;
 }
 
-// Notizfeld mit eigenem Textzustand: der Server trimmt die Notiz, deshalb wird
-// erst beim Verlassen getrimmt gespeichert und dann mit dem Serverwert
-// synchronisiert. Keine Hin-und-her-Patches bei fuehrenden Leerzeichen.
-function NoteInput({value,name,label,busy,onCommit}){
- const [text,setText]=useState(value||'');
- useEffect(()=>{setText(value||'')},[value]);
- function commit(){
-  const next=text.trim();
-  if(next===(value||'')){setText(value||'');return}
-  onCommit(next);
- }
- return <Input aria-label={label??`Notiz für ${name}`} placeholder="Notiz (optional)" maxLength={CASH_LIMITS.noteMax} className="min-h-11"
-  value={text} disabled={busy} onChange={event=>setText(event.target.value)} onBlur={commit}/>;
-}
-
 function FieldError({id,message}){
  if(!message)return null;
  return <p id={id} role="alert" className="mt-1.5 flex items-start gap-1.5 text-[13px] font-semibold text-destructive">
@@ -92,8 +81,64 @@ function FieldError({id,message}){
  </p>;
 }
 
-function FeeForm({workspaceId,teamId,onSaved,onClose}){
- const [values,setValues]=useState({title:'',amount:'',season:'',dueOn:''});
+// Notiz einer Zahlung oder Strafe: eigene kleine Dialogoeffnung, damit die
+// Zeile kompakt bleibt. Gespeichert wird weiterhin derselbe PATCH wie beim
+// Statuswechsel, mit unveraendertem Status und Zahldatum.
+function NoteDialog({name,title,initial,busy,onSave,onClose}){
+ const [text,setText]=useState(initial||'');
+ const [saving,setSaving]=useState(false);
+ const blocked=busy||saving;
+ async function submit(event){
+  event.preventDefault();
+  if(blocked)return;
+  setSaving(true);
+  try{
+   const saved=await onSave(text.trim());
+   if(saved!==false)onClose();
+  }finally{setSaving(false)}
+ }
+ return <Dialog open onOpenChange={open=>{if(!open&&!blocked)onClose()}}>
+  <DialogContent className="max-h-[92dvh] overflow-y-auto bg-card sm:max-w-md">
+   <DialogHeader>
+    <DialogTitle>Notiz</DialogTitle>
+    <DialogDescription>{`Notiz für ${name} bei ${title}.`}</DialogDescription>
+   </DialogHeader>
+   <form className="space-y-4" onSubmit={submit} noValidate>
+    <div>
+     <Label htmlFor="cash-note-text" className="mb-1.5">Notiz</Label>
+     <Textarea id="cash-note-text" maxLength={CASH_LIMITS.noteMax} className="min-h-11"
+      value={text} disabled={blocked} onChange={event=>setText(event.target.value)}/>
+    </div>
+    <DialogFooter>
+     <Button type="button" variant="outline" className="min-h-11" disabled={blocked} onClick={onClose}>Abbrechen</Button>
+     <Button type="submit" className="min-h-11" disabled={blocked}>
+      {saving?<LoaderCircle className="animate-spin" aria-hidden="true"/>:<Check aria-hidden="true"/>}Speichern
+     </Button>
+    </DialogFooter>
+   </form>
+  </DialogContent>
+ </Dialog>;
+}
+
+function NoteButton({name,title,note,busy,onSave}){
+ const [open,setOpen]=useState(false);
+ const hasNote=typeof note==='string'&&note.trim()!=='';
+ return <>
+  <Button type="button" variant="ghost" className="min-h-11 shrink-0" disabled={busy}
+   aria-label={`Notiz für ${name} bei ${title} bearbeiten`} onClick={()=>setOpen(true)}>
+   {hasNote&&<span aria-hidden="true" className="size-2 rounded-full bg-primary"/>}
+   <Pencil aria-hidden="true"/>Notiz
+  </Button>
+  {open&&<NoteDialog name={name} title={title} initial={note||''} busy={busy}
+   onSave={onSave} onClose={()=>setOpen(false)}/>}
+ </>;
+}
+
+function FeeForm({workspaceId,teamId,initial,onSaved,onClose}){
+ const editing=!!initial;
+ const [values,setValues]=useState(()=>editing
+  ?{title:initial.title||'',amount:euroInputValue(initial.amountCents),season:initial.season||'',dueOn:initial.dueOn||''}
+  :{title:'',amount:'',season:'',dueOn:''});
  const [errors,setErrors]=useState({});
  const [formError,setFormError]=useState('');
  const [busy,setBusy]=useState(false);
@@ -106,6 +151,30 @@ function FeeForm({workspaceId,teamId,onSaved,onClose}){
  async function submit(event){
   event.preventDefault();
   if(busy)return;
+  if(editing){
+   const checked=normalizeFeeEdit({
+    title:values.title,amountCents:parseEuroToCents(values.amount),
+    season:values.season,dueOn:values.dueOn||null,
+   });
+   if(!checked.ok){
+    const key=fieldFor(FEE_EDIT_MESSAGES,checked.error);
+    setErrors(key?{[key]:checked.error}:{});
+    setFormError(key?'':checked.error);
+    return;
+   }
+   setBusy(true);setFormError('');
+   try{
+    await apiFetch('/api/cash/fees',{workspaceId,method:'PATCH',body:{id:initial.id,...checked.value}});
+    notify.success('Beitrag gespeichert.');
+    onSaved();
+   }catch(error){
+    const message=error?.message||'Der Beitrag konnte nicht gespeichert werden.';
+    const key=fieldFor(FEE_EDIT_MESSAGES,message);
+    if(key){setErrors({[key]:message});setFormError('')}
+    else{setErrors({});setFormError(message)}
+   }finally{setBusy(false)}
+   return;
+  }
   const checked=normalizeFeeInput({
    teamId,title:values.title,amountCents:parseEuroToCents(values.amount),
    season:values.season,dueOn:values.dueOn||null,
@@ -132,8 +201,8 @@ function FeeForm({workspaceId,teamId,onSaved,onClose}){
  return <Dialog open onOpenChange={open=>{if(!open&&!busy)onClose()}}>
   <DialogContent className="max-h-[92dvh] overflow-y-auto bg-card sm:max-w-lg">
    <DialogHeader>
-    <DialogTitle>Beitrag anlegen</DialogTitle>
-    <DialogDescription>Der Beitrag wird allen Spielern im Kader der Mannschaft zugeordnet.</DialogDescription>
+    <DialogTitle>{editing?'Beitrag bearbeiten':'Beitrag anlegen'}</DialogTitle>
+    <DialogDescription>{editing?'Titel, Betrag, Saison und Fälligkeit ändern.':'Der Beitrag wird allen Spielern im Kader der Mannschaft zugeordnet.'}</DialogDescription>
    </DialogHeader>
    <form className="space-y-4" onSubmit={submit} noValidate>
     <div>
@@ -266,14 +335,12 @@ function EntryForm({workspaceId,teamId,initialKind='expense',onSaved,onClose}){
  </Dialog>;
 }
 
-function ChargeStatusSelect({fee,charge,busy,label,onChangeCharge}){
- return <NativeSelect aria-label={label} className="min-h-11 w-auto min-w-[8.5rem] shrink-0 bg-card pr-8" value={charge.status} disabled={busy}
-  onChange={event=>{
-   const status=event.target.value;
-   onChangeCharge(fee,charge,{status,paidOn:status==='paid'?(charge.paidOn||todayBerlinDate()):null,note:charge.note??''});
-  }}>
-  {CASH_STATUSES.map(status=><option key={status} value={status}>{CASH_STATUS_LABELS[status]}</option>)}
- </NativeSelect>;
+function StatusButtons({value,label,busy,onChange}){
+ return <div role="group" aria-label={label} className="flex flex-wrap gap-1.5">
+  {CASH_STATUSES.map(status=><Button key={status} type="button" variant={value===status?'default':'outline'}
+   aria-pressed={value===status} disabled={busy} className="min-h-11"
+   onClick={()=>{if(value===status)return;onChange(status)}}>{CASH_STATUS_LABELS[status]}</Button>)}
+ </div>;
 }
 
 // Betrag in Cent als Eingabetext mit Komma, z. B. 500 -> "5,00".
@@ -302,16 +369,6 @@ function rosterPlayers(players,fees){
  return [...names.entries()]
   .map(([userId,name])=>({userId,name}))
   .sort((a,b)=>a.name.localeCompare(b.name,'de')||String(a.userId).localeCompare(String(b.userId)));
-}
-
-function PenaltyStatusSelect({penalty,busy,label,onChangePenalty}){
- return <NativeSelect aria-label={label} className="min-h-11 w-auto min-w-[8.5rem] shrink-0 bg-card pr-8" value={penalty.status} disabled={busy}
-  onChange={event=>{
-   const status=event.target.value;
-   onChangePenalty(penalty,{status,paidOn:status==='paid'?(penalty.paidOn||todayBerlinDate()):null,note:penalty.note??''});
-  }}>
-  {CASH_STATUSES.map(status=><option key={status} value={status}>{CASH_STATUS_LABELS[status]}</option>)}
- </NativeSelect>;
 }
 
 function PenaltyForm({workspaceId,teamId,players:roster,catalog,initial,onSaved,onClose}){
@@ -586,7 +643,7 @@ function playerGroups(fees){
  return [...groups.values()].sort((a,b)=>a.name.localeCompare(b.name,'de')||String(a.userId).localeCompare(String(b.userId)));
 }
 
-function PlayerCashView({fees,busyKeys,onChangeCharge}){
+function PlayerCashView({fees,busyKeys,onChangeCharge,onEditFee}){
  const groups=playerGroups(fees);
  if(!groups.length)return <Card className="border-dashed px-5 py-6 text-center"><p className="text-sm text-muted-foreground">Noch keine Spieler im Kader.</p></Card>;
  return <ul className="space-y-3" aria-label="Beiträge nach Spieler">
@@ -607,8 +664,14 @@ function PlayerCashView({fees,busyKeys,onChangeCharge}){
         <div className="flex flex-wrap items-center gap-2">
          <span className="min-w-0 flex-1 truncate text-sm">{fee.title}</span>
          <Badge variant="secondary" className="shrink-0">{CASH_STATUS_LABELS[charge.status]||charge.status}</Badge>
-         <ChargeStatusSelect fee={fee} charge={charge} busy={busy}
-          label={`Status für ${charge.name} bei ${fee.title}`} onChangeCharge={onChangeCharge}/>
+         <StatusButtons value={charge.status} label={`Status für ${charge.name} bei ${fee.title}`} busy={busy}
+          onChange={status=>onChangeCharge(fee,charge,{status,paidOn:status==='paid'?(charge.paidOn||todayBerlinDate()):null,note:charge.note??''})}/>
+         <NoteButton name={charge.name} title={fee.title} note={charge.note||''} busy={busy}
+          onSave={note=>onChangeCharge(fee,charge,{status:charge.status,paidOn:charge.paidOn,note})}/>
+         <Button type="button" variant="ghost" className="min-h-11 shrink-0" disabled={busy}
+          aria-label={`Beitrag ${fee.title} bearbeiten`} onClick={()=>onEditFee(fee)}>
+          <Pencil aria-hidden="true"/>Bearbeiten
+         </Button>
         </div>
        </li>;
       })}
@@ -710,24 +773,29 @@ function FeeDetailDialog({workspaceId,fee,onClose,onSaved}){
  </Dialog>;
 }
 
-function FeeCard({fee,busyKeys,onChangeCharge,onOpenDetail}){
+function FeeCard({fee,busyKeys,onChangeCharge,onOpenDetail,onEditFee}){
  const charges=Array.isArray(fee.charges)?fee.charges:[];
  const total=charges.length;
  const paidCount=fee.counts?.paid??0;
  return <Card className="gap-0 overflow-hidden py-0">
   <div className="px-4 py-4 sm:px-5">
-   <button type="button" className="flex min-h-11 w-full flex-wrap items-start justify-between gap-x-3 gap-y-1.5 rounded-lg text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/25"
-    onClick={()=>onOpenDetail(fee)}>
-    <span className="min-w-0">
-     <span className="block truncate text-base font-semibold">{fee.title}</span>
-     <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-      <span className="font-semibold tabular-nums text-foreground">{formatEuro(fee.amountCents)}</span>
-      {fee.season&&<span>{fee.season}</span>}
-      {fee.dueOn&&<span>Fällig am {formatDate(fee.dueOn)}</span>}
+   <div className="flex flex-wrap items-start gap-2">
+    <button type="button" className="flex min-h-11 min-w-0 flex-1 flex-wrap items-start justify-between gap-x-3 gap-y-1.5 rounded-lg text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/25"
+     onClick={()=>onOpenDetail(fee)}>
+     <span className="min-w-0">
+      <span className="block truncate text-base font-semibold">{fee.title}</span>
+      <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+       <span className="font-semibold tabular-nums text-foreground">{formatEuro(fee.amountCents)}</span>
+       {fee.season&&<span>{fee.season}</span>}
+       {fee.dueOn&&<span>Fällig am {formatDate(fee.dueOn)}</span>}
+      </span>
      </span>
-    </span>
-    <Badge variant="secondary" className="shrink-0 tabular-nums">{`${paidCount} von ${total} bezahlt`}</Badge>
-   </button>
+     <Badge variant="secondary" className="shrink-0 tabular-nums">{`${paidCount} von ${total} bezahlt`}</Badge>
+    </button>
+    <Button type="button" variant="ghost" className="min-h-11 shrink-0" aria-label={`Beitrag ${fee.title} bearbeiten`} onClick={()=>onEditFee(fee)}>
+     <Pencil aria-hidden="true"/>Bearbeiten
+    </Button>
+   </div>
    {charges.length>0
     ?<ul className="mt-3 divide-y divide-border overflow-hidden rounded-lg border border-border" aria-label={`Zahlungen ${fee.title}`}>
       {charges.map(charge=>{
@@ -735,14 +803,15 @@ function FeeCard({fee,busyKeys,onChangeCharge,onOpenDetail}){
        return <li key={charge.userId} className="px-3 py-2.5">
         <div className="flex flex-wrap items-center gap-2">
          <span className="min-w-0 flex-1 truncate text-sm">{charge.name}</span>
-         <ChargeStatusSelect fee={fee} charge={charge} busy={busy}
-          label={`Status für ${charge.name}`} onChangeCharge={onChangeCharge}/>
+         <StatusButtons value={charge.status} label={`Status für ${charge.name}`} busy={busy}
+          onChange={status=>onChangeCharge(fee,charge,{status,paidOn:status==='paid'?(charge.paidOn||todayBerlinDate()):null,note:charge.note??''})}/>
+         <NoteButton name={charge.name} title={fee.title} note={charge.note||''} busy={busy}
+          onSave={note=>onChangeCharge(fee,charge,{status:charge.status,paidOn:charge.paidOn,note})}/>
         </div>
-        <div className="mt-2 grid gap-2 sm:grid-cols-2">
-         {charge.status==='paid'&&<Input key="paid-on" type="date" aria-label="Bezahlt am" className="min-h-11" value={charge.paidOn||''} disabled={busy}
-          onChange={event=>onChangeCharge(fee,charge,{status:'paid',paidOn:event.target.value,note:charge.note??''})}/>}
-         <NoteInput key="note" value={charge.note||''} name={charge.name} busy={busy} onCommit={note=>onChangeCharge(fee,charge,{status:charge.status,paidOn:charge.paidOn,note})}/>
-        </div>
+        {charge.status==='paid'&&<div className="mt-2 grid gap-2 sm:grid-cols-2">
+         <Input key="paid-on" type="date" aria-label="Bezahlt am" className="min-h-11" value={charge.paidOn||''} disabled={busy}
+          onChange={event=>onChangeCharge(fee,charge,{status:'paid',paidOn:event.target.value,note:charge.note??''})}/>
+        </div>}
        </li>;
       })}
      </ul>
@@ -782,6 +851,7 @@ export default function Cash({workspaceId,user}){
  const mineStarted=useRef(false);
  const [onlyOpen,setOnlyOpen]=useState(true);
  const [feeOpen,setFeeOpen]=useState(false);
+ const [feeEdit,setFeeEdit]=useState(null);
  const [penaltyForm,setPenaltyForm]=useState(null);
  const [catalogOpen,setCatalogOpen]=useState(false);
  const [entryOpen,setEntryOpen]=useState(false);
@@ -881,16 +951,17 @@ export default function Cash({workspaceId,user}){
    feeId:fee.id,userId:charge.userId,status:patch.status,
    paidOn:patch.paidOn??null,note:patch.note??charge.note??'',
   });
-  if(!checked.ok){notify.error(checked.error);return}
+  if(!checked.ok){notify.error(checked.error);return false}
   const key=fee.id+':'+charge.userId;
-  if(busyRef.current.has(key))return;
+  if(busyRef.current.has(key))return false;
   const originTeam=teamIdRef.current;
   markBusy(key,true);
   try{
    await apiFetch('/api/cash/charges',{workspaceId,method:'PATCH',body:checked.value});
    // Nur die noch gewaehlte Mannschaft nachladen; die Anfrage selbst darf enden.
    if(teamIdRef.current===originTeam)await reload();
-  }catch(error){notify.error(error.message)}
+   return true;
+  }catch(error){notify.error(error.message);return false}
   finally{markBusy(key,false)}
  }
 
@@ -913,15 +984,16 @@ export default function Cash({workspaceId,user}){
    id:penalty.id,status:patch.status,
    paidOn:patch.paidOn??null,note:patch.note??penalty.note??'',
   });
-  if(!checked.ok){notify.error(checked.error);return}
+  if(!checked.ok){notify.error(checked.error);return false}
   const key='penalty:'+penalty.id;
-  if(busyRef.current.has(key))return;
+  if(busyRef.current.has(key))return false;
   const originTeam=teamIdRef.current;
   markBusy(key,true);
   try{
    await apiFetch('/api/cash/penalties',{workspaceId,method:'PATCH',body:checked.value});
    if(teamIdRef.current===originTeam)await reload();
-  }catch(error){notify.error(error.message)}
+   return true;
+  }catch(error){notify.error(error.message);return false}
   finally{markBusy(key,false)}
  }
 
@@ -1101,8 +1173,8 @@ export default function Cash({workspaceId,user}){
      {fees.length===0
       ?<Card className="border-dashed px-5 py-6 text-center"><p className="text-sm text-muted-foreground">Noch keine Beiträge.</p></Card>
       :view==='player'
-       ?<PlayerCashView fees={fees} busyKeys={busyKeys} onChangeCharge={changeCharge}/>
-       :fees.map(fee=><FeeCard key={fee.id} fee={fee} busyKeys={busyKeys} onChangeCharge={changeCharge} onOpenDetail={fee=>setDetailFeeId(fee.id)}/>)}
+       ?<PlayerCashView fees={fees} busyKeys={busyKeys} onChangeCharge={changeCharge} onEditFee={fee=>setFeeEdit(fee)}/>
+       :fees.map(fee=><FeeCard key={fee.id} fee={fee} busyKeys={busyKeys} onChangeCharge={changeCharge} onOpenDetail={fee=>setDetailFeeId(fee.id)} onEditFee={fee=>setFeeEdit(fee)}/>)}
     </section>
    </div>}
 
@@ -1142,8 +1214,10 @@ export default function Cash({workspaceId,user}){
           </div>
           {penalty.status==='paid'&&penalty.paidOn&&<p className="mt-1 text-xs text-muted-foreground">{`Bezahlt am ${formatDate(penalty.paidOn)}`}</p>}
           <div className="mt-2 flex flex-wrap items-center gap-2">
-           <PenaltyStatusSelect penalty={penalty} busy={busy}
-            label={`Status für ${name} bei ${title}`} onChangePenalty={changePenalty}/>
+           <StatusButtons value={penalty.status} label={`Status für ${name} bei ${title}`} busy={busy}
+            onChange={status=>changePenalty(penalty,{status,paidOn:status==='paid'?(penalty.paidOn||todayBerlinDate()):null,note:penalty.note??''})}/>
+           <NoteButton name={name} title={title} note={penalty.note||''} busy={busy}
+            onSave={note=>changePenalty(penalty,{status:penalty.status,paidOn:penalty.paidOn,note})}/>
            <Button type="button" variant="ghost" className="min-h-11 shrink-0" disabled={busy}
             aria-label={`Strafe für ${name} bearbeiten`} onClick={()=>setPenaltyForm({initial:penalty})}>
             <Pencil aria-hidden="true"/>Bearbeiten
@@ -1152,10 +1226,6 @@ export default function Cash({workspaceId,user}){
             aria-label={`${title} für ${name} löschen`} onClick={()=>deletePenalty(penalty)}>
             {busy?<LoaderCircle className="animate-spin" aria-hidden="true"/>:<Trash2 aria-hidden="true"/>}Löschen
            </Button>
-          </div>
-          <div className="mt-2">
-           <NoteInput key="note" value={penalty.note||''} name={name} label={`Notiz für ${name} bei ${title}`}
-            busy={busy} onCommit={note=>changePenalty(penalty,{status:penalty.status,paidOn:penalty.paidOn,note})}/>
           </div>
          </li>;
         })}
@@ -1296,6 +1366,8 @@ export default function Cash({workspaceId,user}){
    </>}
 
   {feeOpen&&<FeeForm workspaceId={workspaceId} teamId={teamId} onSaved={()=>{setFeeOpen(false);reload()}} onClose={()=>setFeeOpen(false)}/>}
+  {feeEdit&&<FeeForm workspaceId={workspaceId} teamId={teamId} initial={feeEdit}
+   onSaved={()=>{setFeeEdit(null);reload()}} onClose={()=>setFeeEdit(null)}/>}
   {penaltyForm&&<PenaltyForm workspaceId={workspaceId} teamId={teamId} players={players} catalog={penaltyCatalog}
    initial={penaltyForm.initial}
    onSaved={()=>{setPenaltyForm(null);reload()}} onClose={()=>setPenaltyForm(null)}/>}

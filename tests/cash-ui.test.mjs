@@ -18,6 +18,7 @@ const workspaceId='11111111-1111-4111-8111-111111111111';
 const teamA='22222222-2222-4222-8222-222222222222';
 const teamB='33333333-3333-4333-8333-333333333333';
 const feeId='44444444-4444-4444-8444-444444444444';
+const feeEditId='44444444-4444-4444-8444-444444444445';
 const entryIncomeId='55555555-5555-4555-8555-555555555551';
 const entryExpenseId='55555555-5555-4555-8555-555555555552';
 const userMax='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
@@ -142,6 +143,19 @@ function backend({teams=[{id:teamA,name:'C-Jugend'},{id:teamB,name:'D-Jugend'}],
    state.overview.fees.unshift({id,title:body.title,season:body.season??'',amountCents:body.amountCents,dueOn:body.dueOn??null,createdAt:'2027-01-01T12:00:00.000Z',counts:{open:0,paid:0,waived:0},paidCents:0,openCents:0,charges:[]});
    recompute();
    return Response.json({fee:{id}});
+  }
+  if(url.pathname==='/api/cash/fees'&&method==='PATCH'){
+   if(!body||!body.id||!body.title||!body.amountCents)return Response.json({error:'Ungültige Anfrage.'},{status:400});
+   const fee=state.overview.fees.find(item=>item.id===body.id);
+   if(!fee)return Response.json({error:'Beitrag nicht gefunden.'},{status:404});
+   if((fee.charges||[]).some(charge=>charge.status==='paid'))return Response.json({error:FEE_PAID_EDIT},{status:409});
+   write({method,path:url.pathname,id:body.id,body});
+   fee.title=body.title;
+   fee.amountCents=body.amountCents;
+   fee.season=body.season??'';
+   fee.dueOn=body.dueOn??null;
+   recompute();
+   return Response.json({fee});
   }
   if(url.pathname==='/api/cash/charges'&&method==='PATCH'){
    const apply=()=>{
@@ -434,15 +448,20 @@ test('der Umschalter Nach Beitrag/Nach Spieler gruppiert Zahlungen nach Spieler 
   assert.ok(within(lenaCard).getAllByText('Offen').length>=1,'Status-Label Lena');
   assert.ok(within(maxCard).getAllByText('Bezahlt').length>=1,'Status-Label Max');
 
-  const lenaSelect=within(lenaCard).getByLabelText('Status für Lena Beispiel bei Jahresbeitrag');
-  assert.equal(lenaSelect.value,'open');
-  fireEvent.change(lenaSelect,{target:{value:'paid'}});
+  const lenaGroup=within(lenaCard).getByRole('group',{name:'Status für Lena Beispiel bei Jahresbeitrag'});
+  assert.deepEqual(within(lenaGroup).getAllByRole('button').map(button=>button.textContent),['Offen','Bezahlt','Befreit']);
+  assert.equal(within(lenaGroup).getByRole('button',{name:'Offen'}).getAttribute('aria-pressed'),'true');
+  assert.equal(within(lenaGroup).getByRole('button',{name:'Bezahlt'}).getAttribute('aria-pressed'),'false');
+  fireEvent.click(within(lenaGroup).getByRole('button',{name:'Bezahlt'}));
   await waitFor(()=>assert.equal(state.writes.length,1));
   assert.equal(state.writes[0].method,'PATCH');
   assert.equal(state.writes[0].path,'/api/cash/charges');
   assert.deepEqual(state.writes[0].body,{feeId,userId:userLena,status:'paid',paidOn:today,note:''});
   await waitFor(()=>assert.equal(state.requests.filter(request=>request.path==='/api/cash'&&request.params.teamId===teamA).length>=2,true));
-  await waitFor(()=>assert.equal(within(screen.getAllByRole('listitem').find(node=>node.querySelector('h4')?.textContent==='Lena Beispiel')).getByLabelText('Status für Lena Beispiel bei Jahresbeitrag').value,'paid'));
+  await waitFor(()=>{
+   const group=within(screen.getAllByRole('listitem').find(node=>node.querySelector('h4')?.textContent==='Lena Beispiel')).getByRole('group',{name:'Status für Lena Beispiel bei Jahresbeitrag'});
+   assert.equal(within(group).getByRole('button',{name:'Bezahlt'}).getAttribute('aria-pressed'),'true');
+  });
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
 
@@ -454,11 +473,13 @@ test('ein Statuswechsel sendet PATCH mit Offen, Bezahlt am heutigen Tag und Befr
   assert.equal(chargeRow('Lena Beispiel').querySelector('input[aria-label="Bezahlt am"]'),null);
   const maxDate=within(chargeRow('Max Muster')).getByLabelText('Bezahlt am');
   assert.equal(maxDate.value,'2026-12-20');
-  const lenaSelect=within(chargeRow('Lena Beispiel')).getByLabelText('Status für Lena Beispiel');
-  assert.deepEqual([...lenaSelect.options].map(option=>option.textContent),['Offen','Bezahlt','Befreit']);
-  assert.equal(lenaSelect.value,'open');
+  const lenaStatus=()=>within(chargeRow('Lena Beispiel')).getByRole('group',{name:'Status für Lena Beispiel'});
+  assert.deepEqual(within(lenaStatus()).getAllByRole('button').map(button=>button.textContent),['Offen','Bezahlt','Befreit']);
+  assert.equal(within(lenaStatus()).getByRole('button',{name:'Offen'}).getAttribute('aria-pressed'),'true');
+  assert.equal(within(lenaStatus()).getByRole('button',{name:'Bezahlt'}).getAttribute('aria-pressed'),'false');
+  assert.equal(within(lenaStatus()).getByRole('button',{name:'Befreit'}).getAttribute('aria-pressed'),'false');
 
-  fireEvent.change(lenaSelect,{target:{value:'paid'}});
+  fireEvent.click(within(lenaStatus()).getByRole('button',{name:'Bezahlt'}));
   await waitFor(()=>assert.equal(state.writes.length,1));
   assert.equal(state.writes[0].method,'PATCH');
   assert.equal(state.writes[0].path,'/api/cash/charges');
@@ -470,31 +491,81 @@ test('ein Statuswechsel sendet PATCH mit Offen, Bezahlt am heutigen Tag und Befr
   assert.deepEqual(state.writes[1].body,{feeId,userId:userLena,status:'paid',paidOn:'2026-12-30',note:''});
   await waitFor(()=>assert.equal(within(chargeRow('Lena Beispiel')).getByLabelText('Bezahlt am').value,'2026-12-30'));
 
-  fireEvent.change(within(chargeRow('Lena Beispiel')).getByLabelText('Status für Lena Beispiel'),{target:{value:'waived'}});
+  fireEvent.click(within(lenaStatus()).getByRole('button',{name:'Befreit'}));
   await waitFor(()=>assert.equal(state.writes.length,3));
   assert.deepEqual(state.writes[2].body,{feeId,userId:userLena,status:'waived',paidOn:null,note:''});
   await waitFor(()=>assert.equal(within(chargeRow('Lena Beispiel')).queryByLabelText('Bezahlt am'),null));
-  assert.equal(within(chargeRow('Lena Beispiel')).getByLabelText('Status für Lena Beispiel').value,'waived');
+  assert.equal(within(lenaStatus()).getByRole('button',{name:'Befreit'}).getAttribute('aria-pressed'),'true');
+  assert.equal(within(lenaStatus()).getByRole('button',{name:'Bezahlt'}).getAttribute('aria-pressed'),'false');
 
   // Zurueck auf offen.
-  fireEvent.change(within(chargeRow('Lena Beispiel')).getByLabelText('Status für Lena Beispiel'),{target:{value:'open'}});
+  fireEvent.click(within(lenaStatus()).getByRole('button',{name:'Offen'}));
   await waitFor(()=>assert.equal(state.writes.length,4));
   assert.deepEqual(state.writes[3].body,{feeId,userId:userLena,status:'open',paidOn:null,note:''});
+  await waitFor(()=>assert.equal(within(lenaStatus()).getByRole('button',{name:'Offen'}).getAttribute('aria-pressed'),'true'));
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
 
-test('die Notiz einer Zahlung wird beim Verlassen des Feldes gespeichert',async()=>{
+test('ein Klick auf den aktiven Status sendet keinen PATCH',async()=>{
  const state=backend();
  try{
   mount();
   await openOverview();
-  const note=within(chargeRow('Lena Beispiel')).getByLabelText('Notiz für Lena Beispiel');
-  fireEvent.change(note,{target:{value:'Zahlt in zwei Raten'}});
-  fireEvent.blur(note);
+  const lenaGroup=within(chargeRow('Lena Beispiel')).getByRole('group',{name:'Status für Lena Beispiel'});
+  const active=within(lenaGroup).getByRole('button',{name:'Offen'});
+  assert.equal(active.getAttribute('aria-pressed'),'true');
+  fireEvent.click(active);
+  await new Promise(resolve=>setTimeout(resolve,40));
+  assert.equal(state.requests.filter(request=>request.method==='PATCH').length,0);
+  assert.equal(state.writes.length,0);
+  assert.equal(within(lenaGroup).getByRole('button',{name:'Offen'}).getAttribute('aria-pressed'),'true');
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('Notiz oeffnet einen Dialog, zeigt die vorhandene Notiz und speichert getrimmt per PATCH',async()=>{
+ const overview=seedOverview();
+ overview.fees[0].charges[0].note='Barzahlung';
+ const state=backend({overview});
+ try{
+  mount();
+  await openOverview();
+  const noteButton=()=>within(chargeRow('Max Muster')).getByRole('button',{name:'Notiz für Max Muster bei Jahresbeitrag bearbeiten'});
+  assert.match(noteButton().className,TOUCH);
+  assert.ok(noteButton().querySelector('span[aria-hidden="true"]'),'vorhandene Notiz ist markiert');
+  fireEvent.click(noteButton());
+  const dialog=await screen.findByRole('dialog',{name:'Notiz'});
+  const field=within(dialog).getByLabelText('Notiz');
+  assert.equal(field.tagName,'TEXTAREA');
+  assert.equal(field.value,'Barzahlung');
+  assert.equal(field.getAttribute('maxlength'),'200');
+  assert.match(field.className,TOUCH);
+
+  // Abbrechen verwirft die Eingabe und sendet nichts.
+  fireEvent.change(field,{target:{value:'Zwischenstand'}});
+  fireEvent.click(within(dialog).getByRole('button',{name:'Abbrechen'}));
+  await waitFor(()=>assert.equal(screen.queryByRole('dialog',{name:'Notiz'}),null));
+  await new Promise(resolve=>setTimeout(resolve,30));
+  assert.equal(state.writes.length,0);
+
+  fireEvent.click(noteButton());
+  const editDialog=await screen.findByRole('dialog',{name:'Notiz'});
+  assert.equal(within(editDialog).getByLabelText('Notiz').value,'Barzahlung');
+  fireEvent.change(within(editDialog).getByLabelText('Notiz'),{target:{value:'  Kasse offen  '}});
+  fireEvent.click(within(editDialog).getByRole('button',{name:'Speichern'}));
   await waitFor(()=>assert.equal(state.writes.length,1));
   assert.equal(state.writes[0].method,'PATCH');
   assert.equal(state.writes[0].path,'/api/cash/charges');
-  assert.deepEqual(state.writes[0].body,{feeId,userId:userLena,status:'open',paidOn:null,note:'Zahlt in zwei Raten'});
+  assert.deepEqual(state.writes[0].body,{feeId,userId:userMax,status:'paid',paidOn:'2026-12-20',note:'Kasse offen'});
+  await waitFor(()=>assert.equal(screen.queryByRole('dialog',{name:'Notiz'}),null));
+  await waitFor(()=>assert.equal(state.overview.fees[0].charges[0].note,'Kasse offen'));
+
+  // Erneut geoeffnet steht die gespeicherte Notiz im Feld, ohne weiteren PATCH.
+  fireEvent.click(noteButton());
+  const reopened=await screen.findByRole('dialog',{name:'Notiz'});
+  assert.equal(within(reopened).getByLabelText('Notiz').value,'Kasse offen');
+  fireEvent.click(within(reopened).getByRole('button',{name:'Abbrechen'}));
+  await waitFor(()=>assert.equal(screen.queryByRole('dialog',{name:'Notiz'}),null));
+  assert.equal(state.writes.length,1);
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
 
@@ -535,6 +606,89 @@ test('Beitrag anlegen oeffnet den Dialog, prueft Betrag und Titel und sendet den
   await waitFor(()=>assert.equal(screen.queryByRole('dialog',{name:'Beitrag anlegen'}),null));
   await screen.findByText('Turnierkasse');
   await waitFor(()=>assert.ok(state.requests.filter(request=>request.path==='/api/cash'&&request.params.teamId===teamA).length>=2));
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('Beitrag bearbeiten oeffnet den vorbelegten Dialog, prueft die Eingaben und sendet PATCH',async()=>{
+ const overview=seedOverview();
+ overview.fees.push({
+  id:feeEditId,title:'Turnierkasse',season:'2026/27',amountCents:1500,dueOn:null,createdAt:'2027-01-02T10:00:00.000Z',
+  counts:{open:1,paid:0,waived:0},paidCents:0,openCents:1500,
+  charges:[{userId:userLena,name:'Lena Beispiel',status:'open',paidOn:null,note:''}],
+ });
+ const state=backend({overview});
+ try{
+  mount();
+  await openOverview();
+  const editButton=screen.getByRole('button',{name:'Beitrag Turnierkasse bearbeiten'});
+  assert.match(editButton.className,TOUCH);
+  assert.equal(editButton.getAttribute('type'),'button');
+  fireEvent.click(editButton);
+  const dialog=await screen.findByRole('dialog',{name:'Beitrag bearbeiten'});
+  assert.ok(within(dialog).getByText('Titel, Betrag, Saison und Fälligkeit ändern.'));
+  assert.equal(within(dialog).getByLabelText('Titel').value,'Turnierkasse');
+  assert.equal(within(dialog).getByLabelText('Betrag in Euro').value,'15,00');
+  assert.equal(within(dialog).getByLabelText('Saison').value,'2026/27');
+  assert.equal(within(dialog).getByLabelText('Fällig am').value,'');
+  for(const label of ['Titel','Betrag in Euro','Saison','Fällig am'])assert.match(within(dialog).getByLabelText(label).className,TOUCH,label);
+  assert.equal(state.writes.length,0,'Oeffnen sendet keinen Request');
+
+  // Validierung ueber normalizeFeeEdit: leerer Titel und ungueltiger Betrag.
+  fireEvent.change(within(dialog).getByLabelText('Titel'),{target:{value:'   '}});
+  fireEvent.click(within(dialog).getByRole('button',{name:'Speichern'}));
+  await within(dialog).findByText(TITLE_MESSAGE);
+  assert.equal(state.writes.length,0);
+  fireEvent.change(within(dialog).getByLabelText('Titel'),{target:{value:'Turnierkasse 2027'}});
+  fireEvent.change(within(dialog).getByLabelText('Betrag in Euro'),{target:{value:'zwölf'}});
+  fireEvent.click(within(dialog).getByRole('button',{name:'Speichern'}));
+  await within(dialog).findByText(AMOUNT_MESSAGE);
+  assert.equal(state.writes.length,0);
+
+  fireEvent.change(within(dialog).getByLabelText('Betrag in Euro'),{target:{value:'16,50'}});
+  fireEvent.change(within(dialog).getByLabelText('Saison'),{target:{value:'2027'}});
+  fireEvent.change(within(dialog).getByLabelText('Fällig am'),{target:{value:'2027-06-01'}});
+  fireEvent.click(within(dialog).getByRole('button',{name:'Speichern'}));
+  await waitFor(()=>assert.equal(state.writes.length,1));
+  assert.equal(state.writes[0].method,'PATCH');
+  assert.equal(state.writes[0].path,'/api/cash/fees');
+  assert.equal(state.writes[0].id,feeEditId);
+  assert.deepEqual(state.writes[0].body,{id:feeEditId,title:'Turnierkasse 2027',amountCents:1650,season:'2027',dueOn:'2027-06-01'});
+  await screen.findByText('Beitrag gespeichert.');
+  await waitFor(()=>assert.equal(screen.queryByRole('dialog',{name:'Beitrag bearbeiten'}),null));
+  await screen.findByText('Turnierkasse 2027');
+  await screen.findByText('Fällig am 01.06.2027');
+  assert.ok(screen.getByText('2027'));
+  assert.ok(screen.getByText('Jahresbeitrag'));
+  await waitFor(()=>assert.ok(state.requests.filter(request=>request.path==='/api/cash'&&request.params.teamId===teamA).length>=2));
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('Beitrag bearbeiten ist in der Nach-Spieler-Ansicht erreichbar und Abbrechen verwirft die Eingaben',async()=>{
+ const state=backend();
+ try{
+  mount();
+  await openOverview();
+  fireEvent.click(screen.getByRole('tab',{name:'Nach Spieler'}));
+  await waitFor(()=>assert.equal(screen.getByRole('tab',{name:'Nach Spieler'}).getAttribute('aria-selected'),'true'));
+  const lenaCard=screen.getAllByRole('listitem').find(node=>node.querySelector('h4')?.textContent==='Lena Beispiel');
+  assert.ok(lenaCard);
+  const editButton=within(lenaCard).getByRole('button',{name:'Beitrag Jahresbeitrag bearbeiten'});
+  assert.match(editButton.className,TOUCH);
+  fireEvent.click(editButton);
+  const dialog=await screen.findByRole('dialog',{name:'Beitrag bearbeiten'});
+  assert.equal(within(dialog).getByLabelText('Titel').value,'Jahresbeitrag');
+  assert.equal(within(dialog).getByLabelText('Betrag in Euro').value,'25,00');
+  assert.equal(within(dialog).getByLabelText('Saison').value,'2026/27');
+  assert.equal(within(dialog).getByLabelText('Fällig am').value,'2027-03-01');
+  fireEvent.change(within(dialog).getByLabelText('Titel'),{target:{value:'Jahresbeitrag neu'}});
+  fireEvent.click(within(dialog).getByRole('button',{name:'Abbrechen'}));
+  await waitFor(()=>assert.equal(screen.queryByRole('dialog',{name:'Beitrag bearbeiten'}),null));
+  await new Promise(resolve=>setTimeout(resolve,40));
+  assert.equal(state.writes.length,0);
+  assert.equal(state.overview.fees[0].title,'Jahresbeitrag');
+  const updatedCard=screen.getAllByRole('listitem').find(node=>node.querySelector('h4')?.textContent==='Lena Beispiel');
+  assert.ok(within(updatedCard).getByText('Jahresbeitrag'));
+  assert.equal(within(updatedCard).queryByText('Jahresbeitrag neu'),null);
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
 
@@ -799,9 +953,11 @@ test('eine 409-Antwort erscheint als Servermeldung im Toast und laesst den Statu
  try{
   mount();
   await openOverview();
-  fireEvent.change(within(chargeRow('Lena Beispiel')).getByLabelText('Status für Lena Beispiel'),{target:{value:'paid'}});
+  fireEvent.click(within(chargeRow('Lena Beispiel')).getByRole('button',{name:'Bezahlt'}));
   await screen.findByText(FEE_PAID_EDIT);
-  assert.equal(within(chargeRow('Lena Beispiel')).getByLabelText('Status für Lena Beispiel').value,'open');
+  const lenaStatus=within(chargeRow('Lena Beispiel')).getByRole('group',{name:'Status für Lena Beispiel'});
+  assert.equal(within(lenaStatus).getByRole('button',{name:'Offen'}).getAttribute('aria-pressed'),'true');
+  assert.equal(within(lenaStatus).getByRole('button',{name:'Bezahlt'}).getAttribute('aria-pressed'),'false');
   assert.equal(state.writes.length,0);
   assert.equal(state.requests.filter(request=>request.method==='PATCH').length,1);
   assert.equal(state.requests.filter(request=>request.path==='/api/cash'&&request.params.teamId===teamA).length,1);
@@ -823,7 +979,7 @@ test('ein Mannschaftswechsel waehrend einer laufenden Status-Aenderung behaelt d
  try{
   mount();
   const select=await openOverview();
-  fireEvent.change(within(chargeRow('Lena Beispiel')).getByLabelText('Status für Lena Beispiel'),{target:{value:'paid'}});
+  fireEvent.click(within(chargeRow('Lena Beispiel')).getByRole('button',{name:'Bezahlt'}));
   await waitFor(()=>assert.equal(typeof state.releasePatch,'function'));
   assert.equal(state.writes.length,0);
 
@@ -896,8 +1052,10 @@ test('alle Bedienelemente tragen die 44-Pixel-Klasse',async()=>{
   assert.match(screen.getByLabelText('Mannschaft').className,TOUCH);
   assert.match(screen.getByRole('button',{name:'Beitrag anlegen'}).className,TOUCH);
   assert.match(screen.getByRole('button',{name:'Erinnerung an Offene'}).className,TOUCH);
-  assert.match(within(chargeRow('Lena Beispiel')).getByLabelText('Status für Lena Beispiel').className,TOUCH);
-  assert.match(within(chargeRow('Lena Beispiel')).getByLabelText('Notiz für Lena Beispiel').className,TOUCH);
+  assert.match(screen.getByRole('button',{name:'Beitrag Jahresbeitrag bearbeiten'}).className,TOUCH);
+  const lenaStatus=within(chargeRow('Lena Beispiel')).getByRole('group',{name:'Status für Lena Beispiel'});
+  for(const status of ['Offen','Bezahlt','Befreit'])assert.match(within(lenaStatus).getByRole('button',{name:status}).className,TOUCH,status);
+  assert.match(screen.getByRole('button',{name:'Notiz für Lena Beispiel bei Jahresbeitrag bearbeiten'}).className,TOUCH);
   assert.match(within(chargeRow('Max Muster')).getByLabelText('Bezahlt am').className,TOUCH);
 
   fireEvent.click(screen.getByRole('button',{name:'Beitrag anlegen'}));
@@ -956,21 +1114,29 @@ test('Fehler beim Anlegen eines Beitrags bleibt im Dialog sichtbar',async()=>{
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
 
-test('Notiz wird getrimmt gesendet und ein erneutes Verlassen sendet kein zweites PATCH',async()=>{
+test('Notiz in der Nach-Spieler-Ansicht oeffnet den Dialog und sendet PATCH',async()=>{
  const state=backend();
  try{
   mount();
   await openOverview();
-  const note=screen.getByLabelText('Notiz für Lena Beispiel');
-  fireEvent.change(note,{target:{value:'  Kasse offen  '}});
-  fireEvent.blur(note);
+  fireEvent.click(screen.getByRole('tab',{name:'Nach Spieler'}));
+  await waitFor(()=>assert.equal(screen.getByRole('tab',{name:'Nach Spieler'}).getAttribute('aria-selected'),'true'));
+  const lenaCard=screen.getAllByRole('listitem').find(node=>node.querySelector('h4')?.textContent==='Lena Beispiel');
+  assert.ok(lenaCard);
+  const noteButton=within(lenaCard).getByRole('button',{name:'Notiz für Lena Beispiel bei Jahresbeitrag bearbeiten'});
+  assert.match(noteButton.className,TOUCH);
+  assert.equal(noteButton.querySelector('span[aria-hidden="true"]'),null,'ohne Notiz kein Punkt');
+  fireEvent.click(noteButton);
+  const dialog=await screen.findByRole('dialog',{name:'Notiz'});
+  assert.equal(within(dialog).getByLabelText('Notiz').value,'');
+  fireEvent.change(within(dialog).getByLabelText('Notiz'),{target:{value:'Zahlt in zwei Raten'}});
+  fireEvent.click(within(dialog).getByRole('button',{name:'Speichern'}));
   await waitFor(()=>assert.equal(state.writes.length,1));
   assert.equal(state.writes[0].method,'PATCH');
-  assert.equal(state.writes[0].body.note,'Kasse offen');
-  await waitFor(()=>assert.equal(screen.getByLabelText('Notiz für Lena Beispiel').value,'Kasse offen'));
-  fireEvent.blur(screen.getByLabelText('Notiz für Lena Beispiel'));
-  await new Promise(resolve=>setTimeout(resolve,30));
-  assert.equal(state.writes.length,1);
+  assert.equal(state.writes[0].path,'/api/cash/charges');
+  assert.deepEqual(state.writes[0].body,{feeId,userId:userLena,status:'open',paidOn:null,note:'Zahlt in zwei Raten'});
+  await waitFor(()=>assert.equal(screen.queryByRole('dialog',{name:'Notiz'}),null));
+  await waitFor(()=>assert.equal(state.overview.fees[0].charges[1].note,'Zahlt in zwei Raten'));
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
 
@@ -994,7 +1160,7 @@ test('ein Klick auf den Beitrag oeffnet den Detail-Dialog mit Bezahldatum und Sp
  try{
   mount();
   await openOverview();
-  fireEvent.click(screen.getByRole('button',{name:/Jahresbeitrag/}));
+  fireEvent.click(screen.getByRole('button',{name:/^Jahresbeitrag/}));
   const dialog=await screen.findByRole('dialog',{name:'Jahresbeitrag'});
   const date=within(dialog).getByLabelText('Bezahldatum');
   assert.equal(date.getAttribute('type'),'date');
@@ -1017,7 +1183,7 @@ test('ein Klick auf den Beitrag oeffnet den Detail-Dialog mit Bezahldatum und Sp
   await waitFor(()=>assert.equal(screen.queryByRole('dialog',{name:'Jahresbeitrag'}),null));
   assert.equal(state.writes.length,0);
 
-  fireEvent.click(screen.getByRole('button',{name:/Jahresbeitrag/}));
+  fireEvent.click(screen.getByRole('button',{name:/^Jahresbeitrag/}));
   const reopened=await screen.findByRole('dialog',{name:'Jahresbeitrag'});
   assert.equal(within(reopened).getByRole('checkbox',{name:'Lena Beispiel bezahlt'}).checked,false);
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
@@ -1028,7 +1194,7 @@ test('Speichern sendet PATCH nur fuer geaenderte Spieler mit dem Bezahldatum',as
  try{
   mount();
   await openOverview();
-  fireEvent.click(screen.getByRole('button',{name:/Jahresbeitrag/}));
+  fireEvent.click(screen.getByRole('button',{name:/^Jahresbeitrag/}));
   const dialog=await screen.findByRole('dialog',{name:'Jahresbeitrag'});
   fireEvent.change(within(dialog).getByLabelText('Bezahldatum'),{target:{value:'2027-01-10'}});
   fireEvent.click(within(dialog).getByRole('checkbox',{name:'Lena Beispiel bezahlt'}));
@@ -1053,7 +1219,7 @@ test('Abwaehlen eines bezahlten Spielers sendet open ohne Zahldatum',async()=>{
  try{
   mount();
   await openOverview();
-  fireEvent.click(screen.getByRole('button',{name:/Jahresbeitrag/}));
+  fireEvent.click(screen.getByRole('button',{name:/^Jahresbeitrag/}));
   const dialog=await screen.findByRole('dialog',{name:'Jahresbeitrag'});
   const max=within(dialog).getByRole('checkbox',{name:'Max Muster bezahlt'});
   assert.equal(max.checked,true);
@@ -1077,7 +1243,7 @@ test('Befreite Spieler erscheinen ohne Checkbox und erhalten keinen PATCH',async
   await openOverview();
   const metrics=screen.getByRole('group',{name:'Kennzahlen Beiträge'});
   assert.equal(within(metrics).getByText('2/3').textContent,'2/3');
-  fireEvent.click(screen.getByRole('button',{name:/Jahresbeitrag/}));
+  fireEvent.click(screen.getByRole('button',{name:/^Jahresbeitrag/}));
   const dialog=await screen.findByRole('dialog',{name:'Jahresbeitrag'});
   assert.equal(within(dialog).queryByRole('checkbox',{name:'Tom Frei bezahlt'}),null);
   const tomRow=within(dialog).getByText('Tom Frei').closest('li');
@@ -1102,7 +1268,7 @@ test('ein Fehler beim Speichern bricht ab, zeigt die Meldung und haelt den Dialo
  try{
   mount();
   await openOverview();
-  fireEvent.click(screen.getByRole('button',{name:/Jahresbeitrag/}));
+  fireEvent.click(screen.getByRole('button',{name:/^Jahresbeitrag/}));
   const dialog=await screen.findByRole('dialog',{name:'Jahresbeitrag'});
   fireEvent.click(within(dialog).getByRole('checkbox',{name:'Max Muster bezahlt'}));
   fireEvent.click(within(dialog).getByRole('checkbox',{name:'Lena Beispiel bezahlt'}));
@@ -1123,16 +1289,17 @@ test('ein zweiter Statuswechsel waehrend laufendem PATCH wird ignoriert und ents
  try{
   mount();
   await openOverview();
-  const select=within(chargeRow('Lena Beispiel')).getByLabelText('Status für Lena Beispiel');
-  fireEvent.change(select,{target:{value:'waived'}});
+  const status=()=>within(chargeRow('Lena Beispiel')).getByRole('group',{name:'Status für Lena Beispiel'});
+  fireEvent.click(within(status()).getByRole('button',{name:'Befreit'}));
   await waitFor(()=>assert.ok(state.releasePatch));
-  fireEvent.change(within(chargeRow('Lena Beispiel')).getByLabelText('Status für Lena Beispiel'),{target:{value:'paid'}});
+  assert.equal(within(status()).getByRole('button',{name:'Bezahlt'}).disabled,true);
+  fireEvent.click(within(status()).getByRole('button',{name:'Bezahlt'}));
   await new Promise(resolve=>setTimeout(resolve,20));
   assert.equal(state.releasePatch!==null,true);
   await act(async()=>{state.releasePatch()});
   await waitFor(()=>assert.equal(state.writes.length,1));
   assert.equal(state.writes[0].body.status,'waived');
-  await waitFor(()=>assert.equal(within(chargeRow('Lena Beispiel')).getByLabelText('Status für Lena Beispiel').value,'waived'));
+  await waitFor(()=>assert.equal(within(status()).getByRole('button',{name:'Befreit'}).getAttribute('aria-pressed'),'true'));
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
 
@@ -1403,20 +1570,20 @@ test('der Reiter Strafen zeigt Kennzahlen, Strafen mit Spieler, Titel, Betrag, S
   assert.ok(within(first).getByText('Max Muster'));
   assert.ok(within(first).getByText('Falscher Ball'));
   assert.ok(within(first).getByText(euro(300)));
-  const select=within(first).getByLabelText('Status für Max Muster bei Falscher Ball');
-  assert.deepEqual([...select.options].map(option=>option.textContent),['Offen','Bezahlt','Befreit']);
-  assert.equal(select.value,'open');
-  assert.equal(within(first).getByLabelText('Notiz für Max Muster bei Falscher Ball').value,'');
+  const select=within(first).getByRole('group',{name:'Status für Max Muster bei Falscher Ball'});
+  assert.deepEqual(within(select).getAllByRole('button').map(button=>button.textContent),['Offen','Bezahlt','Befreit']);
+  assert.equal(within(select).getByRole('button',{name:'Offen'}).getAttribute('aria-pressed'),'true');
+  assert.ok(within(first).getByRole('button',{name:'Notiz für Max Muster bei Falscher Ball bearbeiten'}));
   assert.ok(within(first).getByRole('button',{name:'Falscher Ball für Max Muster löschen'}));
   const second=items[1];
   assert.ok(within(second).getByText('Lena Beispiel'));
-  assert.equal(within(second).getByLabelText('Status für Lena Beispiel bei Zu spät').value,'paid');
-  assert.equal(within(second).getByLabelText('Notiz für Lena Beispiel bei Zu spät').value,'Bar');
+  assert.equal(within(within(second).getByRole('group',{name:'Status für Lena Beispiel bei Zu spät'})).getByRole('button',{name:'Bezahlt'}).getAttribute('aria-pressed'),'true');
+  assert.ok(within(second).getByRole('button',{name:'Notiz für Lena Beispiel bei Zu spät bearbeiten'}));
   assert.ok(within(second).getByText('Bezahlt am 30.12.2026'));
   assert.ok(within(second).getByText(euro(500)));
   const third=items[2];
   assert.ok(within(third).getByText('Tom Frei'));
-  assert.equal(within(third).getByLabelText('Status für Tom Frei bei Handy').value,'waived');
+  assert.equal(within(within(third).getByRole('group',{name:'Status für Tom Frei bei Handy'})).getByRole('button',{name:'Befreit'}).getAttribute('aria-pressed'),'true');
   assert.ok(within(third).getByText(euro(1000)));
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
@@ -1428,29 +1595,30 @@ test('ein Statuswechsel einer Strafe sendet PATCH mit Kennung, Status, Zahldatum
   await openPenaltyOverview();
   const panel=await openPenalties();
   const row=()=>within(panel).getByRole('list',{name:'Strafen'}).querySelectorAll('li')[0];
-  fireEvent.change(within(row()).getByLabelText('Status für Max Muster bei Falscher Ball'),{target:{value:'paid'}});
+  const status=()=>within(row()).getByRole('group',{name:'Status für Max Muster bei Falscher Ball'});
+  fireEvent.click(within(status()).getByRole('button',{name:'Bezahlt'}));
   await waitFor(()=>assert.equal(state.writes.length,1));
   assert.equal(state.writes[0].method,'PATCH');
   assert.equal(state.writes[0].path,'/api/cash/penalties');
   assert.deepEqual(state.writes[0].body,{id:penaltyId1,status:'paid',paidOn:today,note:''});
-  await waitFor(()=>assert.equal(within(row()).getByLabelText('Status für Max Muster bei Falscher Ball').value,'paid'));
+  await waitFor(()=>assert.equal(within(status()).getByRole('button',{name:'Bezahlt'}).getAttribute('aria-pressed'),'true'));
   await waitFor(()=>assert.ok(within(row()).getByText('Bezahlt am '+formatDateGerman(today))));
   // Kennzahlen: keine offene Strafe mehr, alle drei erledigt.
   await waitFor(()=>assert.equal(within(within(panel).getByRole('group',{name:'Kennzahlen Strafen'})).getByText('3/3').textContent,'3/3'));
 
-  fireEvent.change(within(row()).getByLabelText('Status für Max Muster bei Falscher Ball'),{target:{value:'waived'}});
+  fireEvent.click(within(status()).getByRole('button',{name:'Befreit'}));
   await waitFor(()=>assert.equal(state.writes.length,2));
   assert.deepEqual(state.writes[1].body,{id:penaltyId1,status:'waived',paidOn:null,note:''});
-  await waitFor(()=>assert.equal(within(row()).getByLabelText('Status für Max Muster bei Falscher Ball').value,'waived'));
+  await waitFor(()=>assert.equal(within(status()).getByRole('button',{name:'Befreit'}).getAttribute('aria-pressed'),'true'));
 
-  fireEvent.change(within(row()).getByLabelText('Status für Max Muster bei Falscher Ball'),{target:{value:'open'}});
+  fireEvent.click(within(status()).getByRole('button',{name:'Offen'}));
   await waitFor(()=>assert.equal(state.writes.length,3));
   assert.deepEqual(state.writes[2].body,{id:penaltyId1,status:'open',paidOn:null,note:''});
-  await waitFor(()=>assert.equal(within(row()).getByLabelText('Status für Max Muster bei Falscher Ball').value,'open'));
+  await waitFor(()=>assert.equal(within(status()).getByRole('button',{name:'Offen'}).getAttribute('aria-pressed'),'true'));
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
 
-test('die Notiz einer Strafe wird beim Verlassen gespeichert und bezahlte Strafen behalten ihr Zahldatum',async()=>{
+test('die Notiz einer Strafe oeffnet einen Dialog und speichert per PATCH mit Status und Zahldatum',async()=>{
  const state=backend({overview:seedPenaltyOverview()});
  try{
   mount();
@@ -1458,19 +1626,46 @@ test('die Notiz einer Strafe wird beim Verlassen gespeichert und bezahlte Strafe
   const panel=await openPenalties();
   const findRow=title=>[...within(panel).getByRole('list',{name:'Strafen'}).querySelectorAll('li')].find(item=>item.textContent.includes(title));
   const rowAt=title=>findRow(title);
-  const note=within(rowAt('Falscher Ball')).getByLabelText('Notiz für Max Muster bei Falscher Ball');
-  fireEvent.change(note,{target:{value:'  Klärt sich morgen  '}});
-  fireEvent.blur(note);
+  const openNote=title=>{
+   const row=rowAt(title);
+   const label=title==='Falscher Ball'?'Notiz für Max Muster bei Falscher Ball bearbeiten':'Notiz für Lena Beispiel bei Zu spät bearbeiten';
+   const button=within(row).getByRole('button',{name:label});
+   assert.match(button.className,TOUCH);
+   fireEvent.click(button);
+  };
+
+  openNote('Falscher Ball');
+  const dialog=await screen.findByRole('dialog',{name:'Notiz'});
+  const field=within(dialog).getByLabelText('Notiz');
+  assert.equal(field.value,'');
+  fireEvent.change(field,{target:{value:'  Klärt sich morgen  '}});
+  fireEvent.click(within(dialog).getByRole('button',{name:'Speichern'}));
   await waitFor(()=>assert.equal(state.writes.length,1));
+  assert.equal(state.writes[0].method,'PATCH');
   assert.equal(state.writes[0].path,'/api/cash/penalties');
   assert.deepEqual(state.writes[0].body,{id:penaltyId1,status:'open',paidOn:null,note:'Klärt sich morgen'});
-  await waitFor(()=>assert.equal(within(rowAt('Falscher Ball')).getByLabelText('Notiz für Max Muster bei Falscher Ball').value,'Klärt sich morgen'));
+  await waitFor(()=>assert.equal(screen.queryByRole('dialog',{name:'Notiz'}),null));
+  await waitFor(()=>assert.equal(state.overview.penalties.find(penalty=>penalty.id===penaltyId1).note,'Klärt sich morgen'));
+  assert.ok(within(rowAt('Falscher Ball')).getByRole('button',{name:'Notiz für Max Muster bei Falscher Ball bearbeiten'}).querySelector('span[aria-hidden="true"]'));
 
-  const lenaNote=within(rowAt('Zu spät')).getByLabelText('Notiz für Lena Beispiel bei Zu spät');
-  fireEvent.change(lenaNote,{target:{value:'Quittung da'}});
-  fireEvent.blur(lenaNote);
+  // Bezahlte Strafe: Dialog zeigt die Notiz, Abbrechen sendet nichts, Speichern behaelt Status und Zahldatum.
+  openNote('Zu spät');
+  const paidDialog=await screen.findByRole('dialog',{name:'Notiz'});
+  assert.equal(within(paidDialog).getByLabelText('Notiz').value,'Bar');
+  fireEvent.change(within(paidDialog).getByLabelText('Notiz'),{target:{value:'Zwischenstand'}});
+  fireEvent.click(within(paidDialog).getByRole('button',{name:'Abbrechen'}));
+  await waitFor(()=>assert.equal(screen.queryByRole('dialog',{name:'Notiz'}),null));
+  await new Promise(resolve=>setTimeout(resolve,30));
+  assert.equal(state.writes.length,1);
+
+  openNote('Zu spät');
+  const paidEdit=await screen.findByRole('dialog',{name:'Notiz'});
+  assert.equal(within(paidEdit).getByLabelText('Notiz').value,'Bar');
+  fireEvent.change(within(paidEdit).getByLabelText('Notiz'),{target:{value:'Quittung da'}});
+  fireEvent.click(within(paidEdit).getByRole('button',{name:'Speichern'}));
   await waitFor(()=>assert.equal(state.writes.length,2));
   assert.deepEqual(state.writes[1].body,{id:penaltyId2,status:'paid',paidOn:'2026-12-30',note:'Quittung da'});
+  await waitFor(()=>assert.equal(screen.queryByRole('dialog',{name:'Notiz'}),null));
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
 
@@ -1784,7 +1979,7 @@ test('eine Strafe laesst sich bearbeiten, sendet PATCH mit Spieler, Titel und Be
    assert.ok(row);
    assert.ok(within(row).getByText('Zu spät zum Training'));
    assert.ok(within(row).getByText('Bezahlt am 30.12.2026'));
-   assert.equal(within(row).getByLabelText('Status für Lena Beispiel bei Zu spät zum Training').value,'paid');
+   assert.equal(within(within(row).getByRole('group',{name:'Status für Lena Beispiel bei Zu spät zum Training'})).getByRole('button',{name:'Bezahlt'}).getAttribute('aria-pressed'),'true');
   });
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
@@ -1815,21 +2010,32 @@ test('der Bearbeiten-Dialog enthaelt den aktuellen Spieler auch ohne Kaderliste 
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
 
-test('die Status-Selects fuer Strafen und Beitraege sind breit und schrumpfen nicht',async()=>{
+test('die Statuswahl ist je Zeile eine Knopfgruppe aus Offen, Bezahlt und Befreit',async()=>{
  backend({overview:seedPenaltyOverview()});
  try{
   mount();
   await openPenaltyOverview();
-  const chargeSelect=within(chargeRow('Lena Beispiel')).getByLabelText('Status für Lena Beispiel');
-  for(const cls of ['min-h-11','min-w-[8.5rem]','shrink-0','pr-8','w-auto']){
-   assert.ok(chargeSelect.className.includes(cls),`Beitrag-Select fehlt ${cls}: ${chargeSelect.className}`);
+  const chargeGroup=within(chargeRow('Lena Beispiel')).getByRole('group',{name:'Status für Lena Beispiel'});
+  assert.match(chargeGroup.className,/\bflex-wrap\b/);
+  assert.match(chargeGroup.className,/\bgap-1\.5\b/);
+  assert.deepEqual(within(chargeGroup).getAllByRole('button').map(button=>button.textContent),['Offen','Bezahlt','Befreit']);
+  for(const button of within(chargeGroup).getAllByRole('button')){
+   assert.equal(button.getAttribute('type'),'button');
+   assert.match(button.className,TOUCH,button.textContent);
   }
+  assert.equal(within(chargeGroup).getByRole('button',{name:'Offen'}).getAttribute('aria-pressed'),'true');
+  assert.equal(within(chargeGroup).getByRole('button',{name:'Offen'}).getAttribute('data-variant'),'default');
+  assert.equal(within(chargeGroup).getByRole('button',{name:'Bezahlt'}).getAttribute('aria-pressed'),'false');
+  assert.equal(within(chargeGroup).getByRole('button',{name:'Bezahlt'}).getAttribute('data-variant'),'outline');
+  assert.equal(within(chargeGroup).getByRole('button',{name:'Befreit'}).getAttribute('data-variant'),'outline');
   const panel=await openPenalties();
   const row=within(panel).getByRole('list',{name:'Strafen'}).querySelectorAll('li')[0];
-  const penaltySelect=within(row).getByLabelText('Status für Max Muster bei Falscher Ball');
-  for(const cls of ['min-h-11','min-w-[8.5rem]','shrink-0','pr-8','w-auto']){
-   assert.ok(penaltySelect.className.includes(cls),`Strafen-Select fehlt ${cls}: ${penaltySelect.className}`);
-  }
+  const penaltyGroup=within(row).getByRole('group',{name:'Status für Max Muster bei Falscher Ball'});
+  assert.match(penaltyGroup.className,/\bflex-wrap\b/);
+  assert.deepEqual(within(penaltyGroup).getAllByRole('button').map(button=>button.textContent),['Offen','Bezahlt','Befreit']);
+  assert.equal(within(penaltyGroup).getByRole('button',{name:'Offen'}).getAttribute('data-variant'),'default');
+  assert.equal(within(penaltyGroup).getByRole('button',{name:'Befreit'}).getAttribute('data-variant'),'outline');
+  for(const button of within(penaltyGroup).getAllByRole('button'))assert.match(button.className,TOUCH,button.textContent);
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
 
@@ -1844,8 +2050,9 @@ test('Strafen-Reiter und Dialoge tragen die 44-Pixel-Klasse',async()=>{
   assert.match(within(panel).getByRole('button',{name:'Strafe vergeben'}).className,TOUCH);
   assert.match(within(panel).getByRole('button',{name:'Strafenkatalog'}).className,TOUCH);
   const row=within(panel).getByRole('list',{name:'Strafen'}).querySelectorAll('li')[0];
-  assert.match(within(row).getByLabelText('Status für Max Muster bei Falscher Ball').className,TOUCH);
-  assert.match(within(row).getByLabelText('Notiz für Max Muster bei Falscher Ball').className,TOUCH);
+  const penaltyStatus=within(row).getByRole('group',{name:'Status für Max Muster bei Falscher Ball'});
+  for(const status of ['Offen','Bezahlt','Befreit'])assert.match(within(penaltyStatus).getByRole('button',{name:status}).className,TOUCH,status);
+  assert.match(within(row).getByRole('button',{name:'Notiz für Max Muster bei Falscher Ball bearbeiten'}).className,TOUCH);
   assert.match(within(row).getByRole('button',{name:'Falscher Ball für Max Muster löschen'}).className,TOUCH);
   assert.match(within(row).getByRole('button',{name:'Strafe für Max Muster bearbeiten'}).className,TOUCH);
 

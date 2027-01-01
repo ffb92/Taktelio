@@ -29,6 +29,8 @@ const BODY_LIMIT=20000;
 
 const ROUTES={
  '/api/cash':['GET'],
+ '/api/cash/mine':['GET'],
+ '/api/cash/report':['GET'],
  '/api/cash/remind':['POST'],
  '/api/cash/fees':['POST','PATCH','DELETE'],
  '/api/cash/charges':['PATCH'],
@@ -149,10 +151,11 @@ export function cashFailure(error){
  return json({error:SAVE_FAILED},500);
 }
 
-async function overview(ctx,access,teamId){
+async function loadOverview(ctx,access,teamId,{season=''}={}){
  const team=access.teams.find(row=>row.id===teamId);
+ const seasonQuery=season?'&season=eq.'+encodeURIComponent(season):'';
  const [feeRows,entryRows,roster]=await Promise.all([
-  cloudQuery(ctx,'team_fees?team_id=eq.'+teamId+'&workspace_id=eq.'+ctx.workspaceId+'&select='+FEE_FIELDS+'&order=created_at.desc'),
+  cloudQuery(ctx,'team_fees?team_id=eq.'+teamId+'&workspace_id=eq.'+ctx.workspaceId+'&select='+FEE_FIELDS+seasonQuery+'&order=created_at.desc'),
   cloudQuery(ctx,'team_cash_entries?team_id=eq.'+teamId+'&workspace_id=eq.'+ctx.workspaceId+'&select='+ENTRY_FIELDS+'&order=entry_date.desc,created_at.desc'),
   cloudQuery(ctx,'rpc/workspace_roster','POST',{wid:ctx.workspaceId}),
  ]);
@@ -176,13 +179,30 @@ async function overview(ctx,access,teamId){
  const incomeCents=entries.filter(entry=>entry.kind==='income').reduce((sum,entry)=>sum+(entry.amountCents||0),0);
  const expenseCents=entries.filter(entry=>entry.kind==='expense').reduce((sum,entry)=>sum+(entry.amountCents||0),0);
  const balanceCents=cashBalance({paidCents,incomeCents,expenseCents});
- return json({
+ return {
   teamId,
   teamName:team?.name||'Mannschaft',
   stand:{paidCents,incomeCents,expenseCents,balanceCents},
   fees,
   entries,
- });
+ };
+}
+
+async function overview(ctx,access,teamId){
+ return json(await loadOverview(ctx,access,teamId));
+}
+
+function toMineCharge(row){
+ return {
+  feeId:row.fee_id,
+  title:row.title,
+  teamName:row.team_name,
+  season:row.season??'',
+  amountCents:row.amount_cents,
+  dueOn:dateOnly(row.due_on),
+  status:row.status,
+  paidOn:dateOnly(row.paid_on),
+ };
 }
 
 export async function cashApi(request){
@@ -199,6 +219,22 @@ export async function cashApi(request){
   catch(error){
    const message=error?.message||'Bitte anmelden.';
    return json({error:message},message==='Bitte anmelden.'?401:403);
+  }
+
+  if(path==='/api/cash/mine'){
+   const rows=await cloudQuery(ctx,'rpc/my_cash_charges','POST',{p_workspace:ctx.workspaceId});
+   return json({charges:(rows||[]).map(toMineCharge)});
+  }
+
+  if(path==='/api/cash/report'){
+   const teamId=url.searchParams.get('teamId');
+   if(!isUuid(teamId))return json({error:INVALID},400);
+   const access=await teamAccess(ctx);
+   const forbidden=requireTeam(access.ids,teamId);
+   if(forbidden)return forbidden;
+   const season=(url.searchParams.get('season')||'').trim();
+   const data=await loadOverview(ctx,access,teamId,{season});
+   return json({...data,season});
   }
 
   if(path==='/api/cash'){

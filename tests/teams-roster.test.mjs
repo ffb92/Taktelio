@@ -25,9 +25,11 @@ const rosterRows=[
 
 const req=(path)=>new Request(ORIGIN+path,{method:'GET',headers:{origin:ORIGIN,cookie:'__Host-trainer-access=token','x-workspace-id':ws}});
 
+const postReq=(path,body,{origin=ORIGIN,cookie='__Host-trainer-access=token'}={})=>new Request(ORIGIN+path,{method:'POST',headers:{origin,cookie,'x-workspace-id':ws,'Content-Type':'application/json'},body:JSON.stringify(body)});
+
 // Simuliert Auth und PostgREST wie tests/events.test.mjs. Der fetch-Stub wertet
 // die PostgREST-Filter der angefragten Pfade aus, statt sie fest zu verdrahten.
-function stub({events=[],responses=[]}={}){
+function stub({events=[],responses=[],role='coach',teams=[],teamMembers=[],treasurers=[]}={}){
  const calls=[];
  const matches=(row,params)=>[...params].every(([key,filter])=>{
   if(['select','order','limit','offset'].includes(key))return true;
@@ -48,12 +50,35 @@ function stub({events=[],responses=[]}={}){
  };
  globalThis.fetch=async(url,init={})=>{
   const target=String(url),method=init.method||'GET';
-  calls.push({url:target,method});
+  let body=null;try{body=init.body?JSON.parse(init.body):null}catch{}
+  calls.push({url:target,method,body});
   if(target.includes('/auth/v1/user'))return Response.json({id:userA,email:'anna@example.com',email_confirmed_at:'2026-01-01'});
-  if(target.includes('/rest/v1/memberships'))return Response.json([{role:'coach'}]);
+  if(target.includes('/rest/v1/memberships'))return Response.json([{role}]);
   if(target.includes('/rest/v1/rpc/workspace_roster'))return Response.json(rosterRows);
   if(target.includes('/rest/v1/events'))return Response.json(rowsFor(events,target));
   if(target.includes('/rest/v1/event_responses'))return Response.json(rowsFor(responses,target));
+  if(target.includes('/rest/v1/teams')){
+   if(method==='GET')return Response.json(rowsFor(teams,target));
+   return Response.json([]);
+  }
+  if(target.includes('/rest/v1/team_members')){
+   if(method!=='GET')return Response.json([]);
+   return Response.json(rowsFor(teamMembers,target));
+  }
+  if(target.includes('/rest/v1/team_treasurers')){
+   if(method==='GET')return Response.json(rowsFor(treasurers,target));
+   if(method==='POST'){
+    const row={...(init.body?JSON.parse(init.body):{})};
+    treasurers.push(row);
+    return Response.json([row]);
+   }
+   if(method==='DELETE'){
+    const params=new URL(target).searchParams;
+    const removed=treasurers.filter(row=>matches(row,params));
+    for(const row of removed)treasurers.splice(treasurers.indexOf(row),1);
+    return Response.json(removed);
+   }
+  }
   throw Error('Unexpected request: '+target);
  };
  return calls;
@@ -71,6 +96,108 @@ const ownEvents=[
  {id:'0c0c0c0c-0000-4000-8000-000000000000',workspace_id:ws,team_id:teamA,starts_at:'2099-02-01T18:00:00.000Z'},
  {id:eventForeign,workspace_id:ws,team_id:teamB,starts_at:'2098-01-01T18:00:00.000Z'},
 ];
+
+test('GET /api/teams liefert treasurers nur fuer Vereinsadministratoren',async()=>{
+ const teams=[
+  {id:teamA,workspace_id:ws,name:'C-Jugend',created_at:'2026-01-01T00:00:00.000Z'},
+  {id:teamB,workspace_id:ws,name:'D-Jugend',created_at:'2026-01-02T00:00:00.000Z'},
+ ];
+ const teamMembers=[
+  {team_id:teamA,user_id:userA,role:'player'},
+  {team_id:teamA,user_id:userB,role:'coach'},
+ ];
+ const treasurers=[
+  {team_id:teamA,user_id:userA},
+  {team_id:teamA,user_id:userB},
+  {team_id:teamB,user_id:userC},
+ ];
+ for(const role of ['owner','admin']){
+  await withStub({role,teams,teamMembers,treasurers},async calls=>{
+   const response=await teamsApi(req('/api/teams'));
+   assert.equal(response.status,200);
+   const data=await response.json();
+   assert.equal(data.role,role);
+   const byId=Object.fromEntries(data.teams.map(team=>[team.id,team]));
+   assert.deepEqual(byId[teamA].treasurers,[userA,userB]);
+   assert.deepEqual(byId[teamB].treasurers,[userC]);
+   assert.equal(byId[teamA].memberCount,2);
+   assert.equal(byId[teamA].myRole,'player');
+   const call=calls.find(c=>c.url.includes('/rest/v1/team_treasurers'));
+   assert.ok(call);
+   assert.ok(call.url.includes('team_id=in.('+teamA+','+teamB+')'));
+   assert.ok(call.url.includes('select=team_id,user_id'));
+  });
+ }
+ await withStub({role:'trainer',teams,teamMembers,treasurers},async calls=>{
+  const response=await teamsApi(req('/api/teams'));
+  assert.equal(response.status,200);
+  const data=await response.json();
+  assert.ok(data.teams.every(team=>Array.isArray(team.treasurers)&&team.treasurers.length===0));
+  assert.equal(calls.some(c=>c.url.includes('/rest/v1/team_treasurers')),false);
+ });
+});
+
+test('addTreasurer und removeTreasurer sind Vereinsadministratoren vorbehalten und pruefen IDs',async()=>{
+ const teams=[{id:teamA,workspace_id:ws,name:'C-Jugend',created_at:'2026-01-01T00:00:00.000Z'}];
+ const added=[{team_id:teamB,user_id:userC}];
+ await withStub({role:'admin',teams,treasurers:added},async calls=>{
+  const response=await teamsApi(postReq('/api/teams',{action:'addTreasurer',teamId:teamA,userId:userB}));
+  assert.equal(response.status,200);
+  assert.deepEqual(await response.json(),{ok:true});
+  const write=calls.find(c=>c.method==='POST'&&c.url.endsWith('/rest/v1/team_treasurers'));
+  assert.ok(write);
+  assert.deepEqual(write.body,{team_id:teamA,user_id:userB,created_by:userA});
+  assert.ok(added.some(row=>row.team_id===teamA&&row.user_id===userB));
+ });
+ const rows=[{team_id:teamA,user_id:userB},{team_id:teamB,user_id:userB}];
+ await withStub({role:'admin',teams,treasurers:rows},async calls=>{
+  const response=await teamsApi(postReq('/api/teams',{action:'removeTreasurer',teamId:teamA,userId:userB}));
+  assert.equal(response.status,200);
+  assert.deepEqual(await response.json(),{ok:true});
+  const remove=calls.find(c=>c.method==='DELETE'&&c.url.includes('/rest/v1/team_treasurers'));
+  assert.ok(remove);
+  const params=new URL(remove.url).searchParams;
+  assert.equal(params.get('team_id'),'eq.'+teamA);
+  assert.equal(params.get('user_id'),'eq.'+userB);
+ });
+ assert.deepEqual(rows,[{team_id:teamB,user_id:userB}]);
+ const foreign=[{team_id:teamB,user_id:userB}];
+ for(const action of ['addTreasurer','removeTreasurer']){
+  await withStub({role:'admin',teams,treasurers:foreign},async calls=>{
+   const response=await teamsApi(postReq('/api/teams',{action,teamId:teamB,userId:userB}));
+   assert.equal(response.status,404,action);
+   assert.equal((await response.json()).error,'Mannschaft nicht gefunden.');
+   assert.equal(calls.some(c=>c.method==='POST'&&c.url.endsWith('/rest/v1/team_treasurers')),false);
+   assert.equal(calls.some(c=>c.method==='DELETE'),false);
+  });
+ }
+ assert.deepEqual(foreign,[{team_id:teamB,user_id:userB}]);
+ for(const role of ['trainer','player']){
+  await withStub({role,teams,treasurers:[]},async calls=>{
+   for(const action of ['addTreasurer','removeTreasurer']){
+    const response=await teamsApi(postReq('/api/teams',{action,teamId:teamA,userId:userB}));
+    assert.equal(response.status,403,role+' '+action);
+    assert.equal((await response.json()).error,'Nur Vereinsadministratoren können Kassenwarte zuordnen.');
+   }
+   assert.equal(calls.some(c=>c.method==='POST'&&c.url.endsWith('/rest/v1/team_treasurers')),false);
+   assert.equal(calls.some(c=>c.method==='DELETE'),false);
+  });
+ }
+ await withStub({role:'admin',teams,treasurers:[]},async calls=>{
+  for(const body of [
+   {action:'addTreasurer',teamId:'nope',userId:userB},
+   {action:'addTreasurer',teamId:teamA,userId:'nope'},
+   {action:'removeTreasurer',teamId:'nope',userId:userB},
+   {action:'removeTreasurer',teamId:teamA,userId:''},
+  ]){
+   const response=await teamsApi(postReq('/api/teams',body));
+   assert.equal(response.status,400,JSON.stringify(body));
+   assert.equal((await response.json()).error,'Bitte Mannschaft und Person angeben.');
+  }
+  assert.equal(calls.some(c=>c.method==='POST'&&c.url.endsWith('/rest/v1/team_treasurers')),false);
+  assert.equal(calls.some(c=>c.method==='DELETE'),false);
+ });
+});
 
 test('Roster mit kommendem Termin liefert eventId und die Zusagen der Mitglieder',async()=>{
  await withStub({

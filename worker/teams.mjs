@@ -34,10 +34,15 @@ export async function teamsApi(request){
     const teams=await cloudQuery(ctx,'teams?workspace_id=eq.'+ctx.workspaceId+'&select=id,name,created_at&order=name.asc');
     const ids=teams.map(t=>t.id);
     const members=ids.length?await cloudQuery(ctx,'team_members?team_id=in.('+ids.join(',')+')&select=team_id,user_id,role'):[];
+    const canSeeTreasurers=['owner','admin'].includes(ctx.role);
+    const treasurerRows=canSeeTreasurers&&ids.length
+     ?await cloudQuery(ctx,'team_treasurers?team_id=in.('+ids.join(',')+')&select=team_id,user_id')||[]
+     :[];
     return json({role:ctx.role,canManage:ctx.role!=='player',teams:teams.map(t=>{
      const roster=members.filter(m=>m.team_id===t.id);
      const mine=roster.find(m=>m.user_id===ctx.user.id);
-     return {...pickTeam(t),memberCount:roster.length,myRole:mine?mine.role:null};
+     const treasurers=canSeeTreasurers?treasurerRows.filter(row=>row.team_id===t.id).map(row=>row.user_id):[];
+     return {...pickTeam(t),memberCount:roster.length,myRole:mine?mine.role:null,treasurers};
     })});
    }
    if(path==='/api/teams/roster'){
@@ -74,8 +79,20 @@ export async function teamsApi(request){
   }
   if(request.method!=='POST')return json({error:'Methode nicht erlaubt.'},405);
   if(!sameOrigin(request))return json({error:'Anfrage nicht erlaubt.'},403);
-  if(ctx.role==='player')return json({error:'Nur Trainer können Mannschaften verwalten.'},403);
   const b=await body(request);
+  if(b.action==='addTreasurer'||b.action==='removeTreasurer'){
+   if(!['owner','admin'].includes(ctx.role))return json({error:'Nur Vereinsadministratoren können Kassenwarte zuordnen.'},403);
+   if(!isUuid(b.teamId)||!isUuid(b.userId))return json({error:'Bitte Mannschaft und Person angeben.'},400);
+   const teamRows=await cloudQuery(ctx,'teams?id=eq.'+b.teamId+'&workspace_id=eq.'+ctx.workspaceId+'&select=id');
+   if(!teamRows?.length)return json({error:'Mannschaft nicht gefunden.'},404);
+   if(b.action==='addTreasurer'){
+    await cloudQuery(ctx,'team_treasurers','POST',{team_id:b.teamId,user_id:b.userId,created_by:ctx.user.id});
+   }else{
+    await cloudQuery(ctx,'team_treasurers?team_id=eq.'+b.teamId+'&user_id=eq.'+b.userId,'DELETE');
+   }
+   return json({ok:true});
+  }
+  if(ctx.role==='player')return json({error:'Nur Trainer können Mannschaften verwalten.'},403);
   if(b.action==='create'){
    const name=validTeamName(b.name);
    if(!name)return json({error:'Mannschaftsname: 2 bis 80 Zeichen.'},400);

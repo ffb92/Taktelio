@@ -50,7 +50,7 @@ function stub({
  roster=[],fees=[],entries=[],charges=[],
  feeDetailRows=[],feePaidRows=[],feePatchRows,chargePatchRows,
  entryDetailRows=[],entryInsertRows,entryPatchRows,
- rpcFeeResult=feeId,errors=[],
+ rpcFeeResult=feeId,mineRows=[],errors=[],
 }={}){
  const calls=[];
  globalThis.fetch=async(url,init={})=>{
@@ -69,8 +69,13 @@ function stub({
   if(target.includes('/rest/v1/teams'))return Response.json(teams);
   if(target.includes('/rest/v1/rpc/workspace_roster'))return Response.json(roster);
   if(target.includes('/rest/v1/rpc/create_team_fee'))return Response.json(rpcFeeResult);
+  if(target.includes('/rest/v1/rpc/my_cash_charges'))return Response.json(mineRows);
   if(target.includes('/rest/v1/team_fees')){
-   if(method==='GET')return Response.json(target.includes('select=id,team_id,workspace_id')?feeDetailRows:fees);
+   if(method==='GET'){
+    if(target.includes('select=id,team_id,workspace_id'))return Response.json(feeDetailRows);
+    const season=/season=eq\.([^&]+)/.exec(target)?.[1];
+    return Response.json(season?fees.filter(fee=>fee.season===decodeURIComponent(season)):fees);
+   }
    if(method==='PATCH')return Response.json(feePatchRows??[{...feeRow(),...body}]);
    if(method==='DELETE')return new Response(null,{status:204});
   }
@@ -607,6 +612,114 @@ test('DELETE /api/cash/entries prueft ID, Eintrag und Rechte und loescht mit ret
   assert.ok(remove.url.includes('id=eq.'+entryId));
   assert.ok(remove.url.includes('workspace_id=eq.'+ws));
   assert.equal(remove.headers.Prefer,'return=minimal');
+ });
+});
+
+test('GET /api/cash/report filtert Beitraege nach Saison und behaelt alle Eintraege der Mannschaft',async()=>{
+ const seasonFee=feeRow({id:feeId,season:'2026/27',amount_cents:5000});
+ const otherSeason=feeRow({id:otherFeeId,title:'Trainingslager',season:'2025/26',amount_cents:2500,created_at:'2026-12-20T10:00:00.000Z'});
+ const charges=[
+  chargeRow({fee_id:feeId,user_id:uA,status:'paid',paid_on:'2026-09-10'}),
+  chargeRow({fee_id:feeId,user_id:uB,status:'open'}),
+  chargeRow({fee_id:otherFeeId,user_id:uA,status:'paid',paid_on:'2025-09-10'}),
+ ];
+ const entries=[
+  entryRow({id:entryId,kind:'income',amount_cents:2000,entry_date:'2026-10-01'}),
+  entryRow({id:otherEntryId,kind:'expense',amount_cents:500,entry_date:'2026-10-05'}),
+ ];
+ await withStub({role:'trainer',coached:[teamA],fees:[otherSeason,seasonFee],charges,entries,roster:[
+  {team_id:teamA,user_id:uA,name:'Anna'},
+  {team_id:teamA,user_id:uB,name:'Ben'},
+ ]},async calls=>{
+  const response=await cashApi(req('/api/cash/report?teamId='+teamA+'&season='+encodeURIComponent('2026/27')));
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get('cache-control'),'no-store');
+  const data=await response.json();
+  assert.equal(data.teamId,teamA);
+  assert.equal(data.teamName,'C-Jugend');
+  assert.equal(data.season,'2026/27');
+  assert.deepEqual(data.stand,{paidCents:5000,incomeCents:2000,expenseCents:500,balanceCents:6500});
+  assert.deepEqual(data.fees.map(fee=>fee.id),[feeId]);
+  assert.deepEqual(Object.keys(data.fees[0]).sort(),[
+   'id','title','season','amountCents','dueOn','createdAt','counts','paidCents','openCents','charges',
+  ].sort());
+  assert.deepEqual(data.fees[0].charges.map(charge=>charge.name),['Anna','Ben']);
+  assert.deepEqual(data.entries.map(entry=>entry.id),[otherEntryId,entryId]);
+  const feesCall=tableCalls(calls,'team_fees').find(c=>c.method==='GET');
+  assert.ok(feesCall.url.includes('team_id=eq.'+teamA));
+  assert.ok(feesCall.url.includes('workspace_id=eq.'+ws));
+  assert.ok(feesCall.url.includes('season=eq.2026%2F27'));
+ });
+ await withStub({role:'owner',coached:[],fees:[otherSeason,seasonFee],charges,entries},async calls=>{
+  const response=await cashApi(req('/api/cash/report?teamId='+teamA));
+  assert.equal(response.status,200);
+  const data=await response.json();
+  assert.equal(data.season,'');
+  assert.deepEqual(data.fees.map(fee=>fee.id),[feeId,otherFeeId]);
+  assert.deepEqual(data.stand,{paidCents:7500,incomeCents:2000,expenseCents:500,balanceCents:9000});
+  const feesCall=tableCalls(calls,'team_fees').find(c=>c.method==='GET');
+  assert.equal(feesCall.url.includes('season=eq.'),false);
+ });
+});
+
+test('GET /api/cash/report prueft teamId, Methode und Mannschaftsrechte',async()=>{
+ await withStub({role:'player',coached:[],treasurerTeams:[]},async calls=>{
+  const response=await cashApi(req('/api/cash/report?teamId='+teamA));
+  assert.equal(response.status,403);
+  assert.equal((await response.json()).error,TEAM_FORBIDDEN);
+  assert.equal(tableCalls(calls,'team_fees').length,0);
+ });
+ await withStub({role:'player',coached:[],treasurerTeams:[teamB]},async()=>{
+  const allowed=await cashApi(req('/api/cash/report?teamId='+teamB));
+  assert.equal(allowed.status,200);
+  const forbidden=await cashApi(req('/api/cash/report?teamId='+teamA));
+  assert.equal(forbidden.status,403);
+  assert.equal((await forbidden.json()).error,TEAM_FORBIDDEN);
+ });
+ await withStub({role:'trainer',coached:[teamA]},async calls=>{
+  for(const path of ['/api/cash/report','/api/cash/report?teamId=nope']){
+   const response=await cashApi(req(path));
+   assert.equal(response.status,400,path);
+   assert.equal((await response.json()).error,INVALID);
+  }
+  const post=await cashApi(req('/api/cash/report?teamId='+teamA,undefined,{method:'POST'}));
+  assert.equal(post.status,405);
+  assert.equal((await post.json()).error,'Methode nicht erlaubt.');
+  assert.equal(tableCalls(calls,'team_fees').length,0);
+ });
+});
+
+test('GET /api/cash/mine liefert jedem Spieler die eigenen Charges in camelCase',async()=>{
+ const mineRows=[
+  {fee_id:feeId,title:'Saisonbeitrag',team_name:'C-Jugend',season:'2026/27',amount_cents:5000,due_on:'2026-09-01',status:'open',paid_on:null},
+  {fee_id:otherFeeId,title:'Trainingslager',team_name:'D-Jugend',season:'',amount_cents:2500,due_on:null,status:'paid',paid_on:'2026-05-02'},
+ ];
+ await withStub({role:'player',coached:[],treasurerTeams:[],mineRows},async calls=>{
+  const response=await cashApi(req('/api/cash/mine'));
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get('cache-control'),'no-store');
+  assert.deepEqual(await response.json(),{charges:[
+   {feeId,title:'Saisonbeitrag',teamName:'C-Jugend',season:'2026/27',amountCents:5000,dueOn:'2026-09-01',status:'open',paidOn:null},
+   {feeId:otherFeeId,title:'Trainingslager',teamName:'D-Jugend',season:'',amountCents:2500,dueOn:null,status:'paid',paidOn:'2026-05-02'},
+  ]});
+  const rpc=calls.find(c=>c.url.includes('/rest/v1/rpc/my_cash_charges'));
+  assert.ok(rpc);
+  assert.equal(rpc.method,'POST');
+  assert.deepEqual(rpc.body,{p_workspace:ws});
+  assert.equal(tableCalls(calls,'team_fees').length,0);
+ });
+ await withStub({role:'player',coached:[],mineRows:[]},async calls=>{
+  const post=await cashApi(req('/api/cash/mine',undefined,{method:'POST'}));
+  assert.equal(post.status,405);
+  assert.equal((await post.json()).error,'Methode nicht erlaubt.');
+  assert.equal(calls.some(c=>c.url.includes('rpc/my_cash_charges')),false);
+ });
+ await withStub({role:'player',coached:[],errors:[{match:'rpc/my_cash_charges',code:'PGRST202',status:404}]},async()=>{
+  const response=await cashApi(req('/api/cash/mine'));
+  assert.equal(response.status,503);
+  const data=await response.json();
+  assert.equal(data.error,NOT_RELEASED);
+  assert.equal(data.code,'unavailable');
  });
 });
 

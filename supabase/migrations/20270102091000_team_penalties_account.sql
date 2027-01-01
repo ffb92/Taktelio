@@ -108,6 +108,12 @@ begin
  delete from public.image_versions where scope='user' and ref_id=p_user;
  get diagnostics n=row_count; v_counts:=v_counts||jsonb_build_object('image_versions',n);
 
+ -- 8. Co-Trainer-Chatverlauf der Person
+ delete from public.coach_messages m using public.coach_conversations c where m.conversation_id=c.id and c.user_id=p_user;
+ get diagnostics n=row_count; v_counts:=v_counts||jsonb_build_object('coach_messages',n);
+ delete from public.coach_conversations where user_id=p_user;
+ get diagnostics n=row_count; v_counts:=v_counts||jsonb_build_object('coach_conversations',n);
+
  return jsonb_build_object('ok',true,'userId',p_user,'emailFound',v_email is not null,'counts',v_counts);
 end $$;
 
@@ -281,6 +287,30 @@ begin
    join public.workspaces w on w.id=c.workspace_id
    left join public.teams t on t.id=c.team_id
    where c.created_by=uid
+  ),'[]'::jsonb),
+
+  -- Co-Trainer-Chatverlauf: eigene Unterhaltungen und Nachrichten samt Vorschlag.
+  'coachConversations', coalesce((
+   select jsonb_agg(jsonb_build_object(
+     'id',c.id,'workspaceId',c.workspace_id,'workspaceName',w.name,'teamId',c.team_id,'teamName',t.name,
+     'title',c.title,'createdAt',c.created_at,'updatedAt',c.updated_at)
+    order by c.created_at,c.id)
+   from public.coach_conversations c
+   join public.workspaces w on w.id=c.workspace_id
+   left join public.teams t on t.id=c.team_id
+   where c.user_id=uid
+  ),'[]'::jsonb),
+
+  'coachMessages', coalesce((
+   select jsonb_agg(jsonb_build_object(
+     'id',m.id,'conversationId',m.conversation_id,'role',m.role,'content',m.content,
+     'proposal',m.proposal,'proposalStatus',m.proposal_status,
+     'inputTokens',m.input_tokens,'outputTokens',m.output_tokens,'costMicrousd',m.cost_microusd,
+     'createdAt',m.created_at)
+    order by m.created_at,m.id)
+   from public.coach_messages m
+   join public.coach_conversations c on c.id=m.conversation_id
+   where c.user_id=uid
   ),'[]'::jsonb),
 
   'exercises', coalesce((

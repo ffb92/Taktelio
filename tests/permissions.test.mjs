@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {PERMISSIONS,ROLE_PERMISSIONS,TEAM_ROLE_PERMISSIONS,ASSIGNABLE_PERMISSIONS,workspaceAccess,can,canAnywhere,teamPermissionsFor} from '../shared/permissions.mjs';
+import {PERMISSIONS,ROLE_PERMISSIONS,TEAM_ROLE_PERMISSIONS,ASSIGNABLE_PERMISSIONS,EXTRA_PERMISSION_GRANTS,workspaceAccess,can,canAnywhere,teamPermissionsFor} from '../shared/permissions.mjs';
 
 const KEYS=['club.manage','invite.trainer','invite.player','invite.own','team.create','team.assign_coach','library.use','tactics.write','scouting.write','events.respond','cash.read_own','profile.edit_own','team.manage_members','events.manage','events.delete','roster.read','images.manage','tactics.share','scouting.share','plans.share','cash.write'];
 
@@ -15,6 +15,16 @@ test('Katalog enthaelt alle Rechte einmal und nur cash.write ist vergebbar',()=>
  assert.deepEqual(PERMISSIONS.map(p=>p.key).sort(),[...KEYS].sort());
  assert.deepEqual(ASSIGNABLE_PERMISSIONS,['cash.write']);
  assert.deepEqual(PERMISSIONS.filter(p=>p.assignable).map(p=>p.key),['cash.write']);
+});
+
+test('EXTRA_PERMISSION_GRANTS leitet je Zusatzrecht die Rollen aus den Matrizen ab',()=>{
+ assert.deepEqual(Object.keys(EXTRA_PERMISSION_GRANTS).sort(),[...ASSIGNABLE_PERMISSIONS].sort());
+ for(const key of ASSIGNABLE_PERMISSIONS){
+  const grant=EXTRA_PERMISSION_GRANTS[key];
+  assert.deepEqual(grant.workspace,[...Object.keys(ROLE_PERMISSIONS).filter(role=>ROLE_PERMISSIONS[role].includes(key))],key+' workspace');
+  assert.deepEqual(grant.team,[...Object.keys(TEAM_ROLE_PERMISSIONS).filter(role=>TEAM_ROLE_PERMISSIONS[role].includes(key))],key+' team');
+ }
+ assert.deepEqual(EXTRA_PERMISSION_GRANTS['cash.write'],{workspace:['owner','admin'],team:['coach']});
 });
 
 test('owner und admin duerfen alles, auch ohne teamId',()=>{

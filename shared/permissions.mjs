@@ -59,6 +59,21 @@ export const TEAM_ROLE_PERMISSIONS={
 export const ASSIGNABLE_PERMISSIONS=PERMISSIONS.filter(p=>p.assignable).map(p=>p.key);
 
 /**
+ * Welche Rolle ein vergebbares Zusatzrecht ohnehin hat, je Geltungsbereich:
+ * `workspace` sind die Vereinsrollen aus `ROLE_PERMISSIONS`, `team` die
+ * Teamrollen aus `TEAM_ROLE_PERMISSIONS`, die das Recht tragen (fuer
+ * `cash.write`: Vereinsinhaber, Administrator und Team-Coach). Abgeleitet aus
+ * den Rollenmatrizen, damit Katalog und Anzeige nicht auseinanderlaufen.
+ * @type {Record<string,{workspace:string[],team:string[]}>}
+ */
+export const EXTRA_PERMISSION_GRANTS=Object.fromEntries(
+ ASSIGNABLE_PERMISSIONS.map(permission=>[permission,{
+  workspace:WORKSPACE_ROLES.filter(role=>ROLE_PERMISSIONS[/** @type {keyof typeof ROLE_PERMISSIONS} */ (role)].includes(permission)),
+  team:TEAM_ROLES.filter(role=>TEAM_ROLE_PERMISSIONS[/** @type {keyof typeof TEAM_ROLE_PERMISSIONS} */ (role)].includes(permission)),
+ }])
+);
+
+/**
  * Zugriffsprofil einer Person. Vereinsrolle plus je Mannschaft Teamrolle und
  * Zusatzrechte aus `team_permissions`.
  * @param {string} role Vereinsrolle (owner, admin, trainer, player)

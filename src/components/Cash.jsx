@@ -10,7 +10,7 @@ import {NativeSelect} from '@/components/ui/native-select';
 import {Dialog,DialogContent,DialogDescription,DialogFooter,DialogHeader,DialogTitle} from '@/components/ui/dialog';
 import {
  CASH_STATUSES,CASH_STATUS_LABELS,CASH_KINDS,CASH_KIND_LABELS,CASH_LIMITS,
- parseEuroToCents,formatEuro,todayBerlinDate,cashReportCsv,
+ parseEuroToCents,formatEuro,todayBerlinDate,cashReportCsv,cashStandDate,
  normalizeFeeInput,normalizeEntryInput,normalizeChargeInput,
 } from '../../shared/cash.mjs';
 import CashReportPrint from './CashReportPrint.jsx';
@@ -356,6 +356,14 @@ function FeeCard({fee,busyKeys,onChangeCharge}){
  </Card>;
 }
 
+// Unterreiter der Kassenseite. Reihenfolge und Beschriftung wie festgelegt;
+// der Inhalt von "Meine Kasse" folgt in einem eigenen Schritt.
+const CASH_SECTIONS=[
+ {id:'fees',label:'Beiträge'},
+ {id:'entries',label:'Ein-/Ausgaben'},
+ {id:'mine',label:'Meine Kasse'},
+];
+
 function reminderExtras(result){
  const skipped=Array.isArray(result?.skipped)?result.skipped.length:0;
  const failed=Array.isArray(result?.failed)?result.failed.length:0;
@@ -373,6 +381,7 @@ export default function Cash({workspaceId}){
  const [teamId,setTeamId]=useState('');
  const [overview,setOverview]=useState({status:'idle',data:null,error:''});
  const [view,setView]=useState('fee');
+ const [section,setSection]=useState('fees');
  const [feeOpen,setFeeOpen]=useState(false);
  const [entryOpen,setEntryOpen]=useState(false);
  // Laufende Schreibvorgaenge je Schluessel (Beitrag:Spieler, Eintrag).
@@ -567,55 +576,78 @@ export default function Cash({workspaceId}){
 
   {data&&<>
    <Card className="gap-0 overflow-hidden py-0">
-    <div className="px-5 py-5">
+    <div className="px-5 py-5 text-center">
      <p className="text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">Kassenstand</p>
      <p className="mt-1.5 font-display text-[2.4rem] font-semibold leading-none tabular-nums">{formatEuro(stand.balanceCents)}</p>
+     <p className="mt-2 text-sm text-muted-foreground">Stand: {formatDate(cashStandDate(data))}</p>
      <p className="mt-3 text-sm text-muted-foreground">
       {`Beiträge bezahlt ${formatEuro(stand.paidCents)} · Einnahmen ${formatEuro(stand.incomeCents)} · Ausgaben ${formatEuro(stand.expenseCents)}`}
      </p>
     </div>
    </Card>
 
-   <section className="space-y-3">
-    <div className="flex flex-wrap items-center justify-between gap-2">
-     <h3 className="font-display text-[1.5rem] font-semibold leading-tight">Beiträge</h3>
-     <Button type="button" className="min-h-11" onClick={()=>setFeeOpen(true)}><Plus aria-hidden="true"/>Beitrag anlegen</Button>
-    </div>
-    <div role="tablist" aria-label="Beiträge anzeigen" className="inline-flex w-fit rounded-lg border border-border bg-card p-1">
-     <Button type="button" role="tab" aria-selected={view==='fee'} variant={view==='fee'?'secondary':'ghost'} className="min-h-11" onClick={()=>setView('fee')}>Nach Beitrag</Button>
-     <Button type="button" role="tab" aria-selected={view==='player'} variant={view==='player'?'secondary':'ghost'} className="min-h-11" onClick={()=>setView('player')}>Nach Spieler</Button>
-    </div>
-    {fees.length===0
-     ?<Card className="border-dashed px-5 py-6 text-center"><p className="text-sm text-muted-foreground">Noch keine Beiträge.</p></Card>
-     :view==='player'
-      ?<PlayerCashView fees={fees} busyKeys={busyKeys} onChangeCharge={changeCharge}/>
-      :fees.map(fee=><FeeCard key={fee.id} fee={fee} busyKeys={busyKeys} onChangeCharge={changeCharge}/>)}
-    </section>
+   <div role="tablist" aria-label="Kassenbereiche" className="flex flex-wrap gap-2">
+    {CASH_SECTIONS.map((item,index)=><Button key={item.id} id={`cash-tab-${item.id}`} type="button" role="tab"
+     aria-selected={section===item.id} aria-controls={`cash-panel-${item.id}`} tabIndex={section===item.id?0:-1}
+     variant={section===item.id?'default':'outline'} className="min-h-11"
+     onClick={()=>setSection(item.id)}
+     onKeyDown={event=>{
+      if(event.key!=='ArrowRight'&&event.key!=='ArrowLeft')return;
+      event.preventDefault();
+      const next=CASH_SECTIONS[(index+(event.key==='ArrowRight'?1:-1)+CASH_SECTIONS.length)%CASH_SECTIONS.length];
+      setSection(next.id);
+      document.getElementById(`cash-tab-${next.id}`)?.focus?.();
+     }}>{item.label}</Button>)}
+   </div>
 
-   <section className="space-y-3">
-    <div className="flex flex-wrap items-center justify-between gap-2">
-     <h3 className="font-display text-[1.5rem] font-semibold leading-tight">Ein-/Ausgaben</h3>
-     <Button type="button" variant="outline" className="min-h-11" onClick={()=>setEntryOpen(true)}><Plus aria-hidden="true"/>Einnahme/Ausgabe erfassen</Button>
-    </div>
-    {entries.length===0
-     ?<Card className="border-dashed px-5 py-6 text-center"><p className="text-sm text-muted-foreground">Noch keine Ein-/Ausgaben.</p></Card>
-     :<div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
-       {entries.map(entry=>{
-        const busy=busyKeys.has('entry:'+entry.id);
-        return <div key={entry.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-3">
-         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium">{entry.description}</p>
-          <p className="mt-0.5 text-xs text-muted-foreground">{formatDate(entry.entryDate)} · {CASH_KIND_LABELS[entry.kind]||entry.kind}</p>
-         </div>
-         <span className="shrink-0 text-sm font-semibold tabular-nums">{formatEuro(entry.amountCents)}</span>
-         <Button type="button" variant="ghost" className="min-h-11 shrink-0 text-destructive hover:text-destructive" disabled={busy}
-          aria-label={`${entry.description} löschen`} onClick={()=>deleteEntry(entry)}>
-          {busy?<LoaderCircle className="animate-spin" aria-hidden="true"/>:<Trash2 aria-hidden="true"/>}Löschen
-         </Button>
-        </div>;
-       })}
-      </div>}
-   </section>
+   {section==='fees'&&<div id="cash-panel-fees" aria-labelledby="cash-tab-fees">
+    <section className="space-y-3">
+     <div className="flex flex-wrap items-center justify-between gap-2">
+      <h3 className="font-display text-[1.5rem] font-semibold leading-tight">Beiträge</h3>
+      <Button type="button" className="min-h-11" onClick={()=>setFeeOpen(true)}><Plus aria-hidden="true"/>Beitrag anlegen</Button>
+     </div>
+     <div role="tablist" aria-label="Beiträge anzeigen" className="inline-flex w-fit rounded-lg border border-border bg-card p-1">
+      <Button type="button" role="tab" aria-selected={view==='fee'} variant={view==='fee'?'secondary':'ghost'} className="min-h-11" onClick={()=>setView('fee')}>Nach Beitrag</Button>
+      <Button type="button" role="tab" aria-selected={view==='player'} variant={view==='player'?'secondary':'ghost'} className="min-h-11" onClick={()=>setView('player')}>Nach Spieler</Button>
+     </div>
+     {fees.length===0
+      ?<Card className="border-dashed px-5 py-6 text-center"><p className="text-sm text-muted-foreground">Noch keine Beiträge.</p></Card>
+      :view==='player'
+       ?<PlayerCashView fees={fees} busyKeys={busyKeys} onChangeCharge={changeCharge}/>
+       :fees.map(fee=><FeeCard key={fee.id} fee={fee} busyKeys={busyKeys} onChangeCharge={changeCharge}/>)}
+    </section>
+   </div>}
+
+   {section==='entries'&&<div id="cash-panel-entries" aria-labelledby="cash-tab-entries">
+    <section className="space-y-3">
+     <div className="flex flex-wrap items-center justify-between gap-2">
+      <h3 className="font-display text-[1.5rem] font-semibold leading-tight">Ein-/Ausgaben</h3>
+      <Button type="button" variant="outline" className="min-h-11" onClick={()=>setEntryOpen(true)}><Plus aria-hidden="true"/>Einnahme/Ausgabe erfassen</Button>
+     </div>
+     {entries.length===0
+      ?<Card className="border-dashed px-5 py-6 text-center"><p className="text-sm text-muted-foreground">Noch keine Ein-/Ausgaben.</p></Card>
+      :<div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+        {entries.map(entry=>{
+         const busy=busyKeys.has('entry:'+entry.id);
+         return <div key={entry.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-3">
+          <div className="min-w-0 flex-1">
+           <p className="truncate text-sm font-medium">{entry.description}</p>
+           <p className="mt-0.5 text-xs text-muted-foreground">{formatDate(entry.entryDate)} · {CASH_KIND_LABELS[entry.kind]||entry.kind}</p>
+          </div>
+          <span className="shrink-0 text-sm font-semibold tabular-nums">{formatEuro(entry.amountCents)}</span>
+          <Button type="button" variant="ghost" className="min-h-11 shrink-0 text-destructive hover:text-destructive" disabled={busy}
+           aria-label={`${entry.description} löschen`} onClick={()=>deleteEntry(entry)}>
+           {busy?<LoaderCircle className="animate-spin" aria-hidden="true"/>:<Trash2 aria-hidden="true"/>}Löschen
+          </Button>
+         </div>;
+        })}
+       </div>}
+    </section>
+   </div>}
+
+   {section==='mine'&&<div id="cash-panel-mine" aria-labelledby="cash-tab-mine">
+    <Card className="border-dashed px-5 py-6 text-center"><p className="text-sm text-muted-foreground">Hier erscheinen deine eigenen Beiträge.</p></Card>
+   </div>}
 
    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
     <p className="text-xs text-muted-foreground">

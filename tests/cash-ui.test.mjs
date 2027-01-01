@@ -12,6 +12,7 @@ const {default:Cash}=await import('../src/components/Cash.jsx');
 const {default:Toaster}=await import('../src/components/Toaster.jsx');
 const {clearToasts}=await import('../src/lib/toast.js');
 const {CASH_STATUS_LABELS,formatEuro,todayBerlinDate}=await import('../shared/cash.mjs');
+const {formatDateGerman}=await import('../shared/format-date.mjs');
 const originalFetch=globalThis.fetch;
 const workspaceId='11111111-1111-4111-8111-111111111111';
 const teamA='22222222-2222-4222-8222-222222222222';
@@ -178,7 +179,11 @@ test('die Uebersicht zeigt Kassenstand, Beitraege und Ein-/Ausgaben und laedt di
   assert.ok(screen.getAllByText(euro(2500)).length>=1);
   assert.ok(screen.getByText('2026/27'));
   assert.ok(screen.getByText('1 von 2 bezahlt'));
-  assert.ok(screen.getByText('Spendenlauf'));
+  // Ein-/Ausgaben stehen im eigenen Reiter und sind erst nach dem Wechsel sichtbar.
+  assert.equal(screen.queryByText('Spendenlauf'),null);
+  assert.equal(screen.queryByText('Neue Bälle'),null);
+  fireEvent.click(screen.getByRole('tab',{name:'Ein-/Ausgaben'}));
+  await screen.findByText('Spendenlauf');
   assert.ok(screen.getByText('Neue Bälle'));
   assert.match(screen.getByText('Spendenlauf').closest('div').textContent,/·\s*Einnahme/);
   assert.match(screen.getByText('Neue Bälle').closest('div').textContent,/·\s*Ausgabe/);
@@ -187,6 +192,73 @@ test('die Uebersicht zeigt Kassenstand, Beitraege und Ein-/Ausgaben und laedt di
   assert.equal(load.headers['x-workspace-id'],workspaceId);
   fireEvent.change(select,{target:{value:teamB}});
   await waitFor(()=>assert.ok(state.requests.some(request=>request.path==='/api/cash'&&request.params.teamId===teamB)));
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('der Kopf zeigt den Kassenstand gross zentriert mit Stand-Datum aus den Daten',async()=>{
+ backend();
+ try{
+  mount();
+  await openOverview();
+  const block=screen.getByText('Kassenstand').closest('div');
+  assert.match(block.className,/\btext-center\b/);
+  const amount=screen.getByText(euro(3100));
+  assert.equal(amount.textContent,formatEuro(3100));
+  assert.match(amount.className,/\bfont-display\b/);
+  assert.match(amount.className,/\btabular-nums\b/);
+  // Juengstes Datum der Testdaten: paidOn 2026-12-20 vor entryDate 2026-12-18 und 2026-12-15.
+  assert.ok(screen.getByText('Stand: 20.12.2026'));
+  assert.notEqual(today,'2026-12-20');
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('der Kassenstand zeigt ohne Daten das heutige Datum',async()=>{
+ backend({overview:{...seedOverview(),fees:[],entries:[]}});
+ try{
+  mount();
+  await screen.findByText('Noch keine Beiträge.');
+  assert.ok(screen.getByText(`Stand: ${formatDateGerman(today)}`));
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('die Reiterleiste zeigt Beitraege, Ein-/Ausgaben und Meine Kasse und wechselt die Panels',async()=>{
+ backend();
+ try{
+  mount();
+  await openOverview();
+  const tablist=screen.getByRole('tablist',{name:'Kassenbereiche'});
+  const tabs=within(tablist).getAllByRole('tab');
+  assert.deepEqual(tabs.map(tab=>tab.textContent),['Beiträge','Ein-/Ausgaben','Meine Kasse']);
+  const [feesTab,entriesTab,mineTab]=tabs;
+  assert.equal(feesTab.getAttribute('aria-selected'),'true');
+  assert.equal(entriesTab.getAttribute('aria-selected'),'false');
+  assert.equal(mineTab.getAttribute('aria-selected'),'false');
+  for(const tab of tabs)assert.match(tab.className,TOUCH,tab.textContent);
+  assert.ok(screen.getByText('Jahresbeitrag'));
+  assert.equal(screen.queryByText('Spendenlauf'),null);
+  assert.equal(screen.queryByText('Hier erscheinen deine eigenen Beiträge.'),null);
+
+  fireEvent.click(entriesTab);
+  await screen.findByText('Spendenlauf');
+  assert.equal(entriesTab.getAttribute('aria-selected'),'true');
+  assert.equal(feesTab.getAttribute('aria-selected'),'false');
+  assert.equal(screen.queryByText('Jahresbeitrag'),null);
+  assert.equal(screen.queryByText('Max Muster'),null);
+
+  fireEvent.click(mineTab);
+  await waitFor(()=>assert.equal(mineTab.getAttribute('aria-selected'),'true'));
+  assert.ok(screen.getByText('Hier erscheinen deine eigenen Beiträge.'));
+  assert.equal(screen.queryByText('Spendenlauf'),null);
+  assert.equal(screen.queryByText('Jahresbeitrag'),null);
+
+  fireEvent.keyDown(mineTab,{key:'ArrowRight'});
+  await screen.findByText('Jahresbeitrag');
+  assert.equal(feesTab.getAttribute('aria-selected'),'true');
+  assert.equal(screen.queryByText('Spendenlauf'),null);
+
+  fireEvent.keyDown(feesTab,{key:'ArrowRight'});
+  await screen.findByText('Spendenlauf');
+  assert.equal(entriesTab.getAttribute('aria-selected'),'true');
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
 
@@ -327,6 +399,7 @@ test('Einnahme oder Ausgabe erfassen sendet Art, Cent-Betrag, Datum und Beschrei
  try{
   mount();
   await openOverview();
+  fireEvent.click(screen.getByRole('tab',{name:'Ein-/Ausgaben'}));
   fireEvent.click(screen.getByRole('button',{name:'Einnahme/Ausgabe erfassen'}));
   const dialog=await screen.findByRole('dialog',{name:'Einnahme/Ausgabe erfassen'});
   for(const label of ['Art','Betrag in Euro','Datum','Beschreibung'])assert.ok(within(dialog).getByLabelText(label),label);
@@ -364,6 +437,7 @@ test('das Loeschen einer Ausgabe fragt nach und sendet DELETE mit der Kennung',a
  try{
   mount();
   await openOverview();
+  fireEvent.click(screen.getByRole('tab',{name:'Ein-/Ausgaben'}));
   await screen.findByText('Neue Bälle');
   fireEvent.click(screen.getByRole('button',{name:'Neue Bälle löschen'}));
   await waitFor(()=>assert.deepEqual(asks,['Eintrag löschen?']));
@@ -461,6 +535,9 @@ test('ein Mannschaftswechsel waehrend einer laufenden Status-Aenderung behaelt d
   assert.equal(select.value,teamB);
   assert.equal(screen.queryByText('Jahresbeitrag'),null);
   assert.ok(screen.getByText('0 von 1 bezahlt'));
+  fireEvent.click(screen.getByRole('tab',{name:'Ein-/Ausgaben'}));
+  await screen.findByText('Sommerfest');
+  assert.equal(screen.queryByText('Spendenlauf'),null);
 
   // Die spaete Antwort der alten Mannschaft darf die neue Ansicht nicht ueberschreiben.
   await act(async()=>{state.releasePatch()});
@@ -468,10 +545,12 @@ test('ein Mannschaftswechsel waehrend einer laufenden Status-Aenderung behaelt d
   assert.equal(state.writes.length,1);
   assert.equal(state.overview.fees[0].charges[1].status,'paid');
   assert.equal(select.value,teamB);
-  assert.ok(screen.getByText('Sommerbeitrag'));
   assert.ok(screen.getByText('Sommerfest'));
-  assert.equal(screen.queryByText('Jahresbeitrag'),null);
   assert.equal(screen.queryByText('Spendenlauf'),null);
+  fireEvent.click(screen.getByRole('tab',{name:'Beiträge'}));
+  await screen.findByText('Sommerbeitrag');
+  assert.equal(screen.queryByText('Jahresbeitrag'),null);
+  assert.equal(screen.queryByText('Sommerfest'),null);
   // Der neue Stand der alten Mannschaft (56,00) erscheint nicht.
   assert.equal(screen.queryByText(euro(5600)),null);
   // Nach dem Wechsel wurde die alte Mannschaft nicht mehr geladen.
@@ -497,6 +576,7 @@ test('die Betragsmeldung verschwindet beim Tippen im Betragsfeld',async()=>{
   fireEvent.click(within(feeDialog).getByRole('button',{name:'Abbrechen'}));
   await waitFor(()=>assert.equal(screen.queryByRole('dialog',{name:'Beitrag anlegen'}),null));
 
+  fireEvent.click(screen.getByRole('tab',{name:'Ein-/Ausgaben'}));
   fireEvent.click(screen.getByRole('button',{name:'Einnahme/Ausgabe erfassen'}));
   const entryDialog=await screen.findByRole('dialog',{name:'Einnahme/Ausgabe erfassen'});
   fireEvent.change(within(entryDialog).getByLabelText('Beschreibung'),{target:{value:'Turnierbälle'}});
@@ -517,12 +597,10 @@ test('alle Bedienelemente tragen die 44-Pixel-Klasse',async()=>{
   await openOverview();
   assert.match(screen.getByLabelText('Mannschaft').className,TOUCH);
   assert.match(screen.getByRole('button',{name:'Beitrag anlegen'}).className,TOUCH);
-  assert.match(screen.getByRole('button',{name:'Einnahme/Ausgabe erfassen'}).className,TOUCH);
   assert.match(screen.getByRole('button',{name:'Erinnerung an Offene'}).className,TOUCH);
   assert.match(within(chargeRow('Lena Beispiel')).getByLabelText('Status für Lena Beispiel').className,TOUCH);
   assert.match(within(chargeRow('Lena Beispiel')).getByLabelText('Notiz für Lena Beispiel').className,TOUCH);
   assert.match(within(chargeRow('Max Muster')).getByLabelText('Bezahlt am').className,TOUCH);
-  assert.match(screen.getByRole('button',{name:'Neue Bälle löschen'}).className,TOUCH);
 
   fireEvent.click(screen.getByRole('button',{name:'Beitrag anlegen'}));
   const feeDialog=await screen.findByRole('dialog',{name:'Beitrag anlegen'});
@@ -532,6 +610,9 @@ test('alle Bedienelemente tragen die 44-Pixel-Klasse',async()=>{
   fireEvent.click(within(feeDialog).getByRole('button',{name:'Abbrechen'}));
   await waitFor(()=>assert.equal(screen.queryByRole('dialog',{name:'Beitrag anlegen'}),null));
 
+  fireEvent.click(screen.getByRole('tab',{name:'Ein-/Ausgaben'}));
+  assert.match(screen.getByRole('button',{name:'Einnahme/Ausgabe erfassen'}).className,TOUCH);
+  assert.match(screen.getByRole('button',{name:'Neue Bälle löschen'}).className,TOUCH);
   fireEvent.click(screen.getByRole('button',{name:'Einnahme/Ausgabe erfassen'}));
   const entryDialog=await screen.findByRole('dialog',{name:'Einnahme/Ausgabe erfassen'});
   for(const label of ['Art','Betrag in Euro','Datum','Beschreibung'])assert.match(within(entryDialog).getByLabelText(label).className,TOUCH,label);

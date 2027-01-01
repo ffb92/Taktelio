@@ -25,6 +25,8 @@ const CHANGE_FORBIDDEN='Diese Änderung ist nicht erlaubt.';
 const SHARE_FORBIDDEN='Nur Trainer dieser Mannschaft können die Einheit für die Mannschaft freigeben.';
 const MODEL_UNAVAILABLE='Der Co-Trainer antwortet gerade nicht. Bitte erneut versuchen.';
 const MODEL_TIMEOUT='Der Co-Trainer braucht gerade zu lange. Bitte erneut versuchen.';
+const SAVE_FAILED='Der Vorschlag konnte nicht gespeichert werden. Bitte erneut versuchen.';
+const CHANGE_OWNER='Nur der Ersteller kann diese Einheit ändern.';
 const SESSION_ERRORS={'Bitte anmelden.':401,'Bitte zuerst deinen Verein einrichten.':403,'Kein Zugriff auf diesen Verein.':403};
 const UNLIMITED_CODES=['quota','budget','rate','running','disabled'];
 
@@ -49,6 +51,7 @@ export function coachInstructions(options={}){
   'Antworte auf Deutsch, knapp und direkt, ohne Floskeln und ohne Quellenzeile.',
   'Erfinde keine Daten: Zahlen, Termine, Übungen und Personen kommen nur über die Werkzeuge; rate nichts.',
   'Nenne Personennamen nur, wenn ein Werkzeug sie geliefert hat.',
+  'Telefon, E-Mail und Social Media aus dem Scouting rufst du nur ab und nennst sie nur, wenn der Trainer ausdrücklich danach fragt.',
   'Ist unklar, ob eine Planung oder eine Frage gemeint ist, behandle es als Planungsauftrag.',
   `Heute ist ${today||'unbekannt'} (Europe/Berlin). Verein: ${clubName||'unbekannt'}. Mannschaften: ${names.length?names.join(', '):'keine hinterlegt'}.`,
   teamLine,
@@ -135,12 +138,13 @@ async function chatRoute(request,env,ctx,access){
    :[];
   const messages=[...(history||[]).slice().reverse().map(row=>({role:row.role,content:row.content})),{role:'user',content:body.message}];
 
-  const [clubs,teamPlayers]=await Promise.all([
+  const [clubs,roster]=await Promise.all([
    cloudQuery(ctx,'workspaces?id=eq.'+ctx.workspaceId+'&select=name'),
-   effectiveTeamId?cloudQuery(ctx,'team_members?team_id=eq.'+effectiveTeamId+'&role=eq.player&select=id'):Promise.resolve([]),
+   effectiveTeamId?cloudQuery(ctx,'rpc/workspace_roster','POST',{wid:ctx.workspaceId}):Promise.resolve([]),
   ]);
   const teamName=(access.workspaceTeams||[]).find(entry=>entry.id===effectiveTeamId)?.name||'';
-  const team=effectiveTeamId?{id:effectiveTeamId,name:teamName,playerCount:(teamPlayers||[]).length}:null;
+  const playerCount=effectiveTeamId?(roster||[]).filter(person=>person.team_id===effectiveTeamId&&!person.deleted&&person.team_role==='player').length:0;
+  const team=effectiveTeamId?{id:effectiveTeamId,name:teamName,playerCount}:null;
   const today=new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin'}).format(new Date());
   const instructions=coachInstructions({clubName:clubs?.[0]?.name||'',teams:access.workspaceTeams||[],team,today});
 
@@ -254,6 +258,7 @@ async function applyRoute(request,ctx,access){
    const planRows=await cloudQuery(ctx,'training_plans?id=eq.'+planId+'&workspace_id=eq.'+ctx.workspaceId+'&select=id,payload,team_id,created_by,created_at,updated_at');
    const plan=planRows?.length?planRows[0]:null;
    if(!plan)return json({error:PLAN_MISSING},404);
+   if(plan.created_by!==ctx.user.id)return json({error:CHANGE_OWNER},403);
    if(!validPlanChange(plan.payload,proposal.record))return json({error:CHANGE_FORBIDDEN},422);
    const payload=normalizeRecord(proposal.record);
    if(!payload)return json({error:CHANGE_FORBIDDEN},422);
@@ -282,13 +287,17 @@ async function applyRoute(request,ctx,access){
   }else if(changeToSave){
    const updatedRows=await cloudQuery(ctx,'training_plans?id=eq.'+changeToSave.planId,'PATCH',{payload:changeToSave.payload});
    const updated=Array.isArray(updatedRows)?updatedRows[0]:updatedRows;
-   if(!updated)throw Error('update');
+   if(!updated){
+    // Die Einheit wurde zwischenzeitlich entfernt oder ist nicht mehr aenderbar.
+    try{await cloudQuery(ctx,'coach_messages?id=eq.'+messageId,'PATCH',{proposal_status:'open'})}catch{}
+    return json({error:PLAN_MISSING},404);
+   }
    record={id:changeToSave.plan.id,payload:updated.payload,teamId:updated.team_id??null,mine:updated.created_by===ctx.user.id};
   }
  }catch(error){
   // Speichern gescheitert: den Vorschlag best effort wieder oeffnen.
   try{await cloudQuery(ctx,'coach_messages?id=eq.'+messageId,'PATCH',{proposal_status:'open'})}catch{}
-  throw error;
+  return json({error:SAVE_FAILED},500);
  }
  return json({ok:true,kind:proposal.kind,...(record?{record}:{})});
 }
@@ -309,8 +318,10 @@ async function suggestionsRoute(ctx,access,url){
  const events=(eventRows||[])
   .filter(row=>can(access,'events.manage',row.team_id))
   .map(row=>({id:row.id,title:row.title??'',startsAt:row.starts_at,teamName:teamNames.get(row.team_id)||'',trainingPlanId:row.training_plan_id??null}));
- const planRows=await cloudQuery(ctx,'training_plans?workspace_id=eq.'+ctx.workspaceId+'&select=id,payload,updated_at&order=updated_at.desc&limit=20');
- const plans=(planRows||[]).map(row=>({id:row.id,goal:row.payload?.criteria?.goal||'',updatedAt:row.updated_at}));
+ const planRows=await cloudQuery(ctx,'training_plans?workspace_id=eq.'+ctx.workspaceId+'&select=id,payload,updated_at,team_id&order=updated_at.desc&limit=20');
+ const plans=(planRows||[])
+  .filter(row=>!teamIdParam||row.team_id===teamIdParam)
+  .map(row=>({id:row.id,goal:row.payload?.criteria?.goal||'',updatedAt:row.updated_at}));
  const exercises=await loadCatalog(ctx);
  return json({hints:coachSuggestions({events,plans,exercises,now:Date.now()})});
 }

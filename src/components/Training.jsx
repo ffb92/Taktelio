@@ -221,7 +221,7 @@ export default function Training({workspaceId,userId,openPlanId,onPlanOpened,onB
 
   <div hidden={view!=='ai'} id="ai">
    {!record&&startMode===null
-    ? <CoachChat workspaceId={workspaceId} teamId={teamId} catalog={catalog} onOpenPlan={input=>{if(confirmDiscard())load(input)}} onOpenLibrary={focus=>{setLibraryFocus(focus);setView('library')}} onExplainPlan={()=>{setStartMode('ai');setFormOpen(true)}} onManual={()=>{setStartMode('manual');setFormOpen(true)}}/>
+    ? <CoachChat workspaceId={workspaceId} teamId={teamId} teams={teams.map(team=>({id:team.id,name:team.name}))} catalog={catalog} onOpenPlan={input=>{if(confirmDiscard())load(input)}} onOpenLibrary={focus=>{setLibraryFocus(focus);setView('library')}} onExplainPlan={()=>{setStartMode('ai');setFormOpen(true)}} onManual={()=>{setStartMode('manual');setFormOpen(true)}}/>
     : <div className={!record?'grid gap-5 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start':formVisible?'grid gap-6 xl:grid-cols-[minmax(0,420px)_minmax(0,1fr)] xl:items-start':'space-y-4'}>
    {formVisible&&<Card className={cn('print-hidden gap-0 overflow-hidden py-0',record?'xl:sticky xl:top-20 xl:max-h-[calc(100dvh-6rem)] xl:overflow-y-auto':'')}>
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border bg-card px-5 py-4">

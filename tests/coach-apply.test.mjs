@@ -88,6 +88,7 @@ function backend({
  coachingTeams=[teamA],
  claimLostFor=null,
  failPlansInsert=false,
+ emptyPlanPatch=false,
 }={}){
  let clock=0;
  const stamp=()=>new Date(Date.UTC(2027,0,1,10,0,clock++)).toISOString();
@@ -199,6 +200,7 @@ function backend({
     return Response.json([row]);
    }
    if(method==='PATCH'){
+    if(emptyPlanPatch)return Response.json([]);
     const rows=state.plans.filter(match);
     for(const row of rows)Object.assign(row,body);
     return Response.json(rows.map(row=>pickFields(row,params.get('select'))));
@@ -367,6 +369,66 @@ test('apply auf eine Planänderung patcht die Einheit und laesst die Mannschaft 
  }finally{b.restore()}
 });
 
+test('apply auf eine Planänderung eines fremden Erstellers ergibt 403 ohne Schreibzugriff',async()=>{
+ const existing=record();
+ const changed=structuredClone(record());
+ changed.plan.blocks[0].title='Neuer Titel';
+ const proposal={
+  kind:'planChange',planId,
+  changes:[{blockIndex:0,field:'title',from:'Block',to:'Neuer Titel'}],
+  record:changed,
+ };
+ const b=backend({
+  conversations:[ownConversation()],
+  messages:[assistantMessage(msgChange,proposal)],
+  plans:[{
+   id:planId,workspace_id:ws,created_by:'user-b',payload:existing,team_id:teamA,
+   created_at:'2027-01-01T08:00:00.000Z',updated_at:'2027-01-01T08:30:00.000Z',
+  }],
+ });
+ try{
+  const response=await coachApi(coachRequest({messageId:msgChange,action:'apply'}),{});
+  assert.equal(response.status,403);
+  assert.equal((await response.json()).error,'Nur der Ersteller kann diese Einheit ändern.');
+  assert.equal(trainingPlansCalls(b,'PATCH').length,0);
+  assert.deepEqual(b.state.plans[0].payload,existing);
+  assert.equal(b.state.messages[0].proposal_status,'open');
+  assert.equal(b.calls.some(call=>call.method==='PATCH'&&call.path.includes('proposal_status=eq.open')),false);
+ }finally{b.restore()}
+});
+
+test('apply auf eine Planänderung mit leerem PATCH ergibt 404 und öffnet den Vorschlag wieder',async()=>{
+ const existing=record();
+ const changed=structuredClone(record());
+ changed.plan.blocks[0].title='Neuer Titel';
+ const proposal={
+  kind:'planChange',planId,
+  changes:[{blockIndex:0,field:'title',from:'Block',to:'Neuer Titel'}],
+  record:changed,
+ };
+ const b=backend({
+  conversations:[ownConversation()],
+  messages:[assistantMessage(msgChange,proposal)],
+  plans:[{
+   id:planId,workspace_id:ws,created_by:'user-a',payload:existing,team_id:teamA,
+   created_at:'2027-01-01T08:00:00.000Z',updated_at:'2027-01-01T08:30:00.000Z',
+  }],
+  emptyPlanPatch:true,
+ });
+ try{
+  const response=await coachApi(coachRequest({messageId:msgChange,action:'apply'}),{});
+  assert.equal(response.status,404);
+  assert.equal((await response.json()).error,'Diese Einheit ist nicht mehr vorhanden.');
+  assert.equal(trainingPlansCalls(b,'PATCH').length,1);
+  assert.deepEqual(b.state.plans[0].payload,existing);
+  assert.equal(b.state.messages[0].proposal_status,'open');
+  const patches=b.calls.filter(call=>call.method==='PATCH'&&call.path.startsWith('coach_messages?id=eq.'+msgChange));
+  assert.equal(patches.length,2);
+  assert.deepEqual(patches[0].body,{proposal_status:'applied'});
+  assert.deepEqual(patches[1].body,{proposal_status:'open'});
+ }finally{b.restore()}
+});
+
 test('apply auf eine unerlaubte Planänderung ergibt 422 ohne Schreibzugriff',async()=>{
  const existing=record();
  const goalChanged=structuredClone(existing);
@@ -500,8 +562,8 @@ test('scheitert das Speichern, wird der Status best effort wieder auf open geset
  });
  try{
   const response=await coachApi(coachRequest({messageId:msgPlan,action:'apply'}),{});
-  assert.equal(response.status,502);
-  assert.equal((await response.json()).error,'Der Co-Trainer antwortet gerade nicht. Bitte erneut versuchen.');
+  assert.equal(response.status,500);
+  assert.equal((await response.json()).error,'Der Vorschlag konnte nicht gespeichert werden. Bitte erneut versuchen.');
   const patches=b.calls.filter(call=>call.method==='PATCH'&&call.path.startsWith('coach_messages?id=eq.'+msgPlan));
   assert.equal(patches.length,2);
   assert.match(patches[0].path,/proposal_status=eq\.open$/);
@@ -611,7 +673,7 @@ test('GET suggestions liefert feste Hinweise ohne KI und filtert nach verwaltete
   assert.equal(response.status,200);
   const data=await response.json();
   assert.deepEqual(data.hints,[
-   {id:'event',kind:'eventWithoutPlan',eventId:eventA,title:'Training C-Jugend'},
+   {id:'event',kind:'eventWithoutPlan',eventId:eventA,startsAt:'2099-01-05T17:00:00.000Z',title:'Training C-Jugend'},
    {
     id:'ideas',kind:'exerciseIdeas',topic:'Passspiel',
     exercises:[
@@ -628,20 +690,24 @@ test('GET suggestions liefert feste Hinweise ohne KI und filtert nach verwaltete
   assert.match(eventCall.path,/&select=id,team_id,title,starts_at,training_plan_id&order=starts_at\.asc&limit=50/);
   const planCall=b.calls.find(call=>call.path.startsWith('training_plans?'));
   assert.ok(planCall);
-  assert.equal(planCall.path,'training_plans?workspace_id=eq.'+ws+'&select=id,payload,updated_at&order=updated_at.desc&limit=20');
+  assert.equal(planCall.path,'training_plans?workspace_id=eq.'+ws+'&select=id,payload,updated_at,team_id&order=updated_at.desc&limit=20');
   const exerciseCall=b.calls.find(call=>call.path.startsWith('exercises?'));
   assert.ok(exerciseCall);
   assert.match(exerciseCall.path,new RegExp('or=\\(workspace_id\\.is\\.null,workspace_id\\.eq\\.'+ws+'\\)'));
  }finally{b.restore()}
 });
 
-test('GET suggestions filtert mit teamId und weist ungültige teamId ab',async()=>{
+test('GET suggestions filtert mit teamId Termine und Pläne und weist ungültige teamId ab',async()=>{
  const events=[
   {id:eventA,workspace_id:ws,team_id:teamA,title:'Training A',starts_at:'2099-01-05T17:00:00.000Z',training_plan_id:null,cancelled_at:null},
   {id:eventB,workspace_id:ws,team_id:teamB,title:'Training B',starts_at:'2099-01-04T17:00:00.000Z',training_plan_id:null,cancelled_at:null},
  ];
+ const plans=[
+  {id:planId,workspace_id:ws,created_by:'user-a',team_id:teamA,payload:record({criteria:{goal:'Passspiel'}}),created_at:'2027-01-01T08:00:00.000Z',updated_at:'2027-01-02T08:30:00.000Z'},
+  {id:foreignPlanId,workspace_id:ws,created_by:'user-a',team_id:teamB,payload:record({criteria:{goal:'Dribbling'}}),created_at:'2027-01-01T08:00:00.000Z',updated_at:'2027-01-01T08:30:00.000Z'},
+ ];
  const b=backend({
-  events,
+  events,plans,
   teams:[{id:teamA,name:'C-Jugend',workspace_id:ws},{id:teamB,name:'D-Jugend',workspace_id:ws}],
   coachingTeams:[teamA,teamB],
  });
@@ -649,15 +715,23 @@ test('GET suggestions filtert mit teamId und weist ungültige teamId ab',async()
   let response=await coachApi(coachRequest(null,{method:'GET',path:'/api/coach/suggestions'}),{});
   assert.equal(response.status,200);
   let data=await response.json();
-  assert.equal(data.hints.length,1);
+  assert.equal(data.hints.length,2);
   assert.equal(data.hints[0].eventId,eventB);
+  assert.equal(data.hints[1].topic,'Passspiel');
   response=await coachApi(coachRequest(null,{method:'GET',path:'/api/coach/suggestions?teamId='+teamA}),{});
   assert.equal(response.status,200);
   data=await response.json();
-  assert.equal(data.hints.length,1);
+  assert.equal(data.hints.length,2);
   assert.equal(data.hints[0].eventId,eventA);
+  assert.equal(data.hints[1].topic,'Passspiel');
   const filtered=b.calls.filter(call=>call.path.startsWith('events?')).at(-1);
   assert.match(filtered.path,/team_id=eq\.22222222-2222-4222-8222-222222222222/);
+  response=await coachApi(coachRequest(null,{method:'GET',path:'/api/coach/suggestions?teamId='+teamB}),{});
+  assert.equal(response.status,200);
+  data=await response.json();
+  assert.equal(data.hints.length,2);
+  assert.equal(data.hints[0].eventId,eventB);
+  assert.equal(data.hints[1].topic,'Dribbling');
   response=await coachApi(coachRequest(null,{method:'GET',path:'/api/coach/suggestions?teamId=keine-uuid'}),{});
   assert.equal(response.status,400);
   assert.equal((await response.json()).error,'Ungültige Anfrage.');

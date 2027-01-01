@@ -18,6 +18,8 @@ const env={OPENAI_API_KEY:'key',AI_MODEL:'gpt-6-luna',AI_LIMIT_SECRET:'secret'};
 const rosterRows=[
  {team_id:teamA,user_id:'p1',name:'Mia Spieler',team_role:'player',email:'mia@example.com',deleted:false},
  {team_id:teamA,user_id:'p2',name:'Ben Spieler',team_role:'player',email:null,deleted:false},
+ {team_id:teamA,user_id:'u2',name:'Tom Gelöscht',team_role:'player',email:null,deleted:true},
+ {team_id:teamA,user_id:'c1',name:'Kim Coach',team_role:'coach',email:null,deleted:false},
 ];
 
 // PostgREST-Filter der Form key=eq.wert nachbilden.
@@ -234,6 +236,10 @@ test('eine Werkzeugrunde reicht die Kaderdaten an das Modell weiter',async()=>{
   assert.equal(models[0].body.max_output_tokens,2500);
   assert.ok(models[0].body.tools.some(tool=>tool.name==='get_roster'));
   assert.match(models[0].body.instructions,/Kadergröße: 2/);
+  assert.match(models[0].body.instructions,/Telefon, E-Mail und Social Media aus dem Scouting/);
+  assert.match(models[0].body.instructions,/ausdrücklich danach fragt/);
+  assert.equal(b.calls.some(call=>call.path.startsWith('team_members?')&&/role=eq\.player/.test(call.path)&&/select=id$/.test(call.path)),false);
+  assert.ok(b.calls.some(call=>call.path==='rpc/workspace_roster'));
   const output=models[1].body.input.find(item=>item.type==='function_call_output');
   assert.ok(output,'Werkzeugausgabe fehlt im zweiten Aufruf');
   assert.equal(output.call_id,'c1');

@@ -19,10 +19,10 @@ const criteria={age:'U13',players:12,minutes:60,goal:'Passspiel unter Druck',mat
 const planBlock=(title,phase)=>({sourceExerciseId:'',title,phase,minutes:30,groups:[6,6],organization:'Zwei Felder 20 × 20 m',materials:'Bälle',fieldSize:'20 × 20 m',steps:['Passen und freilaufen'],coaching:['Anbieten'],easier:'Mehr Raum',harder:'Weniger Kontakte',diagram:{caption:'Zwei Felder',objects:[],arrows:[]}});
 const planRecord={criteria,mode:'hybrid',plan:{title:'Passspiel unter Druck',summary:'Schwerpunkt Passspiel mit vielen Ballkontakten.',blocks:[planBlock('Passdreieck im Wechsel','Einstieg'),planBlock('4 gegen 2 auf Ballhalten','Spielform')]}};
 
-function backend({conversations=[],messages=[]}={}){
+function backend({conversations=[],messages=[],teams=[]}={}){
  let authenticated=false;
  const calls=[];
- const state={conversations,messages,chatCalls:[],applyCalls:[],deleted:[]};
+ const state={conversations,messages,chatCalls:[],applyCalls:[],deleted:[],suggestionCalls:[]};
  globalThis.fetch=async(path,options={})=>{
   const method=options.method||'GET';
   const body=options.body?JSON.parse(options.body):null;
@@ -33,7 +33,7 @@ function backend({conversations=[],messages=[]}={}){
   if(path==='/api/workspaces')return Response.json({workspaces:[clubA]});
   if(path==='/api/status')return Response.json({ready:false,message:'KI-Zugang noch nicht eingerichtet.'});
   if(path==='/api/exercises')return Response.json({exercises:[]});
-  if(path==='/api/teams')return Response.json({role:'trainer',canManage:true,teams:[]});
+  if(path==='/api/teams')return Response.json({role:'trainer',canManage:true,teams});
   if(path==='/api/coach/conversations'&&method==='GET')return Response.json({conversations:state.conversations});
   if(path.startsWith('/api/coach/conversations?id=')&&method==='DELETE'){
    const id=path.slice('/api/coach/conversations?id='.length);
@@ -41,7 +41,10 @@ function backend({conversations=[],messages=[]}={}){
    state.conversations=state.conversations.filter(entry=>entry.id!==id);
    return Response.json({ok:true});
   }
-  if(path==='/api/coach/suggestions')return Response.json({hints:[{id:'event',kind:'eventWithoutPlan',eventId,title:'Training U13',startsAt:'2099-12-01T18:00:00.000Z'}]});
+  if(path==='/api/coach/suggestions'||path.startsWith('/api/coach/suggestions?')){
+   state.suggestionCalls.push(path);
+   return Response.json({hints:[{id:'event',kind:'eventWithoutPlan',eventId,title:'Training U13',startsAt:'2099-12-01T18:00:00.000Z'}]});
+  }
   if(path==='/api/coach/chat'&&method==='POST'){
    state.chatCalls.push(body);
    return Response.json({conversationId,messageId:'m1',reply:'Hier ist dein Vorschlag.',proposal:{kind:'plan',record:planRecord,teamId:null}});
@@ -157,6 +160,42 @@ test('Genauer planen opens the existing AI form and Manuell the manual form',asy
   fireEvent.click(screen.getByRole('button',{name:'Zurück zur Auswahl'}));
   fireEvent.click(await screen.findByRole('button',{name:'Manuell'}));
   await screen.findByRole('button',{name:'Einheit anlegen'});
+ }finally{cleanup();globalThis.fetch=realFetch;clearToasts();localStorage.clear();sessionStorage.clear()}
+});
+
+test('with two teams the chat offers a team choice and sends it to chat and suggestions',async()=>{
+ const teamA='22222222-2222-4222-8222-222222222222';
+ const teamB='33333333-3333-4333-8333-333333333333';
+ const {state}=backend({
+  teams:[
+   {id:teamA,name:'C-Jugend',myRole:'coach'},
+   {id:teamB,name:'D-Jugend',myRole:'coach'},
+  ],
+ });
+ try{
+  render(React.createElement(App));
+  await login();
+
+  const select=await screen.findByRole('combobox',{name:'Mannschaft wählen'});
+  assert.match(select.getAttribute('class')||'',/(^|\s)min-h-11(\s|$)/);
+  assert.equal(select.value,teamA);
+  assert.deepEqual([...select.querySelectorAll('option')].map(option=>option.textContent),['C-Jugend','D-Jugend']);
+  await waitFor(()=>assert.ok(state.suggestionCalls.some(path=>path.includes('?teamId='+teamA))));
+
+  const textarea=screen.getByLabelText('Nachricht an den Co-Trainer');
+  fireEvent.change(textarea,{target:{value:'Plan für die C-Jugend'}});
+  fireEvent.click(screen.getByRole('button',{name:'Senden'}));
+  await screen.findByText('Hier ist dein Vorschlag.');
+  await waitFor(()=>assert.equal(screen.getByLabelText('Nachricht an den Co-Trainer').disabled,false));
+  assert.equal(state.chatCalls.length,1);
+  assert.equal(state.chatCalls[0].teamId,teamA);
+
+  fireEvent.change(select,{target:{value:teamB}});
+  await waitFor(()=>assert.ok(state.suggestionCalls.some(path=>path.includes('?teamId='+teamB))));
+  fireEvent.change(textarea,{target:{value:'Plan für die D-Jugend'}});
+  fireEvent.click(screen.getByRole('button',{name:'Senden'}));
+  await waitFor(()=>assert.equal(state.chatCalls.length,2));
+  assert.equal(state.chatCalls[1].teamId,teamB);
  }finally{cleanup();globalThis.fetch=realFetch;clearToasts();localStorage.clear();sessionStorage.clear()}
 });
 

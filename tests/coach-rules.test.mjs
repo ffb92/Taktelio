@@ -191,7 +191,7 @@ test('Hinweise: nächster Termin ohne Plan und Ideen zum letzten Schwerpunkt',()
  ];
  const hints=coachSuggestions({events,plans,exercises,now});
  assert.equal(hints.length,2);
- assert.deepEqual(hints[0],{id:'event',kind:'eventWithoutPlan',eventId:'e1',title:'Training'});
+ assert.deepEqual(hints[0],{id:'event',kind:'eventWithoutPlan',eventId:'e1',startsAt:'2027-01-11T17:00:00Z',title:'Training'});
  assert.deepEqual(hints[1],{
   id:'ideas',kind:'exerciseIdeas',topic:'Passspiel',
   exercises:[

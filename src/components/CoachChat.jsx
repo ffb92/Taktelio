@@ -5,6 +5,7 @@ import {notify} from '../lib/toast.js';
 import {normalizeRecord} from '../../shared/training-plan.mjs';
 import {Button} from '@/components/ui/button';
 import {Textarea} from '@/components/ui/textarea';
+import {NativeSelect} from '@/components/ui/native-select';
 import {cn} from '@/lib/utils';
 
 // Feste Fortschrittstexte, solange die Antwort läuft. Die Anzeige wechselt
@@ -129,7 +130,9 @@ function ProposalCard({proposal,status,onApply,onDiscard,busy,catalog,onOpenLibr
  return null;
 }
 
-export default function CoachChat({workspaceId,teamId,catalog,onOpenPlan,onOpenLibrary,onExplainPlan,onManual}){
+export default function CoachChat({workspaceId,teamId,teams,catalog,onOpenPlan,onOpenLibrary,onExplainPlan,onManual}){
+ const teamOptions=Array.isArray(teams)?teams.filter(team=>team&&typeof team.id==='string'&&team.id):[];
+ const [coachTeamId,setCoachTeamId]=useState(()=>teamId||teamOptions[0]?.id||'');
  const [conversations,setConversations]=useState([]);
  const [conversationId,setConversationId]=useState(null);
  const [messages,setMessages]=useState([]);
@@ -160,11 +163,26 @@ export default function CoachChat({workspaceId,teamId,catalog,onOpenPlan,onOpenL
  useEffect(()=>{
   alive.current=true;
   loadConversations();
-  apiFetch('/api/coach/suggestions',{workspaceId})
-   .then(d=>{if(alive.current)setHints(Array.isArray(d.hints)?d.hints:[])})
-   .catch(()=>{});
   return()=>{alive.current=false};
  },[workspaceId,loadConversations]);
+
+ // Die Mannschaftsliste kann erst nach dem ersten Rendern eintreffen; dann
+ // übernimmt der Chat die übergebene Mannschaft oder die erste nutzbare.
+ useEffect(()=>{
+  if(coachTeamId)return;
+  const initial=teamId||(Array.isArray(teams)?teams.find(team=>team&&typeof team.id==='string'&&team.id)?.id:'')||'';
+  if(initial)setCoachTeamId(initial);
+ },[coachTeamId,teamId,teams]);
+
+ // Feste Hinweise gehören zur gewählten Mannschaft.
+ useEffect(()=>{
+  let active=true;
+  const query=coachTeamId?'?teamId='+encodeURIComponent(coachTeamId):'';
+  apiFetch('/api/coach/suggestions'+query,{workspaceId})
+   .then(d=>{if(alive.current&&active)setHints(Array.isArray(d.hints)?d.hints:[])})
+   .catch(()=>{});
+  return()=>{active=false};
+ },[workspaceId,coachTeamId]);
 
  // Fortschrittstexte im Wechsel, solange eine Antwort läuft.
  useEffect(()=>{
@@ -186,7 +204,7 @@ export default function CoachChat({workspaceId,teamId,catalog,onOpenPlan,onOpenL
   try{
    const d=await apiFetch('/api/coach/chat',{
     workspaceId,
-    body:{teamId:teamId||undefined,conversationId:conversationId||undefined,message:text,requestId},
+    body:{teamId:coachTeamId||undefined,conversationId:conversationId||undefined,message:text,requestId},
     timeoutMs:AI_REQUEST_TIMEOUT_MS,
    });
    if(!alive.current)return;
@@ -291,6 +309,13 @@ export default function CoachChat({workspaceId,teamId,catalog,onOpenPlan,onOpenL
      </div>
      <Button type="button" variant="outline" size="icon" className="min-h-11 size-11 shrink-0" aria-label={historyOpen?'Verlauf schließen':'Verlauf öffnen'} title="Verlauf" aria-expanded={historyOpen} onClick={()=>setHistoryOpen(open=>!open)}><History className="size-[18px]" aria-hidden="true"/></Button>
     </div>
+
+    {teamOptions.length>1&&<div className="mt-4">
+     <label htmlFor="coach-team" className="sr-only">Mannschaft wählen</label>
+     <NativeSelect id="coach-team" aria-label="Mannschaft wählen" className="min-h-11" value={coachTeamId} disabled={busy} onChange={e=>setCoachTeamId(e.target.value)}>
+      {teamOptions.map(team=><option key={team.id} value={team.id}>{team.name||team.id}</option>)}
+     </NativeSelect>
+    </div>}
 
     <form onSubmit={send} className="mt-[18px] rounded-2xl border border-border bg-card px-3 pb-3 pt-2.5 shadow-[0_1px_0_rgba(15,59,38,0.03)] focus-within:border-primary focus-within:ring-[3px] focus-within:ring-ring/10">
      <label htmlFor="coach-message" className="sr-only">Nachricht an den Co-Trainer</label>

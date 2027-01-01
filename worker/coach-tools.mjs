@@ -63,10 +63,13 @@ async function getClub(ctx,access){
   cloudQuery(ctx,'teams?workspace_id=eq.'+ctx.workspaceId+'&select=id,name&order=name.asc'),
  ]);
  const list=teams||[];
- const ids=list.map(team=>team.id);
- const members=ids.length?await cloudQuery(ctx,'team_members?team_id=in.('+ids.join(',')+')&role=eq.player&select=team_id'):[];
+ const ids=new Set(list.map(team=>team.id));
+ const members=ids.size?await cloudQuery(ctx,'rpc/workspace_roster','POST',{wid:ctx.workspaceId}):[];
  const counts=new Map();
- for(const row of members||[])counts.set(row.team_id,(counts.get(row.team_id)||0)+1);
+ for(const row of members||[]){
+  if(row.deleted||row.team_role!=='player'||!ids.has(row.team_id))continue;
+  counts.set(row.team_id,(counts.get(row.team_id)||0)+1);
+ }
  const roles=new Map((access?.teams||[]).map(team=>[team.teamId,team.role??null]));
  return {
   name:workspaces?.[0]?.name??'',
@@ -148,14 +151,16 @@ async function getEvent(ctx,args){
   row.tactic_board_id?cloudQuery(ctx,'tactic_boards?id=eq.'+row.tactic_board_id+'&workspace_id=eq.'+ctx.workspaceId+'&select=id,name'):[],
   row.training_plan_id?cloudQuery(ctx,'training_plans?id=eq.'+row.training_plan_id+'&workspace_id=eq.'+ctx.workspaceId+'&select=id,payload'):[],
  ]);
- const names=new Map((roster||[]).filter(person=>person.team_id===row.team_id&&!person.deleted).map(person=>[person.user_id,person.name]));
+ const names=new Map((roster||[])
+  .filter(person=>person.team_id===row.team_id&&!person.deleted&&person.team_role==='player')
+  .map(person=>[person.user_id,person.name]));
  const boardRow=board?.[0],lineupRow=lineup?.[0],planRow=plan?.[0];
  return {
   id:row.id,teamId:row.team_id,title:row.title,kind:row.kind,
   startsAt:row.starts_at,endsAt:row.ends_at,location:row.location||'',notes:row.notes||'',
   opponent:row.opponent||'',isHome:row.is_home??null,competition:row.competition||'',matchNumber:row.match_number||'',
-  responses:(responses||[]).map(response=>({
-   name:names.get(response.user_id)||'Mitglied',status:response.status,note:response.note||'',
+  responses:(responses||[]).filter(response=>names.has(response.user_id)).map(response=>({
+   name:names.get(response.user_id),status:response.status,note:response.note||'',
   })),
   lineup:lineupRow?{id:lineupRow.id,name:lineupRow.name}:null,
   tacticBoard:boardRow?{id:boardRow.id,name:boardRow.name}:null,

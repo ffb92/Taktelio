@@ -159,6 +159,7 @@ export function coachSuggestions(options){
   .sort((a,b)=>a.time-b.time)[0];
  if(nextEvent)hints.push({
   id:'event',kind:'eventWithoutPlan',eventId:nextEvent.event.id,
+  startsAt:nextEvent.event.startsAt,
   title:typeof nextEvent.event.title==='string'?nextEvent.event.title:'',
  });
 

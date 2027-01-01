@@ -90,7 +90,7 @@ test('get_club names the club, own team roles and player counts',async()=>{
  const backend=stub([
   ['workspaces?',[{name:'SC Muster'}]],
   ['teams?',[{id:teamA,name:'C-Jugend'},{id:teamB,name:'D-Jugend'}]],
-  ['team_members?',[{team_id:teamA},{team_id:teamA},{team_id:teamB}]],
+  ['rpc/workspace_roster',rosterRows],
  ]);
  try{
   const access={role:'trainer',teams:[{teamId:teamA,role:'coach',permissions:[]}]};
@@ -100,9 +100,10 @@ test('get_club names the club, own team roles and player counts',async()=>{
    {id:teamA,name:'C-Jugend',myRole:'coach',playerCount:2},
    {id:teamB,name:'D-Jugend',myRole:null,playerCount:1},
   ]);
-  const membersCall=backend.calls.find(call=>call.path.startsWith('team_members?'));
-  assert.match(membersCall.path,/role=eq\.player/);
-  assert.match(membersCall.path,/workspace_id|team_id=in\.\(/);
+  assert.equal(backend.calls.some(call=>call.path.startsWith('team_members?')),false);
+  const rosterCall=backend.calls.find(call=>call.path.startsWith('rpc/workspace_roster'));
+  assert.deepEqual(rosterCall.body,{wid:ws});
+  assert.deepEqual(rosterCall.method,'POST');
  }finally{backend.restore()}
 });
 
@@ -182,7 +183,12 @@ test('get_event resolves response names, linked tactics and the own plan',async(
  const eventRow={id:event1,team_id:teamA,title:'Heimspiel',kind:'match',starts_at:'2027-01-10T14:00:00.000Z',ends_at:'2027-01-10T16:00:00.000Z',opponent:'SV Muster',is_home:true,competition:'Kreisliga',match_number:'123456',notes:'',training_plan_id:plan1,tactic_board_id:boardId,lineup_id:lineupId};
  const backend=stub([
   ['events?',path=>path.includes('id=eq.'+event1)?[eventRow]:[]],
-  ['event_responses?',[{user_id:'p1',status:'accepted',note:'Bin da'}]],
+  ['event_responses?',[
+   {user_id:'p1',status:'accepted',note:'Bin da'},
+   {user_id:'c1',status:'declined',note:'Trainer sagt ab'},
+   {user_id:'u2',status:'accepted',note:'Gelöschtes Konto'},
+   {user_id:'fremd',status:'maybe',note:'Unbekannt'},
+  ]],
   ['rpc/workspace_roster',rosterRows],
   ['lineups?',[{id:lineupId,name:'Aufstellung A'}]],
   ['tactic_boards?',[{id:boardId,name:'Brett A'}]],

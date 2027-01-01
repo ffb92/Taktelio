@@ -16,24 +16,9 @@ const SHORT_FMT=new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'2-digit',h
 const PLACEHOLDER='Zum Beispiel: Plan für das Training am Dienstag, 60 Minuten, 12 Spieler, Schwerpunkt Passspiel unter Druck.';
 const SUBTITLE='Ich kenne Kader, Termine und Pläne deiner Mannschaft. Sag, was ansteht – vorschlagen tue ich, entscheiden tust du.';
 
-// Die vier Starter aus Entwurf D. Ein Klick übernimmt die volle Anfrage ins
-// Eingabefeld und sendet nicht.
-const STARTERS=[
- {title:'Plan für das Training am Dienstag',description:'60 Minuten, 12 Spieler, Passspiel unter Druck',prompt:'Plan für das Training am Dienstag, 60 Minuten, 12 Spieler, Schwerpunkt Passspiel unter Druck.',icon:ClipboardList},
- {title:'Wer hat für Donnerstag zugesagt?',description:'Zusagen und offene Rückmeldungen',prompt:'Wer hat für Donnerstag zugesagt?',icon:CalendarDays},
- {title:'Übungsideen für Passspiel',description:'Drei Übungen aus der Bibliothek',prompt:'Gib mir drei Übungsideen für Passspiel.',icon:BookOpen},
- {title:'Letzte Einheit leichter machen',description:'Passspiel unter Druck anpassen',prompt:'Mach mir die letzte Einheit leichter.',icon:ArrowLeftRight},
-];
-
-// Folgefragen als Pillen unter der letzten Antwort, statisch je Vorschlagsart
-// (kein neuer Modellaufruf).
-function followUps(proposal){
- const kind=proposal&&typeof proposal==='object'?proposal.kind:null;
- if(kind==='plan')return ['Wer hat für Donnerstag zugesagt?','Plan kürzer machen'];
- if(kind==='planChange')return ['Zeig mir die Einheit','Noch eine Änderung'];
- if(kind==='exerciseSuggestions')return ['Plan mit diesen Übungen anpassen','Übungsideen für Passspiel'];
- return ['Wer hat für Donnerstag zugesagt?','Plan kürzer machen'];
-}
+// Icon je Vorschlagsart aus /api/coach/suggestions. Ein Klick übernimmt die
+// volle Anfrage ins Eingabefeld und sendet nicht.
+const STARTER_ICONS={'next-plan':ClipboardList,attendance:CalendarDays,ideas:BookOpen,lighter:ArrowLeftRight,overview:Sparkles};
 
 // Klassen der dunklen Fläche (Entwurf D): Grund #0b2a1c → #08261a, Karten
 // #143b29 bzw. rgba(255,255,255,.05), Limette nur für Aktives.
@@ -83,12 +68,14 @@ function planMinutes(plan){
 function ProposalCard({proposal,status,onApply,onDiscard,busy,catalog,onOpenLibrary}){
  const open=!status||status==='open';
  if(!proposal||typeof proposal!=='object')return null;
+ const statusNote=<p className="flex items-center gap-1.5 text-sm font-semibold text-[#eff4ec]"><Check className="size-4 text-brand-lime" aria-hidden="true"/>{status==='applied'?'Übernommen':'Verworfen'}</p>;
+ const discardButton=<button type="button" className={cn(BTN_GHOST,FOCUS_CARD)} disabled={busy} onClick={onDiscard}>Verwerfen</button>;
  const footer=open
   ? <>
     <button type="button" className={cn(BTN_LIME,FOCUS_CARD)} disabled={busy} onClick={onApply}>Übernehmen</button>
-    <button type="button" className={cn(BTN_GHOST,FOCUS_CARD)} disabled={busy} onClick={onDiscard}>Verwerfen</button>
+    {discardButton}
    </>
-  : <p className="flex items-center gap-1.5 text-sm font-semibold text-[#eff4ec]"><Check className="size-4 text-brand-lime" aria-hidden="true"/>{status==='applied'?'Übernommen':'Verworfen'}</p>;
+  : statusNote;
 
  if(proposal.kind==='plan'){
   const record=proposal.record||{};
@@ -165,8 +152,8 @@ function ProposalCard({proposal,status,onApply,onDiscard,busy,catalog,onOpenLibr
     </li>)}
    </ul>
    <div className="flex flex-wrap items-center gap-2 border-t border-white/[0.10] px-4 py-3">
-    {footer}
-    {open&&<p className={cn('basis-full text-[13px] leading-relaxed',MUTED)}>Speichert keine Übung: „Übernehmen“ merkt den Vorschlag nur als übernommen.</p>}
+    {open?discardButton:statusNote}
+    {open&&<p className={cn('basis-full text-[13px] leading-relaxed',MUTED)}>Speichert keine Übung: Übungen öffnest du in der Bibliothek.</p>}
    </div>
   </article>;
  }
@@ -188,6 +175,7 @@ export default function CoachChat({workspaceId,userName,teamId,teams,onTeamChang
  const [loading,setLoading]=useState(false);
  const [historyOpen,setHistoryOpen]=useState(false);
  const [hints,setHints]=useState([]);
+ const [starters,setStarters]=useState([]);
  const [dismissed,setDismissed]=useState({});
  const [applying,setApplying]=useState({});
  const [confirmDelete,setConfirmDelete]=useState(null);
@@ -259,8 +247,12 @@ export default function CoachChat({workspaceId,userName,teamId,teams,onTeamChang
   let active=true;
   const query=activeTeamId?'?teamId='+encodeURIComponent(activeTeamId):'';
   apiFetch('/api/coach/suggestions'+query,{workspaceId})
-   .then(d=>{if(alive.current&&active)setHints(Array.isArray(d.hints)?d.hints:[])})
-   .catch(()=>{});
+   .then(d=>{
+    if(!alive.current||!active)return;
+    setHints(Array.isArray(d.hints)?d.hints:[]);
+    setStarters(Array.isArray(d.starters)?d.starters:[]);
+   })
+   .catch(()=>{if(alive.current&&active)setStarters([])});
   return()=>{active=false};
  },[workspaceId,activeTeamId]);
 
@@ -294,7 +286,7 @@ export default function CoachChat({workspaceId,userName,teamId,teams,onTeamChang
    setConversationId(d.conversationId||conversationId||null);
    setMessages(old=>[
     ...old.map(message=>message===pendingMessage?{...message,pending:false}:message),
-    {id:d.messageId,role:'assistant',content:d.reply||'',proposal:d.proposal??null,proposalStatus:'open'},
+    {id:d.messageId,role:'assistant',content:d.reply||'',proposal:d.proposal??null,proposalStatus:d.proposal?'open':null,followUps:Array.isArray(d.followUps)?d.followUps:[]},
    ]);
    loadConversations();
   }catch(e){
@@ -321,7 +313,8 @@ export default function CoachChat({workspaceId,userName,teamId,teams,onTeamChang
  }
 
  function pickStarter(starter){
-  setInput(starter.prompt);
+  if(!starter)return;
+  setInput(starter.prompt||starter.label||'');
   textareaRef.current?.focus();
  }
 
@@ -402,8 +395,7 @@ export default function CoachChat({workspaceId,userName,teamId,teams,onTeamChang
  const visibleHints=hints.filter((hint,index)=>!dismissed[hint?.id||`hint-${index}`]);
  const showHints=visibleHints.length>0;
  let lastAssistantIndex=-1;
- messages.forEach((message,index)=>{if(message.role==='assistant')lastAssistantIndex=index;});
- const teamName=teamOptions.find(team=>team.id===activeTeamId)?.name||'';
+ messages.forEach((message,index)=>{if(message.role==='assistant')lastAssistantIndex=index});
 
  const errorBlock=error
   ? <p role="alert" className="mt-4 flex w-full items-start gap-2.5 rounded-[14px] border border-[#b42318] bg-[rgba(180,35,24,.15)] px-3.5 py-3 text-left text-sm leading-relaxed text-[#ffb4ab]"><Info className="mt-0.5 size-4 shrink-0" aria-hidden="true"/>{error}</p>
@@ -536,21 +528,23 @@ export default function CoachChat({workspaceId,userName,teamId,teams,onTeamChang
       <p className={cn('mt-3 max-w-[52ch] text-[17px] leading-[1.55]',MUTED)}>{SUBTITLE}</p>
       {composer(false)}
       {errorBlock}
-      <div role="group" aria-label="So kann ich starten" className="mt-[26px] flex w-full flex-col gap-2.5 text-left">
+      {starters.length>0&&<div role="group" aria-label="So kann ich starten" className="mt-[26px] flex w-full flex-col gap-2.5 text-left">
        <p className={MONO}>VORSCHLÄGE</p>
-       {STARTERS.map(starter=>{
-        const Icon=starter.icon;
-        return <button key={starter.title} type="button" onClick={()=>pickStarter(starter)}
+       {starters.map(starter=>{
+        const Icon=STARTER_ICONS[starter?.id]||Sparkles;
+        const label=starter?.label||'';
+        const detail=starter?.detail||'';
+        return <button key={starter?.id||label} type="button" onClick={()=>pickStarter(starter)}
          className={cn('grid min-h-11 w-full grid-cols-[36px_minmax(0,1fr)_18px] items-center gap-3 rounded-[14px] border border-[rgba(239,244,236,.40)] bg-white/[0.05] px-4 py-3 text-left text-[#eff4ec] transition-colors hover:bg-[#143b29]',FOCUS_PAGE)}>
          <span className="grid size-9 place-items-center rounded-[10px] bg-[rgba(198,242,78,.14)] text-brand-lime" aria-hidden="true"><Icon className="size-[18px]"/></span>
          <span className="min-w-0">
-          <span className="block text-[15.5px] font-semibold leading-[1.3] text-[#eff4ec]">{starter.title}</span>
-          <span className={cn('mt-0.5 block text-[13px] leading-[1.35]',MUTED)}>{starter.title==='Wer hat für Donnerstag zugesagt?'&&teamName?`${starter.description} der ${teamName}`:starter.description}</span>
+          <span className="block text-[15.5px] font-semibold leading-[1.3] text-[#eff4ec]">{label}</span>
+          {detail&&<span className={cn('mt-0.5 block text-[13px] leading-[1.35]',MUTED)}>{detail}</span>}
          </span>
          <ArrowRight className={cn('size-[18px]',MUTED)} aria-hidden="true"/>
         </button>;
        })}
-      </div>
+      </div>}
      </div>
      {showHints&&<section className="mt-10 grid gap-2.5" aria-labelledby="coach-hints-title">
       <p className={MONO}>HINWEISE</p>
@@ -570,9 +564,13 @@ export default function CoachChat({workspaceId,userName,teamId,teams,onTeamChang
           <p className={cn('flex items-center gap-2 font-mono text-[12px] font-semibold uppercase tracking-[.04em]',MUTED)}><span className="grid size-6 place-items-center rounded-lg bg-[rgba(198,242,78,.14)] text-brand-lime" aria-hidden="true"><Sparkles className="size-3.5"/></span>Co-Trainer</p>
           <p className="mt-2 max-w-[62ch] whitespace-pre-wrap text-base leading-[1.55] text-[#eff4ec]">{message.content}</p>
           {message.proposal&&<ProposalCard proposal={message.proposal} status={message.proposalStatus} onApply={()=>decide(index,'apply')} onDiscard={()=>decide(index,'discard')} busy={Boolean(applying[message.id])} catalog={catalog} onOpenLibrary={onOpenLibrary}/>}
-          {index===lastAssistantIndex&&!busy&&<div role="group" aria-label="Folgefragen" className="mt-3.5 flex flex-wrap gap-2">
-           {followUps(message.proposal).map(text=><button key={text} type="button" onClick={()=>sendText(text)} className={cn(CHIP,FOCUS_PAGE)}>{text}</button>)}
-          </div>}
+          {index===lastAssistantIndex&&!busy&&(()=>{
+           const chips=(Array.isArray(message.followUps)?message.followUps:[]).filter(text=>typeof text==='string'&&text.trim()).slice(0,3);
+           if(chips.length===0)return null;
+           return <div role="group" aria-label="Folgefragen" className="mt-3.5 flex flex-wrap gap-2">
+            {chips.map((text,chipIndex)=><button key={`${text}-${chipIndex}`} type="button" onClick={()=>sendText(text)} className={cn(CHIP,FOCUS_PAGE)}>{text}</button>)}
+           </div>;
+          })()}
          </li>)}
        {busy&&<li>
         <div role="status" aria-live="polite" className="max-w-[40rem] rounded-[14px] border border-white/[0.10] bg-white/[0.05] p-4">

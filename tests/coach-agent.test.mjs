@@ -90,7 +90,7 @@ test('ein Werkzeugaufruf wird ausgeführt und die Textantwort übernommen',async
 test('der Modellaufruf nutzt Modellregel, Werkzeuge und feste Obergrenzen',async()=>{
  assert.equal(COACH_MAX_TOOL_ROUNDS,3);
  assert.equal(COACH_DEADLINE_MS,60000);
- assert.equal(COACH_MAX_OUTPUT_TOKENS,2500);
+ assert.equal(COACH_MAX_OUTPUT_TOKENS,8000);
  assert.equal(COACH_RESERVE_MICROUSD,100000);
  const stub=stubFetch([()=>textResponse('12 Spieler sind im Kader.')]);
  try{
@@ -124,7 +124,7 @@ test('ohne reasoningEffort enthält der Request kein reasoning-Feld',async()=>{
   assert.equal(payload.model,'gpt-4.1-mini');
   assert.equal('reasoning' in payload,false);
   assert.equal(payload.store,false);
-  assert.equal(payload.max_output_tokens,2500);
+  assert.equal(payload.max_output_tokens,8000);
  }finally{stub.restore()}
 });
 
@@ -344,6 +344,18 @@ test('eine leere Antwort ergibt den festen Ersatztext',async()=>{
   const result=await runCoachAgent(agentOptions());
   assert.equal(result.ok,true);
   assert.equal(result.reply,'Dazu habe ich gerade keine Antwort.');
+  assert.equal(result.proposal,null);
+  assert.deepEqual(result.followUps,[]);
+ }finally{stub.restore()}
+});
+
+test('abgeschnittenes JSON ergibt den festen Ersatztext statt rohem JSON',async()=>{
+ const truncated='{"reply":"Hier ist der 50-minütige Plan","proposal":{"kind":"plan","record":{"criteria":{"age":"U17"';
+ const stub=stubFetch([()=>textResponse(truncated)]);
+ try{
+  const result=await runCoachAgent(agentOptions());
+  assert.equal(result.ok,true);
+  assert.equal(result.reply,'Die Antwort war unvollständig und wurde nicht übernommen. Bitte frage noch einmal, zum Beispiel mit einem kürzeren Plan.');
   assert.equal(result.proposal,null);
   assert.deepEqual(result.followUps,[]);
  }finally{stub.restore()}

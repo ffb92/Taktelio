@@ -273,7 +273,7 @@ test('eine Werkzeugrunde reicht die Kaderdaten an das Modell weiter',async()=>{
   const models=b.calls.filter(call=>call.url.startsWith('https://api.openai.com/'));
   assert.equal(models.length,2);
   assert.equal(models[0].body.model,'gpt-6-luna');
-  assert.equal(models[0].body.max_output_tokens,2500);
+  assert.equal(models[0].body.max_output_tokens,8000);
   assert.ok(models[0].body.tools.some(tool=>tool.name==='get_roster'));
   assert.match(models[0].body.instructions,/Kadergröße: 2/);
   assert.match(models[0].body.instructions,/Telefon, E-Mail und Social Media aus dem Scouting/);

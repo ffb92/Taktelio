@@ -1,4 +1,5 @@
 import {cloudContext,cloudQuery,upstreamDetail} from './storage.mjs';
+import {can,workspaceAccess} from '../shared/permissions.mjs';
 import {DEFAULT_TIME_ZONE,RESPONSE_STATUSES,isUuid,validTeamName,zonedParts,zonedTimeToUtc} from '../shared/events.mjs';
 
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
@@ -34,7 +35,7 @@ export async function teamsApi(request){
     const teams=await cloudQuery(ctx,'teams?workspace_id=eq.'+ctx.workspaceId+'&select=id,name,created_at&order=name.asc');
     const ids=teams.map(t=>t.id);
     const members=ids.length?await cloudQuery(ctx,'team_members?team_id=in.('+ids.join(',')+')&select=team_id,user_id,role'):[];
-    return json({role:ctx.role,canManage:ctx.role!=='player',teams:teams.map(t=>{
+    return json({role:ctx.role,canManage:can(workspaceAccess(ctx.role),'team.create'),teams:teams.map(t=>{
      const roster=members.filter(m=>m.team_id===t.id);
      const mine=roster.find(m=>m.user_id===ctx.user.id);
      return {...pickTeam(t),memberCount:roster.length,myRole:mine?mine.role:null};
@@ -74,7 +75,7 @@ export async function teamsApi(request){
   }
   if(request.method!=='POST')return json({error:'Methode nicht erlaubt.'},405);
   if(!sameOrigin(request))return json({error:'Anfrage nicht erlaubt.'},403);
-  if(ctx.role==='player')return json({error:'Nur Trainer können Mannschaften verwalten.'},403);
+  if(!can(workspaceAccess(ctx.role),'team.create'))return json({error:'Nur Trainer können Mannschaften verwalten.'},403);
   const b=await body(request);
   if(b.action==='create'){
    const name=validTeamName(b.name);
@@ -93,7 +94,7 @@ export async function teamsApi(request){
    return json({team:pickTeam(rows[0])});
   }
   if(b.action==='delete'){
-   if(!['owner','admin'].includes(ctx.role))return json({error:'Nur Vereinsadministratoren können Mannschaften löschen.'},403);
+   if(!can(workspaceAccess(ctx.role),'club.manage'))return json({error:'Nur Vereinsadministratoren können Mannschaften löschen.'},403);
    if(!isUuid(b.id))return json({error:'Ungültige Mannschaft.'},400);
    await cloudQuery(ctx,'teams?id=eq.'+b.id+'&workspace_id=eq.'+ctx.workspaceId,'DELETE');
    return json({ok:true});
@@ -104,7 +105,7 @@ export async function teamsApi(request){
     const role=b.role==='coach'?'coach':'player';
     // Trainer der Mannschaft fügen Spieler hinzu; Trainer einer Mannschaft
     // ernennt nur ein Vereinsadministrator.
-    if(role==='coach'&&!['owner','admin'].includes(ctx.role))return json({error:'Nur Vereinsadministratoren können Trainer einer Mannschaft zuordnen.'},403);
+    if(role==='coach'&&!can(workspaceAccess(ctx.role),'team.assign_coach'))return json({error:'Nur Vereinsadministratoren können Trainer einer Mannschaft zuordnen.'},403);
     await cloudQuery(ctx,'team_members','POST',{team_id:b.teamId,user_id:b.userId,role});
    }else{
     await cloudQuery(ctx,'team_members?team_id=eq.'+b.teamId+'&user_id=eq.'+b.userId,'DELETE');

@@ -23,22 +23,25 @@ Die erste Umsetzung steckte den Chat in die Trainingsseite hinein (statt der zwe
   - Gespräch: Verlauf in zentrierter Spalte (rund 46rem), Composer unten fixiert (sticky), Vorschlagskarten wie bisher (Übernehmen/Verwerfen, Planänderung alt → neu, Übungsvorschläge mit Bibliotheks-Link), Fortschritt als Schritte, Fehler als Alert. Nach jeder Antwort 2–3 Folge-Chips passend zur Antwort (statisch je Vorschlagsart, kein neuer Modellaufruf).
   - Verlauf: aufklappbare Leiste (Desktop links neben der Spalte, mobil als Blatt von unten): Unterhaltungen mit Titel und „Neue Unterhaltung“, Löschen mit Rückfrage.
 - Funktion und Schnittstellen bleiben: `/api/coach/chat|apply|conversations|messages|suggestions`, eine Reservierung je Nachricht, Team-Kontext über `teamId`, Plan öffnen übernimmt `onOpenPlan` und springt danach in den Training-Tab, Bibliotheks-Link springt in den Training-Tab mit Fokus (Training bekommt dafür einen Prop `focus` oder bleibt in `App.jsx` gesetzt und wechselt `page` auf `training`).
-  - Entscheidung: `onOpenPlan`/`onOpenLibrary` laufen über `App.jsx`: `setOpenPlanId` + `setPage('training')`, Bibliothek über neuen `libraryFocus`-Zustand in `App.jsx`, der an `Training` weitergereicht wird.
+  - Entscheidung: `onOpenPlan`/`onOpenLibrary`/`onExplainPlan` laufen über `App.jsx`: `openPlanId` + `setPage('training')` für Pläne, ein `intent`-Objekt `{kind:'library', focus}` bzw. `{kind:'form', mode:'ai'}` für Bibliothek und Formular, das `Training` per Prop erhält und abarbeitet. `Start.jsx` lädt Mannschaften (`/api/teams`, nutzbar: `myRole === 'coach'` oder Rolle `owner`/`admin`) und den Übungskatalog (`/api/exercises`) selbst.
 - Keine neuen Backend-Funktionen. Kein Streaming; Antwort kommt als Ganzes mit Fortschrittsschritten.
 
 ## 4. Nicht-Ziele
 
 Spracheingabe, Dateiupload, Modellwahl, Quellenzeile, Gedächtnis-Bereich, Streaming, Antwort-Feedback, Verlauf über Geräte hinweg (bleibt wie umgesetzt), Mannschaftswechsel-Erkennung der Konversation (bleibt ein `teamId`).
 
-## 5. Gestaltung
+## 5. Gestaltung (gewählt: Entwurf D „Dunkle Mitte“)
 
-Benni hat den bisherigen Entwurf A abgelehnt („zu wenig nach großer App“). Der Designer liefert drei unterscheidbare Entwürfe mit benannten Vorbildern; Benni wählt, danach wird gebaut:
+Benni hat nach drei Entwürfen (A „Mitte“, B „Arbeitsfläche“, C „Kommandozeile“) und einem kombinerten Entwurf **D „Dunkle Mitte“** freigegeben: A-Aufbau (Mitte, großer Composer, 46-rem-Spalte) auf dunklem Platzgrün wie in C. Verbindlich sind `docs/03-design/start-mock-d.html` und `docs/03-design/start-d-notizen.md` (Farben, Kontraste, Maße, Zustände).
 
-- **Entwurf A „Mitte“** nach Claude/ChatGPT: Composer groß in der Mitte, ruhige helle Fläche, Starter-Chips als Liste unter dem Feld, Gespräch in enger Spalte.
-- **Entwurf B „Arbeitsfläche“** nach Glean/Copilot: Begrüßung linksbündig, Hinweis- und Starter-Karten als Raster/Stapel, Composer als markante Karte mit Kontext-Chip, Verlauf als feste schmale Leiste.
-- **Entwurf C „Kommandozeile“** nach Raycast/Linear: dunkler Kopfbereich mit Composer, Mono-Labels, zweispaltige Vorschlags-Karten, Gespräch als Overlay-Panel.
-
-Farben und Typo aus `src/index.css` (heller Inhalt `#f1f3ee`, Karten `#ffffff`, Aktion `#0f3b26`, Limette `#c6f24e`, dunkle Sidebar `#0b2a1c`, Text `#14251b`, gedämpft `#58685e`, Rand `#d6ded3`, Barlow / Barlow Condensed).
+- Grundfläche der Startseite dunkelgrün (`#0b2a1c` → `#08261a`, feines Platzlinien-Raster 44 px, `rgba(255,255,255,.045)`), Text `#eff4ec`, gedämpft `rgba(239,244,236,.72)`, Limette `#c6f24e` (Tokens `--brand-lime`) für Aktives, Links, Fokus, Mono-Labels, Senden, Nutzerblase und „Übernehmen“. Karten `#143b29` bzw. `rgba(255,255,255,.05)`, dekorative Kanten `rgba(255,255,255,.10)`, bedienbare Kanten `rgba(239,244,236,.40)`.
+- Kopfzeile der Startseite dunkel (Marke invertiert, Vereinsname gedämpft, Titel weiß, 2-px-Limette-Balken), Sidebar und untere Leiste wie im Bestand dunkel (Token `bg-sidebar`), untere Leiste mit sechs Punkten (`grid-cols-6`). Training-Tab und übrige Seiten bleiben hell.
+- Leerzustand: dunkler Composer mittig mit Mannschafts-Chip (NativeSelect, bei einer Mannschaft nur Anzeige), darunter vier Starter-Zeilen (`Plan für das Training am Dienstag`, `Wer hat für Donnerstag zugesagt?`, `Übungsideen für Passspiel`, `Letzte Einheit leichter machen`); Klick auf einen Starter übernimmt den Text ins Eingabefeld und fokussiert es, sendet nicht. Zwei Hinweis-Karten (`TERMIN`, `SCHWERPUNKT`) mit Aktion und Verwerfen (Verwerfen blendet die Karte für die Sitzung aus; „Plan erstellen“ öffnet das Trainingsformular, „Übungsideen ansehen“ die Bibliothek mit Suchbegriff).
+- Gespräch: zentrierte Spalte 46 rem, Nutzerblase Limette mit dunklem Text (`#0b2a1c`), Assistentenantwort Text auf Dunkel, Vorschlagskarten dunkel mit Limetten-„Übernehmen“ und Ghost-„Verwerfen“, Planänderung alt → neu, Übungsvorschlag mit Bibliotheks-Link, nach jeder Antwort 2–3 Folge-Chips (Klick sendet die Frage als neue Nachricht), Composer unten fixiert (`sticky bottom-0`) in derselben dunklen Optik.
+- Verlauf: Desktop als Leiste rechts (320 px) neben der Spalte, mobil als Blatt von unten mit Rückfrage in der Zeile (rotes „Löschen“ / „Abbrechen“, kein `confirm`-Dialog); „Neue Unterhaltung“ oben.
+- Wartezustand: Karte mit Mono-Schritten (Fortschrittstexte) und Hinweis „Nach spätestens 60 Sekunden …“.
+- Auf der Startseite gibt es keine Knöpfe „Genauer planen“/„Manuell“ mehr; diese Wege stehen im Training-Tab (dort die zwei Karten „Mit KI planen“/„Selbst erstellen“). „Übernehmen“ eines Plans öffnet die gespeicherte Einheit im Training-Tab (über `openPlanId`), Bibliotheks-Links öffnen den Übungen-Tab mit Fokus.
+- Fokusringe: 3 px Limette mit 2 px Offset auf dunklen Flächen, Bestand auf hellen. Touch-Ziele ≥ 44 × 44 px, Senden 48 × 48 px.
 
 ## 6. Prüfung
 

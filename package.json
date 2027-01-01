@@ -17,7 +17,9 @@
     "catalog:sync": "node scripts/catalog-sync.mjs",
     "test:db": "node --test tests/database.test.mjs",
     "images:generate": "node scripts/generate-images.mjs",
-    "catalog:batch": "node scripts/catalog-batch.mjs"
+    "catalog:batch": "node scripts/catalog-batch.mjs",
+    "testclub:seed": "node scripts/seed-testclub.mjs",
+    "testclub:delete": "node scripts/seed-testclub.mjs --delete"
   },
   "engines": {
     "node": "22.x"

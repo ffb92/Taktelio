@@ -6,7 +6,7 @@ import {usageCost,maxCostMicroUsd} from './limits.mjs';
 
 export const COACH_MAX_TOOL_ROUNDS=3;
 export const COACH_DEADLINE_MS=60000;
-export const COACH_MAX_OUTPUT_TOKENS=2500;
+export const COACH_MAX_OUTPUT_TOKENS=8000;
 export const COACH_RESERVE_MICROUSD=100000;
 
 const MAX_REQUEST_BYTES=100000;
@@ -14,6 +14,7 @@ const MIN_REMAINING_MS=1000;
 const EXHAUSTED_NOTE='Werkzeugrunden erschöpft. Antworte jetzt mit dem, was du hast, ohne weitere Werkzeuge.';
 const TOO_LARGE_REPLY='Die Anfrage war zu umfangreich für eine Antwort. Bitte die Frage kürzen.';
 const EMPTY_REPLY='Dazu habe ich gerade keine Antwort.';
+const BROKEN_REPLY='Die Antwort war unvollständig und wurde nicht übernommen. Bitte frage noch einmal, zum Beispiel mit einem kürzeren Plan.';
 const TOOL_FAILED='Daten konnten nicht geladen werden.';
 
 /** @param {any} value */
@@ -118,6 +119,7 @@ export async function runCoachAgent(options){
    .map(part=>typeof part.text==='string'?part.text:'')
    .join('');
   const parsed=parseCoachAnswer(text);
+  if(parsed.broken)return {ok:true,reply:BROKEN_REPLY,proposal:null,followUps:[],usage};
   if(!parsed.reply)return {ok:true,reply:EMPTY_REPLY,proposal:null,followUps:[],usage};
   return {ok:true,reply:parsed.reply,proposal:parsed.proposal,followUps:parsed.followUps??[],usage};
  }

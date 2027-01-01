@@ -75,7 +75,7 @@ export default function Club({workspaceId,onRename,user}){
   </div>}
 
   {cashTeams.length>0&&tab==='kasse'
-   ? <div role="tabpanel" id="club-panel-kasse" aria-labelledby="club-tab-kasse"><Cash workspaceId={workspaceId}/></div>
+   ? <div role="tabpanel" id="club-panel-kasse" aria-labelledby="club-tab-kasse"><Cash workspaceId={workspaceId} user={user}/></div>
    : <div role="tabpanel" id="club-panel-verein" aria-labelledby={cashTeams.length>0?'club-tab-verein':undefined}>
   <Card className="gap-0 overflow-hidden py-0">
    <form onSubmit={e=>{e.preventDefault();run(async()=>{const d=await request('/api/club',{name});onRename(d.club);setClub(old=>old?{...old,name:d.club.name}:old);notify.success('Vereinsdaten gespeichert.')})}}>

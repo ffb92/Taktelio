@@ -229,6 +229,151 @@ export function cashBalance(values){
 }
 
 /**
+ * @typedef {{userId?:string,name?:string,status?:string,paidOn?:string|null,note?:string|null}} CashCharge
+ * @typedef {{id?:string,title?:string,amountCents?:number,charges?:CashCharge[]}} CashFee
+ * @typedef {{id?:string,kind?:string,amountCents?:number,entryDate?:string,description?:string,userName?:string}} CashEntry
+ * @typedef {{fees?:CashFee[],entries?:CashEntry[]}} CashOverview
+ * @typedef {{paid:boolean,status:string,paidOn:string|null}} CashChargeDraft
+ */
+
+// Jüngstes Datum der Kasse: paidOn bezahlter Chargen und entryDate aller
+// Einträge; ohne gültige Daten der heutige Tag (Berlin).
+/**
+ * @param {CashOverview|null|undefined} overview
+ * @returns {string}
+ */
+export function cashStandDate(overview){
+ const fees=Array.isArray(overview?.fees)?overview.fees:[];
+ const entries=Array.isArray(overview?.entries)?overview.entries:[];
+ let latest='';
+ const consider=value=>{
+  if(validCashDate(value)&&value>latest)latest=value;
+ };
+ for(const fee of fees){
+  const charges=Array.isArray(fee?.charges)?fee.charges:[];
+  for(const charge of charges)if(charge?.status==='paid')consider(charge.paidOn);
+ }
+ for(const entry of entries)consider(entry?.entryDate);
+ return latest||todayBerlinDate();
+}
+
+// Kennzahlen der Beiträge: offene Summe (je offener Charge der Beitragsbetrag),
+// erledigte Chargen (bezahlt oder befreit) und alle Chargen.
+/**
+ * @param {CashFee[]|null|undefined} fees
+ * @returns {{openCents:number,doneCount:number,totalCount:number}}
+ */
+export function cashFeeSummary(fees){
+ const list=Array.isArray(fees)?fees:[];
+ let openCents=0,doneCount=0,totalCount=0;
+ for(const fee of list){
+  const raw=fee?.amountCents;
+  const amount=typeof raw==='number'&&Number.isInteger(raw)?raw:0;
+  const charges=Array.isArray(fee?.charges)?fee.charges:[];
+  for(const charge of charges){
+   totalCount++;
+   if(charge?.status==='open')openCents+=amount;
+   else if(charge?.status==='paid'||charge?.status==='waived')doneCount++;
+  }
+ }
+ return {openCents,doneCount,totalCount};
+}
+
+// Ein-/Ausgaben nach entryDate absteigend gruppiert; die Reihenfolge innerhalb
+// einer Gruppe bleibt wie geliefert. Ungültige oder fehlende Daten stehen in
+// der Gruppe "" am Ende.
+/**
+ * @param {CashEntry[]|null|undefined} entries
+ * @returns {{date:string,entries:CashEntry[]}[]}
+ */
+export function groupEntriesByDate(entries){
+ const list=Array.isArray(entries)?entries:[];
+ /** @type {Map<string,CashEntry[]>} */
+ const groups=new Map();
+ for(const entry of list){
+  const value=entry?.entryDate;
+  /** @type {string} */
+  const date=typeof value==='string'&&validCashDate(value)?value:'';
+  const bucket=groups.get(date);
+  if(bucket)bucket.push(entry);
+  else groups.set(date,[entry]);
+ }
+ const dates=[...groups.keys()].filter(date=>date!=='').sort((a,b)=>a<b?1:a>b?-1:0);
+ if(groups.has(''))dates.push('');
+ return dates.map(date=>({date,entries:groups.get(date)||[]}));
+}
+
+// Filtert Ein-/Ausgaben clientseitig: Art (alle, Einnahmen, Ausgaben) und
+// Suchbegriff in Beschreibung und Spielername (Feld userName, falls vorhanden).
+/**
+ * @param {CashEntry[]|null|undefined} entries
+ * @param {{query?:string,kind?:string}} [options]
+ * @returns {CashEntry[]}
+ */
+export function filterCashEntries(entries,options){
+ const list=Array.isArray(entries)?entries:[];
+ const query=typeof options?.query==='string'?options.query.trim().toLowerCase():'';
+ const kind=options?.kind==='income'||options?.kind==='expense'?options.kind:'all';
+ return list.filter(entry=>{
+  if(!entry||typeof entry!=='object')return false;
+  if(kind!=='all'&&entry.kind!==kind)return false;
+  if(!query)return true;
+  const texts=[entry.description];
+  if(typeof entry.userName==='string')texts.push(entry.userName);
+  return texts.some(text=>typeof text==='string'&&text.toLowerCase().includes(query));
+ });
+}
+
+// Anfangszustand des Beitrag-Dialogs je Spieler: Haken (paid), Status und
+// Zahldatum. Unbekannte Status gelten als offen; bezahlte Chargen ohne
+// gültiges paidOn erhalten das übergebene Bezahldatum.
+/**
+ * @param {CashCharge[]|null|undefined} charges
+ * @param {string} date
+ * @returns {Record<string,CashChargeDraft>}
+ */
+export function draftFromCharges(charges,date){
+ const list=Array.isArray(charges)?charges:[];
+ /** @type {Record<string,CashChargeDraft>} */
+ const draft={};
+ for(const charge of list){
+  if(!charge||typeof charge.userId!=='string'||!charge.userId)continue;
+  const status=typeof charge.status==='string'&&CASH_STATUSES.includes(charge.status)?charge.status:'open';
+  const paid=status==='paid';
+  /** @type {string|null} */
+  let paidOn=null;
+  if(paid)paidOn=validCashDate(charge.paidOn)?charge.paidOn:validCashDate(date)?date:null;
+  draft[charge.userId]={paid,status,paidOn};
+ }
+ return draft;
+}
+
+// PATCH-Nutzlasten für geänderte Spieler: nur für Spieler, deren Haken sich
+// geändert hat und die weder ursprünglich noch im Entwurf befreit sind.
+// Abgehakt ergibt paid mit dem Bezahldatum, abgewählt ergibt open ohne Datum.
+/**
+ * @param {Record<string,CashChargeDraft>|null|undefined} original
+ * @param {Record<string,CashChargeDraft>|null|undefined} draft
+ * @param {string} date
+ * @returns {{userId:string,status:string,paidOn:string|null}[]}
+ */
+export function changedChargePatches(original,draft,date){
+ /** @type {{userId:string,status:string,paidOn:string|null}[]} */
+ const patches=[];
+ if(!draft||typeof draft!=='object')return patches;
+ for(const [userId,entry] of Object.entries(draft)){
+  if(!entry||typeof entry!=='object')continue;
+  const before=original&&typeof original==='object'&&Object.hasOwn(original,userId)?original[userId]:null;
+  if(before?.status==='waived'||entry.status==='waived')continue;
+  const wasPaid=before?.paid===true;
+  const isPaid=entry.paid===true;
+  if(wasPaid===isPaid)continue;
+  patches.push(isPaid?{userId,status:'paid',paidOn:date}:{userId,status:'open',paidOn:null});
+ }
+ return patches;
+}
+
+/**
  * @param {*} value
  * @returns {string}
  */

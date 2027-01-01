@@ -51,6 +51,10 @@ function seedOverview(){
     {userId:userLena,name:'Lena Beispiel',status:'open',paidOn:null,note:''},
    ],
   }],
+  players:[
+   {userId:userMax,name:'Max Muster'},
+   {userId:userLena,name:'Lena Beispiel'},
+  ],
   entries:[
    {id:entryIncomeId,kind:'income',amountCents:1000,entryDate:'2026-12-15',description:'Spendenlauf',createdAt:'2026-12-15T10:00:00.000Z'},
    {id:entryExpenseId,kind:'expense',amountCents:400,entryDate:'2026-12-18',description:'Neue Bälle',createdAt:'2026-12-18T10:00:00.000Z'},
@@ -180,7 +184,8 @@ function backend({teams=[{id:teamA,name:'C-Jugend'},{id:teamB,name:'D-Jugend'}],
    write({method,path:url.pathname,body});
    const id='eeeeeeee-eeee-4eee-8eee-'+String(state.penaltySeq++).padStart(12,'0');
    const roster=new Map();
-   for(const fee of state.overview.fees)for(const charge of fee.charges||[])if(charge?.userId&&!roster.has(charge.userId))roster.set(charge.userId,charge.name||'Unbekannt');
+   for(const player of state.overview.players||[])if(player?.userId&&!roster.has(player.userId))roster.set(player.userId,player.name||'Unbekannt');
+   for(const fee of state.overview.fees||[])for(const charge of fee.charges||[])if(charge?.userId&&!roster.has(charge.userId))roster.set(charge.userId,charge.name||'Unbekannt');
    const penalty={id,title:body.title,amountCents:body.amountCents,status:'open',paidOn:null,note:body.note??'',userId:body.userId,name:roster.get(body.userId)||'Unbekannt',catalogId:body.catalogId??null,createdAt:'2027-01-02T12:00:00.000Z'};
    state.overview.penalties=state.overview.penalties||[];
    state.overview.penalties.unshift(penalty);
@@ -1554,6 +1559,42 @@ test('Strafe vergeben uebernimmt Katalogeintraege in Titel und Betrag und sendet
   assert.deepEqual(state.writes[0].body,{teamId:teamA,userId:userMax,title:'Zu spät zur Abfahrt',amountCents:500,catalogId:catalogId2});
   await waitFor(()=>assert.equal(screen.queryByRole('dialog',{name:'Strafe vergeben'}),null));
   await waitFor(()=>assert.ok(within(panel).getByText('Zu spät zur Abfahrt')));
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('eine Mannschaft ohne Beitraege kann eine Strafe vergeben und der Spieler-Select zeigt die Kaderliste',async()=>{
+ const overview={
+  ...seedOverview(),
+  fees:[],entries:[],
+  players:[
+   {userId:userTom,name:'Tom Frei'},
+   {userId:userMax,name:'Max Muster'},
+   {userId:userLena,name:'Lena Beispiel'},
+  ],
+ };
+ const state=backend({overview});
+ try{
+  mount();
+  await screen.findByLabelText('Mannschaft');
+  await screen.findByText('Noch keine Beiträge.');
+  const panel=await openPenalties();
+  fireEvent.click(within(panel).getByRole('button',{name:'Strafe vergeben'}));
+  const dialog=await screen.findByRole('dialog',{name:'Strafe vergeben'});
+  const players=within(dialog).getByLabelText('Spieler');
+  assert.deepEqual([...players.options].map(option=>option.textContent),['Lena Beispiel','Max Muster','Tom Frei']);
+  assert.equal(players.value,userLena);
+  fireEvent.change(within(dialog).getByLabelText('Titel'),{target:{value:'Handy vergessen'}});
+  fireEvent.change(within(dialog).getByLabelText('Betrag in Euro'),{target:{value:'12,50'}});
+  fireEvent.change(within(dialog).getByLabelText('Spieler'),{target:{value:userTom}});
+  fireEvent.click(within(dialog).getByRole('button',{name:'Speichern'}));
+  await waitFor(()=>assert.equal(state.writes.length,1));
+  assert.equal(state.writes[0].method,'POST');
+  assert.equal(state.writes[0].path,'/api/cash/penalties');
+  assert.deepEqual(state.writes[0].body,{teamId:teamA,userId:userTom,title:'Handy vergessen',amountCents:1250});
+  await waitFor(()=>assert.equal(screen.queryByRole('dialog',{name:'Strafe vergeben'}),null));
+  await waitFor(()=>assert.ok(within(panel).getByText('Handy vergessen')));
+  const newRow=within(panel).getByRole('list',{name:'Strafen'}).querySelectorAll('li')[0];
+  assert.ok(within(newRow).getByText('Tom Frei'));
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
 

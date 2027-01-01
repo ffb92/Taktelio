@@ -282,13 +282,21 @@ function euroInputValue(cents){
  return (value/100).toFixed(2).replace('.',',');
 }
 
-// Kader aus den Beitrags-Chargen: je Spieler eine Zeile, alphabetisch nach Name.
-function rosterPlayers(fees){
+// Kader: bevorzugt die Kaderliste der Uebersicht, sonst die Beitrags-Chargen; je Spieler eine Zeile, alphabetisch nach Name.
+function rosterPlayers(players,fees){
  const names=new Map();
- for(const fee of fees){
-  for(const charge of Array.isArray(fee.charges)?fee.charges:[]){
-   if(!charge?.userId)continue;
-   if(!names.has(charge.userId))names.set(charge.userId,charge.name||'Unbekannt');
+ const list=Array.isArray(players)?players:[];
+ if(list.length){
+  for(const player of list){
+   if(!player?.userId)continue;
+   if(!names.has(player.userId))names.set(player.userId,player.name||'Unbekannt');
+  }
+ }else{
+  for(const fee of Array.isArray(fees)?fees:[]){
+   for(const charge of Array.isArray(fee.charges)?fee.charges:[]){
+    if(!charge?.userId)continue;
+    if(!names.has(charge.userId))names.set(charge.userId,charge.name||'Unbekannt');
+   }
   }
  }
  return [...names.entries()]
@@ -306,8 +314,8 @@ function PenaltyStatusSelect({penalty,busy,label,onChangePenalty}){
  </NativeSelect>;
 }
 
-function PenaltyForm({workspaceId,teamId,fees,catalog,onSaved,onClose}){
- const players=rosterPlayers(fees);
+function PenaltyForm({workspaceId,teamId,players:roster,catalog,onSaved,onClose}){
+ const players=Array.isArray(roster)?roster:[];
  const entries=Array.isArray(catalog)?catalog:[];
  const [values,setValues]=useState({catalogId:'',userId:players[0]?.userId||'',title:'',amount:''});
  const [errors,setErrors]=useState({});
@@ -960,6 +968,7 @@ export default function Cash({workspaceId,user}){
 
  const data=overview.data;
  const fees=Array.isArray(data?.fees)?data.fees:[];
+ const players=rosterPlayers(data?.players,fees);
  const entries=Array.isArray(data?.entries)?data.entries:[];
  const penalties=Array.isArray(data?.penalties)?data.penalties:[];
  const penaltyCatalog=Array.isArray(data?.penaltyCatalog)?data.penaltyCatalog:[];
@@ -1244,7 +1253,7 @@ export default function Cash({workspaceId,user}){
    </>}
 
   {feeOpen&&<FeeForm workspaceId={workspaceId} teamId={teamId} onSaved={()=>{setFeeOpen(false);reload()}} onClose={()=>setFeeOpen(false)}/>}
-  {penaltyOpen&&<PenaltyForm workspaceId={workspaceId} teamId={teamId} fees={fees} catalog={penaltyCatalog}
+  {penaltyOpen&&<PenaltyForm workspaceId={workspaceId} teamId={teamId} players={players} catalog={penaltyCatalog}
    onSaved={()=>{setPenaltyOpen(false);reload()}} onClose={()=>setPenaltyOpen(false)}/>}
   {catalogOpen&&<CatalogDialog workspaceId={workspaceId} teamId={teamId} catalog={penaltyCatalog}
    onChanged={()=>reload()} onClose={()=>setCatalogOpen(false)}/>}

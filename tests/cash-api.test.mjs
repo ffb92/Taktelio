@@ -325,6 +325,35 @@ test('GET /api/cash?teamId liefert Kassenstand, Beitraege mit Zaehlern und Eintr
  });
 });
 
+test('GET /api/cash?teamId liefert den Kader der eigenen Mannschaft als players, dedupliziert und sortiert',async()=>{
+ const roster=[
+  {team_id:teamA,user_id:uA,name:'Zora',team_role:'player'},
+  {team_id:teamB,user_id:uB,name:'Benno',team_role:'player'},
+  {team_id:teamA,user_id:uC,name:'Anna',team_role:'player'},
+  {team_id:teamA,user_id:uA,name:'Zora',team_role:'player'},
+  {team_id:teamB,user_id:uA,name:'Mira',team_role:'coach'},
+ ];
+ await withStub({role:'owner',coached:[],teams:[{id:teamA,name:'C-Jugend'},{id:teamB,name:'D-Jugend'}],roster},async calls=>{
+  const response=await cashApi(req('/api/cash?teamId='+teamA));
+  assert.equal(response.status,200);
+  const data=await response.json();
+  assert.deepEqual(data.players,[
+   {userId:uC,name:'Anna'},
+   {userId:uA,name:'Zora'},
+  ]);
+  const rosterCall=calls.find(c=>c.url.includes('/rest/v1/rpc/workspace_roster'));
+  assert.deepEqual(rosterCall.body,{wid:ws});
+ });
+ await withStub({role:'owner',coached:[],teams:[{id:teamA,name:'C-Jugend'},{id:teamB,name:'D-Jugend'}],roster},async()=>{
+  const response=await cashApi(req('/api/cash?teamId='+teamB));
+  const data=await response.json();
+  assert.deepEqual(data.players,[
+   {userId:uB,name:'Benno'},
+   {userId:uA,name:'Mira'},
+  ]);
+ });
+});
+
 test('POST /api/cash/fees ruft create_team_fee mit geprueften Feldern auf',async()=>{
  await withStub({role:'trainer',coached:[teamA]},async calls=>{
   const response=await cashApi(req('/api/cash/fees',{

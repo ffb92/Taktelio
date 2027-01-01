@@ -178,6 +178,14 @@ async function loadOverview(ctx,access,teamId,{season=''}={}){
   cloudQuery(ctx,'team_penalty_catalog?team_id=eq.'+teamId+'&workspace_id=eq.'+ctx.workspaceId+'&select='+CATALOG_FIELDS+'&order=title.asc'),
  ]);
  const names=namesFromRoster(roster);
+ const playerMap=new Map();
+ for(const row of Array.isArray(roster)?roster:[]){
+  if(row?.team_id!==teamId||!row.user_id)continue;
+  if(!playerMap.has(row.user_id))playerMap.set(row.user_id,row.name||UNKNOWN_NAME);
+ }
+ const players=[...playerMap.entries()]
+  .map(([userId,name])=>({userId,name}))
+  .sort((a,b)=>a.name.localeCompare(b.name,'de')||String(a.userId).localeCompare(String(b.userId)));
  // PostgREST sortiert bereits ueber order=; die JS-Sortierung haelt die
  // Reihenfolge auch dann stabil, wenn die Antwort unsortiert oder teilsortiert kommt.
  const feeRowsSorted=(feeRows||[]).slice().sort((a,b)=>(Date.parse(b.created_at)||0)-(Date.parse(a.created_at)||0));
@@ -211,6 +219,7 @@ async function loadOverview(ctx,access,teamId,{season=''}={}){
   teamName:team?.name||'Mannschaft',
   stand:{paidCents,penaltyPaidCents,incomeCents,expenseCents,balanceCents},
   fees,
+  players,
   entries,
   penalties,
   penaltyCatalog,

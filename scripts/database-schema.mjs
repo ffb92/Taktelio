@@ -63,6 +63,8 @@ export async function freshDatabaseSql(){
   'supabase/migrations/20270101160000_coach_chat.sql',
   'supabase/migrations/20270101161000_coach_account.sql',
   'supabase/migrations/20270101162000_ai_quota_pilot.sql',
+  'supabase/migrations/20270102090000_team_penalties.sql',
+  'supabase/migrations/20270102091000_team_penalties_account.sql',
 ];
  const fragments=await Promise.all(files.map(async file=>'-- '+file+'\n'+await readFile(new URL(file,root),'utf8')));
  const exercises=JSON.parse(await readFile(new URL('data/exercises.json',root),'utf8'));

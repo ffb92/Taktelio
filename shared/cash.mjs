@@ -112,6 +112,10 @@ function optionalCashDate(value){
  * @typedef {{teamId:string,kind:string,amountCents:number,entryDate:string,description:string}} EntryInputValue
  * @typedef {{kind:string,amountCents:number,entryDate:string,description:string}} EntryEditValue
  * @typedef {{feeId:string,userId:string,status:string,paidOn:string|null,note:string}} ChargeInputValue
+ * @typedef {{teamId:string,userId:string,title:string,amountCents:number,note:string}} PenaltyInputValue
+ * @typedef {{id:string,status:string,paidOn:string|null,note:string}} PenaltyEditValue
+ * @typedef {{teamId:string,title:string,amountCents:number}} CatalogInputValue
+ * @typedef {{id:string,title:string,amountCents:number}} CatalogEditValue
  */
 
 // Normalisiert {teamId, title, amountCents, season, dueOn}; Prüfreihenfolge
@@ -217,27 +221,111 @@ export function normalizeChargeInput(input){
  return {ok:true,value:{feeId:input.feeId,userId:input.userId,status,paidOn,note}};
 }
 
-// Kassenstand: bezahlte Beiträge plus Einnahmen minus Ausgaben.
+// Normalisiert {teamId, userId, title, amountCents, note} für eine neue Strafe;
+// Prüfreihenfolge teamId -> userId -> title -> amountCents -> note.
 /**
- * @param {{paidCents?:number,incomeCents?:number,expenseCents?:number}} [values]
+ * @param {*} input
+ * @returns {{ok:true,value:PenaltyInputValue}|{ok:false,error:string}}
+ */
+export function normalizePenaltyInput(input){
+ if(!input||typeof input!=='object'||Array.isArray(input))return {ok:false,error:REQUEST_MESSAGE};
+ if(!validUuidForm(input.teamId))return {ok:false,error:TEAM_MESSAGE};
+ if(!validUuidForm(input.userId))return {ok:false,error:REQUEST_MESSAGE};
+ const title=cleanText(input.title,CASH_LIMITS.titleMax);
+ if(!title)return {ok:false,error:TITLE_MESSAGE};
+ const amountCents=validAmount(input.amountCents);
+ if(amountCents===null)return {ok:false,error:AMOUNT_MESSAGE};
+ const note=cleanText(input.note??'',CASH_LIMITS.noteMax);
+ if(note===null)return {ok:false,error:NOTE_MESSAGE};
+ return {ok:true,value:{teamId:input.teamId,userId:input.userId,title,amountCents,note}};
+}
+
+// Normalisiert {id, status, paidOn, note} beim Ändern einer Strafe. "paid" ohne
+// Datum setzt heute (Berlin), ein ungültiges Datum wird abgelehnt; "open" und
+// "waived" setzen paidOn immer auf null.
+/**
+ * @param {*} input
+ * @returns {{ok:true,value:PenaltyEditValue}|{ok:false,error:string}}
+ */
+export function normalizePenaltyEdit(input){
+ if(!input||typeof input!=='object'||Array.isArray(input))return {ok:false,error:REQUEST_MESSAGE};
+ if(!validUuidForm(input.id))return {ok:false,error:REQUEST_MESSAGE};
+ const status=input.status;
+ if(typeof status!=='string'||!CASH_STATUSES.includes(status))return {ok:false,error:STATUS_MESSAGE};
+ let paidOn=null;
+ if(status==='paid'){
+  const raw=input.paidOn;
+  if(raw===undefined||raw===null||raw==='')paidOn=todayBerlinDate();
+  else if(!validCashDate(raw))return {ok:false,error:PAID_ON_MESSAGE};
+  else paidOn=raw;
+ }
+ const note=cleanText(input.note??'',CASH_LIMITS.noteMax);
+ if(note===null)return {ok:false,error:NOTE_MESSAGE};
+ return {ok:true,value:{id:input.id,status,paidOn,note}};
+}
+
+// Normalisiert einen Katalogeintrag: {teamId, title, amountCents} für einen
+// neuen Eintrag, mit Flag edit ({edit:true} oder true) {id, title, amountCents}.
+/**
+ * @param {*} input
+ * @param {{edit?:boolean}|boolean} [options]
+ * @returns {{ok:true,value:CatalogInputValue|CatalogEditValue}|{ok:false,error:string}}
+ */
+export function normalizeCatalogInput(input,options){
+ if(!input||typeof input!=='object'||Array.isArray(input))return {ok:false,error:REQUEST_MESSAGE};
+ const edit=options===true||(typeof options==='object'&&options!==null&&options.edit===true);
+ if(edit&&!validUuidForm(input.id))return {ok:false,error:REQUEST_MESSAGE};
+ if(!edit&&!validUuidForm(input.teamId))return {ok:false,error:TEAM_MESSAGE};
+ const title=cleanText(input.title,CASH_LIMITS.titleMax);
+ if(!title)return {ok:false,error:TITLE_MESSAGE};
+ const amountCents=validAmount(input.amountCents);
+ if(amountCents===null)return {ok:false,error:AMOUNT_MESSAGE};
+ return edit?{ok:true,value:{id:input.id,title,amountCents}}:{ok:true,value:{teamId:input.teamId,title,amountCents}};
+}
+
+// Kassenstand: bezahlte Beiträge und bezahlte Strafen plus Einnahmen minus
+// Ausgaben.
+/**
+ * @param {{paidCents?:number,penaltyPaidCents?:number,incomeCents?:number,expenseCents?:number}} [values]
  * @returns {number}
  */
 export function cashBalance(values){
- const {paidCents=0,incomeCents=0,expenseCents=0}=values||{};
+ const {paidCents=0,penaltyPaidCents=0,incomeCents=0,expenseCents=0}=values||{};
  const num=value=>typeof value==='number'&&Number.isFinite(value)?value:0;
- return num(paidCents)+num(incomeCents)-num(expenseCents);
+ return num(paidCents)+num(penaltyPaidCents)+num(incomeCents)-num(expenseCents);
+}
+
+// Kennzahlen der Strafen: offene Summe (Status open), erledigte Strafen
+// (bezahlt oder befreit) und alle Strafen.
+/**
+ * @param {{status?:string,amountCents?:number}[]|null|undefined} penalties
+ * @returns {{openCents:number,doneCount:number,totalCount:number}}
+ */
+export function penaltySummary(penalties){
+ const list=Array.isArray(penalties)?penalties:[];
+ let openCents=0,doneCount=0,totalCount=0;
+ for(const penalty of list){
+  totalCount++;
+  const raw=penalty?.amountCents;
+  const amount=typeof raw==='number'&&Number.isInteger(raw)?raw:0;
+  const status=penalty?.status;
+  if(status==='open')openCents+=amount;
+  else if(status==='paid'||status==='waived')doneCount++;
+ }
+ return {openCents,doneCount,totalCount};
 }
 
 /**
  * @typedef {{userId?:string,name?:string,status?:string,paidOn?:string|null,note?:string|null}} CashCharge
  * @typedef {{id?:string,title?:string,amountCents?:number,charges?:CashCharge[]}} CashFee
  * @typedef {{id?:string,kind?:string,amountCents?:number,entryDate?:string,description?:string,userName?:string}} CashEntry
- * @typedef {{fees?:CashFee[],entries?:CashEntry[]}} CashOverview
+ * @typedef {{id?:string,title?:string,amountCents?:number,status?:string,paidOn?:string|null}} CashPenalty
+ * @typedef {{fees?:CashFee[],entries?:CashEntry[],penalties?:CashPenalty[]}} CashOverview
  * @typedef {{paid:boolean,status:string,paidOn:string|null}} CashChargeDraft
  */
 
-// Jüngstes Datum der Kasse: paidOn bezahlter Chargen und entryDate aller
-// Einträge; ohne gültige Daten der heutige Tag (Berlin).
+// Jüngstes Datum der Kasse: paidOn bezahlter Chargen und bezahlter Strafen
+// sowie entryDate aller Einträge; ohne gültige Daten der heutige Tag (Berlin).
 /**
  * @param {CashOverview|null|undefined} overview
  * @returns {string}
@@ -245,6 +333,7 @@ export function cashBalance(values){
 export function cashStandDate(overview){
  const fees=Array.isArray(overview?.fees)?overview.fees:[];
  const entries=Array.isArray(overview?.entries)?overview.entries:[];
+ const penalties=Array.isArray(overview?.penalties)?overview.penalties:[];
  let latest='';
  const consider=value=>{
   if(validCashDate(value)&&value>latest)latest=value;
@@ -253,6 +342,7 @@ export function cashStandDate(overview){
   const charges=Array.isArray(fee?.charges)?fee.charges:[];
   for(const charge of charges)if(charge?.status==='paid')consider(charge.paidOn);
  }
+ for(const penalty of penalties)if(penalty?.status==='paid')consider(penalty.paidOn);
  for(const entry of entries)consider(entry?.entryDate);
  return latest||todayBerlinDate();
 }
@@ -395,11 +485,30 @@ function reportAmount(cents){
 /**
  * @typedef {{userId?:string,name?:string,status?:string,paidOn?:string|null,note?:string|null}} CashReportCharge
  * @typedef {{title?:string,season?:string,amountCents?:number,charges?:CashReportCharge[]}} CashReportFee
- * @typedef {{teamName?:string,season?:string,stand?:{paidCents?:number,incomeCents?:number,expenseCents?:number,balanceCents?:number},fees?:CashReportFee[]}} CashReport
+ * @typedef {{title?:string,name?:string,status?:string,paidOn?:string|null,amountCents?:number}} CashReportPenalty
+ * @typedef {{teamName?:string,season?:string,stand?:{paidCents?:number,penaltyPaidCents?:number,incomeCents?:number,expenseCents?:number,balanceCents?:number},fees?:CashReportFee[],penalties?:CashReportPenalty[]}} CashReport
  */
 
+// Summe der bezahlten Strafen, wenn der Stand sie nicht mitliefert.
+/**
+ * @param {CashReportPenalty[]|null} penalties
+ * @returns {number}
+ */
+function paidPenaltyCents(penalties){
+ if(!Array.isArray(penalties))return 0;
+ let sum=0;
+ for(const penalty of penalties){
+  if(penalty?.status!=='paid')continue;
+  const raw=penalty?.amountCents;
+  if(typeof raw==='number'&&Number.isInteger(raw))sum+=raw;
+ }
+ return sum;
+}
+
 // Kassenbericht als CSV (UTF-8 mit BOM, Semikolon, CRLF): eine Zeile je Charge,
-// danach vier Summenzeilen (Einnahmen, Ausgaben, Beiträge bezahlt, Stand).
+// mit report.penalties danach der Abschnitt Strafen, danach die Summenzeilen
+// (Einnahmen, Ausgaben, Beiträge bezahlt, mit Strafen zusätzlich Strafen
+// bezahlt, Stand).
 /**
  * @param {CashReport} report
  * @returns {string}
@@ -419,17 +528,30 @@ export function cashReportCsv(report){
     statusLabel,charge?.paidOn??'',charge?.note??''].map(csvField).join(';'));
   }
  }
+ const penalties=Array.isArray(report?.penalties)?report.penalties:null;
+ if(penalties&&penalties.length){
+  lines.push(['Strafen','','','','','','',''].map(csvField).join(';'));
+  for(const penalty of penalties){
+   const status=typeof penalty?.status==='string'?penalty.status:'';
+   const statusLabel=status&&Object.hasOwn(CASH_STATUS_LABELS,status)?CASH_STATUS_LABELS[status]:status;
+   lines.push([teamName,reportSeason,penalty?.title??'',penalty?.name??'',reportAmount(penalty?.amountCents),
+    statusLabel,penalty?.paidOn??'',''].map(csvField).join(';'));
+  }
+ }
  const stand=report?.stand??{};
  const paidCents=stand.paidCents??0;
  const incomeCents=stand.incomeCents??0;
  const expenseCents=stand.expenseCents??0;
- const balanceCents=stand.balanceCents??cashBalance({paidCents,incomeCents,expenseCents});
+ const reportedPenaltyCents=stand.penaltyPaidCents;
+ const penaltyPaidCents=typeof reportedPenaltyCents==='number'&&Number.isFinite(reportedPenaltyCents)?reportedPenaltyCents:paidPenaltyCents(penalties);
+ const balanceCents=stand.balanceCents??cashBalance({paidCents,penaltyPaidCents,incomeCents,expenseCents});
  const summary=[
   ['Kassenstand','','','Einnahmen',reportAmount(incomeCents)],
   ['Kassenstand','','','Ausgaben',reportAmount(expenseCents)],
   ['Kassenstand','','','Beiträge bezahlt',reportAmount(paidCents)],
-  ['Kassenstand','','','Stand',reportAmount(balanceCents)],
  ];
+ if(penalties)summary.push(['Kassenstand','','','Strafen bezahlt',reportAmount(penaltyPaidCents)]);
+ summary.push(['Kassenstand','','','Stand',reportAmount(balanceCents)]);
  for(const fields of summary)lines.push(fields.map(csvField).join(';'));
  return `\uFEFF${lines.join('\r\n')}\r\n`;
 }

@@ -31,6 +31,7 @@ export default function Profile({user,workspaceId,workspaces,onSwitch,onUserUpda
  const [exporting,setExporting]=useState(false);
  const [teams,setTeams]=useState([]);
  const [cashCharges,setCashCharges]=useState([]);
+ const [cashPenalties,setCashPenalties]=useState([]);
  const profileInput=(key,value)=>setProfile(old=>({...old,[key]:value}));
  const role=workspaces.find(w=>w.id===workspaceId)?.role;
  const displayName=profile.displayName||[profile.firstName,profile.lastName].filter(Boolean).join(' ')||user.email;
@@ -40,7 +41,7 @@ export default function Profile({user,workspaceId,workspaces,onSwitch,onUserUpda
  // Profiltext. Wer selbst eine Mannschaft angelegt hat, ist dort Trainer.
  useEffect(()=>{const controller=new AbortController();apiFetch('/api/teams',{workspaceId,signal:controller.signal}).then(d=>setTeams((d.teams||[]).filter(t=>t.myRole))).catch(()=>{});return()=>controller.abort()},[workspaceId]);
  // Eigener Zahlungsstand: Fehler bleiben stumm, die Karte entfaellt dann.
- useEffect(()=>{const controller=new AbortController();apiFetch('/api/cash/mine',{workspaceId,signal:controller.signal}).then(d=>setCashCharges(Array.isArray(d?.charges)?d.charges:[])).catch(()=>{});return()=>controller.abort()},[workspaceId]);
+ useEffect(()=>{const controller=new AbortController();apiFetch('/api/cash/mine',{workspaceId,signal:controller.signal}).then(d=>{setCashCharges(Array.isArray(d?.charges)?d.charges:[]);setCashPenalties(Array.isArray(d?.penalties)?d.penalties:[])}).catch(()=>{});return()=>controller.abort()},[workspaceId]);
  async function loadDeletion(){
   setOwnedClubs(null);
   try{const d=await apiFetch('/api/account/status',{body:{}});setOwnedClubs(d.status.ownedClubs||[])}
@@ -133,7 +134,7 @@ export default function Profile({user,workspaceId,workspaces,onSwitch,onUserUpda
      </div>
     </Card>
 
-    {cashCharges.length>0&&<Card className="gap-0 overflow-hidden py-0">
+    {(cashCharges.length>0||cashPenalties.length>0)&&<Card className="gap-0 overflow-hidden py-0">
      <div className="border-b border-border bg-background/35 px-5 py-3.5"><h3 className="flex items-center gap-2 text-sm font-semibold"><Wallet className="size-4 text-primary"/>Meine Beiträge</h3></div>
      <ul className="divide-y divide-border">
       {cashCharges.map((charge,index)=><li key={`${charge.feeId||'charge'}-${index}`} className="px-5 py-3.5">
@@ -150,6 +151,26 @@ export default function Profile({user,workspaceId,workspaces,onSwitch,onUserUpda
         <div className="flex shrink-0 flex-col items-end gap-1.5">
          <Badge variant="secondary" className="shrink-0">{CASH_STATUS_LABELS[charge.status]||charge.status}</Badge>
          <span className="text-sm font-semibold tabular-nums">{formatEuro(charge.amountCents)}</span>
+        </div>
+       </div>
+      </li>)}
+      {cashPenalties.map((penalty,index)=><li key={`penalty-${penalty.id||index}`} className="px-5 py-3.5">
+       <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+         <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-medium">
+          <Badge variant="outline" className="shrink-0">Strafe</Badge>
+          <span className="min-w-0">{penalty.title}</span>
+         </p>
+         <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
+          {penalty.teamName&&<span>{penalty.teamName}</span>}
+          {penalty.status==='paid'&&penalty.paidOn
+           ?<span>Bezahlt am {formatDate(penalty.paidOn)}</span>
+           :penalty.createdAt&&<span>Erstellt am {formatDate(penalty.createdAt)}</span>}
+         </p>
+        </div>
+        <div className="flex shrink-0 flex-col items-end gap-1.5">
+         <Badge variant="secondary" className="shrink-0">{CASH_STATUS_LABELS[penalty.status]||penalty.status}</Badge>
+         <span className="text-sm font-semibold tabular-nums">{formatEuro(penalty.amountCents)}</span>
         </div>
        </div>
       </li>)}

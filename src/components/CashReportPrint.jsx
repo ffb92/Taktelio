@@ -16,19 +16,25 @@ function kindLabel(kind){
 }
 
 // Inhalt des Kassenberichts: Kopf, Tabelle der Beitraege mit Zahlungsstand je
-// Spieler, Tabelle der Ein-/Ausgaben und Abschluss mit den vier Summen. Als
-// eigene Funktion exportiert, weil Portale in renderToStaticMarkup nicht
-// erscheinen und der Test dieses Markup direkt pruefen kann.
+// Spieler, Tabelle der Strafen, Tabelle der Ein-/Ausgaben und Abschluss mit den
+// Summen. Als eigene Funktion exportiert, weil Portale in renderToStaticMarkup
+// nicht erscheinen und der Test dieses Markup direkt pruefen kann.
 export function CashReportMarkup({report}){
  const teamName=report?.teamName||'Mannschaft';
  const season=typeof report?.season==='string'?report.season.trim():'';
  const fees=Array.isArray(report?.fees)?report.fees:[];
  const entries=Array.isArray(report?.entries)?report.entries:[];
+ const penalties=Array.isArray(report?.penalties)?report.penalties:[];
  const stand=report?.stand||{};
  const paidCents=Number.isFinite(stand.paidCents)?stand.paidCents:0;
  const incomeCents=Number.isFinite(stand.incomeCents)?stand.incomeCents:0;
  const expenseCents=Number.isFinite(stand.expenseCents)?stand.expenseCents:0;
- const balanceCents=Number.isFinite(stand.balanceCents)?stand.balanceCents:cashBalance({paidCents,incomeCents,expenseCents});
+ const penaltyPaidCents=Number.isFinite(stand.penaltyPaidCents)
+  ?stand.penaltyPaidCents
+  :penalties.reduce((sum,penalty)=>penalty?.status==='paid'&&Number.isFinite(penalty?.amountCents)?sum+penalty.amountCents:sum,0);
+ const balanceCents=Number.isFinite(stand.balanceCents)
+  ?stand.balanceCents
+  :cashBalance({paidCents,penaltyPaidCents,incomeCents,expenseCents});
  const today=formatDate(todayBerlinDate());
 
  const feeRows=[];
@@ -53,6 +59,14 @@ export function CashReportMarkup({report}){
   });
  });
 
+ const penaltyRows=penalties.map((penalty,index)=><tr key={penalty?.id||index}>
+  <td>{penalty?.title??''}</td>
+  <td>{penalty?.name??''}</td>
+  <td>{statusLabel(penalty?.status)}</td>
+  <td>{formatDate(penalty?.paidOn)}</td>
+  <td className="cash-print-amount">{money(penalty?.amountCents)}</td>
+ </tr>);
+
  return <div className="cash-print">
   <header className="cash-print-head">
    <p className="cash-print-team">{teamName}</p>
@@ -69,6 +83,18 @@ export function CashReportMarkup({report}){
        <tr><th>Beitrag</th><th>Spieler</th><th>Betrag</th><th>Status</th><th>Bezahlt am</th></tr>
       </thead>
       <tbody>{feeRows}</tbody>
+     </table>}
+  </section>
+
+  <section className="cash-print-section">
+   <h2 className="cash-print-subtitle">Strafen</h2>
+   {penalties.length===0
+    ?<p className="cash-print-empty">Keine Strafen.</p>
+    :<table className="cash-print-table">
+      <thead>
+       <tr><th>Titel</th><th>Spieler</th><th>Status</th><th>Bezahlt am</th><th>Betrag</th></tr>
+      </thead>
+      <tbody>{penaltyRows}</tbody>
      </table>}
   </section>
 
@@ -96,6 +122,7 @@ export function CashReportMarkup({report}){
    <table className="cash-print-table cash-print-summary">
     <tbody>
      <tr><th scope="row">Beiträge bezahlt</th><td className="cash-print-amount">{money(paidCents)}</td></tr>
+     <tr><th scope="row">Strafen bezahlt</th><td className="cash-print-amount">{money(penaltyPaidCents)}</td></tr>
      <tr><th scope="row">Einnahmen</th><td className="cash-print-amount">{money(incomeCents)}</td></tr>
      <tr><th scope="row">Ausgaben</th><td className="cash-print-amount">{money(expenseCents)}</td></tr>
      <tr><th scope="row">Kassenstand</th><td className="cash-print-amount">{money(balanceCents)}</td></tr>

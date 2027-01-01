@@ -28,14 +28,19 @@ export default function Teams({workspaceId,teams,club,role,onReload}){
   setRosters(old=>({...old,[teamId]:data.members}));
  }
  async function changeTreasurer(team,userId){
-  const current=(team.treasurers||[])[0]||'';
+  const treasurers=team.treasurers||[];
+  const current=treasurers[0]||'';
   if(userId===current)return;
-  if(!userId){
-   if(!current)return;
-   await run('treasurer-'+team.id,()=>apiFetch('/api/teams',{workspaceId,body:{action:'removeTreasurer',teamId:team.id,userId:current}}),'Kassenwart geändert.');
-   return;
-  }
-  await run('treasurer-'+team.id,()=>apiFetch('/api/teams',{workspaceId,body:{action:'addTreasurer',teamId:team.id,userId}}),'Kassenwart geändert.');
+  await run('treasurer-'+team.id,async()=>{
+   if(!userId){
+    // Auch Altbestand mit mehreren Eintraegen vollstaendig aufloesen.
+    for(const entry of treasurers)await apiFetch('/api/teams',{workspaceId,body:{action:'removeTreasurer',teamId:team.id,userId:entry}});
+    return;
+   }
+   // Wechsel ersetzt den bisherigen Kassenwart, statt einen zweiten zu ergaenzen.
+   for(const entry of treasurers)await apiFetch('/api/teams',{workspaceId,body:{action:'removeTreasurer',teamId:team.id,userId:entry}});
+   await apiFetch('/api/teams',{workspaceId,body:{action:'addTreasurer',teamId:team.id,userId}});
+  },'Kassenwart geändert.');
  }
  async function loadRoster(teamId){
   if(openId===teamId){setOpenId('');return}

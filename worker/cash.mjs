@@ -3,9 +3,9 @@
 // (RLS); der Worker prüft Mannschaften und Eingaben für verständliche Meldungen
 // und einheitliche Antwortformen.
 import {cloudContext,cloudQuery} from './storage.mjs';
-import {isUuid} from '../shared/events.mjs';
+import {isUuid,cleanText} from '../shared/events.mjs';
 import {
- normalizeFeeInput,normalizeFeeEdit,normalizeEntryInput,normalizeEntryEdit,
+ CASH_LIMITS,normalizeFeeInput,normalizeFeeEdit,normalizeEntryInput,normalizeEntryEdit,
  normalizeChargeInput,cashBalance,
 } from '../shared/cash.mjs';
 import {remindOpenCharges} from './cash-reminders.mjs';
@@ -68,6 +68,12 @@ function dateOnly(value){
 }
 
 const namesFromRoster=roster=>new Map((roster||[]).map(person=>[person.user_id,person.name]));
+
+// PostgREST-Filterwert in Anfuehrungszeichen; doppelte Anfuehrungszeichen und
+// Backslash werden escaped, damit der Wert nicht aus dem Filter ausbricht.
+function quoteFilter(value){
+ return '"'+value.replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"';
+}
 
 function toCharge(row,names){
  return {
@@ -153,7 +159,7 @@ export function cashFailure(error){
 
 async function loadOverview(ctx,access,teamId,{season=''}={}){
  const team=access.teams.find(row=>row.id===teamId);
- const seasonQuery=season?'&season=eq.'+encodeURIComponent(season):'';
+ const seasonQuery=season?'&season=eq.'+encodeURIComponent(quoteFilter(season)):'';
  const [feeRows,entryRows,roster]=await Promise.all([
   cloudQuery(ctx,'team_fees?team_id=eq.'+teamId+'&workspace_id=eq.'+ctx.workspaceId+'&select='+FEE_FIELDS+seasonQuery+'&order=created_at.desc'),
   cloudQuery(ctx,'team_cash_entries?team_id=eq.'+teamId+'&workspace_id=eq.'+ctx.workspaceId+'&select='+ENTRY_FIELDS+'&order=entry_date.desc,created_at.desc'),
@@ -232,7 +238,9 @@ export async function cashApi(request){
    const access=await teamAccess(ctx);
    const forbidden=requireTeam(access.ids,teamId);
    if(forbidden)return forbidden;
-   const season=(url.searchParams.get('season')||'').trim();
+   const rawSeason=(url.searchParams.get('season')||'').trim();
+   const season=cleanText(rawSeason,CASH_LIMITS.seasonMax);
+   if(season===null)return json({error:INVALID},400);
    const data=await loadOverview(ctx,access,teamId,{season});
    return json({...data,season});
   }

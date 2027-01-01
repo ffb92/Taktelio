@@ -73,8 +73,13 @@ function stub({
   if(target.includes('/rest/v1/team_fees')){
    if(method==='GET'){
     if(target.includes('select=id,team_id,workspace_id'))return Response.json(feeDetailRows);
-    const season=/season=eq\.([^&]+)/.exec(target)?.[1];
-    return Response.json(season?fees.filter(fee=>fee.season===decodeURIComponent(season)):fees);
+    const encoded=/season=eq\.([^&]+)/.exec(target)?.[1];
+    if(!encoded)return Response.json(fees);
+    const quoted=decodeURIComponent(encoded);
+    const season=quoted.startsWith('"')&&quoted.endsWith('"')
+     ?quoted.slice(1,-1).replace(/\\(["\\])/g,'$1')
+     :quoted;
+    return Response.json(fees.filter(fee=>fee.season===season));
    }
    if(method==='PATCH')return Response.json(feePatchRows??[{...feeRow(),...body}]);
    if(method==='DELETE')return new Response(null,{status:204});
@@ -648,7 +653,7 @@ test('GET /api/cash/report filtert Beitraege nach Saison und behaelt alle Eintra
   const feesCall=tableCalls(calls,'team_fees').find(c=>c.method==='GET');
   assert.ok(feesCall.url.includes('team_id=eq.'+teamA));
   assert.ok(feesCall.url.includes('workspace_id=eq.'+ws));
-  assert.ok(feesCall.url.includes('season=eq.2026%2F27'));
+  assert.ok(feesCall.url.includes('season=eq.'+encodeURIComponent('"2026/27"')));
  });
  await withStub({role:'owner',coached:[],fees:[otherSeason,seasonFee],charges,entries},async calls=>{
   const response=await cashApi(req('/api/cash/report?teamId='+teamA));
@@ -659,6 +664,25 @@ test('GET /api/cash/report filtert Beitraege nach Saison und behaelt alle Eintra
   assert.deepEqual(data.stand,{paidCents:7500,incomeCents:2000,expenseCents:500,balanceCents:9000});
   const feesCall=tableCalls(calls,'team_fees').find(c=>c.method==='GET');
   assert.equal(feesCall.url.includes('season=eq.'),false);
+ });
+});
+
+test('GET /api/cash/report quotet die Saison und lehnt zu lange oder ungueltige Werte ab',async()=>{
+ await withStub({role:'owner',coached:[],fees:[],charges:[],entries:[]},async calls=>{
+  const weird='S"aison\\Test';
+  const response=await cashApi(req('/api/cash/report?teamId='+teamA+'&season='+encodeURIComponent(weird)));
+  assert.equal(response.status,200);
+  const feesCall=tableCalls(calls,'team_fees').find(c=>c.method==='GET');
+  const encoded=/season=eq\.([^&]+)/.exec(feesCall.url)?.[1];
+  assert.ok(encoded,'season-Filter fehlt');
+  assert.equal(decodeURIComponent(encoded),'"S\\"aison\\\\Test"');
+  const before=tableCalls(calls,'team_fees').length;
+  for(const bad of ['s'.repeat(21),'a\u0001b']){
+   const rejected=await cashApi(req('/api/cash/report?teamId='+teamA+'&season='+encodeURIComponent(bad)));
+   assert.equal(rejected.status,400,String(bad));
+   assert.equal((await rejected.json()).error,INVALID);
+  }
+  assert.equal(tableCalls(calls,'team_fees').length,before,'ungueltige Saison darf nicht abfragen');
  });
 });
 

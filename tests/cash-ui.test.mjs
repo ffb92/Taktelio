@@ -51,10 +51,24 @@ function seedOverview(){
  };
 }
 
+// Eigene Beitraege fuer GET /api/cash/mine: zwei offen, einer bezahlt, einer befreit.
+function seedMine(){
+ return [
+  {feeId:'44444444-4444-4444-8444-444444444451',title:'Saisonbeitrag',teamName:'C-Jugend',season:'2026/27',amountCents:2500,dueOn:'2027-03-01',status:'open',paidOn:null,updatedAt:'2027-01-01T10:00:00.000Z'},
+  {feeId:'44444444-4444-4444-8444-444444444452',title:'Turnierkasse',teamName:'C-Jugend',season:'2026/27',amountCents:1500,dueOn:null,status:'open',paidOn:null,updatedAt:'2027-01-01T10:00:00.000Z'},
+  {feeId:'44444444-4444-4444-8444-444444444453',title:'Trainingslager',teamName:'C-Jugend',season:'2026/27',amountCents:1000,dueOn:'2026-11-01',status:'paid',paidOn:'2026-12-20',updatedAt:'2026-12-20T10:00:00.000Z'},
+  {feeId:'44444444-4444-4444-8444-444444444454',title:'Hallenturnier',teamName:'C-Jugend',season:'2026/27',amountCents:500,dueOn:null,status:'waived',paidOn:null,updatedAt:'2027-01-01T10:00:00.000Z'},
+ ];
+}
+
+// Intl setzt vor das Eurozeichen ein geschuetztes Leerzeichen; die Testbibliothek
+// normalisiert es zu einem normalen Leerzeichen.
+const euroOpen=cents=>new RegExp(formatEuro(cents).replace(/\u00a0/g,' ').replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+' offen');
+
 // Simuliert die Kassen-API mit echtem Zustand: Anlegen, Statuswechsel,
 // Loeschen und Erinnerung wirken auf denselben Bestand, den ein erneutes Laden sieht.
-function backend({teams=[{id:teamA,name:'C-Jugend'},{id:teamB,name:'D-Jugend'}],overview=seedOverview(),overviewB=null,remind=null,fail=null,deferPatch=false}={}){
- const state={teams,overview:JSON.parse(JSON.stringify(overview)),overviewB:overviewB?JSON.parse(JSON.stringify(overviewB)):null,remind:remind||{teamId:teamA,day:today,sent:2,skipped:[],failed:[],unreachable:[]},fail,deferPatch,releasePatch:null,requests:[],writes:[],feeSeq:1,entrySeq:1};
+function backend({teams=[{id:teamA,name:'C-Jugend'},{id:teamB,name:'D-Jugend'}],overview=seedOverview(),overviewB=null,mine=null,remind=null,fail=null,deferPatch=false}={}){
+ const state={teams,overview:JSON.parse(JSON.stringify(overview)),overviewB:overviewB?JSON.parse(JSON.stringify(overviewB)):null,mine:JSON.parse(JSON.stringify(mine??seedMine())),remind:remind||{teamId:teamA,day:today,sent:2,skipped:[],failed:[],unreachable:[]},fail,deferPatch,releasePatch:null,requests:[],writes:[],feeSeq:1,entrySeq:1};
  const recompute=()=>{
   const fees=state.overview.fees;
   for(const fee of fees){
@@ -128,6 +142,9 @@ function backend({teams=[{id:teamA,name:'C-Jugend'},{id:teamB,name:'D-Jugend'}],
   if(url.pathname==='/api/cash/remind'&&method==='POST'){
    write({method,path:url.pathname,body});
    return Response.json(state.remind);
+  }
+  if(url.pathname==='/api/cash/mine'&&method==='GET'){
+   return Response.json({charges:state.mine});
   }
   throw Error('Unexpected request: '+method+' '+path);
  };
@@ -237,7 +254,7 @@ test('die Reiterleiste zeigt Beitraege, Ein-/Ausgaben und Meine Kasse und wechse
   for(const tab of tabs)assert.match(tab.className,TOUCH,tab.textContent);
   assert.ok(screen.getByText('Jahresbeitrag'));
   assert.equal(screen.queryByText('Spendenlauf'),null);
-  assert.equal(screen.queryByText('Hier erscheinen deine eigenen Beiträge.'),null);
+  assert.equal(screen.queryByText('Nur offene anzeigen'),null);
 
   fireEvent.click(entriesTab);
   await screen.findByText('Spendenlauf');
@@ -248,7 +265,8 @@ test('die Reiterleiste zeigt Beitraege, Ein-/Ausgaben und Meine Kasse und wechse
 
   fireEvent.click(mineTab);
   await waitFor(()=>assert.equal(mineTab.getAttribute('aria-selected'),'true'));
-  assert.ok(screen.getByText('Hier erscheinen deine eigenen Beiträge.'));
+  await screen.findByText('Nur offene anzeigen');
+  assert.ok(screen.getByText('Saisonbeitrag'));
   assert.equal(screen.queryByText('Spendenlauf'),null);
   assert.equal(screen.queryByText('Jahresbeitrag'),null);
 
@@ -833,5 +851,148 @@ test('ein zweiter Statuswechsel waehrend laufendem PATCH wird ignoriert und ents
   await waitFor(()=>assert.equal(state.writes.length,1));
   assert.equal(state.writes[0].body.status,'waived');
   await waitFor(()=>assert.equal(within(chargeRow('Lena Beispiel')).getByLabelText('Status für Lena Beispiel').value,'waived'));
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+async function openMine(){
+ fireEvent.click(screen.getByRole('tab',{name:'Meine Kasse'}));
+ await screen.findByText('Nur offene anzeigen');
+ await waitFor(()=>assert.ok(document.getElementById('cash-panel-mine')));
+ return document.getElementById('cash-panel-mine');
+}
+
+test('Meine Kasse laedt die eigenen Beitraege erst beim Oeffnen und zeigt Name, offenen Betrag und nur offene Posten',async()=>{
+ const state=backend();
+ try{
+  mount({user:{name:'Max Muster'}});
+  await openOverview();
+  assert.equal(state.requests.filter(request=>request.path==='/api/cash/mine').length,0,'kein Abruf beim Mount');
+  assert.equal(screen.queryByText('Nur offene anzeigen'),null);
+
+  const panel=await openMine();
+  await waitFor(()=>assert.equal(state.requests.filter(request=>request.path==='/api/cash/mine').length,1));
+  const mineRequest=state.requests.find(request=>request.path==='/api/cash/mine');
+  assert.equal(mineRequest.method,'GET');
+  assert.equal(mineRequest.headers['x-workspace-id'],workspaceId);
+
+  // Kopf mit Name und Summe der offenen Chargen: 25,00 + 15,00 = 40,00.
+  assert.ok(within(panel).getByRole('heading',{name:'Max Muster'}));
+  await within(panel).findByText(euroOpen(4000));
+  const toggle=within(panel).getByRole('switch',{name:'Nur offene anzeigen'});
+  assert.equal(toggle.getAttribute('aria-checked'),'true');
+  assert.match(toggle.className,/\b(min-h-11|h-11)\b/);
+
+  const list=await within(panel).findByRole('list',{name:'Meine Beiträge'});
+  const openRows=within(list).getAllByRole('listitem');
+  assert.equal(openRows.length,2);
+  const saisonRow=within(list).getByText('Saisonbeitrag').closest('li');
+  assert.ok(within(saisonRow).getByText('Offen'));
+  assert.ok(within(saisonRow).getByText('01.03.2027'));
+  assert.ok(within(saisonRow).getByText(euro(2500)));
+  const turnierRow=within(list).getByText('Turnierkasse').closest('li');
+  assert.ok(within(turnierRow).getByText('Offen'));
+  assert.ok(within(turnierRow).getByText(euro(1500)));
+  assert.equal(within(turnierRow).queryByText(/2027/),null,'ohne Faelligkeit bleibt die Zeile ohne Datum');
+  assert.equal(within(list).queryByText('Trainingslager'),null,'bezahlte Charge ist ausgeblendet');
+  assert.equal(within(list).queryByText('Hallenturnier'),null,'befreite Charge ist ausgeblendet');
+
+  // Kein Bezahl-Knopf und kein Schuldenbegleichen.
+  assert.equal(within(panel).queryByRole('button',{name:/bezahl|begleich/i}),null);
+  assert.equal(screen.queryByText('Schulden begleichen'),null);
+  assert.equal(screen.queryByText(/Bezahlen/i),null);
+
+  // Ein erneutes Oeffnen nutzt die geladenen Daten und fragt nicht noch einmal ab.
+  fireEvent.click(screen.getByRole('tab',{name:'Beiträge'}));
+  await screen.findByText('Jahresbeitrag');
+  fireEvent.click(screen.getByRole('tab',{name:'Meine Kasse'}));
+  await within(document.getElementById('cash-panel-mine')).findByText('Saisonbeitrag');
+  await new Promise(resolve=>setTimeout(resolve,30));
+  assert.equal(state.requests.filter(request=>request.path==='/api/cash/mine').length,1);
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('der Schalter Nur offene anzeigen blendet bezahlte und befreite Posten ein und aus',async()=>{
+ backend();
+ try{
+  mount({user:{name:'Max Muster'}});
+  await openOverview();
+  const panel=await openMine();
+  const toggle=within(panel).getByRole('switch',{name:'Nur offene anzeigen'});
+  await within(panel).findByText('Saisonbeitrag');
+  assert.equal(within(panel).queryByText('Trainingslager'),null);
+  assert.equal(within(panel).queryByText('Hallenturnier'),null);
+
+  fireEvent.click(toggle);
+  await waitFor(()=>assert.equal(toggle.getAttribute('aria-checked'),'false'));
+  const paidRow=await within(panel).findByText('Trainingslager');
+  const paidItem=paidRow.closest('li');
+  assert.ok(within(paidItem).getByText('Bezahlt'));
+  assert.ok(within(paidItem).getByText('20.12.2026'),'bezahlte Charge zeigt das Bezahldatum');
+  assert.equal(within(paidItem).queryByText('01.11.2026'),null,'Faelligkeit wird bei bezahlter Charge nicht gezeigt');
+  assert.ok(within(paidItem).getByText(euro(1000)));
+  const waivedItem=within(panel).getByText('Hallenturnier').closest('li');
+  assert.ok(within(waivedItem).getByText('Befreit'));
+  assert.ok(within(waivedItem).getByText(euro(500)));
+  assert.ok(within(panel).getByText('Saisonbeitrag'));
+  assert.ok(within(panel).getByText('Turnierkasse'));
+
+  fireEvent.click(toggle);
+  await waitFor(()=>assert.equal(toggle.getAttribute('aria-checked'),'true'));
+  await waitFor(()=>assert.equal(within(panel).queryByText('Trainingslager'),null));
+  await waitFor(()=>assert.equal(within(panel).queryByText('Hallenturnier'),null));
+  assert.ok(within(panel).getByText('Saisonbeitrag'));
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('ohne offene Posten zeigt Meine Kasse Keine offenen Beitraege und der Schalter blendet bezahlte ein',async()=>{
+ backend({mine:[{feeId:'44444444-4444-4444-8444-444444444453',title:'Trainingslager',teamName:'C-Jugend',season:'2026/27',amountCents:1000,dueOn:'2026-11-01',status:'paid',paidOn:'2026-12-20',updatedAt:'2026-12-20T10:00:00.000Z'}]});
+ try{
+  mount({user:{name:'Max Muster'}});
+  await openOverview();
+  const panel=await openMine();
+  await within(panel).findByText('Keine offenen Beiträge.');
+  assert.ok(within(panel).getByText(euroOpen(0)));
+  assert.equal(within(panel).queryByText('Trainingslager'),null);
+
+  fireEvent.click(within(panel).getByRole('switch',{name:'Nur offene anzeigen'}));
+  await within(panel).findByText('Trainingslager');
+  assert.equal(within(panel).queryByText('Keine offenen Beiträge.'),null);
+  assert.equal(within(panel).queryByText('Keine Beiträge.'),null);
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('ohne Namen und ohne eigene Posten zeigt Meine Kasse den Namen Meine Kasse und Keine Beitraege',async()=>{
+ backend({mine:[]});
+ try{
+  mount();
+  await openOverview();
+  const panel=await openMine();
+  await within(panel).findByText('Keine offenen Beiträge.');
+  assert.ok(within(panel).getByRole('heading',{name:'Meine Kasse'}));
+  assert.ok(within(panel).getByText(euroOpen(0)));
+
+  fireEvent.click(within(panel).getByRole('switch',{name:'Nur offene anzeigen'}));
+  await within(panel).findByText('Keine Beiträge.');
+  assert.equal(within(panel).queryByText('Keine offenen Beiträge.'),null);
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('ein Ladefehler von Meine Kasse zeigt die Meldung und laedt per Knopf erneut',async()=>{
+ let attempts=0;
+ const state=backend({fail:{status:500,error:'Die eigenen Beiträge konnten nicht geladen werden.',match:(method,path)=>{
+  if(method!=='GET'||path!=='/api/cash/mine')return false;
+  attempts+=1;
+  return attempts===1;
+ }}});
+ try{
+  mount({user:{name:'Max Muster'}});
+  await openOverview();
+  const panel=await openMine();
+  const alert=await within(panel).findByRole('alert');
+  assert.equal(alert.textContent,'Die eigenen Beiträge konnten nicht geladen werden.');
+  fireEvent.click(within(panel).getByRole('button',{name:'Erneut versuchen'}));
+  await within(panel).findByText('Saisonbeitrag');
+  assert.equal(state.requests.filter(request=>request.path==='/api/cash/mine').length,2);
+  assert.equal(within(panel).queryByRole('alert'),null);
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });

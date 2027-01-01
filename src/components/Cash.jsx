@@ -7,6 +7,7 @@ import {Badge} from '@/components/ui/badge';
 import {Input} from '@/components/ui/input';
 import {Label} from '@/components/ui/label';
 import {NativeSelect} from '@/components/ui/native-select';
+import {Switch} from '@/components/ui/switch';
 import {Dialog,DialogContent,DialogDescription,DialogFooter,DialogHeader,DialogTitle} from '@/components/ui/dialog';
 import {
  CASH_STATUSES,CASH_STATUS_LABELS,CASH_KINDS,CASH_KIND_LABELS,CASH_LIMITS,
@@ -468,13 +469,17 @@ function reminderExtras(result){
  return parts.join(', ');
 }
 
-export default function Cash({workspaceId}){
+export default function Cash({workspaceId,user}){
  const [teams,setTeams]=useState({status:'loading',items:[],error:''});
  const [teamsKey,setTeamsKey]=useState(0);
  const [teamId,setTeamId]=useState('');
  const [overview,setOverview]=useState({status:'idle',data:null,error:''});
  const [view,setView]=useState('fee');
  const [section,setSection]=useState('fees');
+ // Eigene Beitraege: erst beim ersten Oeffnen des Reiters geladen.
+ const [mine,setMine]=useState({status:'idle',items:[],error:''});
+ const mineStarted=useRef(false);
+ const [onlyOpen,setOnlyOpen]=useState(true);
  const [feeOpen,setFeeOpen]=useState(false);
  const [entryOpen,setEntryOpen]=useState(false);
  const [detailFeeId,setDetailFeeId]=useState('');
@@ -536,6 +541,24 @@ export default function Cash({workspaceId}){
  },[loadOverview,teamId]);
 
  const reload=useCallback(()=>loadOverview(),[loadOverview]);
+
+ async function loadMine(){
+  setMine(old=>({...old,status:'loading',error:''}));
+  try{
+   const data=await apiFetch('/api/cash/mine',{workspaceId});
+   setMine({status:'ready',items:Array.isArray(data?.charges)?data.charges:[],error:''});
+  }catch(error){
+   setMine({status:'error',items:[],error:error?.message||'Die eigenen Beiträge konnten nicht geladen werden.'});
+  }
+ }
+
+ function goToSection(id){
+  setSection(id);
+  if(id==='mine'&&!mineStarted.current){
+   mineStarted.current=true;
+   loadMine();
+  }
+ }
 
  async function changeCharge(fee,charge,patch){
   const checked=normalizeChargeInput({
@@ -642,6 +665,9 @@ export default function Cash({workspaceId}){
  const openCount=fees.reduce((sum,fee)=>sum+(fee.counts?.open||0),0);
  const feeSummary=cashFeeSummary(fees);
  const detailFee=fees.find(fee=>fee.id===detailFeeId)||null;
+ const mineItems=mine.items;
+ const mineOpenCents=mineItems.reduce((sum,item)=>sum+(item.status==='open'?(item.amountCents||0):0),0);
+ const mineList=onlyOpen?mineItems.filter(item=>item.status==='open'):mineItems;
 
  return <section className="space-y-5">
   <Card className="gap-0 overflow-hidden py-0">
@@ -686,12 +712,12 @@ export default function Cash({workspaceId}){
     {CASH_SECTIONS.map((item,index)=><Button key={item.id} id={`cash-tab-${item.id}`} type="button" role="tab"
      aria-selected={section===item.id} aria-controls={`cash-panel-${item.id}`} tabIndex={section===item.id?0:-1}
      variant={section===item.id?'default':'outline'} className="min-h-11"
-     onClick={()=>setSection(item.id)}
+     onClick={()=>goToSection(item.id)}
      onKeyDown={event=>{
       if(event.key!=='ArrowRight'&&event.key!=='ArrowLeft')return;
       event.preventDefault();
       const next=CASH_SECTIONS[(index+(event.key==='ArrowRight'?1:-1)+CASH_SECTIONS.length)%CASH_SECTIONS.length];
-      setSection(next.id);
+      goToSection(next.id);
       document.getElementById(`cash-tab-${next.id}`)?.focus?.();
      }}>{item.label}</Button>)}
    </div>
@@ -752,7 +778,41 @@ export default function Cash({workspaceId}){
    </div>}
 
    {section==='mine'&&<div id="cash-panel-mine" aria-labelledby="cash-tab-mine">
-    <Card className="border-dashed px-5 py-6 text-center"><p className="text-sm text-muted-foreground">Hier erscheinen deine eigenen Beiträge.</p></Card>
+    <section className="space-y-3">
+     <Card className="gap-0 px-5 py-5">
+      <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
+       <h3 className="min-w-0 truncate font-display text-[1.5rem] font-semibold leading-tight">{user?.name||'Meine Kasse'}</h3>
+       {mine.status==='ready'&&<p className="shrink-0 text-sm text-muted-foreground">{`${formatEuro(mineOpenCents)} offen`}</p>}
+      </div>
+     </Card>
+     <div className="flex items-center justify-between gap-3">
+      <Label htmlFor="cash-mine-only-open">Nur offene anzeigen</Label>
+      <Switch id="cash-mine-only-open" aria-label="Nur offene anzeigen" className="shrink-0" checked={onlyOpen} onCheckedChange={setOnlyOpen}/>
+     </div>
+     {mine.status==='loading'&&<p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
+      <LoaderCircle className="size-4 animate-spin" aria-hidden="true"/>Meine Beiträge werden geladen …
+     </p>}
+     {mine.status==='error'&&<Card className="border-destructive/30 px-5 py-5">
+      <p role="alert" className="text-sm font-semibold text-destructive">{mine.error}</p>
+      <Button type="button" variant="outline" className="mt-3 min-h-11 w-fit" onClick={loadMine}>Erneut versuchen</Button>
+     </Card>}
+     {mine.status==='ready'&&(mineList.length===0
+      ?<Card className="border-dashed px-5 py-6 text-center"><p className="text-sm text-muted-foreground">{onlyOpen?'Keine offenen Beiträge.':'Keine Beiträge.'}</p></Card>
+      :<ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card" aria-label="Meine Beiträge">
+        {mineList.map((charge,index)=>{
+         const paid=charge.status==='paid';
+         const date=paid?(charge.paidOn||''):(charge.dueOn||'');
+         return <li key={`${charge.feeId||'charge'}-${index}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
+          <div className="min-w-0 flex-1">
+           <p className="truncate text-sm font-medium">{charge.title}</p>
+           {date&&<p className="mt-0.5 text-xs text-muted-foreground">{formatDate(date)}</p>}
+          </div>
+          <Badge variant="secondary" className="shrink-0">{CASH_STATUS_LABELS[charge.status]||charge.status}</Badge>
+          <span className="shrink-0 text-sm font-semibold tabular-nums">{formatEuro(charge.amountCents||0)}</span>
+         </li>;
+        })}
+       </ul>)}
+    </section>
    </div>}
 
    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">

@@ -1,21 +1,28 @@
 // Worker-Routen des Co-Trainers: Chat mit einer Reservierung je Nachricht,
 // Verlauf lesen und löschen. Alle Abfragen laufen mit dem Nutzer-Token ueber
 // cloudQuery (RLS gilt) und sind an ctx.workspaceId und ctx.user.id gebunden.
-import {cloudContext,cloudQuery} from './storage.mjs';
+import {cloudContext,cloudQuery,loadCatalog} from './storage.mjs';
 import {loadAccess} from './permissions.mjs';
 import {can,workspaceAccess} from '../shared/permissions.mjs';
 import {limitGate,requestFingerprint,LIMIT_MESSAGES,aiModelRule} from './limits.mjs';
 import {coachToolSchemasFor,runCoachTool} from './coach-tools.mjs';
 import {runCoachAgent} from './coach-agent.mjs';
-import {coachConversationTitle,isCoachUuid,validCoachMessage,COACH_HISTORY_LIMIT} from '../shared/coach.mjs';
+import {normalizeRecord} from '../shared/training-plan.mjs';
+import {coachConversationTitle,isCoachUuid,validCoachMessage,validPlanChange,coachSuggestions,COACH_HISTORY_LIMIT} from '../shared/coach.mjs';
 
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
 const sameOrigin=request=>request.headers.get('origin')===new URL(request.url).origin;
 const UUID_V4=/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 const BODY_LIMIT=20000;
+const APPLY_BODY_LIMIT=4000;
 const TRAINERS_ONLY='Dieser Bereich ist Trainern vorbehalten.';
 const INVALID='Ungültige Anfrage.';
 const CONVERSATION_MISSING='Unterhaltung nicht gefunden.';
+const PROPOSAL_MISSING='Vorschlag nicht gefunden.';
+const PROPOSAL_CLOSED='Dieser Vorschlag ist nicht mehr offen.';
+const PLAN_MISSING='Diese Einheit ist nicht mehr vorhanden.';
+const CHANGE_FORBIDDEN='Diese Änderung ist nicht erlaubt.';
+const SHARE_FORBIDDEN='Nur Trainer dieser Mannschaft können die Einheit für die Mannschaft freigeben.';
 const MODEL_UNAVAILABLE='Der Co-Trainer antwortet gerade nicht. Bitte erneut versuchen.';
 const MODEL_TIMEOUT='Der Co-Trainer braucht gerade zu lange. Bitte erneut versuchen.';
 const SESSION_ERRORS={'Bitte anmelden.':401,'Bitte zuerst deinen Verein einrichten.':403,'Kein Zugriff auf diesen Verein.':403};
@@ -201,6 +208,92 @@ async function deleteConversationRoute(ctx,url){
  return json({ok:true});
 }
 
+// "Uebernehmen"/"Verwerfen" eines Vorschlags an der eigenen Assistenznachricht.
+// Plan und Planaenderung schreiben ueber dieselben Tabellen wie /api/storage,
+// die Rechtepruefung dort (plans.share, only changed block content) gilt voll.
+async function applyRoute(request,ctx,access){
+ const raw=await request.text();
+ if(raw.length>APPLY_BODY_LIMIT)return json({error:'Anfrage zu groß.'},413);
+ let body;
+ try{body=JSON.parse(raw)}catch{return json({error:INVALID},400)}
+ if(!isPlainObject(body))return json({error:INVALID},400);
+ const messageId=typeof body.messageId==='string'?body.messageId:'';
+ const action=body.action;
+ if(!isCoachUuid(messageId)||(action!=='apply'&&action!=='discard'))return json({error:INVALID},400);
+
+ const rows=await cloudQuery(ctx,'coach_messages?id=eq.'+messageId+'&select=id,conversation_id,role,proposal,proposal_status');
+ const message=rows?.length?rows[0]:null;
+ if(!message||message.role!=='assistant'||!isPlainObject(message.proposal))return json({error:PROPOSAL_MISSING},404);
+ const conversationRows=message.conversation_id
+  ?await cloudQuery(ctx,'coach_conversations?id=eq.'+message.conversation_id+'&workspace_id=eq.'+ctx.workspaceId+'&user_id=eq.'+ctx.user.id+'&select=id')
+  :[];
+ if(!conversationRows?.length)return json({error:PROPOSAL_MISSING},404);
+ if(message.proposal_status!=='open')return json({error:PROPOSAL_CLOSED},409);
+
+ if(action==='discard'){
+  await cloudQuery(ctx,'coach_messages?id=eq.'+messageId,'PATCH',{proposal_status:'discarded'});
+  return json({ok:true});
+ }
+
+ const proposal=message.proposal;
+ let record=null;
+ if(proposal.kind==='plan'){
+  const payload=normalizeRecord(proposal.record);
+  if(!payload)return json({error:CHANGE_FORBIDDEN},422);
+  delete payload.id;delete payload.created_at;delete payload.updated_at;
+  const teamId=typeof proposal.teamId==='string'&&proposal.teamId?proposal.teamId:null;
+  if(teamId){
+   const teamRows=isCoachUuid(teamId)
+    ?await cloudQuery(ctx,'teams?id=eq.'+teamId+'&workspace_id=eq.'+ctx.workspaceId+'&select=id')
+    :[];
+   if(!teamRows?.length||!can(access,'plans.share',teamId))return json({error:SHARE_FORBIDDEN},403);
+  }
+  const inserted=await cloudQuery(ctx,'training_plans','POST',{workspace_id:ctx.workspaceId,created_by:ctx.user.id,payload,team_id:teamId});
+  const row=Array.isArray(inserted)?inserted[0]:inserted;
+  if(!row)throw Error('insert');
+  record={id:row.id,payload:row.payload,teamId:row.team_id??null,mine:true};
+ }else if(proposal.kind==='planChange'){
+  const planId=typeof proposal.planId==='string'?proposal.planId:'';
+  if(!isCoachUuid(planId))return json({error:CHANGE_FORBIDDEN},422);
+  const planRows=await cloudQuery(ctx,'training_plans?id=eq.'+planId+'&workspace_id=eq.'+ctx.workspaceId+'&select=id,payload,team_id,created_by,created_at,updated_at');
+  const plan=planRows?.length?planRows[0]:null;
+  if(!plan)return json({error:PLAN_MISSING},404);
+  if(!validPlanChange(plan.payload,proposal.record))return json({error:CHANGE_FORBIDDEN},422);
+  const payload=normalizeRecord(proposal.record);
+  if(!payload)return json({error:CHANGE_FORBIDDEN},422);
+  const updatedRows=await cloudQuery(ctx,'training_plans?id=eq.'+planId,'PATCH',{payload});
+  const updated=Array.isArray(updatedRows)?updatedRows[0]:updatedRows;
+  if(!updated)throw Error('update');
+  record={id:plan.id,payload:updated.payload,teamId:updated.team_id??null,mine:updated.created_by===ctx.user.id};
+ }else if(proposal.kind!=='exerciseSuggestions'){
+  return json({error:CHANGE_FORBIDDEN},422);
+ }
+ await cloudQuery(ctx,'coach_messages?id=eq.'+messageId,'PATCH',{proposal_status:'applied'});
+ return json({ok:true,kind:proposal.kind,...(record?{record}:{})});
+}
+
+// Feste Hinweise ohne KI: naechster verwalteter Termin ohne Plan und passende
+// Uebungen zum letzten Schwerpunkt aus dem Katalog. Kein Modellaufruf, kein
+// ai_gate und keine Reservierung.
+async function suggestionsRoute(ctx,access,url){
+ const teamIdParam=url.searchParams.get('teamId');
+ let teamFilter='';
+ if(teamIdParam!==null&&teamIdParam!==''){
+  if(!isCoachUuid(teamIdParam))return json({error:INVALID},400);
+  teamFilter='&team_id=eq.'+teamIdParam;
+ }
+ const nowIso=new Date().toISOString();
+ const eventRows=await cloudQuery(ctx,'events?workspace_id=eq.'+ctx.workspaceId+'&cancelled_at=is.null&starts_at=gte.'+encodeURIComponent(nowIso)+'&select=id,team_id,title,starts_at,training_plan_id&order=starts_at.asc&limit=50'+teamFilter);
+ const teamNames=new Map((access.workspaceTeams||[]).map(team=>[team.id,team.name||'']));
+ const events=(eventRows||[])
+  .filter(row=>can(access,'events.manage',row.team_id))
+  .map(row=>({id:row.id,title:row.title??'',startsAt:row.starts_at,teamName:teamNames.get(row.team_id)||'',trainingPlanId:row.training_plan_id??null}));
+ const planRows=await cloudQuery(ctx,'training_plans?workspace_id=eq.'+ctx.workspaceId+'&select=id,payload,updated_at&order=updated_at.desc&limit=20');
+ const plans=(planRows||[]).map(row=>({id:row.id,goal:row.payload?.criteria?.goal||'',updatedAt:row.updated_at}));
+ const exercises=await loadCatalog(ctx);
+ return json({hints:coachSuggestions({events,plans,exercises,now:Date.now()})});
+}
+
 /**
  * @param {Request} request
  * @param {any} env
@@ -227,11 +320,17 @@ export async function coachApi(request,env){
    if(request.method!=='GET'&&request.method!=='DELETE')return json({error:'Methode nicht erlaubt.'},405);
   }else if(path==='/api/coach/messages'){
    if(request.method!=='GET')return json({error:'Methode nicht erlaubt.'},405);
+  }else if(path==='/api/coach/apply'){
+   if(request.method!=='POST')return json({error:'Methode nicht erlaubt.'},405);
+  }else if(path==='/api/coach/suggestions'){
+   if(request.method!=='GET')return json({error:'Methode nicht erlaubt.'},405);
   }else return json({error:'Nicht gefunden.'},404);
 
   const access=await loadAccess(ctx);
   if(path==='/api/coach/chat')return await chatRoute(request,env,ctx,access);
   if(path==='/api/coach/conversations')return request.method==='DELETE'?await deleteConversationRoute(ctx,url):await conversationsRoute(ctx,url);
+  if(path==='/api/coach/apply')return await applyRoute(request,ctx,access);
+  if(path==='/api/coach/suggestions')return await suggestionsRoute(ctx,access,url);
   return await messagesRoute(ctx,url);
  }catch(error){
   console.error('coach_route_failed',typeof error?.message==='string'?error.message.slice(0,200):'unbekannt');

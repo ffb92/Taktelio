@@ -267,7 +267,7 @@ function EntryForm({workspaceId,teamId,initialKind='expense',onSaved,onClose}){
 }
 
 function ChargeStatusSelect({fee,charge,busy,label,onChangeCharge}){
- return <NativeSelect aria-label={label} className="min-h-11 w-auto bg-card" value={charge.status} disabled={busy}
+ return <NativeSelect aria-label={label} className="min-h-11 w-auto min-w-[8.5rem] shrink-0 bg-card pr-8" value={charge.status} disabled={busy}
   onChange={event=>{
    const status=event.target.value;
    onChangeCharge(fee,charge,{status,paidOn:status==='paid'?(charge.paidOn||todayBerlinDate()):null,note:charge.note??''});
@@ -305,7 +305,7 @@ function rosterPlayers(players,fees){
 }
 
 function PenaltyStatusSelect({penalty,busy,label,onChangePenalty}){
- return <NativeSelect aria-label={label} className="min-h-11 w-auto bg-card" value={penalty.status} disabled={busy}
+ return <NativeSelect aria-label={label} className="min-h-11 w-auto min-w-[8.5rem] shrink-0 bg-card pr-8" value={penalty.status} disabled={busy}
   onChange={event=>{
    const status=event.target.value;
    onChangePenalty(penalty,{status,paidOn:status==='paid'?(penalty.paidOn||todayBerlinDate()):null,note:penalty.note??''});
@@ -314,10 +314,22 @@ function PenaltyStatusSelect({penalty,busy,label,onChangePenalty}){
  </NativeSelect>;
 }
 
-function PenaltyForm({workspaceId,teamId,players:roster,catalog,onSaved,onClose}){
- const players=Array.isArray(roster)?roster:[];
+function PenaltyForm({workspaceId,teamId,players:roster,catalog,initial,onSaved,onClose}){
+ const editing=!!initial;
  const entries=Array.isArray(catalog)?catalog:[];
- const [values,setValues]=useState({catalogId:'',userId:players[0]?.userId||'',title:'',amount:''});
+ const playerOptions=(()=>{
+  const map=new Map();
+  for(const player of Array.isArray(roster)?roster:[]){
+   if(!player?.userId||map.has(player.userId))continue;
+   map.set(player.userId,{userId:player.userId,name:player.name||'Unbekannt'});
+  }
+  if(editing&&initial?.userId&&!map.has(initial.userId))map.set(initial.userId,{userId:initial.userId,name:initial.name||'Unbekannt'});
+  return [...map.values()]
+   .sort((a,b)=>a.name.localeCompare(b.name,'de')||String(a.userId).localeCompare(String(b.userId)));
+ })();
+ const [values,setValues]=useState(()=>editing
+  ?{catalogId:'',userId:initial.userId||'',title:initial.title||'',amount:euroInputValue(initial.amountCents)}
+  :{catalogId:'',userId:playerOptions[0]?.userId||'',title:'',amount:''});
  const [errors,setErrors]=useState({});
  const [formError,setFormError]=useState('');
  const [busy,setBusy]=useState(false);
@@ -333,9 +345,39 @@ function PenaltyForm({workspaceId,teamId,players:roster,catalog,onSaved,onClose}
   setErrors(old=>{if(!old.title&&!old.amount)return old;const next={...old};delete next.title;delete next.amount;return next});
  }
 
+ function failWith(message){
+  const key=fieldFor(PENALTY_MESSAGES,message);
+  if(key){setErrors({[key]:message});setFormError('')}
+  else{setErrors({});setFormError(message)}
+ }
+
  async function submit(event){
   event.preventDefault();
   if(busy)return;
+  if(editing){
+   const checked=normalizePenaltyEdit({
+    id:initial.id,userId:values.userId,title:values.title,amountCents:parseEuroToCents(values.amount),
+    note:initial.note??'',status:initial.status,paidOn:initial.paidOn??null,
+   });
+   if(!checked.ok){
+    const key=fieldFor(PENALTY_MESSAGES,checked.error);
+    setErrors(key?{[key]:checked.error}:{});
+    setFormError(key?'':checked.error);
+    return;
+   }
+   setBusy(true);setFormError('');
+   try{
+    await apiFetch('/api/cash/penalties',{workspaceId,method:'PATCH',body:{
+     id:initial.id,userId:checked.value.userId,title:checked.value.title,amountCents:checked.value.amountCents,
+     note:checked.value.note,status:initial.status,paidOn:initial.paidOn,
+    }});
+    notify.success('Strafe gespeichert.');
+    onSaved();
+   }catch(error){
+    failWith(error?.message||'Die Strafe konnte nicht gespeichert werden.');
+   }finally{setBusy(false)}
+   return;
+  }
   const checked=normalizePenaltyInput({
    teamId,userId:values.userId,title:values.title,amountCents:parseEuroToCents(values.amount),note:'',
   });
@@ -353,28 +395,25 @@ function PenaltyForm({workspaceId,teamId,players:roster,catalog,onSaved,onClose}
    notify.success('Strafe vergeben.');
    onSaved();
   }catch(error){
-   const message=error?.message||'Die Strafe konnte nicht vergeben werden.';
-   const key=fieldFor(PENALTY_MESSAGES,message);
-   if(key){setErrors({[key]:message});setFormError('')}
-   else{setErrors({});setFormError(message)}
+   failWith(error?.message||'Die Strafe konnte nicht vergeben werden.');
   }finally{setBusy(false)}
  }
 
  return <Dialog open onOpenChange={open=>{if(!open&&!busy)onClose()}}>
   <DialogContent className="max-h-[92dvh] overflow-y-auto bg-card sm:max-w-lg">
    <DialogHeader>
-    <DialogTitle>Strafe vergeben</DialogTitle>
-    <DialogDescription>Strafe für einen Spieler der Mannschaft eintragen.</DialogDescription>
+    <DialogTitle>{editing?'Strafe bearbeiten':'Strafe vergeben'}</DialogTitle>
+    <DialogDescription>{editing?'Spieler, Titel und Betrag der Strafe ändern.':'Strafe für einen Spieler der Mannschaft eintragen.'}</DialogDescription>
    </DialogHeader>
    <form className="space-y-4" onSubmit={submit} noValidate>
-    <div>
+    {!editing&&<div>
      <Label htmlFor="cash-penalty-catalog" className="mb-1.5">Katalog</Label>
      <NativeSelect id="cash-penalty-catalog" className="min-h-11 bg-card" value={values.catalogId}
       onChange={event=>chooseCatalog(event.target.value)} disabled={busy}>
       <option value="">Ohne Katalog</option>
       {entries.map(entry=><option key={entry.id} value={entry.id}>{`${entry.title} (${formatEuro(entry.amountCents)})`}</option>)}
      </NativeSelect>
-    </div>
+    </div>}
     <div>
      <Label htmlFor="cash-penalty-title" className="mb-1.5">Titel</Label>
      <Input id="cash-penalty-title" maxLength={CASH_LIMITS.titleMax} autoComplete="off" className="min-h-11"
@@ -391,17 +430,17 @@ function PenaltyForm({workspaceId,teamId,players:roster,catalog,onSaved,onClose}
     </div>
     <div>
      <Label htmlFor="cash-penalty-player" className="mb-1.5">Spieler</Label>
-     {players.length>0
+     {playerOptions.length>0
       ?<NativeSelect id="cash-penalty-player" className="min-h-11 bg-card" value={values.userId}
         onChange={event=>field('userId',event.target.value)} disabled={busy}>
-        {players.map(player=><option key={player.userId} value={player.userId}>{player.name}</option>)}
+        {playerOptions.map(player=><option key={player.userId} value={player.userId}>{player.name}</option>)}
        </NativeSelect>
       :<p className="text-sm text-muted-foreground">Noch keine Spieler im Kader.</p>}
     </div>
     {formError&&<p role="alert" className="text-sm font-semibold text-destructive">{formError}</p>}
     <DialogFooter>
      <Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={onClose}>Abbrechen</Button>
-     <Button type="submit" className="min-h-11" disabled={busy||players.length===0}>
+     <Button type="submit" className="min-h-11" disabled={busy||playerOptions.length===0}>
       {busy?<LoaderCircle className="animate-spin" aria-hidden="true"/>:<Check aria-hidden="true"/>}Speichern
      </Button>
     </DialogFooter>
@@ -743,7 +782,7 @@ export default function Cash({workspaceId,user}){
  const mineStarted=useRef(false);
  const [onlyOpen,setOnlyOpen]=useState(true);
  const [feeOpen,setFeeOpen]=useState(false);
- const [penaltyOpen,setPenaltyOpen]=useState(false);
+ const [penaltyForm,setPenaltyForm]=useState(null);
  const [catalogOpen,setCatalogOpen]=useState(false);
  const [entryOpen,setEntryOpen]=useState(false);
  const [entryKind,setEntryKind]=useState('expense');
@@ -1072,7 +1111,7 @@ export default function Cash({workspaceId,user}){
      <div className="flex flex-wrap items-center justify-between gap-2">
       <h3 className="font-display text-[1.5rem] font-semibold leading-tight">Strafen</h3>
       <div className="flex flex-wrap items-center gap-2">
-       <Button type="button" className="min-h-11" onClick={()=>setPenaltyOpen(true)}><Plus aria-hidden="true"/>Strafe vergeben</Button>
+       <Button type="button" className="min-h-11" onClick={()=>setPenaltyForm({initial:null})}><Plus aria-hidden="true"/>Strafe vergeben</Button>
        <Button type="button" variant="outline" className="min-h-11" onClick={()=>setCatalogOpen(true)}>Strafenkatalog</Button>
       </div>
      </div>
@@ -1105,6 +1144,10 @@ export default function Cash({workspaceId,user}){
           <div className="mt-2 flex flex-wrap items-center gap-2">
            <PenaltyStatusSelect penalty={penalty} busy={busy}
             label={`Status für ${name} bei ${title}`} onChangePenalty={changePenalty}/>
+           <Button type="button" variant="ghost" className="min-h-11 shrink-0" disabled={busy}
+            aria-label={`Strafe für ${name} bearbeiten`} onClick={()=>setPenaltyForm({initial:penalty})}>
+            <Pencil aria-hidden="true"/>Bearbeiten
+           </Button>
            <Button type="button" variant="ghost" className="min-h-11 shrink-0 text-destructive hover:text-destructive" disabled={busy}
             aria-label={`${title} für ${name} löschen`} onClick={()=>deletePenalty(penalty)}>
             {busy?<LoaderCircle className="animate-spin" aria-hidden="true"/>:<Trash2 aria-hidden="true"/>}Löschen
@@ -1253,8 +1296,9 @@ export default function Cash({workspaceId,user}){
    </>}
 
   {feeOpen&&<FeeForm workspaceId={workspaceId} teamId={teamId} onSaved={()=>{setFeeOpen(false);reload()}} onClose={()=>setFeeOpen(false)}/>}
-  {penaltyOpen&&<PenaltyForm workspaceId={workspaceId} teamId={teamId} players={players} catalog={penaltyCatalog}
-   onSaved={()=>{setPenaltyOpen(false);reload()}} onClose={()=>setPenaltyOpen(false)}/>}
+  {penaltyForm&&<PenaltyForm workspaceId={workspaceId} teamId={teamId} players={players} catalog={penaltyCatalog}
+   initial={penaltyForm.initial}
+   onSaved={()=>{setPenaltyForm(null);reload()}} onClose={()=>setPenaltyForm(null)}/>}
   {catalogOpen&&<CatalogDialog workspaceId={workspaceId} teamId={teamId} catalog={penaltyCatalog}
    onChanged={()=>reload()} onClose={()=>setCatalogOpen(false)}/>}
   {entryOpen&&<EntryForm workspaceId={workspaceId} teamId={teamId} initialKind={entryKind} onSaved={()=>{setEntryOpen(false);reload()}} onClose={()=>setEntryOpen(false)}/>}

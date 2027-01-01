@@ -76,6 +76,13 @@ test('start page shows the chat, the hint line and applies a plan proposal into 
   // Eingabefeld, bisherige Wege und die feste Hinweiszeile stehen auf der Startseite.
   const textarea=screen.getByLabelText('Nachricht an den Co-Trainer');
   assert.ok(textarea);
+  // Der eigene Fokusring des Textareas bleibt sichtbar; der Composer bekommt
+  // zusätzlich die grüne 3-px-Marke aus Entwurf A.
+  const textareaClasses=textarea.getAttribute('class')||'';
+  assert.match(textareaClasses,/focus-visible:ring-3/);
+  assert.match(textareaClasses,/focus-visible:ring-ring\/50/);
+  assert.doesNotMatch(textareaClasses,/focus-visible:ring-0|focus-visible:border-transparent/);
+  assert.match(textarea.closest('form').getAttribute('class')||'',/focus-within:ring-\[3px\]/);
   assert.ok(screen.getByRole('button',{name:'Genauer planen'}));
   assert.ok(screen.getByRole('button',{name:'Manuell'}));
   await screen.findByText('Training U13');

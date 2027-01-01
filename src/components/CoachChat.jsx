@@ -292,12 +292,12 @@ export default function CoachChat({workspaceId,teamId,catalog,onOpenPlan,onOpenL
      <Button type="button" variant="outline" size="icon" className="min-h-11 size-11 shrink-0" aria-label={historyOpen?'Verlauf schließen':'Verlauf öffnen'} title="Verlauf" aria-expanded={historyOpen} onClick={()=>setHistoryOpen(open=>!open)}><History className="size-[18px]" aria-hidden="true"/></Button>
     </div>
 
-    <form onSubmit={send} className="mt-[18px] rounded-2xl border border-border bg-card px-3 pb-3 pt-2.5 shadow-[0_1px_0_rgba(15,59,38,0.03)] focus-within:border-primary">
+    <form onSubmit={send} className="mt-[18px] rounded-2xl border border-border bg-card px-3 pb-3 pt-2.5 shadow-[0_1px_0_rgba(15,59,38,0.03)] focus-within:border-primary focus-within:ring-[3px] focus-within:ring-ring/10">
      <label htmlFor="coach-message" className="sr-only">Nachricht an den Co-Trainer</label>
      <Textarea id="coach-message" rows={2} aria-label="Nachricht an den Co-Trainer" value={input} disabled={busy} maxLength={4000}
       placeholder="Zum Beispiel: Plan für Donnerstag, 60 Minuten, 12 Spieler, Schwerpunkt Passspiel unter Druck"
       onChange={e=>setInput(e.target.value)} onKeyDown={onKeyDown}
-      className="min-h-11 resize-none border-0 bg-transparent px-1.5 py-1.5 text-base shadow-none focus-visible:border-transparent focus-visible:ring-0 disabled:opacity-100"/>
+      className="min-h-11 resize-none border-0 bg-transparent px-1.5 py-1.5 text-base shadow-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-100"/>
      <div className="mt-1.5 flex items-center justify-between gap-2.5 pl-1.5">
       <p className="text-[13px] leading-snug text-muted-foreground">Antwort meist in 20 bis 30 Sekunden</p>
       <Button type="submit" className="min-h-11" aria-label="Senden" disabled={busy||!input.trim()}>

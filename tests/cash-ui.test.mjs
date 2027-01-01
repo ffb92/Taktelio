@@ -457,7 +457,7 @@ test('der Knopf Einnahme oeffnet das Formular mit Einnahme und sendet income',as
   fireEvent.click(screen.getByRole('tab',{name:'Ein-/Ausgaben'}));
   const incomeButton=screen.getByRole('button',{name:'+ Einnahme'});
   const expenseButton=screen.getByRole('button',{name:'− Ausgabe'});
-  assert.match(incomeButton.className,/\bbg-emerald-/);
+  assert.match(incomeButton.className,/\bbg-emerald-700\b/);
   assert.match(expenseButton.className,/\bbg-destructive\b/);
   fireEvent.click(incomeButton);
   const dialog=await screen.findByRole('dialog',{name:'Einnahme/Ausgabe erfassen'});
@@ -508,6 +508,32 @@ test('Ein-/Ausgaben stehen nach Datum absteigend gruppiert mit Tagesueberschrift
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
 
+test('Eintraege ohne gueltiges Datum stehen am Ende in der Gruppe Ohne Datum',async()=>{
+ const overview=seedOverview();
+ overview.entries=[
+  {id:'55555555-5555-4555-8555-555555555571',kind:'expense',amountCents:400,entryDate:'2026-12-18',description:'Neue Bälle',createdAt:'2026-12-18T10:00:00.000Z'},
+  {id:'55555555-5555-4555-8555-555555555572',kind:'income',amountCents:1000,entryDate:'kaputt',description:'Spendenlauf',createdAt:'2026-12-15T10:00:00.000Z'},
+  {id:'55555555-5555-4555-8555-555555555573',kind:'expense',amountCents:250,description:'Trikots',createdAt:'2026-12-18T11:00:00.000Z'},
+ ];
+ backend({overview});
+ try{
+  mount();
+  await screen.findByText('Kassenstand');
+  fireEvent.click(screen.getByRole('tab',{name:'Ein-/Ausgaben'}));
+  await screen.findByText('Neue Bälle');
+  const headings=screen.getAllByRole('heading',{level:4}).map(node=>node.textContent);
+  assert.deepEqual(headings,['18.12.2026','Ohne Datum']);
+  const list18=screen.getByRole('list',{name:'Umsätze 18.12.2026'});
+  assert.ok(within(list18).getByText('Neue Bälle'));
+  const listUndated=screen.getByRole('list',{name:'Umsätze Ohne Datum'});
+  const undatedItems=within(listUndated).getAllByRole('listitem');
+  assert.equal(undatedItems.length,2);
+  assert.ok(within(listUndated).getByText('Spendenlauf'));
+  assert.ok(within(listUndated).getByText('Trikots'));
+  assert.ok(list18.compareDocumentPosition(listUndated)&Node.DOCUMENT_POSITION_FOLLOWING,'Ohne Datum steht am Ende');
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
 test('die Ein-/Ausgaben lassen sich nach Art und Suchbegriff filtern und zeigen den Leerzustand',async()=>{
  const overview=seedOverview();
  overview.entries=[
@@ -521,8 +547,8 @@ test('die Ein-/Ausgaben lassen sich nach Art und Suchbegriff filtern und zeigen 
   await screen.findByText('Kassenstand');
   fireEvent.click(screen.getByRole('tab',{name:'Ein-/Ausgaben'}));
   await screen.findByText('Spendenlauf');
-  const search=screen.getByLabelText('Suche in Beschreibung oder Spieler');
-  assert.equal(search.getAttribute('placeholder'),'Suche in Beschreibung oder Spieler');
+  const search=screen.getByLabelText('Suche in Beschreibung');
+  assert.equal(search.getAttribute('placeholder'),'Suche in Beschreibung');
   const kind=screen.getByLabelText('Art filtern');
   assert.deepEqual([...kind.options].map(option=>option.textContent),['Alle','Einnahmen','Ausgaben']);
   assert.equal(kind.value,'all');
@@ -763,7 +789,7 @@ test('alle Bedienelemente tragen die 44-Pixel-Klasse',async()=>{
   assert.match(screen.getByRole('button',{name:'+ Einnahme'}).className,TOUCH);
   assert.match(screen.getByRole('button',{name:'− Ausgabe'}).className,TOUCH);
   assert.match(screen.getByRole('button',{name:'Neue Bälle löschen'}).className,TOUCH);
-  assert.match(screen.getByLabelText('Suche in Beschreibung oder Spieler').className,TOUCH);
+  assert.match(screen.getByLabelText('Suche in Beschreibung').className,TOUCH);
   assert.match(screen.getByLabelText('Art filtern').className,TOUCH);
   fireEvent.click(screen.getByRole('button',{name:'− Ausgabe'}));
   const entryDialog=await screen.findByRole('dialog',{name:'Einnahme/Ausgabe erfassen'});

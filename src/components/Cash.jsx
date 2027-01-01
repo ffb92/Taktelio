@@ -732,7 +732,7 @@ export default function Cash({workspaceId,user}){
      }}>{item.label}</Button>)}
    </div>
 
-   {section==='fees'&&<div id="cash-panel-fees" aria-labelledby="cash-tab-fees">
+   {section==='fees'&&<div id="cash-panel-fees" role="tabpanel" aria-labelledby="cash-tab-fees">
     <section className="space-y-3">
      <div className="flex flex-wrap items-center justify-between gap-2">
       <h3 className="font-display text-[1.5rem] font-semibold leading-tight">Beiträge</h3>
@@ -760,11 +760,11 @@ export default function Cash({workspaceId,user}){
     </section>
    </div>}
 
-   {section==='entries'&&<div id="cash-panel-entries" aria-labelledby="cash-tab-entries">
+   {section==='entries'&&<div id="cash-panel-entries" role="tabpanel" aria-labelledby="cash-tab-entries">
     <section className="space-y-3">
      <h3 className="font-display text-[1.5rem] font-semibold leading-tight">Ein-/Ausgaben</h3>
      <div className="grid grid-cols-2 gap-3">
-      <Button type="button" className="min-h-11 w-full bg-emerald-600 text-white hover:bg-emerald-700"
+      <Button type="button" className="min-h-11 w-full bg-emerald-700 text-white hover:bg-emerald-800"
        onClick={()=>openEntryForm('income')}>+ Einnahme</Button>
       <Button type="button" variant="destructive" className="min-h-11 w-full"
        onClick={()=>openEntryForm('expense')}>− Ausgabe</Button>
@@ -772,8 +772,8 @@ export default function Cash({workspaceId,user}){
      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
       <div className="min-w-0 flex-1">
        <Label htmlFor="cash-entry-search" className="mb-1.5">Suche</Label>
-       <Input id="cash-entry-search" type="search" aria-label="Suche in Beschreibung oder Spieler"
-        placeholder="Suche in Beschreibung oder Spieler" autoComplete="off" className="min-h-11"
+       <Input id="cash-entry-search" type="search" aria-label="Suche in Beschreibung"
+        placeholder="Suche in Beschreibung" autoComplete="off" className="min-h-11"
         value={entryQuery} onChange={event=>setEntryQuery(event.target.value)}/>
       </div>
       <div className="sm:w-44">
@@ -819,7 +819,7 @@ export default function Cash({workspaceId,user}){
     </section>
    </div>}
 
-   {section==='mine'&&<div id="cash-panel-mine" aria-labelledby="cash-tab-mine">
+   {section==='mine'&&<div id="cash-panel-mine" role="tabpanel" aria-labelledby="cash-tab-mine">
     <section className="space-y-3">
      <Card className="gap-0 px-5 py-5">
       <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">

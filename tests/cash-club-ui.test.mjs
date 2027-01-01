@@ -116,7 +116,7 @@ test('Club-Reiter sind per Pfeiltaste bedienbar und mit ihren Panels verbunden',
   assert.equal(kasseTab.getAttribute('tabindex'),'-1');
   fireEvent.keyDown(vereinTab,{key:'ArrowRight'});
   await screen.findByText('Kassenstand');
-  const panel=screen.getByRole('tabpanel');
+  const panel=screen.getByRole('tabpanel',{name:'Kasse'});
   assert.equal(panel.getAttribute('id'),'club-panel-kasse');
   assert.equal(panel.getAttribute('aria-labelledby'),'club-tab-kasse');
   fireEvent.keyDown(screen.getByRole('tab',{name:'Kasse'}),{key:'ArrowLeft'});

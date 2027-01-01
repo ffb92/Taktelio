@@ -1,4 +1,5 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
+import {createPortal} from 'react-dom';
 import {Sparkles,ArrowUp,History,Plus,Trash2,Check,LoaderCircle,CalendarDays,BookOpen,ClipboardList,Info,ArrowRight,RefreshCw,Users,X,ArrowLeftRight} from 'lucide-react';
 import {apiFetch,AI_REQUEST_TIMEOUT_MS} from '../lib/api.js';
 import {notify} from '../lib/toast.js';
@@ -45,6 +46,26 @@ const BTN_GHOST='inline-flex min-h-11 items-center justify-center gap-2 rounded-
 const BTN_OUTLINE='inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] border border-[rgba(239,244,236,.40)] px-4 text-[15px] font-semibold text-[#eff4ec] transition-colors hover:bg-white/[0.07] disabled:opacity-60';
 const BTN_DANGER='inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] bg-[#b42318] px-4 text-[15px] font-semibold text-white transition-colors hover:bg-[#9a1c13] disabled:opacity-60';
 const CHIP='inline-flex min-h-11 items-center rounded-full border border-[rgba(239,244,236,.40)] px-3.5 text-sm font-semibold leading-tight text-[#eff4ec] transition-colors hover:border-brand-lime hover:text-brand-lime';
+
+// Unter lg erscheint der Verlauf als Blatt von unten. Saemtliche festen
+// Elemente der Startseite (untere Leiste, Konto-Knopf) liegen im Wurzel-
+// Stacking-Context; das Blatt und sein Backdrop werden deshalb per Portal an
+// document.body gehaengt und liegen so ueber der Leiste.
+const SHEET_QUERY='(max-width:1023px)';
+function useSheetLayout(){
+ const [sheet,setSheet]=useState(()=>{try{return window.matchMedia?.(SHEET_QUERY)?.matches??false}catch{return false}});
+ useEffect(()=>{
+  let query;
+  try{query=window.matchMedia?.(SHEET_QUERY)}catch{return}
+  if(!query)return;
+  const sync=()=>setSheet(query.matches===true);
+  sync();
+  if(query.addEventListener){query.addEventListener('change',sync);return()=>query.removeEventListener('change',sync)}
+  query.addListener?.(sync);
+  return()=>query.removeListener?.(sync);
+ },[]);
+ return sheet;
+}
 
 function dateText(value,fmt=SHORT_FMT){
  if(!value)return '';
@@ -173,6 +194,32 @@ export default function CoachChat({workspaceId,userName,teamId,teams,onTeamChang
  const [deleting,setDeleting]=useState('');
  const alive=useRef(true);
  const textareaRef=useRef(null);
+ const historyButtonRef=useRef(null);
+ const sheetRef=useRef(null);
+ const historyWasOpen=useRef(false);
+ const mobile=useSheetLayout();
+
+ // Fokus beim Oeffnen ins Blatt, beim Schliessen zurueck auf den Ausloeser.
+ useEffect(()=>{
+  if(!mobile)return;
+  if(historyOpen){
+   historyWasOpen.current=true;
+   sheetRef.current?.focus();
+  }else if(historyWasOpen.current){
+   historyWasOpen.current=false;
+   historyButtonRef.current?.focus();
+  }
+ },[historyOpen,mobile]);
+
+ // Escape schliesst das Blatt.
+ useEffect(()=>{
+  if(!mobile||!historyOpen)return;
+  function onKey(event){
+   if(event.key==='Escape'){event.preventDefault();setHistoryOpen(false)}
+  }
+  document.addEventListener('keydown',onKey);
+  return()=>document.removeEventListener('keydown',onKey);
+ },[mobile,historyOpen]);
 
  const changeTeam=useCallback(id=>{
   if(onTeamChange)onTeamChange(id);
@@ -368,7 +415,7 @@ export default function CoachChat({workspaceId,userName,teamId,teams,onTeamChang
   ? <div className="relative">
     <Users className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-brand-lime" aria-hidden="true"/>
     <NativeSelect aria-label="Mannschaft wählen" value={activeTeamId} disabled={busy} onChange={event=>changeTeam(event.target.value)}
-     className={cn('min-h-11 w-auto rounded-full border-[rgba(239,244,236,.40)] bg-white/[0.06] py-1 pl-9 pr-9 text-sm font-semibold text-[#eff4ec] hover:border-[rgba(239,244,236,.6)] hover:bg-white/[0.06] focus-visible:border-brand-lime focus-visible:ring-3 focus-visible:ring-brand-lime/35 focus-visible:ring-offset-0 md:text-sm',FOCUS_CARD)}>
+     className="min-h-11 w-auto rounded-full border-[rgba(239,244,236,.40)] bg-white/[0.06] py-1 pl-9 pr-9 text-sm font-semibold text-[#eff4ec] outline-none hover:border-[rgba(239,244,236,.6)] hover:bg-white/[0.06] focus-visible:border-brand-lime focus-visible:ring-3! focus-visible:ring-brand-lime! focus-visible:ring-offset-2! focus-visible:ring-offset-[#143b29]! md:text-sm">
      {teamOptions.map(team=><option key={team.id} value={team.id} className="bg-[#143b29] text-[#eff4ec]">{team.name||team.id}</option>)}
     </NativeSelect>
    </div>
@@ -382,7 +429,7 @@ export default function CoachChat({workspaceId,userName,teamId,teams,onTeamChang
    <Textarea id="coach-message" ref={textareaRef} rows={inConversation?1:2} aria-label="Nachricht an den Co-Trainer" value={input} disabled={busy} maxLength={4000}
     placeholder={inConversation?'Folgefrage stellen, zum Beispiel: Kürze Block 3 auf 20 Minuten':PLACEHOLDER}
     onChange={event=>setInput(event.target.value)} onKeyDown={onKeyDown}
-    className={cn('block w-full resize-none border-0 bg-transparent px-1.5 text-[17px] leading-relaxed text-[#eff4ec] shadow-none placeholder:text-[rgba(239,244,236,.72)] focus-visible:ring-3 focus-visible:ring-brand-lime focus-visible:ring-offset-2 focus-visible:ring-offset-[#143b29] disabled:opacity-100 md:text-[17px]',inConversation?'min-h-[56px] py-1':'min-h-[84px] py-1.5')}/>
+    className={cn('block w-full resize-none border-0 bg-transparent px-1.5 text-[17px] leading-relaxed text-[#eff4ec] shadow-none outline-none placeholder:text-[rgba(239,244,236,.72)] focus-visible:ring-3! focus-visible:ring-brand-lime! focus-visible:ring-offset-2! focus-visible:ring-offset-[#143b29]! disabled:opacity-100 md:text-[17px]',inConversation?'min-h-[56px] py-1':'min-h-[84px] py-1.5')}/>
    <div className="mt-2 flex items-center gap-2.5 pl-0.5">
     {teamChip}
     {!inConversation&&<p className={cn('hidden font-mono text-[12px] leading-tight sm:block',MUTED)}>Antwort meist in 20 bis 30 Sekunden</p>}
@@ -431,12 +478,52 @@ export default function CoachChat({workspaceId,userName,teamId,teams,onTeamChang
   return null;
  });
 
- return <section className="w-full">
-  {historyOpen&&<button type="button" aria-label="Verlauf schließen" className="fixed inset-0 z-40 bg-black/50 lg:hidden" onClick={()=>setHistoryOpen(false)}/>}
-  <div className={cn('mx-auto grid w-full gap-8',historyOpen?'max-w-[80rem] lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start':'max-w-[46rem]')}>
+ // Inhalt des Verlaufs: mobil im Blatt (Dialog im Portal), auf grossen
+ // Schirmen in der Seitenspalte. Der Schliessen-Knopf gehoert nur zum Blatt.
+ const historyPanel=<>
+  <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-white/25 lg:hidden" aria-hidden="true"/>
+  <div className="flex flex-wrap items-center justify-between gap-2 px-4 pb-2.5 pt-2 lg:px-0">
+   <p className={cn(MONO,'basis-full text-left')}>START / VERLAUF</p>
+   <h2 className="mt-0.5 font-display text-[1.45rem] font-semibold leading-[1.1] text-[#eff4ec]">Unterhaltungen</h2>
+   <div className="flex items-center gap-1.5">
+    <button type="button" className={cn(BTN_OUTLINE,'px-3 text-sm',FOCUS_CARD)} onClick={newConversation}><Plus className="size-4" aria-hidden="true"/>Neue Unterhaltung</button>
+    {mobile&&<button type="button" aria-label="Verlauf schließen" onClick={()=>setHistoryOpen(false)} className={cn('grid size-11 min-h-11 place-items-center rounded-full border border-[rgba(239,244,236,.40)] text-[#eff4ec] transition-colors hover:bg-white/[0.08]',FOCUS_PAGE)}><X className="size-[18px]" aria-hidden="true"/></button>}
+   </div>
+  </div>
+  {loading&&<p role="status" className={cn('flex items-center gap-2 border-t border-white/[0.10] px-4 py-3 text-sm lg:px-0',MUTED)}><LoaderCircle className="size-4 animate-spin" aria-hidden="true"/>Unterhaltungen werden geladen …</p>}
+  {!loading&&conversations.length===0&&<p className={cn('border-t border-white/[0.10] px-4 py-3 text-sm leading-relaxed lg:px-0',MUTED)}>Noch keine Unterhaltung gespeichert.</p>}
+  {!loading&&conversations.length>0&&<ul className="list-none p-0">
+   {conversations.map(conversation=>{
+    const title=conversation.title||'Neue Unterhaltung';
+    if(confirmDelete===conversation.id){
+     return <li key={conversation.id} className="border-t border-white/[0.10] px-4 py-3 lg:px-0">
+      <p className="text-sm font-semibold leading-[1.35] text-[#eff4ec]">Unterhaltung „{title}“ löschen?<span className={cn('mt-0.5 block text-[13px] font-normal leading-snug',MUTED)}>Die Unterhaltung und alle Vorschläge darin werden dauerhaft entfernt.</span></p>
+      <div className="mt-2.5 flex flex-wrap items-center gap-2">
+       <button type="button" className={cn(BTN_DANGER,'px-3 text-sm',FOCUS_CARD)} disabled={deleting===conversation.id} onClick={()=>deleteConversation(conversation)}>Löschen</button>
+       <button type="button" className={cn(BTN_GHOST,'px-3 text-sm',FOCUS_CARD)} onClick={()=>setConfirmDelete(null)}>Abbrechen</button>
+      </div>
+     </li>;
+    }
+    const current=conversation.id===conversationId;
+    const meta=dateText(conversation.updatedAt||conversation.createdAt);
+    return <li key={conversation.id} className={cn('grid grid-cols-[minmax(0,1fr)_44px] items-center border-t border-white/[0.10]',current&&'-ml-2 rounded-[10px] border-t-transparent bg-[#143b29] pl-2 pr-1')}>
+     <button type="button" aria-current={current?true:undefined} onClick={()=>openConversation(conversation)} className={cn('flex min-h-11 flex-col gap-0.5 rounded-lg px-1 py-2.5 text-left',FOCUS_CARD)}>
+      <span className={cn('text-[15px] font-semibold leading-[1.3]',current?'text-brand-lime':'text-[#eff4ec]')}>{title}</span>
+      {meta&&<span className={cn('text-[13px] leading-[1.3]',MUTED)}>{meta}</span>}
+     </button>
+     <button type="button" aria-label={`Unterhaltung „${title}“ löschen`} title="Unterhaltung löschen" onClick={()=>setConfirmDelete(conversation.id)} className={cn('grid size-11 min-h-11 place-items-center rounded-[10px] text-[rgba(239,244,236,.72)] transition-colors hover:bg-white/[0.08] hover:text-[#ffb4ab]',FOCUS_CARD)}><Trash2 className="size-[18px]" aria-hidden="true"/></button>
+    </li>;
+   })}
+  </ul>}
+ </>;
+ const sidebarOpen=historyOpen&&!mobile;
+
+ return <>
+  <section className="w-full">
+  <div className={cn('mx-auto grid w-full gap-8',sidebarOpen?'max-w-[80rem] lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start':'max-w-[46rem]')}>
    <div className="min-w-0 w-full">
     <div className="flex items-center justify-end">
-     <button type="button" aria-label={historyOpen?'Verlauf schließen':'Verlauf öffnen'} aria-expanded={historyOpen} title="Verlauf" onClick={()=>setHistoryOpen(open=>!open)}
+     <button ref={historyButtonRef} type="button" aria-label={historyOpen?'Verlauf schließen':'Verlauf öffnen'} aria-expanded={historyOpen} title="Verlauf" onClick={()=>setHistoryOpen(open=>!open)}
       className={cn('grid size-11 min-h-11 place-items-center rounded-full border border-[rgba(239,244,236,.40)] text-[#eff4ec] transition-colors hover:bg-white/[0.07]',FOCUS_PAGE)}>
       <History className="size-[18px]" aria-hidden="true"/>
      </button>
@@ -517,39 +604,16 @@ export default function CoachChat({workspaceId,userName,teamId,teams,onTeamChang
     </>}
    </div>
 
-   {historyOpen&&<aside aria-label="Deine Unterhaltungen" className="min-w-0 self-start overflow-hidden rounded-t-[22px] border-t border-white/[0.10] bg-[#0b2a1c] shadow-[0_-14px_30px_-22px_rgba(0,0,0,.75)] max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-50 max-lg:max-h-[80dvh] max-lg:overflow-y-auto lg:rounded-2xl lg:border lg:border-white/[0.10] lg:bg-white/[0.05] lg:px-3.5 lg:pb-3 lg:pt-1">
-    <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-white/25 lg:hidden" aria-hidden="true"/>
-    <div className="flex flex-wrap items-center justify-between gap-2 px-4 pb-2.5 pt-2 lg:px-0">
-     <p className={cn(MONO,'basis-full text-left')}>START / VERLAUF</p>
-     <h2 className="mt-0.5 font-display text-[1.45rem] font-semibold leading-[1.1] text-[#eff4ec]">Unterhaltungen</h2>
-     <button type="button" className={cn(BTN_OUTLINE,'px-3 text-sm',FOCUS_CARD)} onClick={newConversation}><Plus className="size-4" aria-hidden="true"/>Neue Unterhaltung</button>
-    </div>
-    {loading&&<p role="status" className={cn('flex items-center gap-2 border-t border-white/[0.10] px-4 py-3 text-sm lg:px-0',MUTED)}><LoaderCircle className="size-4 animate-spin" aria-hidden="true"/>Unterhaltungen werden geladen …</p>}
-    {!loading&&conversations.length===0&&<p className={cn('border-t border-white/[0.10] px-4 py-3 text-sm leading-relaxed lg:px-0',MUTED)}>Noch keine Unterhaltung gespeichert.</p>}
-    {!loading&&conversations.length>0&&<ul className="list-none p-0">
-     {conversations.map(conversation=>{
-      const title=conversation.title||'Neue Unterhaltung';
-      if(confirmDelete===conversation.id){
-       return <li key={conversation.id} className="border-t border-white/[0.10] px-4 py-3 lg:px-0">
-        <p className="text-sm font-semibold leading-[1.35] text-[#eff4ec]">Unterhaltung „{title}“ löschen?<span className={cn('mt-0.5 block text-[13px] font-normal leading-snug',MUTED)}>Die Unterhaltung und alle Vorschläge darin werden dauerhaft entfernt.</span></p>
-        <div className="mt-2.5 flex flex-wrap items-center gap-2">
-         <button type="button" className={cn(BTN_DANGER,'px-3 text-sm',FOCUS_CARD)} disabled={deleting===conversation.id} onClick={()=>deleteConversation(conversation)}>Löschen</button>
-         <button type="button" className={cn(BTN_GHOST,'px-3 text-sm',FOCUS_CARD)} onClick={()=>setConfirmDelete(null)}>Abbrechen</button>
-        </div>
-       </li>;
-      }
-      const current=conversation.id===conversationId;
-      const meta=dateText(conversation.updatedAt||conversation.createdAt);
-      return <li key={conversation.id} className={cn('grid grid-cols-[minmax(0,1fr)_44px] items-center border-t border-white/[0.10]',current&&'-ml-2 rounded-[10px] border-t-transparent bg-[#143b29] pl-2 pr-1')}>
-       <button type="button" aria-current={current?true:undefined} onClick={()=>openConversation(conversation)} className={cn('flex min-h-11 flex-col gap-0.5 rounded-lg px-1 py-2.5 text-left',FOCUS_CARD)}>
-        <span className={cn('text-[15px] font-semibold leading-[1.3]',current?'text-brand-lime':'text-[#eff4ec]')}>{title}</span>
-        {meta&&<span className={cn('text-[13px] leading-[1.3]',MUTED)}>{meta}</span>}
-       </button>
-       <button type="button" aria-label={`Unterhaltung „${title}“ löschen`} title="Unterhaltung löschen" onClick={()=>setConfirmDelete(conversation.id)} className={cn('grid size-11 min-h-11 place-items-center rounded-[10px] text-[rgba(239,244,236,.72)] transition-colors hover:bg-white/[0.08] hover:text-[#ffb4ab]',FOCUS_CARD)}><Trash2 className="size-[18px]" aria-hidden="true"/></button>
-      </li>;
-     })}
-    </ul>}
+   {sidebarOpen&&<aside aria-label="Deine Unterhaltungen" className="min-w-0 self-start overflow-hidden rounded-2xl border border-white/[0.10] bg-white/[0.05] px-3.5 pb-3 pt-1">
+    {historyPanel}
    </aside>}
   </div>
- </section>;
+  </section>
+  {historyOpen&&mobile&&createPortal(<>
+   <div aria-hidden="true" data-sheet-backdrop="" className="fixed inset-0 z-40 bg-black/50" onClick={()=>setHistoryOpen(false)}/>
+   <aside ref={sheetRef} role="dialog" aria-modal="true" aria-label="Deine Unterhaltungen" tabIndex={-1} className="fixed inset-x-0 bottom-0 z-50 max-h-[80dvh] overflow-y-auto rounded-t-[22px] border-t border-white/[0.10] bg-[#0b2a1c] pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-[0_-14px_30px_-22px_rgba(0,0,0,.75)] outline-none">
+    {historyPanel}
+   </aside>
+  </>,document.body)}
+ </>;
 }

@@ -5,6 +5,19 @@ const dom=new JSDOM('<!doctype html><html><body></body></html>',{url:'https://ex
 for(const name of ['window','document','HTMLElement','HTMLInputElement','HTMLTextAreaElement','Event','CustomEvent','KeyboardEvent','MouseEvent','PointerEvent','Element','Node','location','history','localStorage','sessionStorage','MutationObserver','confirm','prompt'])Object.defineProperty(globalThis,name,{value:dom.window[name],configurable:true,writable:true});
 Object.defineProperty(globalThis,'navigator',{value:dom.window.navigator,configurable:true});
 Object.defineProperty(globalThis,'getComputedStyle',{value:dom.window.getComputedStyle.bind(dom.window),configurable:true,writable:true});
+// Unter lg traegt der Verlauf ein Blatt (Dialog im Portal); ab lg steht er als
+// Seitenspalte in der Startseite. Der Umschalter bildet die Medienabfrage nach.
+let mobileViewport=true;
+dom.window.matchMedia=query=>({
+ media:query,
+ matches:query.includes('max-width')?mobileViewport:!mobileViewport,
+ onchange:null,
+ addEventListener:()=>{},
+ removeEventListener:()=>{},
+ addListener:()=>{},
+ removeListener:()=>{},
+ dispatchEvent:()=>false,
+});
 globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 // Der Löschweg der Startseite fragt in der Zeile nach; window.confirm darf nie kommen.
 const noConfirm=()=>{throw new Error('window.confirm darf nicht aufgerufen werden')};
@@ -87,6 +100,12 @@ test('Leerzustand: Begrüßung, Composer, vier Starter und Hinweise aus dem Vere
   const textareaClasses=textarea.getAttribute('class')||'';
   assert.match(textareaClasses,/focus-visible:ring-3/);
   assert.doesNotMatch(textareaClasses,/ring-0/);
+  // Die Basisklassen des Textarea (ring-ring/20) duerfen den Limetten-Fokus
+  // nicht ueberstimmen: 3 px Limette mit 2 px Offset auf #143b29, important.
+  assert.match(textareaClasses,/focus-visible:ring-3!/,'3-px-Fokusring mit important');
+  assert.match(textareaClasses,/focus-visible:ring-brand-lime!/,'Limetten-Fokusfarbe mit important');
+  assert.match(textareaClasses,/focus-visible:ring-offset-2!/,'2-px-Fokus-Offset mit important');
+  assert.match(textareaClasses,/focus-visible:ring-offset-\[#143b29\]!/,'Offsetfarbe #143b29 mit important');
 
   // Vier Starter in voller Sprache, keiner sendet beim Klick.
   for(const title of ['Plan für das Training am Dienstag','Wer hat für Donnerstag zugesagt?','Übungsideen für Passspiel','Letzte Einheit leichter machen']){
@@ -219,24 +238,28 @@ test('Verlauf: Rückfrage in der Zeile statt confirm, Löschen und neue Unterhal
   const toggle=screen.getByRole('button',{name:'Verlauf öffnen'});
   assert.equal(toggle.getAttribute('aria-expanded'),'false');
   fireEvent.click(toggle);
-  // Der Knopf oben in der Spalte und der Backdrop tragen beide „Verlauf schließen“.
+  // Der Knopf oben in der Spalte und der Schliessen-Knopf im Blatt tragen
+  // beide „Verlauf schließen“; der Backdrop ist eine reine Hintergrundfläche.
   const closers=screen.getAllByRole('button',{name:'Verlauf schließen'});
   assert.equal(closers.length,2);
   const headerToggle=closers.find(button=>button.getAttribute('aria-expanded')!==null);
-  const backdrop=closers.find(button=>button!==headerToggle);
-  assert.ok(headerToggle&&backdrop);
+  const closeButton=closers.find(button=>button!==headerToggle);
+  assert.ok(headerToggle&&closeButton);
   assert.equal(headerToggle.getAttribute('aria-expanded'),'true');
+  assert.match(closeButton.getAttribute('class')||'',/(^|\s)min-h-11(\s|$)/,'Schließen-Knopf im Blatt ist 44 px hoch');
 
-  const panel=await screen.findByLabelText('Deine Unterhaltungen');
+  const panel=await screen.findByRole('dialog',{name:'Deine Unterhaltungen'});
   await within(panel).findByText('Plan für Dienstag');
 
   // Das Blatt schließt per Backdrop.
+  const backdrop=document.querySelector('[data-sheet-backdrop]');
+  assert.ok(backdrop,'Backdrop des Blatts vorhanden');
   fireEvent.click(backdrop);
   await waitFor(()=>assert.equal(screen.queryByLabelText('Deine Unterhaltungen'),null));
   assert.equal(screen.getByRole('button',{name:'Verlauf öffnen'}).getAttribute('aria-expanded'),'false');
   fireEvent.click(screen.getByRole('button',{name:'Verlauf öffnen'}));
 
-  const openPanel=await screen.findByLabelText('Deine Unterhaltungen');
+  const openPanel=await screen.findByRole('dialog',{name:'Deine Unterhaltungen'});
   const trash=()=>within(openPanel).getByRole('button',{name:/Unterhaltung „Plan für Dienstag“ löschen/});
   fireEvent.click(trash());
   assert.ok(within(openPanel).getByText(/Unterhaltung „Plan für Dienstag“ löschen\?/));
@@ -267,6 +290,12 @@ test('Mannschaftswechsel lädt Hinweise neu und sendet die neue teamId',async()=
   await screen.findByText('Guten Tag, Benni');
   const select=await screen.findByRole('combobox',{name:'Mannschaft wählen'});
   assert.match(select.getAttribute('class')||'',/(^|\s)min-h-11(\s|$)/);
+  // Auch die Auswahl ueberstimmt die Basisklassen (ring-ring/20) mit important.
+  const selectClasses=select.getAttribute('class')||'';
+  assert.match(selectClasses,/focus-visible:ring-3!/,'3-px-Fokusring mit important');
+  assert.match(selectClasses,/focus-visible:ring-brand-lime!/,'Limetten-Fokusfarbe mit important');
+  assert.match(selectClasses,/focus-visible:ring-offset-2!/,'2-px-Fokus-Offset mit important');
+  assert.match(selectClasses,/focus-visible:ring-offset-\[#143b29\]!/,'Offsetfarbe #143b29 mit important');
   assert.equal(select.value,'t1');
   assert.deepEqual([...select.querySelectorAll('option')].map(option=>option.textContent),['U13','U15']);
   await waitFor(()=>assert.ok(state.suggestionCalls.some(path=>path.includes('?teamId=t1'))));
@@ -361,4 +390,71 @@ test('Wartezustand zeigt Rolle status mit aria-live und 60-Sekunden-Hinweis',asy
   await screen.findByText('Hier ist dein Plan.');
   await waitFor(()=>assert.equal(screen.queryByRole('status'),null));
  }finally{cleanup();globalThis.fetch=realFetch;clearToasts();localStorage.clear();sessionStorage.clear()}
+});
+
+test('Verlauf mobil: Blatt und Backdrop liegen als Dialog im Portal, Escape und Schließen-Knopf geben Fokus zurück',async()=>{
+ mobileViewport=true;
+ backend();
+ try{
+  const {container}=renderStart();
+  await screen.findByText('Guten Tag, Benni');
+  const toggle=screen.getByRole('button',{name:'Verlauf öffnen'});
+  toggle.focus();
+  fireEvent.click(toggle);
+
+  const dialog=await screen.findByRole('dialog',{name:'Deine Unterhaltungen'});
+  assert.equal(dialog.getAttribute('aria-modal'),'true','Blatt ist ein modaler Dialog');
+  assert.equal(dialog.getAttribute('aria-label'),'Deine Unterhaltungen');
+  assert.equal(dialog.getAttribute('tabindex'),'-1','Blatt nimmt selbst den Fokus auf');
+  // Blatt und Backdrop haengen an document.body und loesen sich so aus dem
+  // Stacking-Context der Startseite (untere Leiste bleibt darunter).
+  assert.equal(dialog.parentElement,document.body);
+  assert.equal(container.contains(dialog),false,'Blatt liegt ausserhalb der Startseite');
+  const backdrop=document.querySelector('[data-sheet-backdrop]');
+  assert.ok(backdrop,'Backdrop des Blatts vorhanden');
+  assert.equal(backdrop.parentElement,document.body);
+  assert.equal(container.contains(backdrop),false,'Backdrop liegt ausserhalb der Startseite');
+  const dialogClasses=dialog.getAttribute('class')||'';
+  assert.match(dialogClasses,/(^|\s)fixed(\s|$)/,'Blatt ist fest positioniert');
+  assert.match(dialogClasses,/(^|\s)bottom-0(\s|$)/,'Blatt sitzt unten');
+  assert.match(dialogClasses,/(^|\s)z-50(\s|$)/,'Blatt liegt ueber der unteren Leiste (z-50)');
+  assert.match(dialogClasses,/pb-\[calc\(1rem\+env\(safe-area-inset-bottom\)\)\]/,'Safe-Area-Abstand unten');
+  assert.match(backdrop.getAttribute('class')||'',/(^|\s)z-40(\s|$)/,'Backdrop unter dem Blatt, ueber der Leiste');
+
+  // Fokus beim Oeffnen ins Blatt.
+  assert.equal(document.activeElement,dialog,'Fokus liegt beim Oeffnen im Blatt');
+  const close=within(dialog).getByRole('button',{name:'Verlauf schließen'});
+  assert.match(close.getAttribute('class')||'',/(^|\s)min-h-11(\s|$)/,'Schließen-Knopf ist 44 px hoch');
+
+  // Escape schliesst und gibt den Fokus an den Ausloeser zurueck.
+  fireEvent.keyDown(document,{key:'Escape'});
+  await waitFor(()=>assert.equal(screen.queryByRole('dialog'),null));
+  assert.equal(document.activeElement,toggle,'Fokus zurück auf den Auslöser nach Escape');
+
+  // Der sichtbare Schliessen-Knopf schliesst ebenso und gibt den Fokus zurueck.
+  fireEvent.click(toggle);
+  const reopened=await screen.findByRole('dialog',{name:'Deine Unterhaltungen'});
+  fireEvent.click(within(reopened).getByRole('button',{name:'Verlauf schließen'}));
+  await waitFor(()=>assert.equal(screen.queryByRole('dialog'),null));
+  assert.equal(document.activeElement,toggle,'Fokus zurück auf den Auslöser nach Knopf');
+  assert.equal(document.querySelector('[data-sheet-backdrop]'),null,'Backdrop verschwindet mit dem Blatt');
+ }finally{mobileViewport=true;cleanup();globalThis.fetch=realFetch;clearToasts();localStorage.clear();sessionStorage.clear()}
+});
+
+test('Verlauf auf grossem Schirm bleibt Seitenspalte ohne Dialog und ohne Portal',async()=>{
+ mobileViewport=false;
+ backend();
+ try{
+  const {container}=renderStart();
+  await screen.findByText('Guten Tag, Benni');
+  fireEvent.click(screen.getByRole('button',{name:'Verlauf öffnen'}));
+  const panel=await screen.findByLabelText('Deine Unterhaltungen');
+  assert.equal(panel.getAttribute('role'),null,'Seitenspalte ist kein Dialog');
+  assert.equal(panel.getAttribute('aria-modal'),null);
+  assert.equal(container.contains(panel),true,'Leiste steht in der Spalte der Startseite');
+  assert.equal(document.querySelector('[data-sheet-backdrop]'),null,'kein Backdrop auf grossem Schirm');
+  assert.equal(screen.queryByRole('dialog'),null,'kein Dialog auf grossem Schirm');
+  assert.equal(within(panel).queryByRole('button',{name:'Verlauf schließen'}),null,'kein Schließen-Knopf in der Seitenspalte');
+  await within(panel).findByText('Plan für Dienstag');
+ }finally{mobileViewport=true;cleanup();globalThis.fetch=realFetch;clearToasts();localStorage.clear();sessionStorage.clear()}
 });

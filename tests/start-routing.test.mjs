@@ -79,6 +79,10 @@ function assertDarkShell(){
  assert.ok(overlay,'Raster-Overlay mit 44 px in der AppShell-Fläche');
  assert.match(header.className,/bg-transparent/,'durchsichtige Kopfzeile auf dunkel');
  assert.doesNotMatch(header.className,/bg-background\/88/);
+ // Wie in Entwurf D steht die dunkle Kopfzeile im Fluss: kein sticky, kein
+ // top-0, damit beim Scrollen nichts unter Titel und Vereinsname durchläuft.
+ assert.doesNotMatch(header.className,/(^|\s)sticky(\s|$)/,'dunkle Kopfzeile klebt nicht');
+ assert.doesNotMatch(header.className,/(^|\s)top-0(\s|$)/,'dunkle Kopfzeile hat kein top-0');
  const title=[...header.querySelectorAll('h1')].find(element=>element.className.includes('font-display'));
  assert.ok(title,'Titel in der Kopfzeile');
  assert.equal(title.textContent,'Start');
@@ -92,6 +96,8 @@ function assertLightShell(){
  assert.equal(overlay,undefined,'kein Raster-Overlay');
  assert.match(header.className,/bg-background\/88/,'helle Kopfzeile');
  assert.doesNotMatch(header.className,/bg-transparent/);
+ assert.match(header.className,/(^|\s)sticky(\s|$)/,'helle Kopfzeile bleibt sticky');
+ assert.match(header.className,/(^|\s)top-0(\s|$)/,'helle Kopfzeile bleibt oben fixiert');
 }
 
 test('Trainer landen nach dem Login auf Start, mit Start als erstem Nav-Eintrag und sechs Punkten unten',async()=>{
@@ -261,5 +267,30 @@ test('Vereinswechsel im Profil führt Trainer auf Start und Spieler auf Termine'
   await screen.findByRole('heading',{name:'Termine und Anwesenheit'});
   assert.equal(screen.getByRole('button',{name:'Termine'}).getAttribute('aria-current'),'page');
   assert.equal(screen.queryByRole('button',{name:'Start'}),null);
+ }finally{cleanup();globalThis.fetch=realFetch;clearToasts();localStorage.clear();sessionStorage.clear()}
+});
+
+test('Leerzustand der Startseite erzwingt keine Scrollhöhe',async()=>{
+ backend();
+ try{
+  render(React.createElement(App));
+  await login();
+  await screen.findByText('Guten Tag, Benni');
+  const main=document.querySelector('main');
+  assert.ok(main,'AppShell-main vorhanden');
+  assert.match(main.className,/(^|\s)flex-1(\s|$)/,'main füllt die Höhe unter der Kopfzeile');
+  const startRoot=main.firstElementChild;
+  assert.ok(startRoot,'Start-Fläche unter main');
+  // Die Start-Fläche trägt keine eigene Mindesthöhe auf Viewporthöhe mehr;
+  // sonst addierte sie sich zur main-Polsterung und erzeugte Scrollen.
+  const rootClasses=startRoot.getAttribute('class')||'';
+  assert.doesNotMatch(rootClasses,/(^|\s)min-h-\[calc\(100dvh/,'keine Mindesthöhe auf Viewporthöhe');
+  assert.doesNotMatch(rootClasses,/(^|\s)(min-h-dvh|min-h-screen|h-dvh|h-screen)(\s|$)/,'keine volle Viewporthöhe');
+  const forced=[...startRoot.querySelectorAll('[class]')].filter(element=>/(^|\s)(min-h-\[calc\(100dvh[^\]]*\)\]|min-h-dvh|min-h-screen|h-dvh|h-screen)(\s|$)/.test(element.getAttribute('class')||''));
+  assert.deepEqual(forced.map(element=>element.tagName),[],'kein Element im Leerzustand erzwingt Viewporthöhe');
+  // Die dunkle Kopfzeile steht im Fluss, damit ihre Höhe nicht doppelt zählt.
+  const header=document.querySelector('header');
+  assert.ok(header);
+  assert.doesNotMatch(header.className,/(^|\s)sticky(\s|$)/,'dunkle Kopfzeile ist nicht sticky');
  }finally{cleanup();globalThis.fetch=realFetch;clearToasts();localStorage.clear();sessionStorage.clear()}
 });

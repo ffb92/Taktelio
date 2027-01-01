@@ -128,7 +128,10 @@ export default function AppShell({page,onNavigate,onLogout,role='trainer',user,w
 
   <div className={cn('flex min-w-0 flex-1 flex-col',dark&&'relative bg-gradient-to-b from-[#0b2a1c] to-[#08261a] text-[#eff4ec]')}>
    {dark&&<div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{backgroundImage:'linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px)',backgroundSize:'44px 44px'}}/>}
-   <header className={cn('print-hidden sticky top-0 z-30 flex items-center gap-3 border-b',dark?'border-transparent bg-transparent':'border-border/75 bg-background/88 backdrop-blur-md',navigation?'h-14 px-4 lg:h-16 lg:px-10':'h-16 px-4 sm:px-6',dark&&'relative z-10')}>
+   {/* Auf dunkel (Entwurf D) steht die Kopfzeile im Fluss wie im Mock: sie ist
+       durchsichtig und darf beim Scrollen nicht über den Inhalt legen. Der
+       helle Bestand bleibt sticky mit deckender Fläche. */}
+   <header className={cn('print-hidden flex items-center gap-3 border-b',dark?'relative z-10 border-transparent bg-transparent':'sticky top-0 z-30 border-border/75 bg-background/88 backdrop-blur-md',navigation?'h-14 px-4 lg:h-16 lg:px-10':'h-16 px-4 sm:px-6')}>
     {navigation?<>
      <div className="flex min-w-0 items-center gap-2.5 lg:hidden">
       <h1 className="sr-only">{PAGE_TITLES[page]||'Taktelio'}</h1>

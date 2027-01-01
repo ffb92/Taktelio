@@ -31,7 +31,11 @@ export default function Start({workspaceId,userName,onOpenPlan,onOpenLibrary,onE
   return()=>{active=false};
  },[workspaceId]);
 
- return <div className="relative isolate min-h-[calc(100dvh-3.5rem)] overflow-x-clip bg-gradient-to-b from-[#0b2a1c] to-[#08261a] text-[#eff4ec] lg:min-h-[calc(100dvh-4rem)]">
+ // Keine eigene Mindesthoehe auf Viewporthoehe: AppShell (Kopfzeile im Fluss,
+ // main mit flex-1) fuellt den Schirm bereits; ein zusaetzliches
+ // min-h-[calc(100dvh-...)] erzeugte zusammen mit der main-Polsterung schon im
+ // Leerzustand Scrollhoehe. Die dunkle Flaeche kommt aus der AppShell-Spalte.
+ return <div className="relative isolate overflow-x-clip bg-gradient-to-b from-[#0b2a1c] to-[#08261a] text-[#eff4ec]">
   <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{backgroundImage:'linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px)',backgroundSize:'44px 44px'}}/>
   <div className="relative z-10 px-4 pb-[max(5.5rem,env(safe-area-inset-bottom))] pt-4 sm:px-6 lg:px-10 lg:pb-14 lg:pt-8">
    <CoachChat workspaceId={workspaceId} userName={userName} teamId={coachTeamId} teams={teams} onTeamChange={setCoachTeamId} catalog={catalog}

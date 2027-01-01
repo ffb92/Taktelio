@@ -7,6 +7,7 @@ import {isUuid,cleanText} from '../shared/events.mjs';
 import {
  CASH_LIMITS,normalizeFeeInput,normalizeFeeEdit,normalizeEntryInput,normalizeEntryEdit,
  normalizeChargeInput,cashBalance,
+ normalizePenaltyInput,normalizePenaltyEdit,normalizeCatalogInput,
 } from '../shared/cash.mjs';
 import {remindOpenCharges} from './cash-reminders.mjs';
 import {teamAccess} from './cash-access.mjs';
@@ -23,6 +24,7 @@ const FEE_PAID_DELETE='Der Beitrag hat schon bezahlte Zahlungen und lässt sich 
 const NOT_RELEASED='Die Mannschaftskasse ist noch nicht freigeschaltet.';
 const SAVE_FAILED='Die Mannschaftskasse konnte nicht geladen oder gespeichert werden. Bitte erneut versuchen.';
 const INVALID='Ungültige Anfrage.';
+const TEAM_INVALID='Ungültige Mannschaft.';
 const METHOD_NOT_ALLOWED='Methode nicht erlaubt.';
 const ORIGIN_FORBIDDEN='Anfrage nicht erlaubt.';
 const ROUTE_NOT_FOUND='Nicht gefunden.';
@@ -37,12 +39,18 @@ const ROUTES={
  '/api/cash/fees':['POST','PATCH','DELETE'],
  '/api/cash/charges':['PATCH'],
  '/api/cash/entries':['POST','PATCH','DELETE'],
+ '/api/cash/penalties':['POST','PATCH','DELETE'],
+ '/api/cash/penalty-catalog':['POST','PATCH','DELETE'],
 };
 
 const FEE_FIELDS='id,title,season,amount_cents,due_on,created_at';
 const ENTRY_FIELDS='id,kind,amount_cents,entry_date,description,created_at';
+const PENALTY_FIELDS='id,title,amount_cents,status,paid_on,note,user_id,catalog_id,created_at';
+const CATALOG_FIELDS='id,title,amount_cents';
 const FEE_LOAD_FIELDS='id,team_id,workspace_id';
 const ENTRY_LOAD_FIELDS='id,team_id,workspace_id';
+const PENALTY_LOAD_FIELDS='id,team_id,workspace_id,user_id';
+const CATALOG_LOAD_FIELDS='id,team_id,workspace_id';
 const CHARGE_FIELDS='fee_id,user_id,status,paid_on,note';
 
 const missingSchema=error=>['PGRST202','PGRST205','42P01','42883'].includes(error?.upstream?.code);
@@ -129,6 +137,25 @@ function toEntry(row){
  };
 }
 
+function toPenalty(row,names){
+ return {
+  id:row.id,
+  title:row.title,
+  amountCents:row.amount_cents,
+  status:row.status,
+  paidOn:dateOnly(row.paid_on),
+  note:row.note??'',
+  userId:row.user_id,
+  name:names.get(row.user_id)||UNKNOWN_NAME,
+  catalogId:row.catalog_id??null,
+  createdAt:row.created_at,
+ };
+}
+
+function toCatalog(row){
+ return {id:row.id,title:row.title,amountCents:row.amount_cents};
+}
+
 const accessIds=async ctx=>(await teamAccess(ctx)).ids;
 const requireTeam=(ids,teamId)=>ids.has(teamId)?null:json({error:TEAM_FORBIDDEN},403);
 
@@ -143,10 +170,12 @@ export function cashFailure(error){
 async function loadOverview(ctx,access,teamId,{season=''}={}){
  const team=access.teams.find(row=>row.id===teamId);
  const seasonQuery=season?'&season=eq.'+encodeURIComponent(quoteFilter(season)):'';
- const [feeRows,entryRows,roster]=await Promise.all([
+ const [feeRows,entryRows,roster,penaltyRows,catalogRows]=await Promise.all([
   cloudQuery(ctx,'team_fees?team_id=eq.'+teamId+'&workspace_id=eq.'+ctx.workspaceId+'&select='+FEE_FIELDS+seasonQuery+'&order=created_at.desc'),
   cloudQuery(ctx,'team_cash_entries?team_id=eq.'+teamId+'&workspace_id=eq.'+ctx.workspaceId+'&select='+ENTRY_FIELDS+'&order=entry_date.desc,created_at.desc'),
   cloudQuery(ctx,'rpc/workspace_roster','POST',{wid:ctx.workspaceId}),
+  cloudQuery(ctx,'team_penalties?team_id=eq.'+teamId+'&workspace_id=eq.'+ctx.workspaceId+'&select='+PENALTY_FIELDS+'&order=created_at.desc'),
+  cloudQuery(ctx,'team_penalty_catalog?team_id=eq.'+teamId+'&workspace_id=eq.'+ctx.workspaceId+'&select='+CATALOG_FIELDS+'&order=title.asc'),
  ]);
  const names=namesFromRoster(roster);
  // PostgREST sortiert bereits ueber order=; die JS-Sortierung haelt die
@@ -166,16 +195,25 @@ async function loadOverview(ctx,access,teamId,{season=''}={}){
   String(dateOnly(b.entry_date)||'').localeCompare(String(dateOnly(a.entry_date)||''))
   ||(Date.parse(b.created_at)||0)-(Date.parse(a.created_at)||0));
  const entries=entryRowsSorted.map(toEntry);
+ const penaltyRowsSorted=(penaltyRows||[]).slice().sort((a,b)=>
+  (Date.parse(b.created_at)||0)-(Date.parse(a.created_at)||0));
+ const penalties=penaltyRowsSorted.map(row=>toPenalty(row,names));
+ const penaltyCatalog=(catalogRows||[]).map(toCatalog)
+  .sort((a,b)=>String(a.title).localeCompare(String(b.title),'de')||String(a.id).localeCompare(String(b.id)));
  const paidCents=fees.reduce((sum,fee)=>sum+fee.paidCents,0);
+ const penaltyPaidCents=penalties.filter(penalty=>penalty.status==='paid')
+  .reduce((sum,penalty)=>sum+(penalty.amountCents||0),0);
  const incomeCents=entries.filter(entry=>entry.kind==='income').reduce((sum,entry)=>sum+(entry.amountCents||0),0);
  const expenseCents=entries.filter(entry=>entry.kind==='expense').reduce((sum,entry)=>sum+(entry.amountCents||0),0);
- const balanceCents=cashBalance({paidCents,incomeCents,expenseCents});
+ const balanceCents=cashBalance({paidCents,penaltyPaidCents,incomeCents,expenseCents});
  return {
   teamId,
   teamName:team?.name||'Mannschaft',
-  stand:{paidCents,incomeCents,expenseCents,balanceCents},
+  stand:{paidCents,penaltyPaidCents,incomeCents,expenseCents,balanceCents},
   fees,
   entries,
+  penalties,
+  penaltyCatalog,
  };
 }
 
@@ -196,6 +234,18 @@ function toMineCharge(row){
  };
 }
 
+function toMinePenalty(row){
+ return {
+  id:row.id,
+  title:row.title,
+  teamName:row.team_name,
+  amountCents:row.amount_cents,
+  status:row.status,
+  paidOn:dateOnly(row.paid_on),
+  createdAt:row.created_at,
+ };
+}
+
 export async function cashApi(request){
  const url=new URL(request.url),method=request.method,path=url.pathname;
  try{
@@ -213,8 +263,11 @@ export async function cashApi(request){
   }
 
   if(path==='/api/cash/mine'){
-   const rows=await cloudQuery(ctx,'rpc/my_cash_charges','POST',{p_workspace:ctx.workspaceId});
-   return json({charges:(rows||[]).map(toMineCharge)});
+   const [rows,penaltyRows]=await Promise.all([
+    cloudQuery(ctx,'rpc/my_cash_charges','POST',{p_workspace:ctx.workspaceId}),
+    cloudQuery(ctx,'rpc/my_cash_penalties','POST',{p_workspace:ctx.workspaceId}),
+   ]);
+   return json({charges:(rows||[]).map(toMineCharge),penalties:(penaltyRows||[]).map(toMinePenalty)});
   }
 
   if(path==='/api/cash/report'){
@@ -340,6 +393,110 @@ export async function cashApi(request){
    });
    if(!updated?.length)return json({error:NOT_FOUND},404);
    return json({charge:{feeId:value.feeId,userId:value.userId,status:value.status,paidOn:value.paidOn,note:value.note}});
+  }
+
+  if(path==='/api/cash/penalties'){
+   if(method==='POST'){
+    const parsed=await body(request);
+    if(parsed.error)return parsed.error;
+    const b=parsed.value;
+    if(!isUuid(b.teamId))return json({error:TEAM_INVALID},400);
+    const forbidden=requireTeam(await accessIds(ctx),b.teamId);
+    if(forbidden)return forbidden;
+    const hasCatalog=b.catalogId!==undefined&&b.catalogId!==null&&b.catalogId!=='';
+    if(hasCatalog&&!isUuid(b.catalogId))return json({error:INVALID},400);
+    let input=b;
+    if(hasCatalog){
+     const catalogRows=await cloudQuery(ctx,'team_penalty_catalog?id=eq.'+b.catalogId+'&team_id=eq.'+b.teamId+'&workspace_id=eq.'+ctx.workspaceId+'&select='+CATALOG_FIELDS);
+     if(!catalogRows?.length)return json({error:NOT_FOUND},404);
+     const catalog=catalogRows[0];
+     const missingTitle=b.title===undefined||b.title===null||b.title==='';
+     const missingAmount=b.amountCents===undefined||b.amountCents===null;
+     input={...b,...(missingTitle?{title:catalog.title}:{}),...(missingAmount?{amountCents:catalog.amount_cents}:{})};
+    }
+    const normalized=normalizePenaltyInput(input);
+    if(!normalized.ok)return invalidRequest(normalized);
+    const value=normalized.value;
+    const rows=await cloudQuery(ctx,'team_penalties','POST',{
+     workspace_id:ctx.workspaceId,team_id:value.teamId,catalog_id:hasCatalog?b.catalogId:null,user_id:value.userId,
+     title:value.title,amount_cents:value.amountCents,status:'open',paid_on:null,note:value.note,created_by:ctx.user.id,
+    });
+    if(!rows?.length)throw Error('insert returned no row');
+    const roster=await cloudQuery(ctx,'rpc/workspace_roster','POST',{wid:ctx.workspaceId});
+    return json({penalty:toPenalty(rows[0],namesFromRoster(roster))});
+   }
+
+   if(method==='PATCH'){
+    const parsed=await body(request);
+    if(parsed.error)return parsed.error;
+    const normalized=normalizePenaltyEdit(parsed.value);
+    if(!normalized.ok)return invalidRequest(normalized);
+    const value=normalized.value;
+    const rows=await cloudQuery(ctx,'team_penalties?id=eq.'+value.id+'&workspace_id=eq.'+ctx.workspaceId+'&select='+PENALTY_LOAD_FIELDS);
+    if(!rows?.length)return json({error:NOT_FOUND},404);
+    const forbidden=requireTeam(await accessIds(ctx),rows[0].team_id);
+    if(forbidden)return forbidden;
+    const updated=await cloudQuery(ctx,'team_penalties?id=eq.'+value.id+'&workspace_id=eq.'+ctx.workspaceId,'PATCH',{
+     status:value.status,paid_on:value.paidOn,note:value.note,updated_at:new Date().toISOString(),
+    });
+    if(!updated?.length)return json({error:NOT_FOUND},404);
+    const roster=await cloudQuery(ctx,'rpc/workspace_roster','POST',{wid:ctx.workspaceId});
+    return json({penalty:toPenalty(updated[0],namesFromRoster(roster))});
+   }
+
+   // DELETE Strafe.
+   const id=url.searchParams.get('id');
+   if(!isUuid(id))return json({error:INVALID},400);
+   const rows=await cloudQuery(ctx,'team_penalties?id=eq.'+id+'&workspace_id=eq.'+ctx.workspaceId+'&select='+PENALTY_LOAD_FIELDS);
+   if(!rows?.length)return json({error:NOT_FOUND},404);
+   const forbidden=requireTeam(await accessIds(ctx),rows[0].team_id);
+   if(forbidden)return forbidden;
+   await cloudQuery(ctx,'team_penalties?id=eq.'+id+'&workspace_id=eq.'+ctx.workspaceId,'DELETE',undefined,'return=minimal');
+   return json({ok:true});
+  }
+
+  if(path==='/api/cash/penalty-catalog'){
+   if(method==='POST'){
+    const parsed=await body(request);
+    if(parsed.error)return parsed.error;
+    const normalized=normalizeCatalogInput(parsed.value);
+    if(!normalized.ok)return invalidRequest(normalized);
+    const value=/** @type {{teamId:string,title:string,amountCents:number}} */ (normalized.value);
+    const forbidden=requireTeam(await accessIds(ctx),value.teamId);
+    if(forbidden)return forbidden;
+    const rows=await cloudQuery(ctx,'team_penalty_catalog','POST',{
+     workspace_id:ctx.workspaceId,team_id:value.teamId,title:value.title,amount_cents:value.amountCents,created_by:ctx.user.id,
+    });
+    if(!rows?.length)throw Error('insert returned no row');
+    return json({catalogEntry:toCatalog(rows[0])});
+   }
+
+   if(method==='PATCH'){
+    const parsed=await body(request);
+    if(parsed.error)return parsed.error;
+    const normalized=normalizeCatalogInput(parsed.value,{edit:true});
+    if(!normalized.ok)return invalidRequest(normalized);
+    const value=/** @type {{id:string,title:string,amountCents:number}} */ (normalized.value);
+    const rows=await cloudQuery(ctx,'team_penalty_catalog?id=eq.'+value.id+'&workspace_id=eq.'+ctx.workspaceId+'&select='+CATALOG_LOAD_FIELDS);
+    if(!rows?.length)return json({error:NOT_FOUND},404);
+    const forbidden=requireTeam(await accessIds(ctx),rows[0].team_id);
+    if(forbidden)return forbidden;
+    const updated=await cloudQuery(ctx,'team_penalty_catalog?id=eq.'+value.id+'&workspace_id=eq.'+ctx.workspaceId,'PATCH',{
+     title:value.title,amount_cents:value.amountCents,updated_at:new Date().toISOString(),
+    });
+    if(!updated?.length)return json({error:NOT_FOUND},404);
+    return json({catalogEntry:toCatalog(updated[0])});
+   }
+
+   // DELETE Katalogeintrag.
+   const id=url.searchParams.get('id');
+   if(!isUuid(id))return json({error:INVALID},400);
+   const rows=await cloudQuery(ctx,'team_penalty_catalog?id=eq.'+id+'&workspace_id=eq.'+ctx.workspaceId+'&select='+CATALOG_LOAD_FIELDS);
+   if(!rows?.length)return json({error:NOT_FOUND},404);
+   const forbidden=requireTeam(await accessIds(ctx),rows[0].team_id);
+   if(forbidden)return forbidden;
+   await cloudQuery(ctx,'team_penalty_catalog?id=eq.'+id+'&workspace_id=eq.'+ctx.workspaceId,'DELETE',undefined,'return=minimal');
+   return json({ok:true});
   }
 
   // /api/cash/entries: POST, PATCH, DELETE.

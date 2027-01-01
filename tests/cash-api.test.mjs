@@ -14,6 +14,10 @@ const otherFeeId='66666666-6666-4666-8666-777777777777';
 const entryId='77777777-7777-4777-8777-777777777777';
 const otherEntryId='77777777-7777-4777-8777-888888888888';
 const thirdEntryId='77777777-7777-4777-8777-999999999999';
+const penaltyId='88888888-8888-4888-8888-888888888888';
+const otherPenaltyId='88888888-8888-4888-8888-999999999999';
+const catalogId='55555555-5555-4555-8555-555555555555';
+const otherCatalogId='55555555-5555-4555-8555-666666666666';
 const uA='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const uB='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 const uC='cccccccc-cccc-4ccc-8ccc-cccccccccccc';
@@ -36,6 +40,12 @@ const entryRow=(over={})=>({
  entry_date:'2026-10-01',description:'Spende',created_at:'2026-10-01T09:00:00.000Z',...over,
 });
 const chargeRow=(over={})=>({fee_id:feeId,user_id:uA,status:'open',paid_on:null,note:'',...over});
+const penaltyRow=(over={})=>({
+ id:penaltyId,workspace_id:ws,team_id:teamA,catalog_id:null,user_id:uA,
+ title:'Verspätung Training',amount_cents:500,status:'open',paid_on:null,note:'',
+ created_at:'2027-01-01T10:00:00.000Z',...over,
+});
+const catalogRow=(over={})=>({id:catalogId,workspace_id:ws,team_id:teamA,title:'Verspätung Training',amount_cents:500,...over});
 
 const req=(path,body,{method='GET',from=ORIGIN,cookie='__Host-trainer-access=token'}={})=>new Request(ORIGIN+path,{
  method,
@@ -50,7 +60,9 @@ function stub({
  roster=[],fees=[],entries=[],charges=[],
  feeDetailRows=[],feePaidRows=[],feePatchRows,chargePatchRows,
  entryDetailRows=[],entryInsertRows,entryPatchRows,
- rpcFeeResult=feeId,mineRows=[],errors=[],
+ penalties=[],penaltyCatalog=[],penaltyDetailRows=[],catalogDetailRows=[],
+ penaltyInsertRows,penaltyPatchRows,catalogInsertRows,catalogPatchRows,
+ rpcFeeResult=feeId,mineRows=[],minePenaltyRows=[],errors=[],
 }={}){
  const calls=[];
  globalThis.fetch=async(url,init={})=>{
@@ -70,6 +82,7 @@ function stub({
   if(target.includes('/rest/v1/rpc/workspace_roster'))return Response.json(roster);
   if(target.includes('/rest/v1/rpc/create_team_fee'))return Response.json(rpcFeeResult);
   if(target.includes('/rest/v1/rpc/my_cash_charges'))return Response.json(mineRows);
+  if(target.includes('/rest/v1/rpc/my_cash_penalties'))return Response.json(minePenaltyRows);
   if(target.includes('/rest/v1/team_fees')){
    if(method==='GET'){
     if(target.includes('select=id,team_id,workspace_id'))return Response.json(feeDetailRows);
@@ -107,6 +120,41 @@ function stub({
    if(method==='GET')return Response.json(target.includes('select=id,team_id,workspace_id')?entryDetailRows:entries);
    if(method==='POST')return Response.json(entryInsertRows??[{...entryRow(),...body}]);
    if(method==='PATCH')return Response.json(entryPatchRows??[{...entryRow(),...body}]);
+   if(method==='DELETE')return new Response(null,{status:204});
+  }
+  if(target.includes('/rest/v1/team_penalty_catalog')){
+   if(method==='GET'){
+    if(target.includes('select=id,team_id,workspace_id'))return Response.json(catalogDetailRows);
+    const one=/[?&]id=eq\.([^&]+)/.exec(target);
+    if(one)return Response.json(penaltyCatalog.filter(row=>row.id===decodeURIComponent(one[1])));
+    return Response.json(penaltyCatalog);
+   }
+   if(method==='POST')return Response.json(catalogInsertRows??[{id:catalogId,created_at:'2027-01-02T10:00:00.000Z',...body}]);
+   if(method==='PATCH'){
+    if(catalogPatchRows!==undefined)return Response.json(catalogPatchRows);
+    const one=/[?&]id=eq\.([^&]+)/.exec(target)?.[1];
+    const base=penaltyCatalog.find(row=>row.id===one)||{id:one};
+    return Response.json([{...base,...body}]);
+   }
+   if(method==='DELETE')return new Response(null,{status:204});
+  }
+  if(target.includes('/rest/v1/team_penalties')){
+   if(method==='GET'){
+    if(target.includes('select=id,team_id,workspace_id'))return Response.json(penaltyDetailRows);
+    return Response.json(penalties);
+   }
+   if(method==='POST'){
+    return Response.json(penaltyInsertRows??[{
+     id:penaltyId,workspace_id:ws,team_id:teamA,catalog_id:null,user_id:uA,status:'open',paid_on:null,note:'',
+     created_at:'2027-01-02T10:00:00.000Z',...body,
+    }]);
+   }
+   if(method==='PATCH'){
+    if(penaltyPatchRows!==undefined)return Response.json(penaltyPatchRows);
+    const one=/[?&]id=eq\.([^&]+)/.exec(target)?.[1];
+    const base=penalties.find(row=>row.id===one)||penaltyRow({id:one});
+    return Response.json([{...base,...body}]);
+   }
    if(method==='DELETE')return new Response(null,{status:204});
   }
   throw Error('Unexpected request: '+method+' '+target);
@@ -236,7 +284,7 @@ test('GET /api/cash?teamId liefert Kassenstand, Beitraege mit Zaehlern und Eintr
   const data=await response.json();
   assert.equal(data.teamId,teamA);
   assert.equal(data.teamName,'C-Jugend');
-  assert.deepEqual(data.stand,{paidCents:5000,incomeCents:2100,expenseCents:500,balanceCents:6600});
+  assert.deepEqual(data.stand,{paidCents:5000,penaltyPaidCents:0,incomeCents:2100,expenseCents:500,balanceCents:6600});
   assert.deepEqual(data.fees.map(fee=>fee.id),[feeId,otherFeeId]);
   assert.deepEqual(Object.keys(data.fees[0]).sort(),[
    'id','title','season','amountCents','dueOn','createdAt','counts','paidCents','openCents','charges',
@@ -643,7 +691,7 @@ test('GET /api/cash/report filtert Beitraege nach Saison und behaelt alle Eintra
   assert.equal(data.teamId,teamA);
   assert.equal(data.teamName,'C-Jugend');
   assert.equal(data.season,'2026/27');
-  assert.deepEqual(data.stand,{paidCents:5000,incomeCents:2000,expenseCents:500,balanceCents:6500});
+  assert.deepEqual(data.stand,{paidCents:5000,penaltyPaidCents:0,incomeCents:2000,expenseCents:500,balanceCents:6500});
   assert.deepEqual(data.fees.map(fee=>fee.id),[feeId]);
   assert.deepEqual(Object.keys(data.fees[0]).sort(),[
    'id','title','season','amountCents','dueOn','createdAt','counts','paidCents','openCents','charges',
@@ -661,7 +709,7 @@ test('GET /api/cash/report filtert Beitraege nach Saison und behaelt alle Eintra
   const data=await response.json();
   assert.equal(data.season,'');
   assert.deepEqual(data.fees.map(fee=>fee.id),[feeId,otherFeeId]);
-  assert.deepEqual(data.stand,{paidCents:7500,incomeCents:2000,expenseCents:500,balanceCents:9000});
+  assert.deepEqual(data.stand,{paidCents:7500,penaltyPaidCents:0,incomeCents:2000,expenseCents:500,balanceCents:9000});
   const feesCall=tableCalls(calls,'team_fees').find(c=>c.method==='GET');
   assert.equal(feesCall.url.includes('season=eq.'),false);
  });
@@ -725,7 +773,7 @@ test('GET /api/cash/mine liefert jedem Spieler die eigenen Charges in camelCase'
   assert.deepEqual(await response.json(),{charges:[
    {feeId,title:'Saisonbeitrag',teamName:'C-Jugend',season:'2026/27',amountCents:5000,dueOn:'2026-09-01',status:'open',paidOn:null},
    {feeId:otherFeeId,title:'Trainingslager',teamName:'D-Jugend',season:'',amountCents:2500,dueOn:null,status:'paid',paidOn:'2026-05-02'},
-  ]});
+  ],penalties:[]});
   const rpc=calls.find(c=>c.url.includes('/rest/v1/rpc/my_cash_charges'));
   assert.ok(rpc);
   assert.equal(rpc.method,'POST');
@@ -787,6 +835,430 @@ test('fehlendes Schema meldet 503, Rechtefehler 403 und Datenbankfehler 500 ohne
   assert.ok(joined.includes('cash_api_failed'));
   assert.ok(!joined.includes('Geheimer Text'));
  }finally{console.error=originalLog}
+});
+
+test('GET /api/cash?teamId liefert Strafen und Strafenkatalog und rechnet bezahlte Strafen ein',async()=>{
+ const penalties=[
+  penaltyRow({id:penaltyId,user_id:uA,title:'Verspätung Training',amount_cents:500,status:'paid',paid_on:'2026-10-10',note:'Bar',catalog_id:catalogId,created_at:'2026-10-10T10:00:00.000Z'}),
+  penaltyRow({id:otherPenaltyId,user_id:uC,title:'Gelbe Karte',amount_cents:1000,status:'open',paid_on:null,note:'',catalog_id:null,created_at:'2026-10-05T10:00:00.000Z'}),
+ ];
+ const catalog=[
+  catalogRow({id:otherCatalogId,title:'Gelbe Karte',amount_cents:1000}),
+  catalogRow({id:catalogId,title:'Verspätung Training',amount_cents:500}),
+ ];
+ await withStub({
+  role:'trainer',coached:[teamA],fees:[feeRow()],
+  charges:[chargeRow({fee_id:feeId,user_id:uA,status:'paid',paid_on:'2026-09-10',note:''})],
+  entries:[
+   entryRow({id:entryId,kind:'income',amount_cents:2000,entry_date:'2026-10-01'}),
+   entryRow({id:otherEntryId,kind:'expense',amount_cents:500,entry_date:'2026-10-05'}),
+  ],
+  roster:[{team_id:teamA,user_id:uA,name:'Anna'}],
+  penalties,penaltyCatalog:catalog,
+ },async calls=>{
+  const response=await cashApi(req('/api/cash?teamId='+teamA));
+  assert.equal(response.status,200);
+  const data=await response.json();
+  assert.deepEqual(data.stand,{paidCents:5000,penaltyPaidCents:500,incomeCents:2000,expenseCents:500,balanceCents:7000});
+  assert.deepEqual(data.penalties.map(row=>row.id),[penaltyId,otherPenaltyId]);
+  assert.deepEqual(Object.keys(data.penalties[0]).sort(),[
+   'id','title','amountCents','status','paidOn','note','userId','name','catalogId','createdAt',
+  ].sort());
+  assert.equal(data.penalties[0].name,'Anna');
+  assert.equal(data.penalties[0].userId,uA);
+  assert.equal(data.penalties[0].amountCents,500);
+  assert.equal(data.penalties[0].status,'paid');
+  assert.equal(data.penalties[0].paidOn,'2026-10-10');
+  assert.equal(data.penalties[0].note,'Bar');
+  assert.equal(data.penalties[0].catalogId,catalogId);
+  assert.equal(data.penalties[0].createdAt,'2026-10-10T10:00:00.000Z');
+  assert.equal(data.penalties[1].name,'Unbekannt');
+  assert.equal(data.penalties[1].catalogId,null);
+  assert.deepEqual(data.penaltyCatalog,[
+   {id:otherCatalogId,title:'Gelbe Karte',amountCents:1000},
+   {id:catalogId,title:'Verspätung Training',amountCents:500},
+  ]);
+  const penaltiesCall=tableCalls(calls,'team_penalties').find(c=>c.method==='GET');
+  assert.equal(penaltiesCall.url,restUrl('team_penalties?team_id=eq.'+teamA+'&workspace_id=eq.'+ws+'&select=id,title,amount_cents,status,paid_on,note,user_id,catalog_id,created_at&order=created_at.desc'));
+  const catalogCall=tableCalls(calls,'team_penalty_catalog').find(c=>c.method==='GET');
+  assert.equal(catalogCall.url,restUrl('team_penalty_catalog?team_id=eq.'+teamA+'&workspace_id=eq.'+ws+'&select=id,title,amount_cents&order=title.asc'));
+ });
+});
+
+test('POST /api/cash/penalties vergibt frei, prueft Rechte je Rolle und validiert Eingaben',async()=>{
+ await withStub({role:'trainer',coached:[teamA],roster:[{team_id:teamA,user_id:uA,name:'Anna'}]},async calls=>{
+  const response=await cashApi(req('/api/cash/penalties',{
+   teamId:teamA,userId:uA,title:' Verspätung ',amountCents:500,note:' Notiz ',
+   workspaceId:'fremd',createdBy:'fremd',status:'paid',extra:true,
+  },{method:'POST'}));
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get('cache-control'),'no-store');
+  const write=writes(calls,'team_penalties').find(c=>c.method==='POST');
+  assert.deepEqual(write.body,{
+   workspace_id:ws,team_id:teamA,catalog_id:null,user_id:uA,title:'Verspätung',amount_cents:500,
+   status:'open',paid_on:null,note:'Notiz',created_by:'user-a',
+  });
+  const data=await response.json();
+  assert.deepEqual(Object.keys(data.penalty).sort(),[
+   'id','title','amountCents','status','paidOn','note','userId','name','catalogId','createdAt',
+  ].sort());
+  assert.equal(data.penalty.id,penaltyId);
+  assert.equal(data.penalty.title,'Verspätung');
+  assert.equal(data.penalty.amountCents,500);
+  assert.equal(data.penalty.status,'open');
+  assert.equal(data.penalty.paidOn,null);
+  assert.equal(data.penalty.note,'Notiz');
+  assert.equal(data.penalty.userId,uA);
+  assert.equal(data.penalty.name,'Anna');
+  assert.equal(data.penalty.catalogId,null);
+  assert.equal(tableCalls(calls,'team_penalty_catalog').length,0);
+ });
+ for(const [role,coached,treasurerTeams,teamId] of [
+  ['owner',[],[],teamA],
+  ['player',[],[teamB],teamB],
+ ]){
+  await withStub({role,coached,treasurerTeams},async calls=>{
+   const response=await cashApi(req('/api/cash/penalties',{teamId,userId:uA,title:'Strafe',amountCents:100},{method:'POST'}));
+   assert.equal(response.status,200,role);
+   const write=writes(calls,'team_penalties').find(c=>c.method==='POST');
+   assert.equal(write.body.team_id,teamId);
+   assert.equal(write.body.workspace_id,ws);
+  });
+ }
+ for(const options of [
+  {role:'trainer',coached:[teamA]},
+  {role:'player',coached:[],treasurerTeams:[teamB]},
+ ]){
+  await withStub(options,async calls=>{
+   const teamId=options.role==='trainer'?teamB:teamA;
+   const response=await cashApi(req('/api/cash/penalties',{teamId,userId:uA,title:'Strafe',amountCents:100},{method:'POST'}));
+   assert.equal(response.status,403);
+   assert.equal((await response.json()).error,TEAM_FORBIDDEN);
+   assert.equal(writes(calls,'team_penalties').length,0);
+  });
+ }
+ await withStub({role:'trainer',coached:[teamA]},async calls=>{
+  for(const [body,message] of [
+   [{teamId:'nope',userId:uA,title:'Strafe',amountCents:100},'Ungültige Mannschaft.'],
+   [{teamId:teamA,userId:'nope',title:'Strafe',amountCents:100},INVALID],
+   [{teamId:teamA,userId:uA,title:'   ',amountCents:100},'Titel: 1 bis 120 Zeichen.'],
+   [{teamId:teamA,userId:uA,title:'Strafe',amountCents:0},'Betrag in Euro angeben, z. B. 12,50.'],
+   [{teamId:teamA,userId:uA,title:'Strafe',amountCents:100,note:'n'.repeat(201)},'Notiz: höchstens 200 Zeichen.'],
+   [{teamId:teamA,userId:uA,title:'Strafe',amountCents:100,catalogId:'nope'},INVALID],
+  ]){
+   const response=await cashApi(req('/api/cash/penalties',body,{method:'POST'}));
+   assert.equal(response.status,400,message);
+   assert.equal((await response.json()).error,message);
+  }
+  const broken=await cashApi(req('/api/cash/penalties','{kaputt',{method:'POST'}));
+  assert.equal(broken.status,400);
+  assert.equal((await broken.json()).error,INVALID);
+  assert.equal(writes(calls,'team_penalties').length,0);
+  assert.equal(tableCalls(calls,'team_penalty_catalog').length,0);
+ });
+});
+
+test('POST /api/cash/penalties fuellt Titel und Betrag aus dem Katalog der eigenen Mannschaft',async()=>{
+ await withStub({role:'trainer',coached:[teamA],penaltyCatalog:[catalogRow()],roster:[{team_id:teamA,user_id:uA,name:'Anna'}]},async calls=>{
+  const response=await cashApi(req('/api/cash/penalties',{teamId:teamA,userId:uA,catalogId},{method:'POST'}));
+  assert.equal(response.status,200);
+  const lookup=tableCalls(calls,'team_penalty_catalog').find(c=>c.method==='GET');
+  assert.equal(lookup.url,restUrl('team_penalty_catalog?id=eq.'+catalogId+'&team_id=eq.'+teamA+'&workspace_id=eq.'+ws+'&select=id,title,amount_cents'));
+  const write=writes(calls,'team_penalties').find(c=>c.method==='POST');
+  assert.equal(write.body.title,'Verspätung Training');
+  assert.equal(write.body.amount_cents,500);
+  assert.equal(write.body.catalog_id,catalogId);
+  const data=await response.json();
+  assert.equal(data.penalty.title,'Verspätung Training');
+  assert.equal(data.penalty.amountCents,500);
+  assert.equal(data.penalty.catalogId,catalogId);
+  assert.equal(data.penalty.name,'Anna');
+ });
+ await withStub({role:'trainer',coached:[teamA],penaltyCatalog:[catalogRow()]},async calls=>{
+  const response=await cashApi(req('/api/cash/penalties',{teamId:teamA,userId:uA,title:' Eigene Strafe ',amountCents:700,catalogId},{method:'POST'}));
+  assert.equal(response.status,200);
+  const write=writes(calls,'team_penalties').find(c=>c.method==='POST');
+  assert.equal(write.body.title,'Eigene Strafe');
+  assert.equal(write.body.amount_cents,700);
+  assert.equal(write.body.catalog_id,catalogId);
+ });
+ await withStub({role:'trainer',coached:[teamA],penaltyCatalog:[]},async calls=>{
+  const response=await cashApi(req('/api/cash/penalties',{teamId:teamA,userId:uA,catalogId},{method:'POST'}));
+  assert.equal(response.status,404);
+  assert.equal((await response.json()).error,NOT_FOUND);
+  assert.equal(writes(calls,'team_penalties').length,0);
+ });
+});
+
+test('PATCH /api/cash/penalties setzt Status, Zahldatum und Notiz und prueft Rechte',async()=>{
+ await withStub({
+  role:'trainer',coached:[teamA],penalties:[penaltyRow()],
+  penaltyDetailRows:[{id:penaltyId,team_id:teamA,workspace_id:ws,user_id:uA}],
+  roster:[{team_id:teamA,user_id:uA,name:'Anna'}],
+ },async calls=>{
+  const before=Date.now();
+  const response=await cashApi(req('/api/cash/penalties',{id:penaltyId,status:'paid',paidOn:'2026-10-10',note:' Bar ',extra:'x'},{method:'PATCH'}));
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get('cache-control'),'no-store');
+  const load=tableCalls(calls,'team_penalties').find(c=>c.method==='GET');
+  assert.equal(load.url,restUrl('team_penalties?id=eq.'+penaltyId+'&workspace_id=eq.'+ws+'&select=id,team_id,workspace_id,user_id'));
+  const write=writes(calls,'team_penalties').find(c=>c.method==='PATCH');
+  assert.equal(write.url,restUrl('team_penalties?id=eq.'+penaltyId+'&workspace_id=eq.'+ws));
+  assert.deepEqual(Object.keys(write.body).sort(),['status','paid_on','note','updated_at'].sort());
+  assert.equal(write.body.status,'paid');
+  assert.equal(write.body.paid_on,'2026-10-10');
+  assert.equal(write.body.note,'Bar');
+  assert.ok(Date.parse(write.body.updated_at)>=before-1000);
+  const data=await response.json();
+  assert.equal(data.penalty.id,penaltyId);
+  assert.equal(data.penalty.status,'paid');
+  assert.equal(data.penalty.paidOn,'2026-10-10');
+  assert.equal(data.penalty.note,'Bar');
+  assert.equal(data.penalty.name,'Anna');
+ });
+ await withStub({role:'trainer',coached:[teamA],penaltyDetailRows:[{id:penaltyId,team_id:teamA,workspace_id:ws,user_id:uA}]},async calls=>{
+  const response=await cashApi(req('/api/cash/penalties',{id:penaltyId,status:'paid',note:''},{method:'PATCH'}));
+  assert.equal(response.status,200);
+  const write=writes(calls,'team_penalties').find(c=>c.method==='PATCH');
+  assert.equal(write.body.paid_on,todayBerlinDate());
+  await cashApi(req('/api/cash/penalties',{id:penaltyId,status:'open',paidOn:'2026-10-10',note:''},{method:'PATCH'}));
+  const reopened=writes(calls,'team_penalties').filter(c=>c.method==='PATCH').at(-1);
+  assert.equal(reopened.body.paid_on,null);
+  assert.equal(reopened.body.status,'open');
+  await cashApi(req('/api/cash/penalties',{id:penaltyId,status:'waived',paidOn:'2026-10-10',note:''},{method:'PATCH'}));
+  const waived=writes(calls,'team_penalties').filter(c=>c.method==='PATCH').at(-1);
+  assert.equal(waived.body.paid_on,null);
+  assert.equal(waived.body.status,'waived');
+ });
+ await withStub({role:'trainer',coached:[teamA]},async calls=>{
+  for(const [body,message] of [
+   [{id:'nope',status:'open'},INVALID],
+   [{id:penaltyId,status:'foo'},'Status: offen, bezahlt oder befreit.'],
+   [{id:penaltyId,status:'paid',paidOn:'2026-02-30'},'Bezahlt am: bitte ein gültiges Datum angeben (JJJJ-MM-TT).'],
+   [{id:penaltyId,status:'open',note:'n'.repeat(201)},'Notiz: höchstens 200 Zeichen.'],
+  ]){
+   const response=await cashApi(req('/api/cash/penalties',body,{method:'PATCH'}));
+   assert.equal(response.status,400,message);
+   assert.equal((await response.json()).error,message);
+  }
+  assert.equal(tableCalls(calls,'team_penalties').length,0);
+  assert.equal(writes(calls,'team_penalties').length,0);
+ });
+ await withStub({role:'trainer',coached:[teamA]},async calls=>{
+  const missing=await cashApi(req('/api/cash/penalties',{id:penaltyId,status:'open'},{method:'PATCH'}));
+  assert.equal(missing.status,404);
+  assert.equal((await missing.json()).error,NOT_FOUND);
+  assert.equal(writes(calls,'team_penalties').length,0);
+ });
+ await withStub({role:'trainer',coached:[teamA],penaltyDetailRows:[{id:penaltyId,team_id:teamB,workspace_id:ws,user_id:uA}]},async calls=>{
+  const response=await cashApi(req('/api/cash/penalties',{id:penaltyId,status:'open'},{method:'PATCH'}));
+  assert.equal(response.status,403);
+  assert.equal((await response.json()).error,TEAM_FORBIDDEN);
+  assert.equal(writes(calls,'team_penalties').length,0);
+ });
+ await withStub({role:'trainer',coached:[teamA],penaltyDetailRows:[{id:penaltyId,team_id:teamA,workspace_id:ws,user_id:uA}],penaltyPatchRows:[]},async()=>{
+  const response=await cashApi(req('/api/cash/penalties',{id:penaltyId,status:'open'},{method:'PATCH'}));
+  assert.equal(response.status,404);
+  assert.equal((await response.json()).error,NOT_FOUND);
+ });
+});
+
+test('DELETE /api/cash/penalties prueft ID, Eintrag und Rechte und loescht mit return=minimal',async()=>{
+ await withStub({role:'trainer',coached:[teamA]},async()=>{
+  const badId=await cashApi(req('/api/cash/penalties?id=nope',undefined,{method:'DELETE'}));
+  assert.equal(badId.status,400);
+  assert.equal((await badId.json()).error,INVALID);
+ });
+ await withStub({role:'trainer',coached:[teamA]},async calls=>{
+  const missing=await cashApi(req('/api/cash/penalties?id='+penaltyId,undefined,{method:'DELETE'}));
+  assert.equal(missing.status,404);
+  assert.equal((await missing.json()).error,NOT_FOUND);
+  assert.equal(writes(calls,'team_penalties').length,0);
+ });
+ await withStub({role:'trainer',coached:[teamA],penaltyDetailRows:[{id:penaltyId,team_id:teamB,workspace_id:ws,user_id:uA}]},async calls=>{
+  const response=await cashApi(req('/api/cash/penalties?id='+penaltyId,undefined,{method:'DELETE'}));
+  assert.equal(response.status,403);
+  assert.equal((await response.json()).error,TEAM_FORBIDDEN);
+  assert.equal(writes(calls,'team_penalties').length,0);
+ });
+ await withStub({role:'trainer',coached:[teamA],penaltyDetailRows:[{id:penaltyId,team_id:teamA,workspace_id:ws,user_id:uA}]},async calls=>{
+  const response=await cashApi(req('/api/cash/penalties?id='+penaltyId,undefined,{method:'DELETE'}));
+  assert.equal(response.status,200);
+  assert.deepEqual(await response.json(),{ok:true});
+  const remove=writes(calls,'team_penalties').find(c=>c.method==='DELETE');
+  assert.equal(remove.url,restUrl('team_penalties?id=eq.'+penaltyId+'&workspace_id=eq.'+ws));
+  assert.equal(remove.headers.Prefer,'return=minimal');
+ });
+});
+
+test('POST /api/cash/penalty-catalog legt Eintraege an, prueft Rechte und validiert Eingaben',async()=>{
+ await withStub({role:'trainer',coached:[teamA]},async calls=>{
+  const response=await cashApi(req('/api/cash/penalty-catalog',{
+   teamId:teamA,title:' Verspätung ',amountCents:500,workspaceId:'fremd',createdBy:'fremd',extra:true,
+  },{method:'POST'}));
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get('cache-control'),'no-store');
+  const write=writes(calls,'team_penalty_catalog').find(c=>c.method==='POST');
+  assert.deepEqual(write.body,{workspace_id:ws,team_id:teamA,title:'Verspätung',amount_cents:500,created_by:'user-a'});
+  const data=await response.json();
+  assert.deepEqual(data.catalogEntry,{id:catalogId,title:'Verspätung',amountCents:500});
+ });
+ await withStub({role:'player',coached:[],treasurerTeams:[teamB]},async calls=>{
+  const response=await cashApi(req('/api/cash/penalty-catalog',{teamId:teamB,title:'Strafe',amountCents:100},{method:'POST'}));
+  assert.equal(response.status,200);
+  assert.equal(writes(calls,'team_penalty_catalog').find(c=>c.method==='POST').body.team_id,teamB);
+ });
+ for(const options of [{role:'trainer',coached:[teamA]},{role:'player',coached:[],treasurerTeams:[]}]){
+  await withStub(options,async calls=>{
+   const teamId=options.role==='trainer'?teamB:teamA;
+   const response=await cashApi(req('/api/cash/penalty-catalog',{teamId,title:'Strafe',amountCents:100},{method:'POST'}));
+   assert.equal(response.status,403);
+   assert.equal((await response.json()).error,TEAM_FORBIDDEN);
+   assert.equal(writes(calls,'team_penalty_catalog').length,0);
+  });
+ }
+ await withStub({role:'trainer',coached:[teamA]},async calls=>{
+  for(const [body,message] of [
+   [{teamId:'nope',title:'Strafe',amountCents:100},'Ungültige Mannschaft.'],
+   [{teamId:teamA,title:'   ',amountCents:100},'Titel: 1 bis 120 Zeichen.'],
+   [{teamId:teamA,title:'Strafe',amountCents:0},'Betrag in Euro angeben, z. B. 12,50.'],
+  ]){
+   const response=await cashApi(req('/api/cash/penalty-catalog',body,{method:'POST'}));
+   assert.equal(response.status,400,message);
+   assert.equal((await response.json()).error,message);
+  }
+  const broken=await cashApi(req('/api/cash/penalty-catalog','{kaputt',{method:'POST'}));
+  assert.equal(broken.status,400);
+  assert.equal((await broken.json()).error,INVALID);
+  assert.equal(writes(calls,'team_penalty_catalog').length,0);
+ });
+});
+
+test('PATCH und DELETE /api/cash/penalty-catalog pruefen Eintrag, Rechte und aktualisieren Felder',async()=>{
+ await withStub({role:'trainer',coached:[teamA],catalogDetailRows:[{id:catalogId,team_id:teamA,workspace_id:ws}],penaltyCatalog:[catalogRow()]},async calls=>{
+  const before=Date.now();
+  const response=await cashApi(req('/api/cash/penalty-catalog',{
+   id:catalogId,title:' Neu ',amountCents:700,teamId:teamB,workspaceId:'fremd',
+  },{method:'PATCH'}));
+  assert.equal(response.status,200);
+  const load=tableCalls(calls,'team_penalty_catalog').find(c=>c.method==='GET');
+  assert.equal(load.url,restUrl('team_penalty_catalog?id=eq.'+catalogId+'&workspace_id=eq.'+ws+'&select=id,team_id,workspace_id'));
+  const write=writes(calls,'team_penalty_catalog').find(c=>c.method==='PATCH');
+  assert.equal(write.url,restUrl('team_penalty_catalog?id=eq.'+catalogId+'&workspace_id=eq.'+ws));
+  assert.deepEqual(Object.keys(write.body).sort(),['title','amount_cents','updated_at'].sort());
+  assert.equal(write.body.title,'Neu');
+  assert.equal(write.body.amount_cents,700);
+  assert.ok(Date.parse(write.body.updated_at)>=before-1000);
+  const data=await response.json();
+  assert.deepEqual(data.catalogEntry,{id:catalogId,title:'Neu',amountCents:700});
+ });
+ await withStub({role:'trainer',coached:[teamA]},async calls=>{
+  const badId=await cashApi(req('/api/cash/penalty-catalog',{id:'nope',title:'Neu',amountCents:700},{method:'PATCH'}));
+  assert.equal(badId.status,400);
+  assert.equal((await badId.json()).error,INVALID);
+  const invalid=await cashApi(req('/api/cash/penalty-catalog',{id:catalogId,title:'',amountCents:700},{method:'PATCH'}));
+  assert.equal(invalid.status,400);
+  assert.equal((await invalid.json()).error,'Titel: 1 bis 120 Zeichen.');
+  const missing=await cashApi(req('/api/cash/penalty-catalog',{id:catalogId,title:'Neu',amountCents:700},{method:'PATCH'}));
+  assert.equal(missing.status,404);
+  assert.equal((await missing.json()).error,NOT_FOUND);
+  assert.equal(writes(calls,'team_penalty_catalog').length,0);
+ });
+ await withStub({role:'trainer',coached:[teamA],catalogDetailRows:[{id:catalogId,team_id:teamB,workspace_id:ws}]},async calls=>{
+  const response=await cashApi(req('/api/cash/penalty-catalog',{id:catalogId,title:'Neu',amountCents:700},{method:'PATCH'}));
+  assert.equal(response.status,403);
+  assert.equal((await response.json()).error,TEAM_FORBIDDEN);
+  assert.equal(writes(calls,'team_penalty_catalog').length,0);
+ });
+ await withStub({role:'trainer',coached:[teamA],catalogDetailRows:[{id:catalogId,team_id:teamA,workspace_id:ws}],catalogPatchRows:[]},async()=>{
+  const response=await cashApi(req('/api/cash/penalty-catalog',{id:catalogId,title:'Neu',amountCents:700},{method:'PATCH'}));
+  assert.equal(response.status,404);
+  assert.equal((await response.json()).error,NOT_FOUND);
+ });
+ await withStub({role:'trainer',coached:[teamA]},async()=>{
+  const badId=await cashApi(req('/api/cash/penalty-catalog?id=nope',undefined,{method:'DELETE'}));
+  assert.equal(badId.status,400);
+  assert.equal((await badId.json()).error,INVALID);
+ });
+ await withStub({role:'trainer',coached:[teamA]},async calls=>{
+  const missing=await cashApi(req('/api/cash/penalty-catalog?id='+catalogId,undefined,{method:'DELETE'}));
+  assert.equal(missing.status,404);
+  assert.equal((await missing.json()).error,NOT_FOUND);
+  assert.equal(writes(calls,'team_penalty_catalog').length,0);
+ });
+ await withStub({role:'trainer',coached:[teamA],catalogDetailRows:[{id:catalogId,team_id:teamB,workspace_id:ws}]},async calls=>{
+  const response=await cashApi(req('/api/cash/penalty-catalog?id='+catalogId,undefined,{method:'DELETE'}));
+  assert.equal(response.status,403);
+  assert.equal((await response.json()).error,TEAM_FORBIDDEN);
+  assert.equal(writes(calls,'team_penalty_catalog').length,0);
+ });
+ await withStub({role:'trainer',coached:[teamA],catalogDetailRows:[{id:catalogId,team_id:teamA,workspace_id:ws}]},async calls=>{
+  const response=await cashApi(req('/api/cash/penalty-catalog?id='+catalogId,undefined,{method:'DELETE'}));
+  assert.equal(response.status,200);
+  assert.deepEqual(await response.json(),{ok:true});
+  const remove=writes(calls,'team_penalty_catalog').find(c=>c.method==='DELETE');
+  assert.equal(remove.url,restUrl('team_penalty_catalog?id=eq.'+catalogId+'&workspace_id=eq.'+ws));
+  assert.equal(remove.headers.Prefer,'return=minimal');
+ });
+});
+
+test('GET /api/cash/mine liefert zusaetzlich eigene Strafen aus my_cash_penalties',async()=>{
+ const minePenaltyRows=[
+  {id:penaltyId,title:'Verspätung Training',team_name:'C-Jugend',amount_cents:500,status:'paid',paid_on:'2026-10-10',created_at:'2026-10-10T10:00:00.000Z'},
+  {id:otherPenaltyId,title:'Gelbe Karte',team_name:'D-Jugend',amount_cents:1000,status:'open',paid_on:null,created_at:'2026-10-05T10:00:00.000Z'},
+ ];
+ await withStub({role:'player',coached:[],treasurerTeams:[],mineRows:[],minePenaltyRows},async calls=>{
+  const response=await cashApi(req('/api/cash/mine'));
+  assert.equal(response.status,200);
+  assert.deepEqual(await response.json(),{charges:[],penalties:[
+   {id:penaltyId,title:'Verspätung Training',teamName:'C-Jugend',amountCents:500,status:'paid',paidOn:'2026-10-10',createdAt:'2026-10-10T10:00:00.000Z'},
+   {id:otherPenaltyId,title:'Gelbe Karte',teamName:'D-Jugend',amountCents:1000,status:'open',paidOn:null,createdAt:'2026-10-05T10:00:00.000Z'},
+  ]});
+  const rpc=calls.find(c=>c.url.includes('/rest/v1/rpc/my_cash_penalties'));
+  assert.ok(rpc);
+  assert.equal(rpc.method,'POST');
+  assert.deepEqual(rpc.body,{p_workspace:ws});
+ });
+ await withStub({role:'player',coached:[],errors:[{match:'rpc/my_cash_penalties',code:'PGRST202',status:404}]},async()=>{
+  const response=await cashApi(req('/api/cash/mine'));
+  assert.equal(response.status,503);
+  assert.equal((await response.json()).error,NOT_RELEASED);
+ });
+});
+
+test('GET /api/cash/report liefert Strafen mit Namen und rechnet bezahlte Strafen ein',async()=>{
+ const penalties=[
+  penaltyRow({id:penaltyId,user_id:uA,title:'Verspätung Training',amount_cents:500,status:'paid',paid_on:'2026-10-10',note:'',created_at:'2026-10-10T10:00:00.000Z'}),
+  penaltyRow({id:otherPenaltyId,user_id:uB,title:'Gelbe Karte',amount_cents:1000,status:'open',paid_on:null,note:'',created_at:'2026-10-05T10:00:00.000Z'}),
+ ];
+ await withStub({
+  role:'trainer',coached:[teamA],fees:[feeRow()],
+  charges:[chargeRow({fee_id:feeId,user_id:uA,status:'paid',paid_on:'2026-09-10'})],
+  entries:[],
+  roster:[{team_id:teamA,user_id:uA,name:'Anna'},{team_id:teamA,user_id:uB,name:'Ben'}],
+  penalties,
+ },async()=>{
+  const response=await cashApi(req('/api/cash/report?teamId='+teamA));
+  assert.equal(response.status,200);
+  const data=await response.json();
+  assert.equal(data.season,'');
+  assert.deepEqual(data.stand,{paidCents:5000,penaltyPaidCents:500,incomeCents:0,expenseCents:0,balanceCents:5500});
+  assert.deepEqual(data.penalties.map(penalty=>penalty.name),['Anna','Ben']);
+  assert.deepEqual(data.penalties.map(penalty=>penalty.status),['paid','open']);
+  assert.equal(data.penalties[0].paidOn,'2026-10-10');
+  assert.equal(data.penalties[0].amountCents,500);
+ });
+});
+
+test('Neue Strafen-Routen lehnen falsche Methoden mit 405 ab',async()=>{
+ await withStub({role:'trainer',coached:[teamA]},async calls=>{
+  for(const path of ['/api/cash/penalties','/api/cash/penalty-catalog']){
+   const response=await cashApi(req(path,undefined,{method:'GET'}));
+   assert.equal(response.status,405,path);
+   assert.equal((await response.json()).error,'Methode nicht erlaubt.');
+  }
+  assert.equal(restCalls(calls).length,0);
+ });
 });
 
 test('worker/api.mjs leitet /api/cash vor der Teams-API an cashApi weiter',async()=>{

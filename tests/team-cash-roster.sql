@@ -158,6 +158,40 @@ do $$ declare n int; pname text; pmail text; begin
  if pmail<>'player2@example.invalid' then raise exception 'TEST: fremder Kassenwart sah falsche E-Mail %',pmail;end if;
 end $$;
 
+-- 6b. Kassenwart ohne team_members-Eintrag sieht seine Mannschaft in
+-- public.teams und die Spielerzeilen seiner Mannschaft in public.team_members,
+-- keine fremde Mannschaft und keine fremden Spielerzeilen.
+select set_config('request.jwt.claims','{"sub":"93000000-0000-4000-8000-000000000004","role":"authenticated"}',true);
+do $$ declare n int; begin
+ select count(*) into n from public.teams;
+ if n<>1 then raise exception 'TEST: Kassenwart sah % Mannschaften in public.teams (erwartet 1)',n;end if;
+ select count(*) into n from public.teams where id=current_setting('test.team1')::uuid;
+ if n<>1 then raise exception 'TEST: Kassenwart sah eigene Mannschaft in public.teams nicht';end if;
+ select count(*) into n from public.teams where id=current_setting('test.team2')::uuid;
+ if n<>0 then raise exception 'TEST: Kassenwart sah fremde Mannschaft in public.teams (%)',n;end if;
+ select count(*) into n from public.team_members where team_id=current_setting('test.team2')::uuid;
+ if n<>0 then raise exception 'TEST: Kassenwart sah fremde Spielerzeilen in public.team_members (%)',n;end if;
+ select count(*) into n from public.team_members where team_id=current_setting('test.team1')::uuid;
+ if n<>2 then raise exception 'TEST: Kassenwart sah % Spielerzeilen in public.team_members (erwartet 2)',n;end if;
+ select count(*) into n from public.team_members
+  where team_id=current_setting('test.team1')::uuid and user_id='93000000-0000-4000-8000-000000000003';
+ if n<>1 then raise exception 'TEST: Kassenwart sah Spielerzeile nicht (%)',n;end if;
+end $$;
+
+select set_config('request.jwt.claims','{"sub":"93000000-0000-4000-8000-000000000005","role":"authenticated"}',true);
+do $$ declare n int; begin
+ select count(*) into n from public.teams;
+ if n<>1 then raise exception 'TEST: fremder Kassenwart sah % Mannschaften in public.teams (erwartet 1)',n;end if;
+ select count(*) into n from public.teams where id=current_setting('test.team2')::uuid;
+ if n<>1 then raise exception 'TEST: fremder Kassenwart sah eigene Mannschaft in public.teams nicht';end if;
+ select count(*) into n from public.teams where id=current_setting('test.team1')::uuid;
+ if n<>0 then raise exception 'TEST: fremder Kassenwart sah erste Mannschaft in public.teams (%)',n;end if;
+ select count(*) into n from public.team_members;
+ if n<>1 then raise exception 'TEST: fremder Kassenwart sah % Spielerzeilen in public.team_members (erwartet 1)',n;end if;
+ select count(*) into n from public.team_members where team_id=current_setting('test.team2')::uuid;
+ if n<>1 then raise exception 'TEST: fremder Kassenwart sah eigene Spielerzeile nicht (%)',n;end if;
+end $$;
+
 -- 7. Spieler ohne Kassenrecht: unveraendert nur eigene Mannschaft, keine
 -- E-Mail-Adressen, eigenes Telefon bleibt sichtbar.
 select set_config('request.jwt.claims','{"sub":"93000000-0000-4000-8000-000000000003","role":"authenticated"}',true);
@@ -173,6 +207,14 @@ do $$ declare n int; mails int; own_phone text; begin
  select phone into own_phone from public.workspace_roster(current_setting('test.club')::uuid)
   where user_id='93000000-0000-4000-8000-000000000003';
  if own_phone is distinct from '+49 170 3333333' then raise exception 'TEST: Spieler sah eigenes Telefon nicht';end if;
+ select count(*) into n from public.teams;
+ if n<>1 then raise exception 'TEST: Spieler sah % Mannschaften in public.teams (erwartet 1)',n;end if;
+ select count(*) into n from public.teams where id=current_setting('test.team1')::uuid;
+ if n<>1 then raise exception 'TEST: Spieler sah eigene Mannschaft in public.teams nicht';end if;
+ select count(*) into n from public.team_members where team_id=current_setting('test.team2')::uuid;
+ if n<>0 then raise exception 'TEST: Spieler sah fremde Spielerzeilen in public.team_members (%)',n;end if;
+ select count(*) into n from public.team_members where team_id=current_setting('test.team1')::uuid;
+ if n<>2 then raise exception 'TEST: Spieler sah % Spielerzeilen in public.team_members (erwartet 2)',n;end if;
 end $$;
 
 rollback;

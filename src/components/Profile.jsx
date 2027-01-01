@@ -2,7 +2,8 @@ import {useEffect,useState} from 'react';
 import {apiFetch} from '../lib/api.js';
 import {notify} from '../lib/toast.js';
 import ImageUpload from './ImageUpload.jsx';
-import {UserRound,LockKeyhole,ShieldCheck,Building2,LoaderCircle,Eye,Trash2,Bell,Download,LifeBuoy,ArrowRight} from 'lucide-react';
+import {UserRound,LockKeyhole,ShieldCheck,Building2,LoaderCircle,Eye,Trash2,Bell,Download,LifeBuoy,ArrowRight,Wallet} from 'lucide-react';
+import {CASH_STATUS_LABELS,formatEuro} from '../../shared/cash.mjs';
 import {Button} from '@/components/ui/button';
 import {Card} from '@/components/ui/card';
 import {Input} from '@/components/ui/input';
@@ -12,6 +13,12 @@ import {NativeSelect} from '@/components/ui/native-select';
 import {Switch} from '@/components/ui/switch';
 
 const roles={owner:'Vereinsinhaber',admin:'Administrator',trainer:'Trainer',player:'Spieler'};
+const dateFmt=new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
+function formatDate(value){
+ if(!value)return '';
+ const date=new Date(value+'T12:00:00');
+ return Number.isFinite(date.getTime())?dateFmt.format(date):value;
+}
 
 function Field({label,htmlFor,children,hint}){
  return <div className="space-y-1.5"><Label htmlFor={htmlFor}>{label}</Label>{children}{hint&&<p className="text-xs leading-relaxed text-muted-foreground">{hint}</p>}</div>;
@@ -28,6 +35,7 @@ export default function Profile({user,workspaceId,workspaces,onSwitch,onUserUpda
  const [deleteConfirmation,setDeleteConfirmation]=useState('');
  const [exporting,setExporting]=useState(false);
  const [teams,setTeams]=useState([]);
+ const [cashCharges,setCashCharges]=useState([]);
  const profileInput=(key,value)=>setProfile(old=>({...old,[key]:value}));
  const role=workspaces.find(w=>w.id===workspaceId)?.role;
  const displayName=profile.displayName||[profile.firstName,profile.lastName].filter(Boolean).join(' ')||user.email;
@@ -36,6 +44,8 @@ export default function Profile({user,workspaceId,workspaces,onSwitch,onUserUpda
  // Mannschaften der Person kommen aus der echten Zuordnung, nicht aus dem
  // Profiltext. Wer selbst eine Mannschaft angelegt hat, ist dort Trainer.
  useEffect(()=>{const controller=new AbortController();apiFetch('/api/teams',{workspaceId,signal:controller.signal}).then(d=>setTeams((d.teams||[]).filter(t=>t.myRole))).catch(()=>{});return()=>controller.abort()},[workspaceId]);
+ // Eigener Zahlungsstand: Fehler bleiben stumm, die Karte entfaellt dann.
+ useEffect(()=>{const controller=new AbortController();apiFetch('/api/cash/mine',{workspaceId,signal:controller.signal}).then(d=>setCashCharges(Array.isArray(d?.charges)?d.charges:[])).catch(()=>{});return()=>controller.abort()},[workspaceId]);
  async function loadDeletion(){
   setOwnedClubs(null);
   try{const d=await apiFetch('/api/account/status',{body:{}});setOwnedClubs(d.status.ownedClubs||[])}
@@ -127,6 +137,29 @@ export default function Profile({user,workspaceId,workspaces,onSwitch,onUserUpda
       <p className="text-xs leading-relaxed text-muted-foreground">Mitspieler sehen nur deinen Namen. Deine E-Mail-Adresse zeigt die App nur Trainern und Administratoren. Die Mannschaftszuordnung pflegt dein Trainer unter „Mannschaft“; das Profilbild bleibt auf diesem Gerät.</p>
      </div>
     </Card>
+
+    {cashCharges.length>0&&<Card className="gap-0 overflow-hidden py-0">
+     <div className="border-b border-border bg-background/35 px-5 py-3.5"><h3 className="flex items-center gap-2 text-sm font-semibold"><Wallet className="size-4 text-primary"/>Meine Beiträge</h3></div>
+     <ul className="divide-y divide-border">
+      {cashCharges.map((charge,index)=><li key={`${charge.feeId||'charge'}-${index}`} className="px-5 py-3.5">
+       <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+         <p className="font-medium">{charge.title}</p>
+         <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
+          {charge.teamName&&<span>{charge.teamName}</span>}
+          {charge.season&&<span>{charge.season}</span>}
+          {charge.dueOn&&<span>Fällig am {formatDate(charge.dueOn)}</span>}
+          {charge.status==='paid'&&charge.paidOn&&<span>Bezahlt am {formatDate(charge.paidOn)}</span>}
+         </p>
+        </div>
+        <div className="flex shrink-0 flex-col items-end gap-1.5">
+         <Badge variant="secondary" className="shrink-0">{CASH_STATUS_LABELS[charge.status]||charge.status}</Badge>
+         <span className="text-sm font-semibold tabular-nums">{formatEuro(charge.amountCents)}</span>
+        </div>
+       </div>
+      </li>)}
+     </ul>
+    </Card>}
 
     <Card className="gap-0 overflow-hidden py-0">
      <div className="border-b border-border bg-background/35 px-5 py-3.5"><h3 className="flex items-center gap-2 text-sm font-semibold"><Bell className="size-4 text-primary"/>Benachrichtigungen</h3></div>

@@ -19,6 +19,7 @@ function mount({enabled=false,onSave,onUserUpdate=()=>{}}={}){
  globalThis.fetch=async(path,options={})=>{
   calls.push({path,options,body:options.body?JSON.parse(options.body):null});
   if(path==='/api/teams')return Response.json({teams:[]});
+  if(path==='/api/cash/mine')return Response.json({charges:[]});
   if(path.startsWith('/api/images'))return Response.json({images:{}});
   if(path==='/api/auth/profile')return onSave(JSON.parse(options.body));
   throw Error('Unexpected request: '+path);

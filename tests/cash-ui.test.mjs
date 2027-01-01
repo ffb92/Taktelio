@@ -197,6 +197,18 @@ function backend({teams=[{id:teamA,name:'C-Jugend'},{id:teamB,name:'D-Jugend'}],
    write({method,path:url.pathname,id:body.id,body});
    const penalty=(state.overview.penalties||[]).find(entry=>entry.id===body.id);
    if(!penalty)return Response.json({error:'Strafe nicht gefunden.'},{status:404});
+   if('title' in body)penalty.title=body.title;
+   if('amountCents' in body)penalty.amountCents=body.amountCents;
+   if('userId' in body){
+    penalty.userId=body.userId;
+    const known=id=>{
+     for(const player of state.overview.players||[])if(player?.userId===id)return player.name||'Unbekannt';
+     for(const fee of state.overview.fees||[])for(const charge of fee.charges||[])if(charge?.userId===id)return charge.name||'Unbekannt';
+     return 'Unbekannt';
+    };
+    penalty.name=known(body.userId);
+   }
+   if('catalogId' in body)penalty.catalogId=body.catalogId;
    penalty.status=body.status;
    penalty.paidOn=body.status==='paid'?(body.paidOn||today):null;
    penalty.note=body.note;
@@ -1715,6 +1727,112 @@ test('Katalogeintraege lassen sich bearbeiten und nach Rueckfrage loeschen',asyn
  }finally{globalThis.confirm=previous;cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
 
+test('eine Strafe laesst sich bearbeiten, sendet PATCH mit Spieler, Titel und Betrag und laedt die Liste neu',async()=>{
+ const state=backend({overview:seedPenaltyOverview()});
+ try{
+  mount();
+  await openPenaltyOverview();
+  const panel=await openPenalties();
+  const rows=()=>within(panel).getByRole('list',{name:'Strafen'}).querySelectorAll('li');
+  assert.ok(within(rows()[0]).getByRole('button',{name:'Strafe für Max Muster bearbeiten'}));
+  fireEvent.click(within(rows()[0]).getByRole('button',{name:'Strafe für Max Muster bearbeiten'}));
+  const dialog=await screen.findByRole('dialog',{name:'Strafe bearbeiten'});
+  assert.equal(within(dialog).queryByLabelText('Katalog'),null,'Bearbeiten zeigt keinen Katalog-Select');
+  const players=within(dialog).getByLabelText('Spieler');
+  assert.deepEqual([...players.options].map(option=>option.textContent),['Lena Beispiel','Max Muster']);
+  assert.equal(players.value,userMax);
+  assert.equal(within(dialog).getByLabelText('Titel').value,'Falscher Ball');
+  assert.equal(within(dialog).getByLabelText('Betrag in Euro').value,'3,00');
+
+  fireEvent.change(players,{target:{value:userLena}});
+  fireEvent.change(within(dialog).getByLabelText('Titel'),{target:{value:'Falscher Ball am Abend'}});
+  fireEvent.change(within(dialog).getByLabelText('Betrag in Euro'),{target:{value:'4,50'}});
+  fireEvent.click(within(dialog).getByRole('button',{name:'Speichern'}));
+  await waitFor(()=>assert.equal(state.writes.length,1));
+  assert.equal(state.writes[0].method,'PATCH');
+  assert.equal(state.writes[0].path,'/api/cash/penalties');
+  assert.deepEqual(state.writes[0].body,{
+   id:penaltyId1,userId:userLena,title:'Falscher Ball am Abend',amountCents:450,note:'',status:'open',paidOn:null,
+  });
+  assert.equal('catalogId' in state.writes[0].body,false,'Katalogbindung bleibt erhalten');
+  await waitFor(()=>assert.equal(screen.queryByRole('dialog',{name:'Strafe bearbeiten'}),null));
+  await waitFor(()=>{
+   const first=rows()[0];
+   assert.ok(within(first).getByText('Lena Beispiel'));
+   assert.ok(within(first).getByText('Falscher Ball am Abend'));
+   assert.ok(within(first).getByText(euro(450)));
+  });
+  assert.equal(state.overview.penalties.find(penalty=>penalty.id===penaltyId1).catalogId,catalogId1);
+  const metrics=within(panel).getByRole('group',{name:'Kennzahlen Strafen'});
+  await waitFor(()=>assert.equal(within(metrics).getByText(euro(450)).textContent,formatEuro(450)));
+
+  // Bezahlte Strafe behaelt Status und Zahldatum beim Bearbeiten.
+  const paidRow=()=>[...rows()].find(item=>item.textContent.includes('Lena Beispiel')&&item.textContent.includes('Zu spät'));
+  fireEvent.click(within(paidRow()).getByRole('button',{name:'Strafe für Lena Beispiel bearbeiten'}));
+  const paidDialog=await screen.findByRole('dialog',{name:'Strafe bearbeiten'});
+  assert.equal(within(paidDialog).getByLabelText('Titel').value,'Zu spät');
+  assert.equal(within(paidDialog).getByLabelText('Betrag in Euro').value,'5,00');
+  fireEvent.change(within(paidDialog).getByLabelText('Titel'),{target:{value:'Zu spät zum Training'}});
+  fireEvent.click(within(paidDialog).getByRole('button',{name:'Speichern'}));
+  await waitFor(()=>assert.equal(state.writes.length,2));
+  assert.deepEqual(state.writes[1].body,{
+   id:penaltyId2,userId:userLena,title:'Zu spät zum Training',amountCents:500,note:'Bar',status:'paid',paidOn:'2026-12-30',
+  });
+  await waitFor(()=>assert.equal(screen.queryByRole('dialog',{name:'Strafe bearbeiten'}),null));
+  await waitFor(()=>{
+   const row=paidRow();
+   assert.ok(row);
+   assert.ok(within(row).getByText('Zu spät zum Training'));
+   assert.ok(within(row).getByText('Bezahlt am 30.12.2026'));
+   assert.equal(within(row).getByLabelText('Status für Lena Beispiel bei Zu spät zum Training').value,'paid');
+  });
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('der Bearbeiten-Dialog enthaelt den aktuellen Spieler auch ohne Kaderliste und Abbrechen verwirft Eingaben',async()=>{
+ const state=backend({overview:seedPenaltyOverview()});
+ try{
+  mount();
+  await openPenaltyOverview();
+  const panel=await openPenalties();
+  const list=within(panel).getByRole('list',{name:'Strafen'});
+  const row=[...list.querySelectorAll('li')].find(item=>item.textContent.includes('Handy'));
+  assert.ok(row);
+  fireEvent.click(within(row).getByRole('button',{name:'Strafe für Tom Frei bearbeiten'}));
+  const dialog=await screen.findByRole('dialog',{name:'Strafe bearbeiten'});
+  const players=within(dialog).getByLabelText('Spieler');
+  assert.deepEqual([...players.options].map(option=>option.textContent),['Lena Beispiel','Max Muster','Tom Frei']);
+  assert.equal(players.value,userTom);
+  assert.equal(within(dialog).getByLabelText('Titel').value,'Handy');
+  assert.equal(within(dialog).getByLabelText('Betrag in Euro').value,'10,00');
+  fireEvent.change(within(dialog).getByLabelText('Titel'),{target:{value:'Handy neu'}});
+  fireEvent.click(within(dialog).getByRole('button',{name:'Abbrechen'}));
+  await waitFor(()=>assert.equal(screen.queryByRole('dialog',{name:'Strafe bearbeiten'}),null));
+  await new Promise(resolve=>setTimeout(resolve,30));
+  assert.equal(state.writes.length,0);
+  assert.ok(within(panel).getByText('Handy'));
+  assert.equal(within(panel).queryByText('Handy neu'),null);
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('die Status-Selects fuer Strafen und Beitraege sind breit und schrumpfen nicht',async()=>{
+ backend({overview:seedPenaltyOverview()});
+ try{
+  mount();
+  await openPenaltyOverview();
+  const chargeSelect=within(chargeRow('Lena Beispiel')).getByLabelText('Status für Lena Beispiel');
+  for(const cls of ['min-h-11','min-w-[8.5rem]','shrink-0','pr-8','w-auto']){
+   assert.ok(chargeSelect.className.includes(cls),`Beitrag-Select fehlt ${cls}: ${chargeSelect.className}`);
+  }
+  const panel=await openPenalties();
+  const row=within(panel).getByRole('list',{name:'Strafen'}).querySelectorAll('li')[0];
+  const penaltySelect=within(row).getByLabelText('Status für Max Muster bei Falscher Ball');
+  for(const cls of ['min-h-11','min-w-[8.5rem]','shrink-0','pr-8','w-auto']){
+   assert.ok(penaltySelect.className.includes(cls),`Strafen-Select fehlt ${cls}: ${penaltySelect.className}`);
+  }
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
 test('Strafen-Reiter und Dialoge tragen die 44-Pixel-Klasse',async()=>{
  backend({overview:seedPenaltyOverview()});
  try{
@@ -1729,6 +1847,7 @@ test('Strafen-Reiter und Dialoge tragen die 44-Pixel-Klasse',async()=>{
   assert.match(within(row).getByLabelText('Status für Max Muster bei Falscher Ball').className,TOUCH);
   assert.match(within(row).getByLabelText('Notiz für Max Muster bei Falscher Ball').className,TOUCH);
   assert.match(within(row).getByRole('button',{name:'Falscher Ball für Max Muster löschen'}).className,TOUCH);
+  assert.match(within(row).getByRole('button',{name:'Strafe für Max Muster bearbeiten'}).className,TOUCH);
 
   fireEvent.click(within(panel).getByRole('button',{name:'Strafe vergeben'}));
   const dialog=await screen.findByRole('dialog',{name:'Strafe vergeben'});
@@ -1737,6 +1856,14 @@ test('Strafen-Reiter und Dialoge tragen die 44-Pixel-Klasse',async()=>{
   assert.match(within(dialog).getByRole('button',{name:'Abbrechen'}).className,TOUCH);
   fireEvent.click(within(dialog).getByRole('button',{name:'Abbrechen'}));
   await waitFor(()=>assert.equal(screen.queryByRole('dialog',{name:'Strafe vergeben'}),null));
+
+  fireEvent.click(within(panel).getByRole('button',{name:'Strafe für Max Muster bearbeiten'}));
+  const editDialog=await screen.findByRole('dialog',{name:'Strafe bearbeiten'});
+  for(const label of ['Spieler','Titel','Betrag in Euro'])assert.match(within(editDialog).getByLabelText(label).className,TOUCH,label);
+  assert.match(within(editDialog).getByRole('button',{name:'Speichern'}).className,TOUCH);
+  assert.match(within(editDialog).getByRole('button',{name:'Abbrechen'}).className,TOUCH);
+  fireEvent.click(within(editDialog).getByRole('button',{name:'Abbrechen'}));
+  await waitFor(()=>assert.equal(screen.queryByRole('dialog',{name:'Strafe bearbeiten'}),null));
 
   fireEvent.click(within(panel).getByRole('button',{name:'Strafenkatalog'}));
   const catalogDialog=await screen.findByRole('dialog',{name:'Strafenkatalog'});

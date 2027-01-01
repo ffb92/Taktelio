@@ -445,9 +445,18 @@ export async function cashApi(request){
     if(!rows?.length)return json({error:NOT_FOUND},404);
     const forbidden=requireTeam(await accessIds(ctx),rows[0].team_id);
     if(forbidden)return forbidden;
-    const updated=await cloudQuery(ctx,'team_penalties?id=eq.'+value.id+'&workspace_id=eq.'+ctx.workspaceId,'PATCH',{
+    if(value.catalogId){
+     const catalogRows=await cloudQuery(ctx,'team_penalty_catalog?id=eq.'+value.catalogId+'&team_id=eq.'+rows[0].team_id+'&workspace_id=eq.'+ctx.workspaceId+'&select='+CATALOG_FIELDS);
+     if(!catalogRows?.length)return json({error:NOT_FOUND},404);
+    }
+    const patch={
      status:value.status,paid_on:value.paidOn,note:value.note,updated_at:new Date().toISOString(),
-    });
+    };
+    if(Object.hasOwn(value,'title'))patch.title=value.title;
+    if(Object.hasOwn(value,'amountCents'))patch.amount_cents=value.amountCents;
+    if(Object.hasOwn(value,'userId'))patch.user_id=value.userId;
+    if(Object.hasOwn(value,'catalogId'))patch.catalog_id=value.catalogId;
+    const updated=await cloudQuery(ctx,'team_penalties?id=eq.'+value.id+'&workspace_id=eq.'+ctx.workspaceId,'PATCH',patch);
     if(!updated?.length)return json({error:NOT_FOUND},404);
     const roster=await cloudQuery(ctx,'rpc/workspace_roster','POST',{wid:ctx.workspaceId});
     return json({penalty:toPenalty(updated[0],namesFromRoster(roster))});

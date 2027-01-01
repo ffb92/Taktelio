@@ -557,6 +557,58 @@ test('normalizePenaltyEdit prueft Kennung, Status, Zahldatum und Notiz',()=>{
  assert.deepEqual(normalizePenaltyEdit({id:penA,status:'paid',paidOn:'x',note:5}),{ok:false,error:PAID_ON});
 });
 
+test('normalizePenaltyEdit uebernimmt optional Titel, Betrag, Spieler und Katalog',()=>{
+ assert.deepEqual(normalizePenaltyEdit({
+  id:penA,status:'open',paidOn:null,note:'',
+  title:'  Handy vergessen ',amountCents:750,userId:userB,catalogId:catA,extra:true,teamId:'ignoriert',
+ }),{ok:true,value:{
+  id:penA,status:'open',paidOn:null,note:'',title:'Handy vergessen',amountCents:750,userId:userB,catalogId:catA,
+ }});
+ assert.deepEqual(normalizePenaltyEdit({id:penA,status:'paid',paidOn:'2027-01-15',note:'x',title:'Gelbe Karte'}),
+  {ok:true,value:{id:penA,status:'paid',paidOn:'2027-01-15',note:'x',title:'Gelbe Karte'}});
+ assert.deepEqual(normalizePenaltyEdit({id:penA,status:'waived',paidOn:null,note:'',catalogId:null}),
+  {ok:true,value:{id:penA,status:'waived',paidOn:null,note:'',catalogId:null}});
+ assert.deepEqual(normalizePenaltyEdit({id:penA,status:'open',paidOn:null,note:'',catalogId:''}),
+  {ok:true,value:{id:penA,status:'open',paidOn:null,note:'',catalogId:null}});
+ // Grenzen wie bei normalizePenaltyInput.
+ assert.equal(normalizePenaltyEdit({
+  id:penA,status:'open',paidOn:null,note:'n'.repeat(200),
+  title:'x'.repeat(120),amountCents:100000000,userId:userB,catalogId:catA,
+ }).ok,true);
+ // Ohne optionale Felder bleiben sie aus dem Ergebnis heraus.
+ const old=normalizePenaltyEdit({id:penA,status:'open',paidOn:null,note:''});
+ assert.deepEqual(old,{ok:true,value:{id:penA,status:'open',paidOn:null,note:''}});
+ for(const key of ['title','amountCents','userId','catalogId'])assert.equal(key in old.value,false,key);
+});
+
+test('normalizePenaltyEdit prueft optionale Felder Titel, Betrag, Spieler und Katalog',()=>{
+ for(const title of ['','   ',5,'x'.repeat(121),null]){
+  assert.deepEqual(normalizePenaltyEdit({id:penA,status:'open',title}),{ok:false,error:TITLE},String(title));
+ }
+ for(const amountCents of [0,-5,100000001,1.5,'500',null]){
+  assert.deepEqual(normalizePenaltyEdit({id:penA,status:'open',amountCents}),
+   {ok:false,error:AMOUNT},String(amountCents));
+ }
+ for(const userId of ['x','44444444-4444-4444-8444-44444444444',5,null]){
+  assert.deepEqual(normalizePenaltyEdit({id:penA,status:'open',userId}),
+   {ok:false,error:REQUEST},String(userId));
+ }
+ for(const catalogId of ['x','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa',5,' ']){
+  assert.deepEqual(normalizePenaltyEdit({id:penA,status:'open',catalogId}),
+   {ok:false,error:REQUEST},String(catalogId));
+ }
+ // Reihenfolge: bestehende Felder zuerst, dann title -> amountCents -> userId -> catalogId.
+ assert.deepEqual(normalizePenaltyEdit({id:penA,status:'open',note:5,title:''}),{ok:false,error:NOTE});
+ assert.deepEqual(normalizePenaltyEdit({id:penA,status:'open',title:'',amountCents:0,userId:'x',catalogId:'x'}),
+  {ok:false,error:TITLE});
+ assert.deepEqual(normalizePenaltyEdit({id:penA,status:'open',title:'Titel',amountCents:0,userId:'x',catalogId:'x'}),
+  {ok:false,error:AMOUNT});
+ assert.deepEqual(normalizePenaltyEdit({id:penA,status:'open',title:'Titel',amountCents:500,userId:'x',catalogId:'x'}),
+  {ok:false,error:REQUEST});
+ assert.deepEqual(normalizePenaltyEdit({id:penA,status:'open',title:'Titel',amountCents:500,userId:userB,catalogId:'x'}),
+  {ok:false,error:REQUEST});
+});
+
 test('normalizeCatalogInput normalisiert neue und bearbeitete Katalogeintraege',()=>{
  assert.deepEqual(normalizeCatalogInput({
   teamId:teamA,title:'  Verspätung Training  ',amountCents:500,id:'fremd',extra:true,

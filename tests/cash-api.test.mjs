@@ -1092,6 +1092,96 @@ test('PATCH /api/cash/penalties setzt Status, Zahldatum und Notiz und prueft Rec
  });
 });
 
+test('PATCH /api/cash/penalties aendert Titel, Betrag und Spieler und prueft Rechte',async()=>{
+ await withStub({
+  role:'trainer',coached:[teamA],penalties:[penaltyRow()],
+  penaltyDetailRows:[{id:penaltyId,team_id:teamA,workspace_id:ws,user_id:uA}],
+  roster:[{team_id:teamA,user_id:uB,name:'Berta'}],
+ },async calls=>{
+  const before=Date.now();
+  const response=await cashApi(req('/api/cash/penalties',{
+   id:penaltyId,status:'open',paidOn:null,note:' Notiz ',
+   title:'  Handy vergessen  ',amountCents:750,userId:uB,
+  },{method:'PATCH'}));
+  assert.equal(response.status,200);
+  const write=writes(calls,'team_penalties').find(c=>c.method==='PATCH');
+  assert.equal(write.url,restUrl('team_penalties?id=eq.'+penaltyId+'&workspace_id=eq.'+ws));
+  assert.deepEqual(Object.keys(write.body).sort(),
+   ['status','paid_on','note','updated_at','title','amount_cents','user_id'].sort());
+  assert.equal(write.body.title,'Handy vergessen');
+  assert.equal(write.body.amount_cents,750);
+  assert.equal(write.body.user_id,uB);
+  assert.equal(write.body.status,'open');
+  assert.equal(write.body.paid_on,null);
+  assert.equal(write.body.note,'Notiz');
+  assert.equal('catalog_id' in write.body,false);
+  assert.ok(Date.parse(write.body.updated_at)>=before-1000);
+  const data=await response.json();
+  assert.equal(data.penalty.id,penaltyId);
+  assert.equal(data.penalty.title,'Handy vergessen');
+  assert.equal(data.penalty.amountCents,750);
+  assert.equal(data.penalty.userId,uB);
+  assert.equal(data.penalty.name,'Berta');
+  assert.equal(data.penalty.status,'open');
+  assert.equal(data.penalty.paidOn,null);
+  assert.equal(data.penalty.note,'Notiz');
+  assert.equal(data.penalty.catalogId,null);
+ });
+ // Ohne catalogId bleibt die Katalogbindung erhalten; null loest sie.
+ await withStub({
+  role:'trainer',coached:[teamA],penalties:[penaltyRow({catalog_id:catalogId})],
+  penaltyDetailRows:[{id:penaltyId,team_id:teamA,workspace_id:ws,user_id:uA}],
+  penaltyCatalog:[catalogRow()],roster:[{team_id:teamA,user_id:uA,name:'Anna'}],
+ },async calls=>{
+  await cashApi(req('/api/cash/penalties',{id:penaltyId,status:'open',paidOn:null,note:'',title:'Neu',amountCents:100,userId:uA},{method:'PATCH'}));
+  const kept=writes(calls,'team_penalties').filter(c=>c.method==='PATCH').at(-1);
+  assert.equal('catalog_id' in kept.body,false);
+  await cashApi(req('/api/cash/penalties',{id:penaltyId,status:'open',paidOn:null,note:'',title:'Neu',amountCents:100,userId:uA,catalogId:null},{method:'PATCH'}));
+  const cleared=writes(calls,'team_penalties').filter(c=>c.method==='PATCH').at(-1);
+  assert.equal(cleared.body.catalog_id,null);
+  await cashApi(req('/api/cash/penalties',{id:penaltyId,status:'open',paidOn:null,note:'',title:'Neu',amountCents:100,userId:uA,catalogId},{method:'PATCH'}));
+  const bound=writes(calls,'team_penalties').filter(c=>c.method==='PATCH').at(-1);
+  assert.equal(bound.body.catalog_id,catalogId);
+ });
+ // Ein Katalogeintrag einer fremden oder unbekannten Mannschaft wird abgelehnt.
+ await withStub({
+  role:'trainer',coached:[teamA],penaltyDetailRows:[{id:penaltyId,team_id:teamA,workspace_id:ws,user_id:uA}],
+  penaltyCatalog:[],
+ },async calls=>{
+  const response=await cashApi(req('/api/cash/penalties',
+   {id:penaltyId,status:'open',paidOn:null,note:'',title:'Neu',amountCents:100,userId:uA,catalogId},{method:'PATCH'}));
+  assert.equal(response.status,404);
+  assert.equal((await response.json()).error,NOT_FOUND);
+  assert.equal(writes(calls,'team_penalties').length,0);
+ });
+ await withStub({role:'trainer',coached:[teamA]},async calls=>{
+  for(const [body,message] of [
+   [{id:penaltyId,status:'open',title:''},'Titel: 1 bis 120 Zeichen.'],
+   [{id:penaltyId,status:'open',title:'x'.repeat(121)},'Titel: 1 bis 120 Zeichen.'],
+   [{id:penaltyId,status:'open',amountCents:0},'Betrag in Euro angeben, z. B. 12,50.'],
+   [{id:penaltyId,status:'open',amountCents:100000001},'Betrag in Euro angeben, z. B. 12,50.'],
+   [{id:penaltyId,status:'open',userId:'nope'},INVALID],
+   [{id:penaltyId,status:'open',catalogId:'nope'},INVALID],
+  ]){
+   const response=await cashApi(req('/api/cash/penalties',body,{method:'PATCH'}));
+   assert.equal(response.status,400,message);
+   assert.equal((await response.json()).error,message);
+  }
+  assert.equal(tableCalls(calls,'team_penalties').length,0);
+  assert.equal(writes(calls,'team_penalties').length,0);
+ });
+ await withStub({
+  role:'trainer',coached:[teamA],
+  penaltyDetailRows:[{id:penaltyId,team_id:teamB,workspace_id:ws,user_id:uA}],
+ },async calls=>{
+  const response=await cashApi(req('/api/cash/penalties',
+   {id:penaltyId,status:'open',paidOn:null,note:'',title:'Neu',amountCents:100,userId:uB},{method:'PATCH'}));
+  assert.equal(response.status,403);
+  assert.equal((await response.json()).error,TEAM_FORBIDDEN);
+  assert.equal(writes(calls,'team_penalties').length,0);
+ });
+});
+
 test('DELETE /api/cash/penalties prueft ID, Eintrag und Rechte und loescht mit return=minimal',async()=>{
  await withStub({role:'trainer',coached:[teamA]},async()=>{
   const badId=await cashApi(req('/api/cash/penalties?id=nope',undefined,{method:'DELETE'}));

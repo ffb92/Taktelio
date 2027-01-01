@@ -113,7 +113,7 @@ function optionalCashDate(value){
  * @typedef {{kind:string,amountCents:number,entryDate:string,description:string}} EntryEditValue
  * @typedef {{feeId:string,userId:string,status:string,paidOn:string|null,note:string}} ChargeInputValue
  * @typedef {{teamId:string,userId:string,title:string,amountCents:number,note:string}} PenaltyInputValue
- * @typedef {{id:string,status:string,paidOn:string|null,note:string}} PenaltyEditValue
+ * @typedef {{id:string,status:string,paidOn:string|null,note:string,title?:string,amountCents?:number,userId?:string,catalogId?:string|null}} PenaltyEditValue
  * @typedef {{teamId:string,title:string,amountCents:number}} CatalogInputValue
  * @typedef {{id:string,title:string,amountCents:number}} CatalogEditValue
  */
@@ -242,7 +242,10 @@ export function normalizePenaltyInput(input){
 
 // Normalisiert {id, status, paidOn, note} beim Ändern einer Strafe. "paid" ohne
 // Datum setzt heute (Berlin), ein ungültiges Datum wird abgelehnt; "open" und
-// "waived" setzen paidOn immer auf null.
+// "waived" setzen paidOn immer auf null. Optional dürfen title, amountCents,
+// userId und catalogId mitgegeben werden; sie werden nur übernommen, wenn sie
+// in der Anfrage vorkommen, und wie bei normalizePenaltyInput geprüft
+// (catalogId null oder leeres Feld löst die Bindung).
 /**
  * @param {*} input
  * @returns {{ok:true,value:PenaltyEditValue}|{ok:false,error:string}}
@@ -261,7 +264,32 @@ export function normalizePenaltyEdit(input){
  }
  const note=cleanText(input.note??'',CASH_LIMITS.noteMax);
  if(note===null)return {ok:false,error:NOTE_MESSAGE};
- return {ok:true,value:{id:input.id,status,paidOn,note}};
+ /** @type {PenaltyEditValue} */
+ const value={id:input.id,status,paidOn,note};
+ if(input.title!==undefined){
+  const title=cleanText(input.title,CASH_LIMITS.titleMax);
+  if(!title)return {ok:false,error:TITLE_MESSAGE};
+  value.title=title;
+ }
+ if(input.amountCents!==undefined){
+  const amountCents=validAmount(input.amountCents);
+  if(amountCents===null)return {ok:false,error:AMOUNT_MESSAGE};
+  value.amountCents=amountCents;
+ }
+ if(input.userId!==undefined){
+  if(!validUuidForm(input.userId))return {ok:false,error:REQUEST_MESSAGE};
+  value.userId=input.userId;
+ }
+ if(input.catalogId!==undefined){
+  if(input.catalogId===null||input.catalogId===''){
+   value.catalogId=null;
+  }else if(!validUuidForm(input.catalogId)){
+   return {ok:false,error:REQUEST_MESSAGE};
+  }else{
+   value.catalogId=input.catalogId;
+  }
+ }
+ return {ok:true,value};
 }
 
 // Normalisiert einen Katalogeintrag: {teamId, title, amountCents} für einen

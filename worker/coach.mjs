@@ -8,7 +8,7 @@ import {limitGate,requestFingerprint,LIMIT_MESSAGES,aiModelRule} from './limits.
 import {coachToolSchemasFor,runCoachTool} from './coach-tools.mjs';
 import {runCoachAgent} from './coach-agent.mjs';
 import {normalizeRecord} from '../shared/training-plan.mjs';
-import {coachConversationTitle,isCoachUuid,validCoachMessage,validPlanChange,coachSuggestions,COACH_HISTORY_LIMIT} from '../shared/coach.mjs';
+import {coachConversationTitle,isCoachUuid,validCoachMessage,validPlanChange,coachSuggestions,coachStarters,COACH_HISTORY_LIMIT} from '../shared/coach.mjs';
 
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
 const sameOrigin=request=>request.headers.get('origin')===new URL(request.url).origin;
@@ -55,7 +55,8 @@ export function coachInstructions(options={}){
   'Ist unklar, ob eine Planung oder eine Frage gemeint ist, behandle es als Planungsauftrag.',
   `Heute ist ${today||'unbekannt'} (Europe/Berlin). Verein: ${clubName||'unbekannt'}. Mannschaften: ${names.length?names.join(', '):'keine hinterlegt'}.`,
   teamLine,
-  'Antworte ausschließlich mit einem JSON-Objekt der Form {"reply":"…","proposal":null}. Kein Text davor oder danach, kein Codeblock.',
+  'Antworte ausschließlich mit einem JSON-Objekt der Form {"reply":"…","proposal":null,"followUps":[]}. Kein Text davor oder danach, kein Codeblock.',
+  'followUps sind 0 bis 3 kurze Rückfragen oder Folgeaufträge (je höchstens 80 Zeichen), die genau zu deiner Antwort passen und nur auf Fakten aus deiner Antwort oder den Werkzeugen beruhen (z. B. das genannte Datum oder die genannte Einheit). Erfinde keine Tage oder Termine; wenn nichts passt, lass die Liste leer.',
   'reply ist deine Antwort an den Trainer. proposal ist null oder einer dieser drei Vorschläge:',
   'Neuer Plan: {"kind":"plan","record":{"criteria":{"age":"U15","players":12,"minutes":60,"goal":"…","material":"…","space":"…","notes":"…"},"mode":"hybrid","plan":{"title":"…","summary":"…","blocks":[…]}},"teamId":null}. criteria.age ist eins von U9, U11, U13, U15, U17 / U19, Senioren; players 6 bis 24; minutes 30 bis 120; goal, material, space und notes sind Strings. mode ist eins von hybrid, library, new. plan hat title, summary und blocks mit 2 bis 12 Blöcken; jeder Block hat sourceExerciseId, title, phase (Einstieg, Hauptteil, Spielform, Pause oder Abschluss), minutes, groups (Summe = players), organization, materials, fieldSize, steps (1 bis 8), coaching (1 bis 5), easier, harder und diagram {caption, objects, arrows}. teamId ist eine Mannschaftskennung oder null.',
   'Planänderung: {"kind":"planChange","planId":"…","changes":[{"blockIndex":0,"field":"title","from":"…","to":"…"}],"record":{…}}. Ändere nur Blocktexte, Varianten oder tausche eine Übung; criteria, mode, Zahl der Blöcke, minutes, bufferMinutes, netPlayingMinutes, phase und groups bleiben unverändert. record ist der vollständige geänderte Plan mit criteria, mode und plan.',
@@ -175,7 +176,7 @@ async function chatRoute(request,env,ctx,access){
   });
   const messageId=(Array.isArray(stored)?stored[0]?.id:stored?.id)??null;
   await cloudQuery(ctx,'coach_conversations?id=eq.'+conversationId+'&workspace_id=eq.'+ctx.workspaceId+'&user_id=eq.'+ctx.user.id,'PATCH',{updated_at:new Date().toISOString()});
-  return await finish({conversationId,messageId,reply:result.reply,proposal:result.proposal??null});
+  return await finish({conversationId,messageId,reply:result.reply,proposal:result.proposal??null,followUps:Array.isArray(result.followUps)?result.followUps:[]});
  }catch(error){
   console.error('coach_chat_failed',typeof error?.message==='string'?error.message.slice(0,200):'unbekannt');
   cost=null;
@@ -323,7 +324,7 @@ async function suggestionsRoute(ctx,access,url){
   .filter(row=>!teamIdParam||row.team_id===teamIdParam)
   .map(row=>({id:row.id,goal:row.payload?.criteria?.goal||'',updatedAt:row.updated_at}));
  const exercises=await loadCatalog(ctx);
- return json({hints:coachSuggestions({events,plans,exercises,now:Date.now()})});
+ return json({hints:coachSuggestions({events,plans,exercises,now:Date.now()}),starters:coachStarters({events,plans})});
 }
 
 /**

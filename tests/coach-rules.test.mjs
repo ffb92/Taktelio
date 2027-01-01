@@ -2,10 +2,11 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {
  COACH_MESSAGE_MAX,COACH_HISTORY_LIMIT,coachConversationTitle,isCoachUuid,validCoachMessage,
- normalizeCoachProposal,parseCoachAnswer,validPlanChange,coachSuggestions,
+ normalizeCoachProposal,normalizeCoachFollowUps,parseCoachAnswer,validPlanChange,coachSuggestions,coachStarters,
 } from '../shared/coach.mjs';
 
 const PLAN_ID='11111111-1111-4111-8111-111111111111';
+const TUESDAY='2027-01-05T16:30:00Z';
 
 function block(phase,extra={}){
  return {
@@ -104,16 +105,42 @@ test('Übungsvorschläge: höchstens fünf Kennungen, Muster geprüft, Duplikate
 });
 
 test('Antwortparser liefert Text und nur gültigen Vorschlag',()=>{
- assert.deepEqual(parseCoachAnswer('{"reply":"Text","proposal":null}'),{reply:'Text',proposal:null});
- const invalid='{"reply":"Text","proposal":'+JSON.stringify({kind:'plan',record:record({age:'U13',players:2,minutes:60,goal:'Pässe',material:'Bälle',space:'Platz',notes:''})})+'}';
- assert.deepEqual(parseCoachAnswer(invalid),{reply:'Text',proposal:null});
- assert.deepEqual(parseCoachAnswer('Hallo'),{reply:'Hallo',proposal:null});
- const valid='{"reply":"Hier ist ein Plan","proposal":'+JSON.stringify({kind:'plan',record:record(),teamId:null})+'}';
+ assert.deepEqual(parseCoachAnswer('{"reply":"Text","proposal":null}'),{reply:'Text',proposal:null,followUps:[]});
+ const invalid='{"reply":"Text","proposal":'+JSON.stringify({kind:'plan',record:record({age:'U13',players:2,minutes:60,goal:'Pässe',material:'Bälle',space:'Platz',notes:''})})+' }';
+ assert.deepEqual(parseCoachAnswer(invalid),{reply:'Text',proposal:null,followUps:[]});
+ assert.deepEqual(parseCoachAnswer('Hallo'),{reply:'Hallo',proposal:null,followUps:[]});
+ const valid='{"reply":"Hier ist ein Plan","proposal":'+JSON.stringify({kind:'plan',record:record(),teamId:null})+' }';
  const parsed=parseCoachAnswer(valid);
  assert.equal(parsed.reply,'Hier ist ein Plan');
  assert.equal(parsed.proposal.kind,'plan');
- assert.deepEqual(parseCoachAnswer('```json\n{"reply":"Text","proposal":null}\n```'),{reply:'Text',proposal:null});
- assert.deepEqual(parseCoachAnswer(''),{reply:'',proposal:null});
+ assert.deepEqual(parsed.followUps,[]);
+ assert.deepEqual(parseCoachAnswer('```json\n{"reply":"Text","proposal":null}\n```'),{reply:'Text',proposal:null,followUps:[]});
+ assert.deepEqual(parseCoachAnswer(''),{reply:'',proposal:null,followUps:[]});
+});
+
+test('Folge-Chips werden streng normalisiert',()=>{
+ assert.deepEqual(normalizeCoachFollowUps(null),[]);
+ assert.deepEqual(normalizeCoachFollowUps('Wer hat zugesagt?'),[]);
+ assert.deepEqual(normalizeCoachFollowUps({0:'Wer hat zugesagt?'}),[]);
+ assert.deepEqual(normalizeCoachFollowUps([]),[]);
+ assert.deepEqual(normalizeCoachFollowUps(['  Wer hat zugesagt?  ','',123,null,'x'.repeat(81),'Wer hat zugesagt?']),['Wer hat zugesagt?']);
+ assert.deepEqual(normalizeCoachFollowUps(['a','a','b']),['a','b']);
+ assert.deepEqual(normalizeCoachFollowUps(['a','b','c','d']),['a','b','c']);
+ assert.deepEqual(normalizeCoachFollowUps(['x'.repeat(80)]),['x'.repeat(80)]);
+ assert.deepEqual(normalizeCoachFollowUps(['x'.repeat(81)]),[]);
+});
+
+test('Antwortparser liefert normalisierte Folge-Chips',()=>{
+ const parsed=parseCoachAnswer(JSON.stringify({
+  reply:'Ok',proposal:null,
+  followUps:[' Wer hat zugesagt? ','',123,'x'.repeat(81),'Wer hat zugesagt?'],
+ }));
+ assert.deepEqual(parsed,{reply:'Ok',proposal:null,followUps:['Wer hat zugesagt?']});
+ assert.deepEqual(parseCoachAnswer(JSON.stringify({reply:'Ok',proposal:null,followUps:['a','b','c','d']})).followUps,['a','b','c']);
+ assert.deepEqual(parseCoachAnswer(JSON.stringify({reply:'Ok',proposal:null,followUps:'x'})).followUps,[]);
+ assert.deepEqual(parseCoachAnswer(JSON.stringify({reply:'Ok',proposal:null})).followUps,[]);
+ assert.deepEqual(parseCoachAnswer('Hallo').followUps,[]);
+ assert.deepEqual(parseCoachAnswer('').followUps,[]);
 });
 
 test('Planänderung darf nur Inhalte ändern, nicht Vorgaben, Zeiten, Phasen oder Gruppen',()=>{
@@ -231,4 +258,91 @@ test('Hinweise: ohne Termine und Pläne bleibt die Liste leer',()=>{
  assert.deepEqual(coachSuggestions({events:[],plans:[],exercises,now}),[]);
  assert.deepEqual(coachSuggestions({events:[],plans:[],now}),[]);
  assert.deepEqual(coachSuggestions(),[]);
+});
+
+test('Vorschläge: Texte aus dem nächsten Termin und vom letzten Plan',()=>{
+ const starters=coachStarters({
+  events:[{id:'e1',title:'Training U13',startsAt:TUESDAY,teamName:'U13',trainingPlanId:null}],
+  plans:[{id:'p1',goal:'Passspiel unter Druck',updatedAt:'2027-01-01T10:00:00Z'}],
+ });
+ assert.deepEqual(starters.map(entry=>entry.id),['next-plan','attendance','ideas','lighter']);
+ const [nextPlan,attendance,ideas,lighter]=starters;
+ assert.equal(nextPlan.label,'Plan für Training U13 am Dienstag');
+ assert.equal(nextPlan.detail,'Dienstag, 5. Januar · 17:30 · U13');
+ assert.equal(nextPlan.prompt,'Plan für Training U13 am Dienstag, 5. Januar, 17:30 (U13).');
+ assert.equal(attendance.label,'Wer hat für Dienstag zugesagt?');
+ assert.equal(attendance.detail,'Zusagen und offene Rückmeldungen zu „Training U13“');
+ assert.equal(attendance.prompt,'Wer hat für Training U13 am Dienstag zugesagt und wer fehlt?');
+ assert.equal(ideas.label,'Übungsideen für Passspiel unter Druck');
+ assert.equal(ideas.detail,'Drei Übungen aus der Bibliothek');
+ assert.equal(ideas.prompt,'Drei Übungsideen zum Schwerpunkt Passspiel unter Druck.');
+ assert.equal(lighter.label,'Letzte Einheit leichter machen');
+ assert.equal(lighter.detail,'Passspiel unter Druck anpassen');
+ assert.equal(lighter.prompt,'Mach die letzte Einheit leichter (Passspiel unter Druck).');
+ for(const entry of starters){
+  assert.deepEqual(Object.keys(entry),['id','label','detail','prompt']);
+  assert.ok(entry.label.length<=80&&entry.detail.length<=80&&entry.prompt.length<=300);
+ }
+});
+
+test('Vorschläge: ohne Ziel bleibt die letzte Einheit allgemein, mit Überblick als Fallback',()=>{
+ const starters=coachStarters({events:[],plans:[{id:'p1',goal:'   ',updatedAt:'2027-01-01T10:00:00Z'}]});
+ assert.deepEqual(starters.map(entry=>entry.id),['lighter','overview']);
+ assert.equal(starters[0].detail,'Letzte Einheit anpassen');
+ assert.equal(starters[0].prompt,'Mach die letzte Einheit leichter.');
+ assert.equal(starters[1].label,'Was steht als Nächstes an?');
+ assert.equal(starters[1].detail,'Termine, offene Planungen und letzte Einheit');
+ for(const entry of starters)assert.equal(/\b(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag)\b/.test(JSON.stringify(entry)),false);
+});
+
+test('Vorschläge: ohne Termine und Pläne bleibt nur der Überblick',()=>{
+ assert.deepEqual(coachStarters({events:[],plans:[]}),[{
+  id:'overview',label:'Was steht als Nächstes an?',
+  detail:'Termine, offene Planungen und letzte Einheit',
+  prompt:'Was steht als Nächstes an: nächste Termine, offene Planungen und die letzte Einheit?',
+ }]);
+ assert.deepEqual(coachStarters(),[{
+  id:'overview',label:'Was steht als Nächstes an?',
+  detail:'Termine, offene Planungen und letzte Einheit',
+  prompt:'Was steht als Nächstes an: nächste Termine, offene Planungen und die letzte Einheit?',
+ }]);
+});
+
+test('Vorschläge: Termin ohne Titel heißt Training und nutzt den echten Wochentag',()=>{
+ const starters=coachStarters({events:[{id:'e1',title:'',startsAt:TUESDAY,teamName:'',trainingPlanId:null}],plans:[]});
+ assert.deepEqual(starters.map(entry=>entry.id),['next-plan','attendance']);
+ assert.equal(starters[0].label,'Plan für Training am Dienstag');
+ assert.ok(starters[1].detail.includes('„Training“'));
+ for(const entry of starters)assert.equal(JSON.stringify(entry).includes('Donnerstag'),false);
+});
+
+test('Vorschläge: lange Titel werden mit Auslassungszeichen gekürzt',()=>{
+ const starters=coachStarters({
+  events:[{id:'e1',title:'T'.repeat(100),startsAt:TUESDAY,teamName:'U13',trainingPlanId:null}],
+  plans:[{id:'p1',goal:'G'.repeat(100),updatedAt:'2027-01-01T10:00:00Z'}],
+ });
+ for(const entry of starters){
+  assert.equal(entry.label.length<=80,true);
+  assert.equal(entry.detail.length<=80,true);
+  assert.equal(entry.prompt.length<=300,true);
+ }
+ const nextPlan=starters.find(entry=>entry.id==='next-plan');
+ assert.equal(nextPlan.label.length,80);
+ assert.equal(nextPlan.label.endsWith('…'),true);
+ const ideas=starters.find(entry=>entry.id==='ideas');
+ assert.equal(ideas.label.length,80);
+ assert.equal(ideas.label.endsWith('…'),true);
+});
+
+test('Vorschläge überspringen Termine mit ungültigem Datum und abgesagte Termine',()=>{
+ const starters=coachStarters({
+  events:[
+   {id:'bad',title:'Kaputt',startsAt:'kein-datum',teamName:'U13',trainingPlanId:null},
+   {id:'cancelled',title:'Abgesagt',startsAt:'2027-01-04T16:30:00Z',teamName:'U13',trainingPlanId:null,cancelledAt:'2027-01-01T00:00:00Z'},
+   {id:'e1',title:'Training U13',startsAt:TUESDAY,teamName:'U13',trainingPlanId:null},
+  ],
+  plans:[],
+ });
+ assert.equal(starters[0].label,'Plan für Training U13 am Dienstag');
+ assert.equal(starters[0].detail,'Dienstag, 5. Januar · 17:30 · U13');
 });

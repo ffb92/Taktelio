@@ -38,9 +38,13 @@ const hints=[
  {id:'event',kind:'eventWithoutPlan',eventId:'e1',title:'Training U13',startsAt:'2027-01-05T17:30:00Z'},
  {id:'ideas',kind:'exerciseIdeas',topic:'Passspiel',exercises:[{id:'tk-001',title:'Passdreieck',duration:15,topic:'Passspiel'}]},
 ];
+const starters=[
+ {id:'next-plan',label:'Plan für das Training am Dienstag',detail:'Dienstag, 5. Januar · 17:30 · U13',prompt:'Plan für das Training am Dienstag, 5. Januar, 17:30 (U13).'},
+ {id:'attendance',label:'Wer hat für Dienstag zugesagt?',detail:'Zusagen und offene Rückmeldungen zu „Training U13“',prompt:'Wer hat für das Training am Dienstag zugesagt und wer fehlt?'},
+];
 const conversations=[{id:'c1',title:'Plan für Dienstag',teamId:'t1',createdAt:'2027-01-01T10:00:00Z',updatedAt:'2027-01-01T10:05:00Z'}];
 
-function backend({teams=[teamU13],chat}={}){
+function backend({teams=[teamU13],chat,suggestions}={}){
  const state={chatCalls:[],applyCalls:[],deleted:[],suggestionCalls:[],messageCalls:[]};
  globalThis.fetch=async(path,options={})=>{
   const method=options.method||'GET';
@@ -54,12 +58,12 @@ function backend({teams=[teamU13],chat}={}){
   }
   if(path.startsWith('/api/coach/suggestions')){
    state.suggestionCalls.push(path);
-   return Response.json({hints});
+   return Response.json(suggestions||{hints,starters});
   }
   if(path==='/api/coach/chat'&&method==='POST'){
    state.chatCalls.push(body);
    if(chat)return chat(body,state);
-   return Response.json({conversationId:'c9',messageId:'m'+state.chatCalls.length,reply:'Hier ist dein Plan.',proposal:{kind:'plan',record:planRecord,teamId:null}});
+   return Response.json({conversationId:'c9',messageId:'m'+state.chatCalls.length,reply:'Hier ist dein Plan.',proposal:{kind:'plan',record:planRecord,teamId:null},followUps:['Wer hat für Dienstag zugesagt?']});
   }
   if(path.startsWith('/api/coach/messages?conversationId=')){
    state.messageCalls.push(path);
@@ -83,7 +87,7 @@ function buttonNamed(text){
  return screen.getByRole('button',{name:content=>typeof content==='string'&&content.includes(text)});
 }
 
-test('Leerzustand: Begrüßung, Composer, vier Starter und Hinweise aus dem Verein',async()=>{
+test('Leerzustand: Begrüßung, Composer, Starter aus Daten und Hinweise aus dem Verein',async()=>{
  const state=backend();
  let explained=0;
  const libraryCalls=[];
@@ -107,12 +111,17 @@ test('Leerzustand: Begrüßung, Composer, vier Starter und Hinweise aus dem Vere
   assert.match(textareaClasses,/focus-visible:ring-offset-2!/,'2-px-Fokus-Offset mit important');
   assert.match(textareaClasses,/focus-visible:ring-offset-\[#143b29\]!/,'Offsetfarbe #143b29 mit important');
 
-  // Vier Starter in voller Sprache, keiner sendet beim Klick.
-  for(const title of ['Plan für das Training am Dienstag','Wer hat für Donnerstag zugesagt?','Übungsideen für Passspiel','Letzte Einheit leichter machen']){
+  // Die zwei Starter aus der Antwort, keiner sendet beim Klick.
+  await screen.findByRole('button',{name:content=>typeof content==='string'&&content.includes('Plan für das Training am Dienstag')});
+  for(const title of ['Plan für das Training am Dienstag','Wer hat für Dienstag zugesagt?']){
    assert.ok(buttonNamed(title),`Starter fehlt: ${title}`);
   }
+  assert.ok(screen.getByText('Dienstag, 5. Januar · 17:30 · U13'));
+  for(const old of ['Plan kürzer machen','Letzte Einheit leichter machen','Wer hat für Donnerstag zugesagt?','Übungsideen für Passspiel']){
+   assert.equal(screen.queryByRole('button',{name:content=>typeof content==='string'&&content.includes(old)}),null,`fester Starter darf nicht erscheinen: ${old}`);
+  }
   fireEvent.click(buttonNamed('Plan für das Training am Dienstag'));
-  assert.equal(textarea.value,'Plan für das Training am Dienstag, 60 Minuten, 12 Spieler, Schwerpunkt Passspiel unter Druck.');
+  assert.equal(textarea.value,'Plan für das Training am Dienstag, 5. Januar, 17:30 (U13).');
   assert.equal(document.activeElement,textarea,'Starter setzt den Fokus ins Eingabefeld');
   assert.equal(state.chatCalls.length,0,'Starter sendet nicht');
 
@@ -131,7 +140,7 @@ test('Leerzustand: Begrüßung, Composer, vier Starter und Hinweise aus dem Vere
 
   // Alle sichtbaren Knöpfe sind mindestens 44 px hoch.
   const buttons=[...container.querySelectorAll('button')];
-  assert.ok(buttons.length>=8,'Startseite braucht Starter-, Hinweis- und Sendeknöpfe');
+  assert.ok(buttons.length>=6,'Startseite braucht Starter-, Hinweis- und Sendeknöpfe');
   for(const button of buttons){
    const classes=button.getAttribute('class')||'';
    assert.match(classes,/(^|\s)(min-h-11|size-11|size-12)(\s|$)/,`Knopf ohne 44-px-Höhe: ${button.textContent}`);
@@ -219,12 +228,12 @@ test('Folge-Chips senden genau eine neue Nachricht',async()=>{
 
   const group=await screen.findByRole('group',{name:'Folgefragen'});
   const chips=[...group.querySelectorAll('button')];
-  assert.ok(chips.length>=2,'mindestens zwei Folge-Chips');
-  const wanted=chips.find(chip=>chip.textContent.includes('Wer hat für Donnerstag zugesagt?'));
-  assert.ok(wanted,'Chip „Wer hat für Donnerstag zugesagt?“ fehlt');
-  fireEvent.click(wanted);
+  assert.deepEqual(chips.map(chip=>chip.textContent),['Wer hat für Dienstag zugesagt?']);
+  assert.equal(screen.queryByRole('button',{name:'Plan kürzer machen'}),null,'keine festen Chips bei Planvorschlag');
+  assert.equal(screen.queryByRole('button',{name:'Wer hat für Donnerstag zugesagt?'}),null,'keine festen Chips bei Planvorschlag');
+  fireEvent.click(chips[0]);
   await waitFor(()=>assert.equal(state.chatCalls.length,2));
-  assert.equal(state.chatCalls[1].message,'Wer hat für Donnerstag zugesagt?');
+  assert.equal(state.chatCalls[1].message,'Wer hat für Dienstag zugesagt?');
   assert.equal(state.chatCalls[1].conversationId,'c9');
   await waitFor(()=>assert.equal((screen.getAllByText('Hier ist dein Plan.')).length,2));
  }finally{cleanup();globalThis.fetch=realFetch;clearToasts();localStorage.clear();sessionStorage.clear()}
@@ -331,8 +340,8 @@ test('Folge-Chip lässt einen getippten Entwurf stehen, auch wenn der Versand sc
  let calls=0;
  const state=backend({chat:()=>{
   calls+=1;
-  if(calls===1)return Response.json({conversationId:'c9',messageId:'m1',reply:'Hier ist dein Plan.',proposal:{kind:'plan',record:planRecord,teamId:null}});
-  if(calls===2)return Response.json({conversationId:'c9',messageId:'m2',reply:'Hier ist deine zweite Antwort.',proposal:null});
+  if(calls===1)return Response.json({conversationId:'c9',messageId:'m1',reply:'Hier ist dein Plan.',proposal:{kind:'plan',record:planRecord,teamId:null},followUps:['Plan kürzer machen']});
+  if(calls===2)return Response.json({conversationId:'c9',messageId:'m2',reply:'Hier ist deine zweite Antwort.',proposal:null,followUps:['Wer hat für Donnerstag zugesagt?']});
   return Response.json({error:'Der Co-Trainer antwortet gerade nicht. Bitte erneut versuchen.'},{status:502});
  }});
  try{
@@ -389,6 +398,75 @@ test('Wartezustand zeigt Rolle status mit aria-live und 60-Sekunden-Hinweis',asy
   resolveChat(Response.json({conversationId:'c9',messageId:'m1',reply:'Hier ist dein Plan.',proposal:null}));
   await screen.findByText('Hier ist dein Plan.');
   await waitFor(()=>assert.equal(screen.queryByRole('status'),null));
+  assert.equal(screen.queryByRole('group',{name:'Folgefragen'}),null,'Antwort ohne followUps zeigt keine Chips');
+ }finally{cleanup();globalThis.fetch=realFetch;clearToasts();localStorage.clear();sessionStorage.clear()}
+});
+
+test('Ohne Vorschlagsdaten entfällt der Abschnitt VORSCHLÄGE',async()=>{
+ const state=backend({suggestions:{hints:[],starters:[]}});
+ try{
+  renderStart();
+  await screen.findByText('Guten Tag, Benni');
+  await waitFor(()=>assert.equal(state.suggestionCalls.length,1));
+  await new Promise(resolve=>setTimeout(resolve,20));
+  assert.equal(screen.queryByText('VORSCHLÄGE'),null,'kein Abschnitt VORSCHLÄGE bei leerer Liste');
+  assert.equal(screen.queryByRole('group',{name:'So kann ich starten'}),null);
+  assert.ok(screen.getByLabelText('Nachricht an den Co-Trainer'),'Composer bleibt sichtbar');
+ }finally{cleanup();globalThis.fetch=realFetch;clearToasts();localStorage.clear();sessionStorage.clear()}
+});
+
+test('Antwort mit leerer followUps-Liste zeigt keine Folge-Chips',async()=>{
+ backend({chat:()=>Response.json({conversationId:'c9',messageId:'m1',reply:'Kurze Antwort.',proposal:null,followUps:[]})});
+ try{
+  renderStart();
+  await screen.findByText('Guten Tag, Benni');
+  await screen.findByText('U13');
+  fireEvent.change(screen.getByLabelText('Nachricht an den Co-Trainer'),{target:{value:'Was steht an?'}});
+  fireEvent.click(screen.getByRole('button',{name:'Senden'}));
+  await screen.findByText('Kurze Antwort.');
+  await waitFor(()=>assert.equal(screen.getByLabelText('Nachricht an den Co-Trainer').disabled,false));
+  assert.equal(screen.queryByRole('group',{name:'Folgefragen'}),null);
+ }finally{cleanup();globalThis.fetch=realFetch;clearToasts();localStorage.clear();sessionStorage.clear()}
+});
+
+test('Übungsvorschlag: Bibliothekslinks und Verwerfen, kein Übernehmen',async()=>{
+ const state=backend({chat:()=>Response.json({conversationId:'c9',messageId:'m1',reply:'Drei Übungsideen.',proposal:{kind:'exerciseSuggestions',exerciseIds:['tk-001','tk-002'],note:'Drei Übungen'},followUps:[]})});
+ const libraryCalls=[];
+ try{
+  renderStart({onOpenLibrary:value=>libraryCalls.push(value)});
+  await screen.findByText('Guten Tag, Benni');
+  await screen.findByText('U13');
+  fireEvent.change(screen.getByLabelText('Nachricht an den Co-Trainer'),{target:{value:'Drei Übungsideen für Passspiel'}});
+  fireEvent.click(screen.getByRole('button',{name:'Senden'}));
+  await screen.findByText('Drei Übungsideen.');
+  await screen.findByText('Drei Übungen');
+  assert.equal(screen.queryByRole('button',{name:'Übernehmen'}),null,'kein Übernehmen am Übungsvorschlag');
+  const links=screen.getAllByRole('button',{name:/In der Bibliothek öffnen/});
+  assert.equal(links.length,2);
+  fireEvent.click(links[0]);
+  assert.deepEqual(libraryCalls,[{exerciseId:'tk-001'}]);
+  assert.equal(state.applyCalls.length,0,'Bibliothekslink löst keinen Apply-Aufruf aus');
+  fireEvent.click(screen.getByRole('button',{name:'Verwerfen'}));
+  await waitFor(()=>assert.equal(state.applyCalls.length,1));
+  assert.deepEqual(state.applyCalls[0],{messageId:'m1',action:'discard'});
+  assert.equal(state.applyCalls.some(call=>call.action==='apply'),false,'kein apply aus dieser Karte');
+  await screen.findByText('Verworfen',{exact:true});
+  assert.equal(screen.queryByRole('button',{name:'Verwerfen'}),null);
+ }finally{cleanup();globalThis.fetch=realFetch;clearToasts();localStorage.clear();sessionStorage.clear()}
+});
+
+test('Verlauf geladen: gespeicherte Nachricht ohne followUps zeigt keine Chips',async()=>{
+ backend();
+ try{
+  renderStart();
+  await screen.findByText('Guten Tag, Benni');
+  fireEvent.click(screen.getByRole('button',{name:'Verlauf öffnen'}));
+  const panel=await screen.findByRole('dialog',{name:'Deine Unterhaltungen'});
+  await within(panel).findByText('Plan für Dienstag');
+  fireEvent.click(within(panel).getByRole('button',{name:/^Plan für Dienstag/}));
+  await screen.findByText('Alt');
+  assert.equal(screen.queryByRole('group',{name:'Folgefragen'}),null);
+  assert.equal(screen.queryByRole('button',{name:'Plan kürzer machen'}),null);
  }finally{cleanup();globalThis.fetch=realFetch;clearToasts();localStorage.clear();sessionStorage.clear()}
 });
 

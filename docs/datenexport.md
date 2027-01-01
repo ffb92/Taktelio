@@ -68,6 +68,8 @@ Sitzung (Profil, Sichtbarkeit, Benachrichtigung); alles andere liefert
 | `team_fee_charges` | eigener Zahlungsstand je Beitrag (Status, bezahlt am, Notiz); die Zuordnung anderer Spieler desselben Beitrags ist nicht enthalten | `public.team_fee_charges.user_id` |
 | `coachConversations` | eigene Chat-Unterhaltungen des Co-Trainers (Titel, Verein, Mannschaft, Zeiten) | `public.coach_conversations.user_id` |
 | `coachMessages` | eigene Chat-Nachrichten des Co-Trainers inklusive Vorschlag und Bearbeitungsstand (Rolle, Inhalt, `proposal`, `proposalStatus`) | `public.coach_messages` über `public.coach_conversations.user_id` |
+| `team_penalties` | eigene Strafen mit Verein, Mannschaft, Titel, Betrag, Status, bezahlt am, Notiz und Anlagezeitpunkt; Strafen anderer Spieler sind nicht enthalten | `public.team_penalties.user_id` |
+| `team_penalty_catalog` | selbst angelegte Einträge des Strafenkatalogs mit Verein, Mannschaft, Titel, Betrag und Zeitstempeln | `public.team_penalty_catalog.created_by` |
 
 Die Datei wird mit 2 Leerzeichen eingerückt. Avatar-Dateien selbst liegen im
 Storage-Bucket `avatars` und sind über ihre öffentliche URL erreichbar; die

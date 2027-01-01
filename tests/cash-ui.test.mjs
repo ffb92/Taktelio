@@ -190,6 +190,46 @@ test('die Uebersicht zeigt Kassenstand, Beitraege und Ein-/Ausgaben und laedt di
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
 
+test('der Umschalter Nach Beitrag/Nach Spieler gruppiert Zahlungen nach Spieler und sendet PATCH aus der Spieleransicht',async()=>{
+ const state=backend();
+ try{
+  mount();
+  await openOverview();
+  const tablist=screen.getByRole('tablist',{name:'Beiträge anzeigen'});
+  const byFee=within(tablist).getByRole('tab',{name:'Nach Beitrag'});
+  const byPlayer=within(tablist).getByRole('tab',{name:'Nach Spieler'});
+  assert.equal(byFee.getAttribute('aria-selected'),'true');
+  assert.equal(byPlayer.getAttribute('aria-selected'),'false');
+  assert.match(byFee.className,TOUCH);
+  assert.match(byPlayer.className,TOUCH);
+  assert.ok(screen.getByText('Max Muster'));
+
+  fireEvent.click(byPlayer);
+  await waitFor(()=>assert.equal(byPlayer.getAttribute('aria-selected'),'true'));
+  assert.equal(byFee.getAttribute('aria-selected'),'false');
+  assert.deepEqual(screen.getAllByRole('heading',{level:4}).map(node=>node.textContent),['Lena Beispiel','Max Muster']);
+  const lenaCard=screen.getAllByRole('listitem').find(node=>node.querySelector('h4')?.textContent==='Lena Beispiel');
+  const maxCard=screen.getAllByRole('listitem').find(node=>node.querySelector('h4')?.textContent==='Max Muster');
+  assert.ok(lenaCard&&maxCard);
+  assert.ok(within(lenaCard).getByText(euro(2500)),'Lena offen');
+  assert.ok(within(lenaCard).getByText(euro(0)),'Lena bezahlt');
+  assert.ok(within(maxCard).getByText(euro(0)),'Max offen');
+  assert.ok(within(maxCard).getByText(euro(2500)),'Max bezahlt');
+  assert.ok(within(lenaCard).getAllByText('Offen').length>=1,'Status-Label Lena');
+  assert.ok(within(maxCard).getAllByText('Bezahlt').length>=1,'Status-Label Max');
+
+  const lenaSelect=within(lenaCard).getByLabelText('Status für Lena Beispiel bei Jahresbeitrag');
+  assert.equal(lenaSelect.value,'open');
+  fireEvent.change(lenaSelect,{target:{value:'paid'}});
+  await waitFor(()=>assert.equal(state.writes.length,1));
+  assert.equal(state.writes[0].method,'PATCH');
+  assert.equal(state.writes[0].path,'/api/cash/charges');
+  assert.deepEqual(state.writes[0].body,{feeId,userId:userLena,status:'paid',paidOn:today,note:''});
+  await waitFor(()=>assert.equal(state.requests.filter(request=>request.path==='/api/cash'&&request.params.teamId===teamA).length>=2,true));
+  await waitFor(()=>assert.equal(within(screen.getAllByRole('listitem').find(node=>node.querySelector('h4')?.textContent==='Lena Beispiel')).getByLabelText('Status für Lena Beispiel bei Jahresbeitrag').value,'paid'));
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
 test('ein Statuswechsel sendet PATCH mit Offen, Bezahlt am heutigen Tag und Befreit und blendet das Zahldatum ein',async()=>{
  const state=backend();
  try{

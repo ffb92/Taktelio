@@ -248,6 +248,66 @@ function EntryForm({workspaceId,teamId,onSaved,onClose}){
  </Dialog>;
 }
 
+function ChargeStatusSelect({fee,charge,busy,label,onChangeCharge}){
+ return <NativeSelect aria-label={label} className="min-h-11 w-auto bg-card" value={charge.status} disabled={busy}
+  onChange={event=>{
+   const status=event.target.value;
+   onChangeCharge(fee,charge,{status,paidOn:status==='paid'?(charge.paidOn||todayBerlinDate()):null,note:charge.note??''});
+  }}>
+  {CASH_STATUSES.map(status=><option key={status} value={status}>{CASH_STATUS_LABELS[status]}</option>)}
+ </NativeSelect>;
+}
+
+function playerGroups(fees){
+ const groups=new Map();
+ for(const fee of fees){
+  for(const charge of Array.isArray(fee.charges)?fee.charges:[]){
+   if(!groups.has(charge.userId))groups.set(charge.userId,{
+    userId:charge.userId,name:charge.name||'Unbekannt',openCents:0,paidCents:0,items:[],
+   });
+   const group=groups.get(charge.userId);
+   const amount=fee.amountCents||0;
+   if(charge.status==='open')group.openCents+=amount;
+   else if(charge.status==='paid')group.paidCents+=amount;
+   group.items.push({fee,charge});
+  }
+ }
+ return [...groups.values()].sort((a,b)=>a.name.localeCompare(b.name,'de')||String(a.userId).localeCompare(String(b.userId)));
+}
+
+function PlayerCashView({fees,busyKey,onChangeCharge}){
+ const groups=playerGroups(fees);
+ if(!groups.length)return <Card className="border-dashed px-5 py-6 text-center"><p className="text-sm text-muted-foreground">Noch keine Spieler im Kader.</p></Card>;
+ return <ul className="space-y-3" aria-label="Beiträge nach Spieler">
+  {groups.map(group=><li key={group.userId}>
+   <Card className="gap-0 overflow-hidden py-0">
+    <div className="px-4 py-4 sm:px-5">
+     <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5">
+      <h4 className="truncate text-base font-semibold">{group.name}</h4>
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+       <span>Offen <span className="font-semibold tabular-nums text-foreground">{formatEuro(group.openCents)}</span></span>
+       <span>Bezahlt <span className="font-semibold tabular-nums text-foreground">{formatEuro(group.paidCents)}</span></span>
+      </p>
+     </div>
+     <ul className="mt-3 divide-y divide-border overflow-hidden rounded-lg border border-border" aria-label={`Beiträge von ${group.name}`}>
+      {group.items.map(({fee,charge})=>{
+       const busy=busyKey===fee.id+':'+charge.userId;
+       return <li key={fee.id} className="px-3 py-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+         <span className="min-w-0 flex-1 truncate text-sm">{fee.title}</span>
+         <Badge variant="secondary" className="shrink-0">{CASH_STATUS_LABELS[charge.status]||charge.status}</Badge>
+         <ChargeStatusSelect fee={fee} charge={charge} busy={busy}
+          label={`Status für ${charge.name} bei ${fee.title}`} onChangeCharge={onChangeCharge}/>
+        </div>
+       </li>;
+      })}
+     </ul>
+    </div>
+   </Card>
+  </li>)}
+ </ul>;
+}
+
 function FeeCard({fee,busyKey,onChangeCharge}){
  const charges=Array.isArray(fee.charges)?fee.charges:[];
  const total=charges.length;
@@ -272,13 +332,8 @@ function FeeCard({fee,busyKey,onChangeCharge}){
        return <li key={charge.userId} className="px-3 py-2.5">
         <div className="flex flex-wrap items-center gap-2">
          <span className="min-w-0 flex-1 truncate text-sm">{charge.name}</span>
-         <NativeSelect aria-label={`Status für ${charge.name}`} className="min-h-11 w-auto bg-card" value={charge.status} disabled={busy}
-          onChange={event=>{
-           const status=event.target.value;
-           onChangeCharge(fee,charge,{status,paidOn:status==='paid'?(charge.paidOn||todayBerlinDate()):null,note:charge.note??''});
-          }}>
-          {CASH_STATUSES.map(status=><option key={status} value={status}>{CASH_STATUS_LABELS[status]}</option>)}
-         </NativeSelect>
+         <ChargeStatusSelect fee={fee} charge={charge} busy={busy}
+          label={`Status für ${charge.name}`} onChangeCharge={onChangeCharge}/>
         </div>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
          {charge.status==='paid'&&<Input key="paid-on" type="date" aria-label="Bezahlt am" className="min-h-11" value={charge.paidOn||''} disabled={busy}
@@ -315,6 +370,7 @@ export default function Cash({workspaceId}){
  const [teamsKey,setTeamsKey]=useState(0);
  const [teamId,setTeamId]=useState('');
  const [overview,setOverview]=useState({status:'idle',data:null,error:''});
+ const [view,setView]=useState('fee');
  const [feeOpen,setFeeOpen]=useState(false);
  const [entryOpen,setEntryOpen]=useState(false);
  const [busyKey,setBusyKey]=useState('');
@@ -419,11 +475,10 @@ export default function Cash({workspaceId}){
   finally{setReminding(false)}
  }
 
- // Kassenbericht laden: bei gesetzter Saison-Auswahl der Uebersicht nur diese
- // Saison, sonst alle. Derselbe Report traegt Druck und CSV-Download.
+ // Kassenbericht laden: alle Beitraege und Ein-/Ausgaben der Mannschaft.
+ // Derselbe Report traegt Druck und CSV-Download.
  async function loadReport(requestedTeam){
-  const selectedSeason=typeof overview.data?.season==='string'?overview.data.season.trim():'';
-  const query='teamId='+encodeURIComponent(requestedTeam)+(selectedSeason?'&season='+encodeURIComponent(selectedSeason):'');
+  const query='teamId='+encodeURIComponent(requestedTeam);
   return apiFetch('/api/cash/report?'+query,{workspaceId});
  }
 
@@ -518,10 +573,16 @@ export default function Cash({workspaceId}){
      <h3 className="font-display text-[1.5rem] font-semibold leading-tight">Beiträge</h3>
      <Button type="button" className="min-h-11" onClick={()=>setFeeOpen(true)}><Plus aria-hidden="true"/>Beitrag anlegen</Button>
     </div>
+    <div role="tablist" aria-label="Beiträge anzeigen" className="inline-flex w-fit rounded-lg border border-border bg-card p-1">
+     <Button type="button" role="tab" aria-selected={view==='fee'} variant={view==='fee'?'secondary':'ghost'} className="min-h-11" onClick={()=>setView('fee')}>Nach Beitrag</Button>
+     <Button type="button" role="tab" aria-selected={view==='player'} variant={view==='player'?'secondary':'ghost'} className="min-h-11" onClick={()=>setView('player')}>Nach Spieler</Button>
+    </div>
     {fees.length===0
      ?<Card className="border-dashed px-5 py-6 text-center"><p className="text-sm text-muted-foreground">Noch keine Beiträge.</p></Card>
-     :fees.map(fee=><FeeCard key={fee.id} fee={fee} busyKey={busyKey} onChangeCharge={changeCharge}/>)}
-   </section>
+     :view==='player'
+      ?<PlayerCashView fees={fees} busyKey={busyKey} onChangeCharge={changeCharge}/>
+      :fees.map(fee=><FeeCard key={fee.id} fee={fee} busyKey={busyKey} onChangeCharge={changeCharge}/>)}
+    </section>
 
    <section className="space-y-3">
     <div className="flex flex-wrap items-center justify-between gap-2">

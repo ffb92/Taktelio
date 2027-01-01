@@ -87,23 +87,50 @@ export function normalizeCoachProposal(value){
 }
 
 /**
- * Liest die Modellantwort: JSON mit reply/proposal oder reiner Text.
+ * Liest die Modellantwort: JSON mit reply/proposal/followUps oder reiner Text.
  * @param {any} text
- * @returns {{reply:string,proposal:object|null}}
+ * @returns {{reply:string,proposal:object|null,followUps:string[]}}
  */
 export function parseCoachAnswer(text){
  const raw=typeof text==='string'?text.trim():'';
- if(!raw)return {reply:'',proposal:null};
+ if(!raw)return {reply:'',proposal:null,followUps:[]};
  const fence=/^```(?:json)?\s*([\s\S]*?)\s*```$/i.exec(raw);
  const candidates=fence?[fence[1],raw]:[raw];
  for(const candidate of candidates){
   let parsed;
   try{parsed=JSON.parse(candidate)}catch{continue}
   if(isPlainObject(parsed)&&typeof parsed.reply==='string'){
-   return {reply:parsed.reply.trim(),proposal:normalizeCoachProposal(parsed.proposal)};
+   return {
+    reply:parsed.reply.trim(),
+    proposal:normalizeCoachProposal(parsed.proposal),
+    followUps:normalizeCoachFollowUps(parsed.followUps),
+   };
   }
  }
- return {reply:raw,proposal:null};
+ return {reply:raw,proposal:null,followUps:[]};
+}
+
+const FOLLOW_UP_MAX=80;
+const FOLLOW_UP_LIMIT=3;
+
+/**
+ * Folge-Chips aus der Modellantwort: höchstens drei getrimmte Strings bis
+ * 80 Zeichen, ohne Leerwerte und Dubletten; alles andere ergibt [].
+ * @param {any} value
+ * @returns {string[]}
+ */
+export function normalizeCoachFollowUps(value){
+ if(!Array.isArray(value))return [];
+ const result=[];
+ for(const entry of value){
+  if(typeof entry!=='string')continue;
+  const text=entry.trim();
+  if(!text||text.length>FOLLOW_UP_MAX)continue;
+  if(result.includes(text))continue;
+  result.push(text);
+  if(result.length>=FOLLOW_UP_LIMIT)break;
+ }
+ return result;
 }
 
 // Kanonische Schreibweise für inhaltliche Vergleiche: Objektschlüssel sortiert,
@@ -180,4 +207,103 @@ export function coachSuggestions(options){
   });
  }
  return hints;
+}
+
+const STARTER_TEXT_MAX=80;
+const STARTER_PROMPT_MAX=300;
+const STARTER_LIMIT=4;
+
+/** @param {string} text @param {number} max */
+function clipped(text,max){
+ return text.length<=max?text:text.slice(0,max-1)+'…';
+}
+
+/**
+ * Wochentag, Datum und Uhrzeit in Europe/Berlin; null bei ungültigem Datum.
+ * @param {any} iso
+ * @returns {{weekday:string,date:string,time:string}|null}
+ */
+function berlinParts(iso){
+ if(typeof iso!=='string'||!iso.trim())return null;
+ const when=new Date(iso);
+ const time=when.getTime();
+ if(!Number.isFinite(time))return null;
+ const parts=new Intl.DateTimeFormat('de-DE',{
+  weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Europe/Berlin',
+ }).formatToParts(when);
+ /** @param {string} type */
+ const part=type=>parts.find(entry=>entry.type===type)?.value||'';
+ const weekday=part('weekday');
+ const day=part('day');
+ const month=part('month');
+ const hour=part('hour');
+ const minute=part('minute');
+ if(!weekday||!day||!month||!hour||!minute)return null;
+ return {weekday,date:`${day}. ${month}`,time:`${hour}:${minute}`};
+}
+
+/**
+ * Vorschläge der Startseite aus echten Daten: Plan für den nächsten Termin,
+ * Zusagenstand, Übungsideen und leichtere letzte Einheit; ohne Daten bleibt
+ * der Überblick. Wochentag und Uhrzeit kommen aus dem Termin in Berliner Zeit.
+ * @param {{events?: any[], plans?: any[]}} [options]
+ * @returns {Array<{id:string,label:string,detail:string,prompt:string}>}
+ */
+export function coachStarters(options){
+ const {events,plans}=isPlainObject(options)?options:{};
+ const eventList=(Array.isArray(events)?events:[]).filter(isPlainObject)
+  .filter(event=>!event.cancelled&&!event.cancelledAt&&event.seriesStatus!=='cancelled'&&event.status!=='cancelled')
+  .map(event=>({event,parts:berlinParts(event.startsAt),time:new Date(event.startsAt).getTime()}))
+  .filter(entry=>entry.parts&&Number.isFinite(entry.time))
+  .sort((a,b)=>a.time-b.time);
+ const nextEvent=eventList[0]||null;
+ const planList=(Array.isArray(plans)?plans:[]).filter(isPlainObject);
+ const goalPlan=planList.find(entry=>typeof entry.goal==='string'&&entry.goal.trim().length>0);
+ const goal=goalPlan?goalPlan.goal.trim():'';
+ /** @type {Array<{id:string,label:string,detail:string,prompt:string}>} */
+ const starters=[];
+
+ if(nextEvent&&nextEvent.parts){
+  const {weekday,date,time}=nextEvent.parts;
+  const rawTitle=typeof nextEvent.event.title==='string'?nextEvent.event.title.trim():'';
+  const title=rawTitle||'Training';
+  const teamName=typeof nextEvent.event.teamName==='string'?nextEvent.event.teamName.trim():'';
+  starters.push({
+   id:'next-plan',
+   label:clipped(`Plan für ${title} am ${weekday}`,STARTER_TEXT_MAX),
+   detail:clipped(`${weekday}, ${date} · ${time}${teamName?` · ${teamName}`:''}`,STARTER_TEXT_MAX),
+   prompt:clipped(`Plan für ${title} am ${weekday}, ${date}, ${time}${teamName?` (${teamName})`:''}.`,STARTER_PROMPT_MAX),
+  });
+  starters.push({
+   id:'attendance',
+   label:clipped(`Wer hat für ${weekday} zugesagt?`,STARTER_TEXT_MAX),
+   detail:clipped(`Zusagen und offene Rückmeldungen zu „${title}“`,STARTER_TEXT_MAX),
+   prompt:clipped(`Wer hat für ${title} am ${weekday} zugesagt und wer fehlt?`,STARTER_PROMPT_MAX),
+  });
+ }
+ if(goal){
+  starters.push({
+   id:'ideas',
+   label:clipped(`Übungsideen für ${goal}`,STARTER_TEXT_MAX),
+   detail:'Drei Übungen aus der Bibliothek',
+   prompt:clipped(`Drei Übungsideen zum Schwerpunkt ${goal}.`,STARTER_PROMPT_MAX),
+  });
+ }
+ if(planList.length){
+  starters.push({
+   id:'lighter',
+   label:'Letzte Einheit leichter machen',
+   detail:clipped(goal?`${goal} anpassen`:'Letzte Einheit anpassen',STARTER_TEXT_MAX),
+   prompt:clipped(goal?`Mach die letzte Einheit leichter (${goal}).`:'Mach die letzte Einheit leichter.',STARTER_PROMPT_MAX),
+  });
+ }
+ if(starters.length<2){
+  starters.push({
+   id:'overview',
+   label:'Was steht als Nächstes an?',
+   detail:'Termine, offene Planungen und letzte Einheit',
+   prompt:'Was steht als Nächstes an: nächste Termine, offene Planungen und die letzte Einheit?',
+  });
+ }
+ return starters.slice(0,STARTER_LIMIT);
 }

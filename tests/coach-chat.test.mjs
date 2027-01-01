@@ -13,6 +13,12 @@ const convId='99999999-9999-4999-8999-999999999991';
 const convOther='99999999-9999-4999-8999-999999999992';
 const convForeignUser='99999999-9999-4999-8999-999999999993';
 const convForeignWs='99999999-9999-4999-8999-999999999994';
+const teamB='55555555-5555-4555-8555-555555555551';
+const eventTuesday='66666666-6666-4666-8666-666666666661';
+const planId='77777777-7777-4777-8777-777777777771';
+// Dienstag, 6. Januar, 17:30 Berliner Zeit; weit genug in der Zukunft, damit der
+// Terminfilter der Route unabhängig vom Testtag greift.
+const tuesdayEvening='2099-01-06T16:30:00Z';
 const env={OPENAI_API_KEY:'key',AI_MODEL:'gpt-6-luna',AI_LIMIT_SECRET:'secret'};
 
 const rosterRows=[
@@ -22,12 +28,14 @@ const rosterRows=[
  {team_id:teamA,user_id:'c1',name:'Kim Coach',team_role:'coach',email:null,deleted:false},
 ];
 
-// PostgREST-Filter der Form key=eq.wert nachbilden.
+// PostgREST-Filter der Form key=eq.wert, key=gte.wert und key=is.null nachbilden.
 function queryFilters(params,keys){
  return row=>keys.every(key=>{
   const raw=params.get(key);
   if(raw===null)return true;
   if(raw.startsWith('eq.'))return String(row[key]??'')===raw.slice(3);
+  if(raw.startsWith('gte.'))return String(row[key]??'')>=raw.slice(4);
+  if(raw==='is.null')return row[key]===null||row[key]===undefined;
   return true;
  });
 }
@@ -53,17 +61,25 @@ function backend({
  conversations=[],
  messages=[],
  clubName='SC Muster',
+ teams=[{id:teamA,name:'C-Jugend',workspace_id:ws}],
+ coachingTeams=[teamA],
+ events=[],
+ plans=[],
+ exercises=[],
 }={}){
  let openaiIndex=0;
  let clock=0;
  const stamp=()=>new Date(Date.UTC(2027,0,1,10,0,clock++)).toISOString();
  const state={conversations:conversations.map(row=>({...row})),messages:messages.map(row=>({...row}))};
- const teamRows=[{id:teamA,name:'C-Jugend',workspace_id:ws}];
+ const teamRows=teams.map(row=>({...row}));
  const teamMemberRows=[
-  {team_id:teamA,user_id:'user-a',role:'coach'},
+  ...coachingTeams.map(team=>({team_id:team,user_id:'user-a',role:'coach'})),
   {id:'tm-1',team_id:teamA,user_id:'p1',role:'player'},
   {id:'tm-2',team_id:teamA,user_id:'p2',role:'player'},
  ];
+ const eventRows=events.map(row=>({...row}));
+ const planRows=plans.map(row=>({...row}));
+ const exerciseRows=exercises.map(row=>({...row}));
  const calls=[];
  const original=globalThis.fetch;
  globalThis.fetch=async(input,options={})=>{
@@ -104,6 +120,30 @@ function backend({
   if(table==='team_members'){
    const match=queryFilters(params,['team_id','user_id','role']);
    return Response.json(teamMemberRows.filter(match).map(row=>pickFields(row,params.get('select'))));
+  }
+  if(table==='exercises'){
+   const match=queryFilters(params,['id']);
+   let rows=exerciseRows.filter(match);
+   if(params.get('order')==='id')rows=[...rows].sort((a,b)=>String(a.id).localeCompare(String(b.id)));
+   const limit=Number(params.get('limit'));
+   if(limit)rows=rows.slice(0,limit);
+   return Response.json(rows.map(row=>pickFields(row,params.get('select'))));
+  }
+  if(table==='events'){
+   const match=queryFilters(params,['id','workspace_id','team_id','cancelled_at','starts_at']);
+   let rows=eventRows.filter(match);
+   if(params.get('order')==='starts_at.asc')rows=[...rows].sort((a,b)=>String(a.starts_at).localeCompare(String(b.starts_at)));
+   const limit=Number(params.get('limit'));
+   if(limit)rows=rows.slice(0,limit);
+   return Response.json(rows.map(row=>pickFields(row,params.get('select'))));
+  }
+  if(table==='training_plans'){
+   const match=queryFilters(params,['id','workspace_id','team_id']);
+   let rows=planRows.filter(match);
+   if(params.get('order')==='updated_at.desc')rows=[...rows].sort((a,b)=>String(b.updated_at).localeCompare(String(a.updated_at)));
+   const limit=Number(params.get('limit'));
+   if(limit)rows=rows.slice(0,limit);
+   return Response.json(rows.map(row=>pickFields(row,params.get('select'))));
   }
   if(table==='coach_conversations'){
    const match=queryFilters(params,['id','workspace_id','user_id','team_id']);
@@ -530,5 +570,128 @@ test('ohne Anmeldung antwortet die Route 401',async()=>{
   assert.equal(response.status,401);
   assert.equal((await response.json()).error,'Bitte anmelden.');
   assert.equal(b.calls.length,0);
+ }finally{b.restore()}
+});
+
+test('Chat gibt normalisierte Folge-Chips mit und legt sie im Anfrageergebnis ab',async()=>{
+ const b=backend({modelReplies:[{text:JSON.stringify({
+  reply:'Am Dienstag ist Training.',proposal:null,
+  followUps:[' Wer hat für Dienstag zugesagt? ','',123,'x'.repeat(81),'Wer hat für Dienstag zugesagt?'],
+ })}]});
+ try{
+  const response=await coachApi(coachRequest({requestId,message:'Wann ist Training?'}),env);
+  assert.equal(response.status,200);
+  const data=await response.json();
+  assert.deepEqual(data.followUps,['Wer hat für Dienstag zugesagt?']);
+  const finish=b.calls.find(call=>call.path==='rpc/ai_gate'&&call.body.action==='finish');
+  assert.deepEqual(finish.body.details.result.followUps,['Wer hat für Dienstag zugesagt?']);
+  assert.deepEqual(finish.body.details.result,{
+   conversationId:data.conversationId,messageId:data.messageId,
+   reply:'Am Dienstag ist Training.',proposal:null,followUps:['Wer hat für Dienstag zugesagt?'],
+  });
+  const assistantRow=b.state.messages.find(row=>row.role==='assistant');
+  assert.equal(Object.hasOwn(assistantRow,'followUps'),false);
+ }finally{b.restore()}
+});
+
+test('fehlende Folge-Chips ergeben eine leere Liste in der Chat-Antwort',async()=>{
+ const b=backend({modelReplies:[{text:JSON.stringify({reply:'Keine Chips.',proposal:null})}]});
+ try{
+  const response=await coachApi(coachRequest({requestId,message:'Hallo'}),env);
+  assert.equal(response.status,200);
+  const data=await response.json();
+  assert.deepEqual(data.followUps,[]);
+  const finish=b.calls.find(call=>call.path==='rpc/ai_gate'&&call.body.action==='finish');
+  assert.deepEqual(finish.body.details.result.followUps,[]);
+ }finally{b.restore()}
+});
+
+test('Wiederholung liefert dieselben Folge-Chips aus dem gespeicherten Ergebnis',async()=>{
+ const stored={
+  conversationId:convId,messageId:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+  reply:'Aus dem Zwischenspeicher.',proposal:null,followUps:['Wer hat für Dienstag zugesagt?'],
+ };
+ const b=backend({reserve:'replay',replayResult:stored});
+ try{
+  const response=await coachApi(coachRequest({requestId,message:'Hallo'}),env);
+  assert.equal(response.status,200);
+  const data=await response.json();
+  assert.deepEqual(data,stored);
+  assert.deepEqual(data.followUps,['Wer hat für Dienstag zugesagt?']);
+  assert.equal(b.calls.some(call=>call.url.includes('api.openai.com')),false);
+ }finally{b.restore()}
+});
+
+test('GET suggestions liefert Vorschläge aus nächstem Termin und letztem Plan',async()=>{
+ const b=backend({
+  events:[{
+   id:eventTuesday,workspace_id:ws,team_id:teamA,title:'Training U13',
+   starts_at:tuesdayEvening,training_plan_id:null,cancelled_at:null,
+  }],
+  plans:[{
+   id:planId,workspace_id:ws,team_id:teamA,created_by:'user-a',
+   payload:{criteria:{goal:'Passspiel unter Druck'}},
+   created_at:'2027-01-01T08:00:00.000Z',updated_at:'2027-01-01T10:00:00.000Z',
+  }],
+ });
+ try{
+  const response=await coachApi(coachRequest(null,{method:'GET',path:'/api/coach/suggestions'}),env);
+  assert.equal(response.status,200);
+  const data=await response.json();
+  assert.deepEqual(data.starters.map(entry=>entry.id),['next-plan','attendance','ideas','lighter']);
+  assert.equal(data.starters[0].label,'Plan für Training U13 am Dienstag');
+  assert.equal(data.starters[0].detail,'Dienstag, 6. Januar · 17:30 · C-Jugend');
+  assert.equal(data.starters[0].prompt,'Plan für Training U13 am Dienstag, 6. Januar, 17:30 (C-Jugend).');
+  assert.equal(data.starters[1].label,'Wer hat für Dienstag zugesagt?');
+  assert.equal(data.starters[2].label,'Übungsideen für Passspiel unter Druck');
+  assert.equal(data.starters[3].detail,'Passspiel unter Druck anpassen');
+  assert.deepEqual(data.hints.map(hint=>hint.id),['event','ideas']);
+  assert.equal(data.hints[0].eventId,eventTuesday);
+  assert.equal(b.calls.some(call=>call.url.includes('api.openai.com')||call.path==='rpc/ai_gate'),false);
+ }finally{b.restore()}
+});
+
+test('GET suggestions filtert die Vorschläge mit teamId auf die gewählte Mannschaft',async()=>{
+ const b=backend({
+  events:[{
+   id:eventTuesday,workspace_id:ws,team_id:teamA,title:'Training U13',
+   starts_at:tuesdayEvening,training_plan_id:null,cancelled_at:null,
+  }],
+  plans:[{
+   id:planId,workspace_id:ws,team_id:teamA,created_by:'user-a',
+   payload:{criteria:{goal:'Passspiel unter Druck'}},
+   created_at:'2027-01-01T08:00:00.000Z',updated_at:'2027-01-01T10:00:00.000Z',
+  }],
+  teams:[{id:teamA,name:'C-Jugend',workspace_id:ws},{id:teamB,name:'D-Jugend',workspace_id:ws}],
+  coachingTeams:[teamA,teamB],
+ });
+ try{
+  let response=await coachApi(coachRequest(null,{method:'GET',path:'/api/coach/suggestions?teamId='+teamB}),env);
+  assert.equal(response.status,200);
+  let data=await response.json();
+  assert.deepEqual(data.starters.map(entry=>entry.id),['overview']);
+  assert.equal(JSON.stringify(data.starters).includes('Dienstag'),false);
+  assert.deepEqual(data.hints,[]);
+  response=await coachApi(coachRequest(null,{method:'GET',path:'/api/coach/suggestions?teamId='+teamA}),env);
+  assert.equal(response.status,200);
+  data=await response.json();
+  assert.deepEqual(data.starters.map(entry=>entry.id),['next-plan','attendance','ideas','lighter']);
+  const eventCall=b.calls.filter(call=>call.path.startsWith('events?')).at(-1);
+  assert.match(eventCall.path,/team_id=eq\.22222222-2222-4222-8222-222222222222/);
+ }finally{b.restore()}
+});
+
+test('GET suggestions ohne Termine und Pläne liefert nur den Überblick',async()=>{
+ const b=backend();
+ try{
+  const response=await coachApi(coachRequest(null,{method:'GET',path:'/api/coach/suggestions'}),env);
+  assert.equal(response.status,200);
+  const data=await response.json();
+  assert.deepEqual(data.hints,[]);
+  assert.deepEqual(data.starters,[{
+   id:'overview',label:'Was steht als Nächstes an?',
+   detail:'Termine, offene Planungen und letzte Einheit',
+   prompt:'Was steht als Nächstes an: nächste Termine, offene Planungen und die letzte Einheit?',
+  }]);
  }finally{b.restore()}
 });

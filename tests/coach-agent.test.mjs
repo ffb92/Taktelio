@@ -345,5 +345,44 @@ test('eine leere Antwort ergibt den festen Ersatztext',async()=>{
   assert.equal(result.ok,true);
   assert.equal(result.reply,'Dazu habe ich gerade keine Antwort.');
   assert.equal(result.proposal,null);
+  assert.deepEqual(result.followUps,[]);
+ }finally{stub.restore()}
+});
+
+test('Folge-Chips aus der Antwort werden durchgereicht',async()=>{
+ const stub=stubFetch([()=>textResponse(JSON.stringify({reply:'Fertig.',proposal:null,followUps:['Wer hat für Dienstag zugesagt?']}))]);
+ try{
+  const result=await runCoachAgent(agentOptions());
+  assert.equal(result.ok,true);
+  assert.equal(result.reply,'Fertig.');
+  assert.deepEqual(result.followUps,['Wer hat für Dienstag zugesagt?']);
+ }finally{stub.restore()}
+});
+
+test('ungültige oder fehlende Folge-Chips ergeben eine leere Liste',async()=>{
+ let stub=stubFetch([()=>textResponse(JSON.stringify({reply:'Fertig.',proposal:null,followUps:'x'}))]);
+ try{
+  const result=await runCoachAgent(agentOptions());
+  assert.equal(result.ok,true);
+  assert.deepEqual(result.followUps,[]);
+ }finally{stub.restore()}
+ stub=stubFetch([()=>textResponse(JSON.stringify({reply:'Fertig.',proposal:null}))]);
+ try{
+  const result=await runCoachAgent(agentOptions());
+  assert.equal(result.ok,true);
+  assert.deepEqual(result.followUps,[]);
+ }finally{stub.restore()}
+});
+
+test('die Kostengrenze liefert keine Folge-Chips',async()=>{
+ const stub=stubFetch([
+  ()=>callResponse([{call_id:'c1'}],{input_tokens:1000000,output_tokens:0}),
+  ()=>textResponse('darf nicht mehr laufen'),
+ ]);
+ try{
+  const result=await runCoachAgent(agentOptions({runTool:async()=>({ok:true})}));
+  assert.equal(result.ok,true);
+  assert.equal(result.reply,'Die Anfrage war zu umfangreich für eine Antwort. Bitte die Frage kürzen.');
+  assert.deepEqual(result.followUps,[]);
  }finally{stub.restore()}
 });

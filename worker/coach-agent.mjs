@@ -68,7 +68,7 @@ export async function runCoachAgent(options){
   const bytes=encoder.encode(JSON.stringify(payload)).length;
   if(bytes>MAX_REQUEST_BYTES)return {ok:false,failure:'too_large',usage};
   if(usage&&usage.cost_microusd+maxCostMicroUsd(env.AI_MODEL,bytes,COACH_MAX_OUTPUT_TOKENS)>COACH_RESERVE_MICROUSD){
-   return {ok:true,reply:TOO_LARGE_REPLY,proposal:null,usage};
+   return {ok:true,reply:TOO_LARGE_REPLY,proposal:null,followUps:[],usage};
   }
   let response;
   try{
@@ -118,7 +118,7 @@ export async function runCoachAgent(options){
    .map(part=>typeof part.text==='string'?part.text:'')
    .join('');
   const parsed=parseCoachAnswer(text);
-  if(!parsed.reply)return {ok:true,reply:EMPTY_REPLY,proposal:null,usage};
-  return {ok:true,reply:parsed.reply,proposal:parsed.proposal,usage};
+  if(!parsed.reply)return {ok:true,reply:EMPTY_REPLY,proposal:null,followUps:[],usage};
+  return {ok:true,reply:parsed.reply,proposal:parsed.proposal,followUps:parsed.followUps??[],usage};
  }
 }

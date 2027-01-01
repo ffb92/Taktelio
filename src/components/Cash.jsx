@@ -12,13 +12,14 @@ import {Dialog,DialogContent,DialogDescription,DialogFooter,DialogHeader,DialogT
 import {
  CASH_STATUSES,CASH_STATUS_LABELS,CASH_KINDS,CASH_KIND_LABELS,CASH_LIMITS,
  parseEuroToCents,formatEuro,todayBerlinDate,cashReportCsv,cashStandDate,
- cashFeeSummary,draftFromCharges,changedChargePatches,validCashDate,
+ cashFeeSummary,penaltySummary,draftFromCharges,changedChargePatches,validCashDate,
  normalizeFeeInput,normalizeEntryInput,normalizeChargeInput,
+ normalizePenaltyInput,normalizePenaltyEdit,normalizeCatalogInput,
  groupEntriesByDate,filterCashEntries,
 } from '../../shared/cash.mjs';
 import CashReportPrint from './CashReportPrint.jsx';
 import {formatDateGerman as formatDate} from '../../shared/format-date.mjs';
-import {AlertCircle,Bell,Check,Download,LoaderCircle,Plus,Printer,Trash2,Wallet} from 'lucide-react';
+import {AlertCircle,Bell,Check,Download,LoaderCircle,Pencil,Plus,Printer,Trash2,Wallet} from 'lucide-react';
 
 // Dateiname der Kassenbericht-CSV: kasse-<teamname-klein-mit-bindestrichen>-
 // <JJJJ-MM-TT>.csv, z. B. kasse-sc-muster-2027-01-01.csv.
@@ -57,6 +58,12 @@ const FEE_MESSAGES=probeMessages(normalizeFeeInput,
 const ENTRY_MESSAGES=probeMessages(normalizeEntryInput,
  {teamId:'00000000-0000-4000-8000-000000000000',kind:'income',amountCents:100,entryDate:'2027-01-01',description:'Beschreibung'},
  {kind:{kind:'kaputt'},amount:{amountCents:null},entryDate:{entryDate:'kaputt'},description:{description:''}});
+const PENALTY_MESSAGES=probeMessages(normalizePenaltyInput,
+ {teamId:'00000000-0000-4000-8000-000000000000',userId:'00000000-0000-4000-8000-000000000000',title:'Titel',amountCents:100,note:''},
+ {userId:{userId:''},title:{title:''},amount:{amountCents:null}});
+const CATALOG_MESSAGES=probeMessages(normalizeCatalogInput,
+ {teamId:'00000000-0000-4000-8000-000000000000',title:'Titel',amountCents:100},
+ {title:{title:''},amount:{amountCents:null}});
 
 function fieldFor(messages,error){
  const hits=Object.entries(messages).filter(([,message])=>message&&message===error);
@@ -66,7 +73,7 @@ function fieldFor(messages,error){
 // Notizfeld mit eigenem Textzustand: der Server trimmt die Notiz, deshalb wird
 // erst beim Verlassen getrimmt gespeichert und dann mit dem Serverwert
 // synchronisiert. Keine Hin-und-her-Patches bei fuehrenden Leerzeichen.
-function NoteInput({value,name,busy,onCommit}){
+function NoteInput({value,name,label,busy,onCommit}){
  const [text,setText]=useState(value||'');
  useEffect(()=>{setText(value||'')},[value]);
  function commit(){
@@ -74,7 +81,7 @@ function NoteInput({value,name,busy,onCommit}){
   if(next===(value||'')){setText(value||'');return}
   onCommit(next);
  }
- return <Input aria-label={`Notiz für ${name}`} placeholder="Notiz (optional)" maxLength={CASH_LIMITS.noteMax} className="min-h-11"
+ return <Input aria-label={label??`Notiz für ${name}`} placeholder="Notiz (optional)" maxLength={CASH_LIMITS.noteMax} className="min-h-11"
   value={text} disabled={busy} onChange={event=>setText(event.target.value)} onBlur={commit}/>;
 }
 
@@ -269,6 +276,252 @@ function ChargeStatusSelect({fee,charge,busy,label,onChangeCharge}){
  </NativeSelect>;
 }
 
+// Betrag in Cent als Eingabetext mit Komma, z. B. 500 -> "5,00".
+function euroInputValue(cents){
+ const value=typeof cents==='number'&&Number.isFinite(cents)?cents:0;
+ return (value/100).toFixed(2).replace('.',',');
+}
+
+// Kader aus den Beitrags-Chargen: je Spieler eine Zeile, alphabetisch nach Name.
+function rosterPlayers(fees){
+ const names=new Map();
+ for(const fee of fees){
+  for(const charge of Array.isArray(fee.charges)?fee.charges:[]){
+   if(!charge?.userId)continue;
+   if(!names.has(charge.userId))names.set(charge.userId,charge.name||'Unbekannt');
+  }
+ }
+ return [...names.entries()]
+  .map(([userId,name])=>({userId,name}))
+  .sort((a,b)=>a.name.localeCompare(b.name,'de')||String(a.userId).localeCompare(String(b.userId)));
+}
+
+function PenaltyStatusSelect({penalty,busy,label,onChangePenalty}){
+ return <NativeSelect aria-label={label} className="min-h-11 w-auto bg-card" value={penalty.status} disabled={busy}
+  onChange={event=>{
+   const status=event.target.value;
+   onChangePenalty(penalty,{status,paidOn:status==='paid'?(penalty.paidOn||todayBerlinDate()):null,note:penalty.note??''});
+  }}>
+  {CASH_STATUSES.map(status=><option key={status} value={status}>{CASH_STATUS_LABELS[status]}</option>)}
+ </NativeSelect>;
+}
+
+function PenaltyForm({workspaceId,teamId,fees,catalog,onSaved,onClose}){
+ const players=rosterPlayers(fees);
+ const entries=Array.isArray(catalog)?catalog:[];
+ const [values,setValues]=useState({catalogId:'',userId:players[0]?.userId||'',title:'',amount:''});
+ const [errors,setErrors]=useState({});
+ const [formError,setFormError]=useState('');
+ const [busy,setBusy]=useState(false);
+
+ function field(key,value){
+  setValues(old=>({...old,[key]:value}));
+  setErrors(old=>{if(!old[key])return old;const next={...old};delete next[key];return next});
+ }
+
+ function chooseCatalog(id){
+  const entry=entries.find(item=>item.id===id);
+  setValues(old=>entry?{...old,catalogId:id,title:entry.title,amount:euroInputValue(entry.amountCents)}:{...old,catalogId:''});
+  setErrors(old=>{if(!old.title&&!old.amount)return old;const next={...old};delete next.title;delete next.amount;return next});
+ }
+
+ async function submit(event){
+  event.preventDefault();
+  if(busy)return;
+  const checked=normalizePenaltyInput({
+   teamId,userId:values.userId,title:values.title,amountCents:parseEuroToCents(values.amount),note:'',
+  });
+  if(!checked.ok){
+   const key=fieldFor(PENALTY_MESSAGES,checked.error);
+   setErrors(key?{[key]:checked.error}:{});
+   setFormError(key?'':checked.error);
+   return;
+  }
+  const body={teamId:checked.value.teamId,userId:checked.value.userId,title:checked.value.title,amountCents:checked.value.amountCents};
+  if(values.catalogId)body.catalogId=values.catalogId;
+  setBusy(true);setFormError('');
+  try{
+   await apiFetch('/api/cash/penalties',{workspaceId,body});
+   notify.success('Strafe vergeben.');
+   onSaved();
+  }catch(error){
+   const message=error?.message||'Die Strafe konnte nicht vergeben werden.';
+   const key=fieldFor(PENALTY_MESSAGES,message);
+   if(key){setErrors({[key]:message});setFormError('')}
+   else{setErrors({});setFormError(message)}
+  }finally{setBusy(false)}
+ }
+
+ return <Dialog open onOpenChange={open=>{if(!open&&!busy)onClose()}}>
+  <DialogContent className="max-h-[92dvh] overflow-y-auto bg-card sm:max-w-lg">
+   <DialogHeader>
+    <DialogTitle>Strafe vergeben</DialogTitle>
+    <DialogDescription>Strafe für einen Spieler der Mannschaft eintragen.</DialogDescription>
+   </DialogHeader>
+   <form className="space-y-4" onSubmit={submit} noValidate>
+    <div>
+     <Label htmlFor="cash-penalty-catalog" className="mb-1.5">Katalog</Label>
+     <NativeSelect id="cash-penalty-catalog" className="min-h-11 bg-card" value={values.catalogId}
+      onChange={event=>chooseCatalog(event.target.value)} disabled={busy}>
+      <option value="">Ohne Katalog</option>
+      {entries.map(entry=><option key={entry.id} value={entry.id}>{`${entry.title} (${formatEuro(entry.amountCents)})`}</option>)}
+     </NativeSelect>
+    </div>
+    <div>
+     <Label htmlFor="cash-penalty-title" className="mb-1.5">Titel</Label>
+     <Input id="cash-penalty-title" maxLength={CASH_LIMITS.titleMax} autoComplete="off" className="min-h-11"
+      value={values.title} onChange={event=>field('title',event.target.value)} disabled={busy}
+      aria-invalid={!!errors.title} aria-describedby={errors.title?'cash-penalty-title-error':undefined}/>
+     <FieldError id="cash-penalty-title-error" message={errors.title}/>
+    </div>
+    <div>
+     <Label htmlFor="cash-penalty-amount" className="mb-1.5">Betrag in Euro</Label>
+     <Input id="cash-penalty-amount" type="text" inputMode="decimal" autoComplete="off" placeholder="z. B. 12,50" className="min-h-11"
+      value={values.amount} onChange={event=>field('amount',event.target.value)} disabled={busy}
+      aria-invalid={!!errors.amount} aria-describedby={errors.amount?'cash-penalty-amount-error':undefined}/>
+     <FieldError id="cash-penalty-amount-error" message={errors.amount}/>
+    </div>
+    <div>
+     <Label htmlFor="cash-penalty-player" className="mb-1.5">Spieler</Label>
+     {players.length>0
+      ?<NativeSelect id="cash-penalty-player" className="min-h-11 bg-card" value={values.userId}
+        onChange={event=>field('userId',event.target.value)} disabled={busy}>
+        {players.map(player=><option key={player.userId} value={player.userId}>{player.name}</option>)}
+       </NativeSelect>
+      :<p className="text-sm text-muted-foreground">Noch keine Spieler im Kader.</p>}
+    </div>
+    {formError&&<p role="alert" className="text-sm font-semibold text-destructive">{formError}</p>}
+    <DialogFooter>
+     <Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={onClose}>Abbrechen</Button>
+     <Button type="submit" className="min-h-11" disabled={busy||players.length===0}>
+      {busy?<LoaderCircle className="animate-spin" aria-hidden="true"/>:<Check aria-hidden="true"/>}Speichern
+     </Button>
+    </DialogFooter>
+   </form>
+  </DialogContent>
+ </Dialog>;
+}
+
+function CatalogDialog({workspaceId,teamId,catalog,onChanged,onClose}){
+ const entries=Array.isArray(catalog)?catalog:[];
+ const [editingId,setEditingId]=useState('');
+ const [values,setValues]=useState({title:'',amount:''});
+ const [errors,setErrors]=useState({});
+ const [formError,setFormError]=useState('');
+ const [busy,setBusy]=useState(false);
+ const [deletingId,setDeletingId]=useState('');
+
+ function field(key,value){
+  setValues(old=>({...old,[key]:value}));
+  setErrors(old=>{if(!old[key])return old;const next={...old};delete next[key];return next});
+ }
+
+ function startEdit(entry){
+  setEditingId(entry.id);
+  setValues({title:entry.title,amount:euroInputValue(entry.amountCents)});
+  setErrors({});setFormError('');
+ }
+
+ function resetForm(){
+  setEditingId('');
+  setValues({title:'',amount:''});
+  setErrors({});setFormError('');
+ }
+
+ async function submit(event){
+  event.preventDefault();
+  if(busy)return;
+  const editing=!!editingId;
+  const input={title:values.title,amountCents:parseEuroToCents(values.amount)};
+  const checked=editing
+   ?normalizeCatalogInput({id:editingId,...input},{edit:true})
+   :normalizeCatalogInput({teamId,...input});
+  if(!checked.ok){
+   const key=fieldFor(CATALOG_MESSAGES,checked.error);
+   setErrors(key?{[key]:checked.error}:{});
+   setFormError(key?'':checked.error);
+   return;
+  }
+  setBusy(true);setFormError('');
+  try{
+   await apiFetch('/api/cash/penalty-catalog',{workspaceId,method:editing?'PATCH':'POST',body:checked.value});
+   notify.success(editing?'Katalogeintrag gespeichert.':'Katalogeintrag angelegt.');
+   resetForm();
+   await onChanged();
+  }catch(error){
+   const message=error?.message||'Der Katalogeintrag konnte nicht gespeichert werden.';
+   const key=fieldFor(CATALOG_MESSAGES,message);
+   if(key){setErrors({[key]:message});setFormError('')}
+   else{setErrors({});setFormError(message)}
+  }finally{setBusy(false)}
+ }
+
+ async function remove(entry){
+  if(busy||deletingId)return;
+  if(!confirm('Katalogeintrag löschen?'))return;
+  setDeletingId(entry.id);
+  try{
+   await apiFetch('/api/cash/penalty-catalog?id='+encodeURIComponent(entry.id),{workspaceId,method:'DELETE'});
+   notify.success('Katalogeintrag gelöscht.');
+   if(editingId===entry.id)resetForm();
+   await onChanged();
+  }catch(error){notify.error(error.message)}
+  finally{setDeletingId('')}
+ }
+
+ return <Dialog open onOpenChange={open=>{if(!open&&!busy&&!deletingId)onClose()}}>
+  <DialogContent className="max-h-[92dvh] overflow-y-auto bg-card sm:max-w-lg">
+   <DialogHeader>
+    <DialogTitle>Strafenkatalog</DialogTitle>
+    <DialogDescription>Beträge für wiederkehrende Strafen der Mannschaft festlegen.</DialogDescription>
+   </DialogHeader>
+   {entries.length===0
+    ?<p className="text-sm text-muted-foreground">Der Strafenkatalog ist leer.</p>
+    :<ul className="divide-y divide-border overflow-hidden rounded-lg border border-border" aria-label="Strafenkatalog">
+      {entries.map(entry=><li key={entry.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3 py-2.5">
+       <span className="min-w-0 flex-1 truncate text-sm font-medium">{entry.title}</span>
+       <span className="shrink-0 text-sm font-semibold tabular-nums">{formatEuro(entry.amountCents)}</span>
+       <div className="flex flex-wrap items-center gap-1">
+        <Button type="button" variant="ghost" className="min-h-11" disabled={busy||!!deletingId}
+         aria-label={`${entry.title} bearbeiten`} onClick={()=>startEdit(entry)}>
+         <Pencil aria-hidden="true"/>Bearbeiten
+        </Button>
+        <Button type="button" variant="ghost" className="min-h-11 text-destructive hover:text-destructive" disabled={busy||!!deletingId}
+         aria-label={`${entry.title} löschen`} onClick={()=>remove(entry)}>
+         {deletingId===entry.id?<LoaderCircle className="animate-spin" aria-hidden="true"/>:<Trash2 aria-hidden="true"/>}Löschen
+        </Button>
+       </div>
+      </li>)}
+     </ul>}
+   <form className="space-y-4 border-t border-border pt-4" onSubmit={submit} noValidate>
+    <h4 className="text-sm font-semibold">{editingId?'Eintrag bearbeiten':'Neuer Eintrag'}</h4>
+    <div>
+     <Label htmlFor="cash-catalog-title" className="mb-1.5">Titel</Label>
+     <Input id="cash-catalog-title" maxLength={CASH_LIMITS.titleMax} autoComplete="off" className="min-h-11"
+      value={values.title} onChange={event=>field('title',event.target.value)} disabled={busy}
+      aria-invalid={!!errors.title} aria-describedby={errors.title?'cash-catalog-title-error':undefined}/>
+     <FieldError id="cash-catalog-title-error" message={errors.title}/>
+    </div>
+    <div>
+     <Label htmlFor="cash-catalog-amount" className="mb-1.5">Betrag in Euro</Label>
+     <Input id="cash-catalog-amount" type="text" inputMode="decimal" autoComplete="off" placeholder="z. B. 5,00" className="min-h-11"
+      value={values.amount} onChange={event=>field('amount',event.target.value)} disabled={busy}
+      aria-invalid={!!errors.amount} aria-describedby={errors.amount?'cash-catalog-amount-error':undefined}/>
+     <FieldError id="cash-catalog-amount-error" message={errors.amount}/>
+    </div>
+    {formError&&<p role="alert" className="text-sm font-semibold text-destructive">{formError}</p>}
+    <DialogFooter>
+     {editingId&&<Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={resetForm}>Abbrechen</Button>}
+     <Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={onClose}>Fertig</Button>
+     <Button type="submit" className="min-h-11" disabled={busy||!!deletingId}>
+      {busy?<LoaderCircle className="animate-spin" aria-hidden="true"/>:<Check aria-hidden="true"/>}Speichern
+     </Button>
+    </DialogFooter>
+   </form>
+  </DialogContent>
+ </Dialog>;
+}
+
 function playerGroups(fees){
  const groups=new Map();
  for(const fee of fees){
@@ -454,6 +707,7 @@ function FeeCard({fee,busyKeys,onChangeCharge,onOpenDetail}){
 // Unterreiter der Kassenseite. Reihenfolge und Beschriftung wie festgelegt.
 const CASH_SECTIONS=[
  {id:'fees',label:'Beiträge'},
+ {id:'strafen',label:'Strafen'},
  {id:'entries',label:'Ein-/Ausgaben'},
  {id:'mine',label:'Meine Kasse'},
 ];
@@ -481,6 +735,8 @@ export default function Cash({workspaceId,user}){
  const mineStarted=useRef(false);
  const [onlyOpen,setOnlyOpen]=useState(true);
  const [feeOpen,setFeeOpen]=useState(false);
+ const [penaltyOpen,setPenaltyOpen]=useState(false);
+ const [catalogOpen,setCatalogOpen]=useState(false);
  const [entryOpen,setEntryOpen]=useState(false);
  const [entryKind,setEntryKind]=useState('expense');
  const [entryQuery,setEntryQuery]=useState('');
@@ -600,6 +856,37 @@ export default function Cash({workspaceId,user}){
   finally{markBusy(entryKey,false)}
  }
 
+ async function changePenalty(penalty,patch){
+  const checked=normalizePenaltyEdit({
+   id:penalty.id,status:patch.status,
+   paidOn:patch.paidOn??null,note:patch.note??penalty.note??'',
+  });
+  if(!checked.ok){notify.error(checked.error);return}
+  const key='penalty:'+penalty.id;
+  if(busyRef.current.has(key))return;
+  const originTeam=teamIdRef.current;
+  markBusy(key,true);
+  try{
+   await apiFetch('/api/cash/penalties',{workspaceId,method:'PATCH',body:checked.value});
+   if(teamIdRef.current===originTeam)await reload();
+  }catch(error){notify.error(error.message)}
+  finally{markBusy(key,false)}
+ }
+
+ async function deletePenalty(penalty){
+  if(!confirm('Strafe löschen?'))return;
+  const key='penalty:'+penalty.id;
+  if(busyRef.current.has(key))return;
+  const originTeam=teamIdRef.current;
+  markBusy(key,true);
+  try{
+   await apiFetch('/api/cash/penalties?id='+encodeURIComponent(penalty.id),{workspaceId,method:'DELETE'});
+   notify.success('Strafe gelöscht.');
+   if(teamIdRef.current===originTeam)await reload();
+  }catch(error){notify.error(error.message)}
+  finally{markBusy(key,false)}
+ }
+
  async function remind(){
   if(reminding||!teamId)return;
   setReminding(true);
@@ -669,9 +956,12 @@ export default function Cash({workspaceId,user}){
  const data=overview.data;
  const fees=Array.isArray(data?.fees)?data.fees:[];
  const entries=Array.isArray(data?.entries)?data.entries:[];
- const stand=data?.stand||{paidCents:0,incomeCents:0,expenseCents:0,balanceCents:0};
+ const penalties=Array.isArray(data?.penalties)?data.penalties:[];
+ const penaltyCatalog=Array.isArray(data?.penaltyCatalog)?data.penaltyCatalog:[];
+ const stand=data?.stand||{paidCents:0,penaltyPaidCents:0,incomeCents:0,expenseCents:0,balanceCents:0};
  const openCount=fees.reduce((sum,fee)=>sum+(fee.counts?.open||0),0);
  const feeSummary=cashFeeSummary(fees);
+ const penaltyStats=penaltySummary(penalties);
  const detailFee=fees.find(fee=>fee.id===detailFeeId)||null;
  const entryGroups=groupEntriesByDate(filterCashEntries(entries,{query:entryQuery,kind:entryKindFilter}));
  const mineItems=mine.items;
@@ -712,7 +1002,7 @@ export default function Cash({workspaceId,user}){
      <p className="mt-1.5 font-display text-[2.4rem] font-semibold leading-none tabular-nums">{formatEuro(stand.balanceCents)}</p>
      <p className="mt-2 text-sm text-muted-foreground">Stand: {formatDate(cashStandDate(data))}</p>
      <p className="mt-3 text-sm text-muted-foreground">
-      {`Beiträge bezahlt ${formatEuro(stand.paidCents)} · Einnahmen ${formatEuro(stand.incomeCents)} · Ausgaben ${formatEuro(stand.expenseCents)}`}
+      {`Strafen bezahlt ${formatEuro(stand.penaltyPaidCents??0)} · Beiträge bezahlt ${formatEuro(stand.paidCents)} · Einnahmen ${formatEuro(stand.incomeCents)} · Ausgaben ${formatEuro(stand.expenseCents)}`}
      </p>
     </div>
    </Card>
@@ -756,6 +1046,59 @@ export default function Cash({workspaceId,user}){
       :view==='player'
        ?<PlayerCashView fees={fees} busyKeys={busyKeys} onChangeCharge={changeCharge}/>
        :fees.map(fee=><FeeCard key={fee.id} fee={fee} busyKeys={busyKeys} onChangeCharge={changeCharge} onOpenDetail={fee=>setDetailFeeId(fee.id)}/>)}
+    </section>
+   </div>}
+
+   {section==='strafen'&&<div id="cash-panel-strafen" role="tabpanel" aria-labelledby="cash-tab-strafen">
+    <section className="space-y-3">
+     <div className="flex flex-wrap items-center justify-between gap-2">
+      <h3 className="font-display text-[1.5rem] font-semibold leading-tight">Strafen</h3>
+      <div className="flex flex-wrap items-center gap-2">
+       <Button type="button" className="min-h-11" onClick={()=>setPenaltyOpen(true)}><Plus aria-hidden="true"/>Strafe vergeben</Button>
+       <Button type="button" variant="outline" className="min-h-11" onClick={()=>setCatalogOpen(true)}>Strafenkatalog</Button>
+      </div>
+     </div>
+     <div role="group" aria-label="Kennzahlen Strafen" className="grid grid-cols-2 gap-3">
+      <Card className="gap-0 px-4 py-3">
+       <p className="text-xs text-muted-foreground">Offene Strafen</p>
+       <p className="mt-1 font-display text-xl font-semibold leading-none tabular-nums">{formatEuro(penaltyStats.openCents)}</p>
+      </Card>
+      <Card className="gap-0 px-4 py-3">
+       <p className="text-xs text-muted-foreground">Bezahlt</p>
+       <p className="mt-1 font-display text-xl font-semibold leading-none tabular-nums">{`${penaltyStats.doneCount}/${penaltyStats.totalCount}`}</p>
+      </Card>
+     </div>
+     {penalties.length===0
+      ?<Card className="border-dashed px-5 py-6 text-center"><p className="text-sm text-muted-foreground">Noch keine Strafen.</p></Card>
+      :<ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card" aria-label="Strafen">
+        {penalties.map(penalty=>{
+         const busy=busyKeys.has('penalty:'+penalty.id);
+         const name=penalty.name||'Unbekannt';
+         const title=penalty.title||'Strafe';
+         return <li key={penalty.id} className="px-4 py-3">
+          <div className="flex flex-wrap items-start gap-x-3 gap-y-1">
+           <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium">{name}</p>
+            <p className="truncate text-sm text-muted-foreground">{title}</p>
+           </div>
+           <span className="shrink-0 text-sm font-semibold tabular-nums">{formatEuro(penalty.amountCents||0)}</span>
+          </div>
+          {penalty.status==='paid'&&penalty.paidOn&&<p className="mt-1 text-xs text-muted-foreground">{`Bezahlt am ${formatDate(penalty.paidOn)}`}</p>}
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+           <PenaltyStatusSelect penalty={penalty} busy={busy}
+            label={`Status für ${name} bei ${title}`} onChangePenalty={changePenalty}/>
+           <Button type="button" variant="ghost" className="min-h-11 shrink-0 text-destructive hover:text-destructive" disabled={busy}
+            aria-label={`${title} für ${name} löschen`} onClick={()=>deletePenalty(penalty)}>
+            {busy?<LoaderCircle className="animate-spin" aria-hidden="true"/>:<Trash2 aria-hidden="true"/>}Löschen
+           </Button>
+          </div>
+          <div className="mt-2">
+           <NoteInput key="note" value={penalty.note||''} name={name} label={`Notiz für ${name} bei ${title}`}
+            busy={busy} onCommit={note=>changePenalty(penalty,{status:penalty.status,paidOn:penalty.paidOn,note})}/>
+          </div>
+         </li>;
+        })}
+       </ul>}
     </section>
    </div>}
 
@@ -875,6 +1218,10 @@ export default function Cash({workspaceId,user}){
    </>}
 
   {feeOpen&&<FeeForm workspaceId={workspaceId} teamId={teamId} onSaved={()=>{setFeeOpen(false);reload()}} onClose={()=>setFeeOpen(false)}/>}
+  {penaltyOpen&&<PenaltyForm workspaceId={workspaceId} teamId={teamId} fees={fees} catalog={penaltyCatalog}
+   onSaved={()=>{setPenaltyOpen(false);reload()}} onClose={()=>setPenaltyOpen(false)}/>}
+  {catalogOpen&&<CatalogDialog workspaceId={workspaceId} teamId={teamId} catalog={penaltyCatalog}
+   onChanged={()=>reload()} onClose={()=>setCatalogOpen(false)}/>}
   {entryOpen&&<EntryForm workspaceId={workspaceId} teamId={teamId} initialKind={entryKind} onSaved={()=>{setEntryOpen(false);reload()}} onClose={()=>setEntryOpen(false)}/>}
   {detailFee&&<FeeDetailDialog key={detailFee.id} workspaceId={workspaceId} fee={detailFee}
    onSaved={()=>{setDetailFeeId('');reload(true)}} onClose={()=>setDetailFeeId('')}/>}

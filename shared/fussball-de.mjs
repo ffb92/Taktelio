@@ -1,4 +1,4 @@
-const teamKey=name=>name.toLowerCase().replaceAll('\u200b','').replaceAll('ß','ss').replace(/\s+/g,' ').trim();
+export const teamKey=name=>name.toLowerCase().replaceAll('\u200b','').replaceAll('ß','ss').replace(/\s+/g,' ').trim();
 
 export function sameTeam(a,b){return teamKey(a)===teamKey(b)}
 

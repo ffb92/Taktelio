@@ -105,14 +105,16 @@ Rollenrechte (fest im Katalog, nicht änderbar):
 | `team.create` (Mannschaft anlegen) | ja | ja | ja | nein | | | |
 | `team.assign_coach` (Trainer zuordnen) | ja | ja | nein | nein | | | |
 | `team.manage_members` (Spieler zuordnen/entfernen, Mannschaft umbenennen) | ja | ja | | | ja (eigene) | | |
-| `events.manage` (Termine, Serien, Import, Erinnerungen, Mannschaftsfreigabe von Einheiten) | ja | ja | nein | nein | ja (eigene) | nein | |
+| `events.manage` (Termine, Serien, Import, Erinnerungen) | ja | ja | nein | nein | ja (eigene) | nein | |
 | `events.respond` (eigene Rückmeldung geben) | ja | ja | ja | ja | ja | ja | |
 | `events.delete` (Termin löschen) | ja | ja | | | Ersteller und Team-Coach | | |
 | `roster.read` (Kader, ohne E-Mail für Team-Spieler) | ja | ja | | | ja (eigene) | eigene Mannschaft, ohne E-Mail | |
 | `images.manage` (Bild hochladen/löschen) | ja | ja | | | ja (eigene) | | |
 | `tactics.write` (Bretter/Aufstellungen anlegen/ändern/löschen) | ja | ja | ja (eigene) | nein | ja (eigene) | nein | |
 | `tactics.share` (einer Mannschaft zuordnen) | ja | ja | ja (eigene Mannschaften) | nein | ja (eigene) | nein | |
-| `scouting.write` (eigene Einträge anlegen/ändern/teilen) | ja | ja | ja | nein | ja (eigene) | nein | |
+| `scouting.write` (eigene Einträge anlegen/ändern/löschen) | ja | ja | ja | nein | ja (eigene) | nein | |
+| `scouting.share` (Eintrag einer Mannschaft zuordnen) | ja | ja | ja (eigene Mannschaften) | nein | ja (eigene) | nein | |
+| `plans.share` (Trainingsplan für eine Mannschaft freigeben) | ja | ja | | | ja (eigene) | | |
 | `library.use` (KI-Plan, Übung, Berichte) | ja | ja | ja | nein | | | |
 | `cash.write` (Kassenbuch und Beiträge) | ja | ja | | | ja (eigene) | nein | ja |
 | `cash.read_own` (eigener Zahlungsstand) | ja | ja | ja | ja | ja | ja | |

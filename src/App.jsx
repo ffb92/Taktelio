@@ -19,7 +19,6 @@ import {publicPage,APP_BASE} from './lib/support.js';
 import {Badge} from '@/components/ui/badge';
 import {Card} from '@/components/ui/card';
 
-const ALL_PAGES=['start','training','events','social','scouting','taktik','profil','verein','mannschaft'];
 const PLAYER_PAGES=['events','profil','verein'];
 // Antwortlink aus der Terminmail: /app?event=<Termin-ID> öffnet den Termin.
 // Die ID bleibt in der Sitzung, damit sie Anmeldung und Neuladen übersteht.
@@ -77,7 +76,7 @@ function TaktelioApp(){
   const clearLinkedEvent=useCallback(()=>{storage.remove(LINKED_EVENT_KEY,true);setLinkedEvent(null)},[]);
   const reset=useCallback(()=>{setUser(null);setWorkspaces([]);setWorkspaceId(null);setClubsLoaded(false);setBusy(false);setPage('start');setTrainingIntent(null);storage.remove(LINKED_EVENT_KEY,true);setLinkedEvent(null);setMessage('Deine Sitzung ist abgelaufen. Bitte erneut anmelden.')},[]);
   useEffect(()=>{let active=true;startSession().then(d=>{if(!active)return;setUser(d.user);setRecovery(d.recovery);setMessage(d.error||'');/* startSession läuft nur einmal je Modul; den gespeicherten Einladungstoken hier zusätzlich frisch lesen. */setInvite(d.invite||storage.get('trainer-club-invite',true)||null);setStarting(false)});window.addEventListener('taktelio:session-expired',reset);return()=>{active=false;window.removeEventListener('taktelio:session-expired',reset)}},[reset]);
-  const choose=useCallback((list,preferred)=>{const remembered=storage.get('trainer-workspace-'+user.id);const selected=list.find(w=>w.id===(preferred||remembered))||list[0];setWorkspaces(list);setWorkspaceId(selected?.id||null);setPage(current=>selected?.role==='player'?(PLAYER_PAGES.includes(current)?current:'events'):(ALL_PAGES.includes(current)?current:'start'));if(selected)storage.set('trainer-workspace-'+user.id,selected.id)},[user?.id]);
+  const choose=useCallback((list,preferred)=>{const remembered=storage.get('trainer-workspace-'+user.id);const selected=list.find(w=>w.id===(preferred||remembered))||list[0];setWorkspaces(list);setWorkspaceId(selected?.id||null);setPage(current=>selected?.role==='player'?(PLAYER_PAGES.includes(current)?current:'events'):'start');setTrainingIntent(null);if(selected)storage.set('trainer-workspace-'+user.id,selected.id)},[user?.id]);
   // Die Vereinsliste wird nur beim ersten Anmelden geladen. Später lädt
   // complete() sie gezielt nach; sonst würde sie das Onboarding überschreiben.
   useEffect(()=>{if(!user||clubsLoaded)return;const controller=new AbortController();setLoadingClubs(true);apiFetch('/api/workspaces',{signal:controller.signal}).then(d=>choose(d.workspaces)).catch(e=>{if(e.name!=='AbortError')setMessage(e.message)}).finally(()=>{if(!controller.signal.aborted){setLoadingClubs(false);setClubsLoaded(true)}});return()=>controller.abort()},[user?.id,clubsLoaded,choose]);
@@ -99,7 +98,7 @@ function TaktelioApp(){
   reset();setRecovery(false);
   setMessage(logoutFailed?'Du bist auf diesem Gerät abgemeldet. Die Abmeldung am Server ist fehlgeschlagen; ohne Verbindung kann die Sitzung beim nächsten Laden wieder aktiv sein. Bitte prüfe deine Verbindung und melde dich erneut ab.':'');
  }
-  function switchClub(id){if(busy)return;setWorkspaceId(id);storage.set('trainer-workspace-'+user.id,id);setPage(current=>workspaces.find(w=>w.id===id)?.role==='player'&&!PLAYER_PAGES.includes(current)?'events':current);setMessage('')}
+  function switchClub(id){if(busy)return;const targetRole=workspaces.find(w=>w.id===id)?.role;setWorkspaceId(id);storage.set('trainer-workspace-'+user.id,id);setPage(targetRole==='player'?'events':'start');setTrainingIntent(null);setMessage('')}
 
   // Meldungen liegen außerhalb des jeweiligen Bildschirms, damit ein
   // Wechsel (Anmeldung, Abmeldung, Reset) sie nicht sofort verwirft.
@@ -123,7 +122,7 @@ function TaktelioApp(){
   const role=workspaces.find(w=>w.id===workspaceId)?.role||'trainer';
   const currentPage=role==='player'&&!PLAYER_PAGES.includes(page)?'events':page;
 
-  content=<AppShell page={currentPage} onNavigate={setPage} onLogout={logout} role={role} user={user} workspaces={workspaces} workspaceId={workspaceId} navigation={navigation} dark={currentPage==='start'}>
+  content=<AppShell page={currentPage} onNavigate={setPage} onLogout={logout} role={role} user={user} workspaces={workspaces} workspaceId={workspaceId} navigation={navigation} dark={navigation&&currentPage==='start'&&role!=='player'}>
     {message&&<Notice>{message}</Notice>}
     {loadingWorkspaces||(loadingClubs&&!onboarding)
       ? <Card className="items-center py-16"><div className="flex items-center gap-3 text-sm text-muted-foreground" role="status"><LoaderCircle className="size-4 animate-spin"/>Verein wird geladen …</div></Card>

@@ -24,16 +24,18 @@ const hints=[
  {id:'ideas',kind:'exerciseIdeas',topic:'Passspiel',exercises:[{id:'tk-001',title:'Passdreieck',duration:15,topic:'Passspiel'}]},
 ];
 
-function backend({role='trainer'}={}){
+function backend({role='trainer',workspaces}={}){
  let authenticated=false;
  const workspace=role==='player'?{...playerClub,role:'player'}:{...trainerClub,role:'trainer'};
+ const list=workspaces||[workspace];
  globalThis.fetch=async(path,options={})=>{
   const method=options.method||'GET';
   if(path==='/api/auth/refresh')return Response.json({error:'Bitte anmelden'},{status:401});
   if(path==='/api/auth/me')return Response.json(authenticated?{user:{id:'u1',email:role==='player'?'player@example.com':'trainer@example.com',profile:{firstName:role==='player'?'Pia':'Benni',lastName:'Test'}}}:{user:null},{status:authenticated?200:401});
   if(path==='/api/auth/login'){authenticated=true;return Response.json({ok:true})}
+  if(path==='/api/auth/profile')return Response.json({user:{id:'u1',email:role==='player'?'player@example.com':'trainer@example.com',profile:JSON.parse(options.body).profile}});
   if(path==='/api/auth/logout'){authenticated=false;return Response.json({ok:true})}
-  if(path==='/api/workspaces')return Response.json({workspaces:[workspace]});
+  if(path==='/api/workspaces')return Response.json({workspaces:list});
   if(path==='/api/teams')return Response.json({role,canManage:role!=='player',teams:[role==='player'?{...teamU13,myRole:'player'}:teamU13]});
   if(path==='/api/exercises')return Response.json({exercises:catalog});
   if(path==='/api/status')return Response.json({ready:false,message:'KI-Zugang wird geprüft …'});
@@ -58,6 +60,38 @@ async function login(email='trainer@example.com'){
  fireEvent.change(screen.getByLabelText('Passwort'),{target:{value:'test-password'}});
  fireEvent.submit(screen.getByLabelText('Passwort').closest('form'));
  await waitFor(()=>assert.equal(screen.queryByRole('button',{name:'Anmelden',exact:true}),null));
+}
+
+// Genau die AppShell-Fläche prüfen, nicht die Klasse der Start-Komponente selbst.
+function shellParts(){
+ const header=document.querySelector('header');
+ assert.ok(header,'AppShell-Kopfzeile vorhanden');
+ const content=header.parentElement;
+ assert.ok(content,'AppShell-Inhaltsfläche vorhanden');
+ const overlay=[...content.children].find(element=>element.getAttribute('aria-hidden')==='true'&&element.style.backgroundSize==='44px 44px');
+ return {header,content,overlay};
+}
+
+function assertDarkShell(){
+ const {header,content,overlay}=shellParts();
+ assert.match(content.className,/bg-gradient-to-b/,'dunkle Fläche der AppShell-Inhalts-Spalte');
+ assert.match(content.className,/from-\[#0b2a1c\]/,'Farbverlauf der AppShell-Inhalts-Spalte');
+ assert.ok(overlay,'Raster-Overlay mit 44 px in der AppShell-Fläche');
+ assert.match(header.className,/bg-transparent/,'durchsichtige Kopfzeile auf dunkel');
+ assert.doesNotMatch(header.className,/bg-background\/88/);
+ const title=[...header.querySelectorAll('h1')].find(element=>element.className.includes('font-display'));
+ assert.ok(title,'Titel in der Kopfzeile');
+ assert.equal(title.textContent,'Start');
+ assert.match(title.className,/text-\[#eff4ec\]/,'heller Titel auf dunkel');
+}
+
+function assertLightShell(){
+ const {header,content,overlay}=shellParts();
+ assert.doesNotMatch(content.className,/bg-gradient-to-b/,'keine dunkle Fläche in der AppShell-Inhalts-Spalte');
+ assert.doesNotMatch(content.className,/from-\[#0b2a1c\]/,'kein Startseiten-Farbverlauf');
+ assert.equal(overlay,undefined,'kein Raster-Overlay');
+ assert.match(header.className,/bg-background\/88/,'helle Kopfzeile');
+ assert.doesNotMatch(header.className,/bg-transparent/);
 }
 
 test('Trainer landen nach dem Login auf Start, mit Start als erstem Nav-Eintrag und sechs Punkten unten',async()=>{
@@ -157,12 +191,75 @@ test('Startseite ist dunkel, Termine bleibt hell',async()=>{
   render(React.createElement(App));
   await login();
   await screen.findByText('Guten Tag, Benni');
-  assert.ok(document.querySelector('.bg-gradient-to-b'),'dunkle Fläche der Startseite');
-  assert.ok(document.querySelector('[class*="from-[#0b2a1c]"]'),'Farbverlauf der Startseite');
+  assertDarkShell();
 
   fireEvent.click(screen.getByRole('button',{name:'Termine'}));
   await screen.findByRole('heading',{name:'Termine und Anwesenheit'});
-  await waitFor(()=>assert.equal(document.querySelector('.bg-gradient-to-b'),null));
-  assert.equal(document.querySelector('[class*="from-[#0b2a1c]"]'),null);
+  await waitFor(assertLightShell);
+ }finally{cleanup();globalThis.fetch=realFetch;clearToasts();localStorage.clear();sessionStorage.clear()}
+});
+
+test('Laden und Onboarding bleiben hell, erst die Startseite ist dunkel',async()=>{
+ backend();
+ const routed=globalThis.fetch;
+ let release;
+ const gate=new Promise(resolve=>{release=resolve});
+ globalThis.fetch=async(path,options={})=>{
+  if(path==='/api/workspaces')await gate;
+  return routed(path,options);
+ };
+ try{
+  render(React.createElement(App));
+  await login();
+  await screen.findByText('Verein wird geladen …');
+  assertLightShell();
+
+  release();
+  await screen.findByText('Guten Tag, Benni');
+  assertDarkShell();
+ }finally{cleanup();globalThis.fetch=realFetch;clearToasts();localStorage.clear();sessionStorage.clear()}
+});
+
+test('Onboarding zeigt keine dunkle Fläche der Startseite',async()=>{
+ backend({workspaces:[]});
+ try{
+  render(React.createElement(App));
+  await login();
+  await screen.findByRole('heading',{name:'Wie heißt du?'});
+  assertLightShell();
+  fireEvent.click(screen.getByRole('button',{name:'Weiter'}));
+  await screen.findByRole('heading',{name:'Dein Verein'});
+  assertLightShell();
+ }finally{cleanup();globalThis.fetch=realFetch;clearToasts();localStorage.clear();sessionStorage.clear()}
+});
+
+test('Vereinswechsel im Profil führt Trainer auf Start und Spieler auf Termine',async()=>{
+ const secondId='33333333-3333-4333-8333-333333333333';
+ backend({workspaces:[{...trainerClub,role:'trainer'},{id:secondId,name:'Verein B',role:'trainer'}]});
+ try{
+  render(React.createElement(App));
+  await login();
+  await screen.findByText('Guten Tag, Benni');
+  fireEvent.pointerDown(screen.getByRole('button',{name:'Konto-Menü'}),{button:0,ctrlKey:false,pointerType:'mouse'});
+  fireEvent.click(await screen.findByRole('menuitem',{name:'Profil'}));
+  await screen.findByRole('heading',{name:'Persönliche Angaben'});
+  fireEvent.change(screen.getByLabelText('Verein wechseln'),{target:{value:secondId}});
+  await waitFor(()=>assert.equal(screen.getByRole('button',{name:'Start'}).getAttribute('aria-current'),'page'));
+  await screen.findByText('Guten Tag, Benni');
+  assert.equal(screen.queryByRole('heading',{name:'Persönliche Angaben'}),null);
+ }finally{cleanup();globalThis.fetch=realFetch;clearToasts();localStorage.clear();sessionStorage.clear()}
+
+ backend({role:'player',workspaces:[{...playerClub,role:'player'},{id:secondId,name:'Verein C',role:'player'}]});
+ try{
+  render(React.createElement(App));
+  await login('player@example.com');
+  await screen.findByRole('heading',{name:'Termine und Anwesenheit'});
+  fireEvent.pointerDown(screen.getByRole('button',{name:'Konto-Menü'}),{button:0,ctrlKey:false,pointerType:'mouse'});
+  fireEvent.click(await screen.findByRole('menuitem',{name:'Profil'}));
+  await screen.findByRole('heading',{name:'Persönliche Angaben'});
+  fireEvent.change(screen.getByLabelText('Verein wechseln'),{target:{value:secondId}});
+  await screen.findByRole('heading',{name:'Termine und Anwesenheit'});
+  assert.equal(screen.getByRole('button',{name:'Termine'}).getAttribute('aria-current'),'page');
+  assert.equal(screen.queryByRole('button',{name:'Start'}),null);
  }finally{cleanup();globalThis.fetch=realFetch;clearToasts();localStorage.clear();sessionStorage.clear()}
 });

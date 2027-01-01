@@ -1,6 +1,6 @@
 -- Zentrale Zusatzrechte je Mannschaft: Kassenwart (cash.write) und die
--- SQL-Helfer fuer RLS. Dazu raeumen Entfernen und Kontoloeschung die neuen
--- Eintraege auf und der Datenexport nennt sie.
+-- SQL-Helfer fuer RLS. Dazu raeumen Entfernen, Mannschaftsaustritt (Trigger)
+-- und Kontoloeschung die neuen Eintraege auf und der Datenexport nennt sie.
 --
 -- Purge und Export stehen woertlich auf der juengsten Fassung aus
 -- 20261227181000_scouting_account.sql (inklusive Terminfelder und
@@ -41,6 +41,24 @@ language sql stable security definer set search_path='' as $$
 $$;
 revoke all on function private.has_team_permission(uuid,text),private.can_manage_team_cash(uuid) from public,anon;
 grant execute on function private.has_team_permission(uuid,text),private.can_manage_team_cash(uuid) to authenticated;
+
+-- 2b. Wer aus einer Mannschaft entfernt wird (worker/teams.mjs removeMember
+-- loescht nur die team_members-Zeile), verliert die Zusatzrechte dieser
+-- Mannschaft; sonst bliebe der Eintrag unsichtbar weiter wirksam.
+create or replace function private.clear_team_permissions()
+returns trigger language plpgsql security definer set search_path='' as $$
+begin
+ delete from public.team_permissions where team_id=old.team_id and user_id=old.user_id;
+ return old;
+end $$;
+
+revoke all on function private.clear_team_permissions() from public,anon;
+grant execute on function private.clear_team_permissions() to authenticated;
+
+drop trigger if exists team_members_clear_permissions on public.team_members;
+create trigger team_members_clear_permissions
+ after delete on public.team_members
+ for each row execute function private.clear_team_permissions();
 
 -- 3. Mitglied entfernen raeumt auch die team_permissions-Zeilen im Verein auf.
 create or replace function private.remove_member(wid uuid, member uuid)
@@ -97,10 +115,12 @@ begin
  -- 2. Zuordnungen und Rückmeldungen der Person
  delete from public.event_responses where user_id=p_user;
  get diagnostics n=row_count; v_counts:=v_counts||jsonb_build_object('event_responses',n);
- delete from public.team_members where user_id=p_user;
- get diagnostics n=row_count; v_counts:=v_counts||jsonb_build_object('team_members',n);
+ -- Zuerst team_permissions, damit der Trigger beim Loeschen der
+ -- team_members-Zeilen die Zeilen nicht vorweg nimmt und der Zaehler stimmt.
  delete from public.team_permissions where user_id=p_user;
  get diagnostics n=row_count; v_counts:=v_counts||jsonb_build_object('team_permissions',n);
+ delete from public.team_members where user_id=p_user;
+ get diagnostics n=row_count; v_counts:=v_counts||jsonb_build_object('team_members',n);
  delete from public.memberships where user_id=p_user;
  get diagnostics n=row_count; v_counts:=v_counts||jsonb_build_object('memberships',n);
  delete from public.notification_preferences where user_id=p_user;

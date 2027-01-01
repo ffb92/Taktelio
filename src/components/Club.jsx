@@ -93,7 +93,8 @@ export default function Club({workspaceId,onRename,user}){
           {!ownerRow&&!self&&<Button type="button" variant="ghost" size="xs" className="text-destructive hover:text-destructive" disabled={busyRow} onClick={()=>{if(confirm(`${m.email} aus dem Verein entfernen? Mannschaftszugehörigkeit wird gelöst; Termine und Pläne bleiben.`))removeMember(m)}} aria-label={`${m.email} entfernen`}>{busyRow?<LoaderCircle className="animate-spin"/>:<UserMinus/>}</Button>}
          </div>
         </div>
-        {memberTeams.length>0&&<div className="mt-1.5 space-y-1 border-t border-border/60 pt-1.5">
+        {/* Spec Abschnitt 8: Teamliste je Mitglied, ausser beim Inhaber. */}
+        {!ownerRow&&memberTeams.length>0&&<div className="mt-1.5 space-y-1 border-t border-border/60 pt-1.5">
          {memberTeams.map(t=>{
           // Admin und Team-Coach haben cash.write ohnehin; ein Vereins-Spieler
           // bekommt keine Rechte aus einer Coach-Zeile (Rollenpräzedenz).

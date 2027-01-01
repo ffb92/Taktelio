@@ -35,7 +35,7 @@ Prüfungen im Worker, verteilt auf 12 Module, mit jeweils eigener Schreibweise (
 | `worker/api.mjs:175` | zentraler Spieler-Gate für einen Teil der Bereiche (`ctx.role==='player'`) |
 | `worker/account.mjs`, `profile.mjs`, `catalog.mjs`, `auth.mjs` | ohne Rollenprüfung |
 
-Jüngste Fassungen für Export und Purge: `export_user_data` in `20261227170000_event_match_fields.sql`, `purge_account_data` in `20261227181000_scouting_account.sql`; beide Funktionen werden auch von den Kassen-Migrationen auf dem Kassen-Branch überschrieben (dort später nachziehen).
+Jüngste Fassungen für Export und Purge: `export_user_data` und `purge_account_data` in `20261227181000_scouting_account.sql` (diese Fassung enthält zusätzlich `scoutingPlayers`); beide Funktionen werden auch von den Kassen-Migrationen auf dem Kassen-Branch überschrieben (dort später nachziehen).
 
 Auffälligkeiten im Bestand (nur gesammelt, siehe Abschnitt 9):
 
@@ -176,7 +176,8 @@ Policies:
 Weitere Änderungen in derselben Migration:
 
 - `private.remove_member(wid uuid, member uuid)` (jüngste Fassung `20261206140000_club_member_admin.sql`) löscht ausdrücklich auch die `team_permissions`-Zeilen der Person in den Mannschaften des Vereins (`delete from public.team_permissions tp using public.teams t where t.id=tp.team_id and t.workspace_id=wid and tp.user_id=member`). `private.set_member_role` bleibt unverändert.
-- `private.purge_account_data(uuid)` (jüngste Fassung `20261227181000_scouting_account.sql`) löscht `auth.users` nicht, deshalb die `team_permissions`-Zeilen der Person ausdrücklich löschen und im Zählerblock mitführen; `created_by` anderer Zeilen wird null. `private.export_user_data(uuid)` (jüngste Fassung `20261227170000_event_match_fields.sql`) bekommt einen Schlüssel `teamPermissions` mit Mannschaftsname und Recht der Person. Beide auf Basis der jüngsten Fassung, Wrapper und Rechte mitgezogen.
+- `private.purge_account_data(uuid)` (jüngste Fassung `20261227181000_scouting_account.sql`) löscht `auth.users` nicht, deshalb die `team_permissions`-Zeilen der Person ausdrücklich löschen und im Zählerblock mitführen; `created_by` anderer Zeilen wird null. `private.export_user_data(uuid)` (jüngste Fassung ebenfalls `20261227181000_scouting_account.sql`) bekommt einen Schlüssel `teamPermissions` mit Mannschaftsname und Recht der Person. Beide auf Basis der jüngsten Fassung, Wrapper und Rechte mitgezogen.
+- Trigger `team_members_clear_permissions` (AFTER DELETE auf `public.team_members`, Funktion `private.clear_team_permissions()`) löscht die `team_permissions`-Zeilen der entfernten Person für diese Mannschaft: `worker/teams.mjs` `removeMember` löscht nur die `team_members`-Zeile, der Eintrag bliebe sonst unsichtbar weiter wirksam.
 
 Die Migration trägt wie gewohnt `revoke all` vor den Grants (Standardrechte-Lücke in Supabase), steht in `scripts/database-schema.mjs` am Listenende, bekommt `tests/permissions.sql` in der SQL-Testliste von `tests/database.test.mjs`. `team_treasurers` gibt es in dieser Migration nicht; der Kassen-Branch (noch nicht eingespielt) wird danach auf `team_permissions` mit `permission = 'cash.write'` umgestellt und seine Migrationen erhalten neue, spätere Zeitstempel (sie sind heute `20270101120000`/`20270101121000`, also älter als die Rechte-Migration und würden Export/Purge sonst wieder ohne `team_permissions` überschreiben).
 
@@ -202,6 +203,8 @@ API: Das bestehende `rpc/club_members` bleibt in Rückgabeform unverändert (`te
 1. `shared/permissions.mjs` mit Katalog, `can()`, `canAnywhere()`, Tests für Matrix und Präzedenz. `worker/permissions.mjs` mit `loadAccess(ctx)` und Umstellung aller Prüfungen in den oben genannten Modulen, strikt verhaltensgleich; Nachweis über die vorhandenen API-Tests.
 2. Migration `team_permissions` samt SQL-Helfern, `remove_member`-Aufräumen, Export/Purge, RPC `club_member_teams`, Aktion `permission` in `POST /api/club/member`, Mitglieder-Reiter in `Club.jsx`, API- und SQL-Tests.
 3. Kassen-Branch `feature/mannschaftskasse` nach dem Merge dieses Branches auf `team_permissions` umstellen (`team_treasurers` streichen, `can_manage_team_cash` nutzt `has_team_permission`, Migrationen mit neuen Zeitstempeln), erst dann Kasse live nehmen.
+
+Release-Reihenfolge: Migration `20270101130000_berechtigungen.sql` zuerst einspielen, dann den Worker-Code ausrollen, weil `loadAccess` `team_permissions` auf fast jedem geschützten Request abfragt; das Frontend ist rückwärtskompatibel.
 
 Offen und in dieser Runde nicht entschieden: ob die Lücken aus Abschnitt 9 danach einzeln angegangen werden.
 

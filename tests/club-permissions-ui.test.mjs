@@ -16,10 +16,15 @@ const clubA={id:'11111111-1111-4111-8111-111111111111',name:'Verein A',role:'own
 const teamA={id:'33333333-3333-4333-8333-333333333333',name:'U13',memberCount:2,myRole:null};
 const members=[
  {user_id:'owner-1',email:'owner@example.com',role:'owner',teams:[]},
+ {user_id:'member-3',email:'admin@example.com',role:'admin',teams:['U13']},
  {user_id:'member-1',email:'coach@example.com',role:'trainer',teams:['U13']},
  {user_id:'member-2',email:'player@example.com',role:'player',teams:['U13']},
 ];
+// Auch der Inhaber steht als Mannschaftsmitglied in der RPC; die Oberfläche
+// rendert fuer ihn keine Teamliste (Spec Abschnitt 8).
 const memberTeams=[
+ {user_id:'owner-1',team_id:teamA.id,team_name:'U13',team_role:'coach',permission:null},
+ {user_id:'member-3',team_id:teamA.id,team_name:'U13',team_role:'player',permission:null},
  {user_id:'member-1',team_id:teamA.id,team_name:'U13',team_role:'coach',permission:null},
  {user_id:'member-2',team_id:teamA.id,team_name:'U13',team_role:'player',permission:null},
 ];
@@ -78,6 +83,21 @@ test('club member tab lists teams, locks admins and team coaches and saves a pla
   fireEvent.pointerDown(screen.getByRole('button',{name:'Konto-Menü'}),{button:0,ctrlKey:false,pointerType:'mouse'});
   fireEvent.click(await screen.findByRole('menuitem',{name:'Verein'}));
   await screen.findByRole('heading',{name:'Mitglieder'});
+
+  // Admin-Mitglied: Schalter zeigt den wirksamen Zustand, gesperrt, Hinweis.
+  const adminRow=rowFor('admin@example.com');
+  assert.ok(adminRow.getByText('U13 · Spieler'));
+  const adminSwitch=adminRow.getByRole('checkbox',{name:'Kassenwart für U13'});
+  assert.equal(adminSwitch.checked,true);
+  assert.equal(adminSwitch.disabled,true);
+  assert.ok(adminRow.getByText('darf als Vereinsadmin'));
+  assert.equal(adminRow.queryByText('darf als Trainer'),null);
+
+  // Der Inhaber hat keinen Kassenwart-Schalter und keine Teamliste, auch wenn
+  // er als Mannschaftsmitglied in memberTeams steht (Spec Abschnitt 8).
+  const ownerRow=rowFor(/owner@example\.com/);
+  assert.equal(ownerRow.queryByRole('checkbox',{name:'Kassenwart für U13'}),null);
+  assert.equal(ownerRow.queryByText('U13 · Trainer'),null);
 
   // Teamliste mit Teamrolle und Schalter für den Team-Coach: wirksam, gesperrt, Hinweis.
   const coachRow=rowFor('coach@example.com');

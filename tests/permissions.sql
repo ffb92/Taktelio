@@ -4,7 +4,7 @@ begin;
 -- * Nur Vereinsadmins schreiben, die Zielperson muss Vereinsmitglied sein.
 -- * can_manage_team_cash: Admin, Team-Coach oder eingetragener Kassenwart.
 -- * anon hat keine Tabellenrechte; authenticated kein UPDATE.
--- * remove_member und purge raeumen team_permissions auf, Export nennt sie.
+-- * remove_member, Mannschaftsaustritt (Trigger) und purge raeumen team_permissions auf, Export nennt sie.
 
 insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data) values
 ('82000000-0000-4000-8000-000000000001','owner@example.invalid',now(),'{}'),
@@ -281,5 +281,33 @@ do $$ begin
  end;
 end $$;
 reset role;
+
+-- 9. Austritt aus einer Mannschaft (die team_members-Zeile, wie removeMember
+-- im Worker sie loescht) raeumt die team_permissions dieser Mannschaft ab;
+-- Eintraege in anderen Mannschaften und anderer Personen bleiben bestehen.
+insert into public.team_permissions(team_id,user_id,permission,created_by) values
+('83000000-0000-4000-8000-000000000002','82000000-0000-4000-8000-000000000005','cash.write','82000000-0000-4000-8000-000000000001');
+select set_config('request.jwt.claims','{"sub":"82000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
+set local role authenticated;
+do $$ declare n int; begin
+ delete from public.team_members where team_id='83000000-0000-4000-8000-000000000001' and user_id='82000000-0000-4000-8000-000000000005';
+ get diagnostics n=row_count;
+ if n<>1 then raise exception 'TEST: removed % team_members rows instead of 1',n; end if;
+end $$;
+reset role;
+do $$ declare n int; begin
+ select count(*) into n from public.team_permissions
+  where team_id='83000000-0000-4000-8000-000000000001' and user_id='82000000-0000-4000-8000-000000000005';
+ if n<>0 then raise exception 'TEST: membership removal keeps % team_permissions rows for A',n; end if;
+ select count(*) into n from public.team_permissions
+  where team_id='83000000-0000-4000-8000-000000000002' and user_id='82000000-0000-4000-8000-000000000005';
+ if n<>1 then raise exception 'TEST: membership removal deleted the entry for B'; end if;
+ select count(*) into n from public.team_permissions
+  where team_id='83000000-0000-4000-8000-000000000003' and user_id='82000000-0000-4000-8000-000000000005';
+ if n<>1 then raise exception 'TEST: membership removal deleted the entry for C'; end if;
+ select count(*) into n from public.team_permissions
+  where team_id='83000000-0000-4000-8000-000000000001' and user_id='82000000-0000-4000-8000-000000000010';
+ if n<>1 then raise exception 'TEST: membership removal deleted another person entry'; end if;
+end $$;
 
 rollback;

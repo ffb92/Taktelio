@@ -2,6 +2,7 @@ import {useEffect,useState} from 'react';
 import {apiFetch} from '../lib/api.js';
 import {notify} from '../lib/toast.js';
 import ImageUpload from './ImageUpload.jsx';
+import Cash from './Cash.jsx';
 import {Building2,Users,ShieldCheck,Mail,Link2,Copy,LoaderCircle,UserCheck,UserMinus} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {Card} from '@/components/ui/card';
@@ -20,12 +21,13 @@ export default function Club({workspaceId,onRename,user}){
  const [club,setClub]=useState(null),[name,setName]=useState(''),[email,setEmail]=useState(''),[link,setLink]=useState(''),[busy,setBusy]=useState(false),[teams,setTeams]=useState([]),[inviteRole,setInviteRole]=useState('trainer'),[inviteTeam,setInviteTeam]=useState('');
  const [transferTo,setTransferTo]=useState('');
  const [memberBusy,setMemberBusy]=useState('');
+ const [tab,setTab]=useState('verein'),[cashTeams,setCashTeams]=useState([]);
  const owner=club?.role==='owner';
  const admin=club&&['owner','admin'].includes(club.role);
  const request=(path,body)=>apiFetch(path,{workspaceId,body});
  const applyClub=d=>{setClub({...d.club,role:d.role,members:d.members||[],invitations:d.invitations||[],memberTeams:d.memberTeams||[]});setName(d.club.name)};
  async function reload(){const d=await request('/api/club');applyClub(d)}
- useEffect(()=>{const controller=new AbortController();apiFetch('/api/club',{workspaceId,signal:controller.signal}).then(applyClub).catch(e=>{if(e.name!=='AbortError')notify.error(e.message)});apiFetch('/api/teams',{workspaceId,signal:controller.signal}).then(d=>setTeams(d.teams||[])).catch(e=>{if(e.name!=='AbortError')notify.error(e.message)});return()=>controller.abort()},[workspaceId]);
+ useEffect(()=>{const controller=new AbortController();apiFetch('/api/club',{workspaceId,signal:controller.signal}).then(applyClub).catch(e=>{if(e.name!=='AbortError')notify.error(e.message)});apiFetch('/api/teams',{workspaceId,signal:controller.signal}).then(d=>setTeams(d.teams||[])).catch(e=>{if(e.name!=='AbortError')notify.error(e.message)});apiFetch('/api/cash',{workspaceId,signal:controller.signal}).then(d=>{if(!controller.signal.aborted)setCashTeams(Array.isArray(d?.teams)?d.teams:[])}).catch(()=>{});return()=>controller.abort()},[workspaceId]);
  async function run(action){setBusy(true);try{await action()}catch(error){notify.error(error.message)}finally{setBusy(false)}}
  async function changeRole(member,role){
   setMemberBusy(member.user_id);
@@ -59,6 +61,14 @@ export default function Club({workspaceId,onRename,user}){
     : <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-secondary text-primary"><Building2 className="size-6"/></span>}
   </div>
 
+  {cashTeams.length>0&&<div role="tablist" aria-label="Verein und Kasse" className="flex flex-wrap gap-2">
+   <Button type="button" role="tab" aria-selected={tab==='verein'} variant={tab==='verein'?'default':'outline'} className="min-h-11" onClick={()=>setTab('verein')}>Verein</Button>
+   <Button type="button" role="tab" aria-selected={tab==='kasse'} variant={tab==='kasse'?'default':'outline'} className="min-h-11" onClick={()=>setTab('kasse')}>Kasse</Button>
+  </div>}
+
+  {cashTeams.length>0&&tab==='kasse'
+   ? <Cash workspaceId={workspaceId}/>
+   : <>
   <Card className="gap-0 overflow-hidden py-0">
    <form onSubmit={e=>{e.preventDefault();run(async()=>{const d=await request('/api/club',{name});onRename(d.club);setClub(old=>old?{...old,name:d.club.name}:old);notify.success('Vereinsdaten gespeichert.')})}}>
     <div className="px-5 py-5"><Field label="Vereinsname" htmlFor="club-name"><Input id="club-name" value={name} onChange={e=>setName(e.target.value)} minLength={2} maxLength={100} disabled={!admin} required/></Field></div>
@@ -175,5 +185,6 @@ export default function Club({workspaceId,onRename,user}){
   </Card>}
 
   {busy&&<p role="status" className="flex min-h-5 items-center gap-2 text-sm text-muted-foreground"><LoaderCircle className="size-4 animate-spin"/>Wird gespeichert …</p>}
+   </>}
  </section>;
 }

@@ -1,0 +1,634 @@
+import {useCallback,useEffect,useRef,useState} from 'react';
+import {apiFetch} from '../lib/api.js';
+import {notify} from '../lib/toast.js';
+import {Button} from '@/components/ui/button';
+import {Card} from '@/components/ui/card';
+import {Badge} from '@/components/ui/badge';
+import {Input} from '@/components/ui/input';
+import {Label} from '@/components/ui/label';
+import {NativeSelect} from '@/components/ui/native-select';
+import {Dialog,DialogContent,DialogDescription,DialogFooter,DialogHeader,DialogTitle} from '@/components/ui/dialog';
+import {
+ CASH_STATUSES,CASH_STATUS_LABELS,CASH_KINDS,CASH_KIND_LABELS,CASH_LIMITS,
+ parseEuroToCents,formatEuro,todayBerlinDate,cashReportCsv,
+ normalizeFeeInput,normalizeEntryInput,normalizeChargeInput,
+} from '../../shared/cash.mjs';
+import CashReportPrint from './CashReportPrint.jsx';
+import {AlertCircle,Bell,Check,Download,LoaderCircle,Plus,Printer,Trash2,Wallet} from 'lucide-react';
+
+const dateFmt=new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
+
+function formatDate(value){
+ if(!value)return '';
+ const date=new Date(value+'T12:00:00');
+ return Number.isFinite(date.getTime())?dateFmt.format(date):value;
+}
+
+// Dateiname der Kassenbericht-CSV: kasse-<teamname-klein-mit-bindestrichen>-
+// <JJJJ-MM-TT>.csv, z. B. kasse-sc-muster-2027-01-01.csv.
+function teamSlug(name){
+ return String(name??'')
+  .toLowerCase()
+  .replace(/ä/g,'ae')
+  .replace(/ö/g,'oe')
+  .replace(/ü/g,'ue')
+  .replace(/ß/g,'ss')
+  .replace(/[^a-z0-9]+/g,'-')
+  .replace(/^-+|-+$/g,'')
+  .slice(0,40)
+  .replace(/-+$/g,'');
+}
+
+function reportFilename(teamName){
+ return `kasse-${teamSlug(teamName)||'mannschaft'}-${todayBerlinDate()}.csv`;
+}
+
+// Die Meldungen kommen aus den gemeinsamen Normalisierern in shared/cash.mjs.
+// Einmal ermittelt, damit die Oberfläche dieselben Texte zeigt, ohne sie zu
+// wiederholen.
+function probeMessages(normalize,base,probes){
+ const messages={};
+ for(const [field,patch] of Object.entries(probes)){
+  const checked=normalize({...base,...patch});
+  messages[field]=checked.ok?'':checked.error;
+ }
+ return messages;
+}
+
+const FEE_MESSAGES=probeMessages(normalizeFeeInput,
+ {teamId:'00000000-0000-4000-8000-000000000000',title:'Titel',amountCents:100,season:'',dueOn:null},
+ {title:{title:''},amount:{amountCents:null},season:{season:'x'.repeat(CASH_LIMITS.seasonMax+1)},dueOn:{dueOn:'kaputt'}});
+const ENTRY_MESSAGES=probeMessages(normalizeEntryInput,
+ {teamId:'00000000-0000-4000-8000-000000000000',kind:'income',amountCents:100,entryDate:'2027-01-01',description:'Beschreibung'},
+ {kind:{kind:'kaputt'},amount:{amountCents:null},entryDate:{entryDate:'kaputt'},description:{description:''}});
+
+function fieldFor(messages,error){
+ for(const [field,message] of Object.entries(messages))if(message&&message===error)return field;
+ return null;
+}
+
+function FieldError({id,message}){
+ if(!message)return null;
+ return <p id={id} role="alert" className="mt-1.5 flex items-start gap-1.5 text-[13px] font-semibold text-destructive">
+  <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true"/>{message}
+ </p>;
+}
+
+function FeeForm({workspaceId,teamId,onSaved,onClose}){
+ const [values,setValues]=useState({title:'',amount:'',season:'',dueOn:''});
+ const [errors,setErrors]=useState({});
+ const [formError,setFormError]=useState('');
+ const [busy,setBusy]=useState(false);
+
+ function field(key,value){
+  setValues(old=>({...old,[key]:value}));
+  setErrors(old=>{if(!old[key])return old;const next={...old};delete next[key];return next});
+ }
+
+ async function submit(event){
+  event.preventDefault();
+  if(busy)return;
+  const checked=normalizeFeeInput({
+   teamId,title:values.title,amountCents:parseEuroToCents(values.amount),
+   season:values.season,dueOn:values.dueOn||null,
+  });
+  if(!checked.ok){
+   const key=fieldFor(FEE_MESSAGES,checked.error);
+   setErrors(key?{[key]:checked.error}:{});
+   setFormError(key?'':checked.error);
+   return;
+  }
+  setBusy(true);setFormError('');
+  try{
+   await apiFetch('/api/cash/fees',{workspaceId,body:checked.value});
+   notify.success('Beitrag angelegt.');
+   onSaved();
+  }catch(error){
+   const message=error?.message||'Der Beitrag konnte nicht angelegt werden.';
+   const key=fieldFor(FEE_MESSAGES,message);
+   if(key){setErrors({[key]:message});setFormError('')}
+   else{setErrors({});setFormError(message)}
+  }finally{setBusy(false)}
+ }
+
+ return <Dialog open onOpenChange={open=>{if(!open&&!busy)onClose()}}>
+  <DialogContent className="max-h-[92dvh] overflow-y-auto bg-card sm:max-w-lg">
+   <DialogHeader>
+    <DialogTitle>Beitrag anlegen</DialogTitle>
+    <DialogDescription>Der Beitrag wird allen Spielern im Kader der Mannschaft zugeordnet.</DialogDescription>
+   </DialogHeader>
+   <form className="space-y-4" onSubmit={submit} noValidate>
+    <div>
+     <Label htmlFor="cash-fee-title" className="mb-1.5">Titel</Label>
+     <Input id="cash-fee-title" maxLength={CASH_LIMITS.titleMax} autoComplete="off" className="min-h-11"
+      value={values.title} onChange={event=>field('title',event.target.value)} disabled={busy}
+      aria-invalid={!!errors.title} aria-describedby={errors.title?'cash-fee-title-error':undefined}/>
+     <FieldError id="cash-fee-title-error" message={errors.title}/>
+    </div>
+    <div className="grid gap-4 sm:grid-cols-2">
+     <div>
+      <Label htmlFor="cash-fee-amount" className="mb-1.5">Betrag in Euro</Label>
+      <Input id="cash-fee-amount" type="text" inputMode="decimal" autoComplete="off" placeholder="z. B. 12,50" className="min-h-11"
+       value={values.amount} onChange={event=>field('amount',event.target.value)} disabled={busy}
+       aria-invalid={!!errors.amount} aria-describedby={errors.amount?'cash-fee-amount-error':undefined}/>
+      <FieldError id="cash-fee-amount-error" message={errors.amount}/>
+     </div>
+     <div>
+      <Label htmlFor="cash-fee-season" className="mb-1.5">Saison</Label>
+      <Input id="cash-fee-season" maxLength={CASH_LIMITS.seasonMax} autoComplete="off" placeholder="z. B. 2026/27" className="min-h-11"
+       value={values.season} onChange={event=>field('season',event.target.value)} disabled={busy}
+       aria-invalid={!!errors.season} aria-describedby={errors.season?'cash-fee-season-error':undefined}/>
+      <FieldError id="cash-fee-season-error" message={errors.season}/>
+     </div>
+    </div>
+    <div>
+     <Label htmlFor="cash-fee-due" className="mb-1.5">Fällig am</Label>
+     <Input id="cash-fee-due" type="date" className="min-h-11" value={values.dueOn}
+      onChange={event=>field('dueOn',event.target.value)} disabled={busy}
+      aria-invalid={!!errors.dueOn} aria-describedby={errors.dueOn?'cash-fee-due-error':undefined}/>
+     <FieldError id="cash-fee-due-error" message={errors.dueOn}/>
+    </div>
+    {formError&&<p role="alert" className="text-sm font-semibold text-destructive">{formError}</p>}
+    <DialogFooter>
+     <Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={onClose}>Abbrechen</Button>
+     <Button type="submit" className="min-h-11" disabled={busy}>
+      {busy?<LoaderCircle className="animate-spin" aria-hidden="true"/>:<Check aria-hidden="true"/>}Speichern
+     </Button>
+    </DialogFooter>
+   </form>
+  </DialogContent>
+ </Dialog>;
+}
+
+function EntryForm({workspaceId,teamId,onSaved,onClose}){
+ const [values,setValues]=useState({kind:'expense',amount:'',entryDate:todayBerlinDate(),description:''});
+ const [errors,setErrors]=useState({});
+ const [formError,setFormError]=useState('');
+ const [busy,setBusy]=useState(false);
+
+ function field(key,value){
+  setValues(old=>({...old,[key]:value}));
+  setErrors(old=>{if(!old[key])return old;const next={...old};delete next[key];return next});
+ }
+
+ async function submit(event){
+  event.preventDefault();
+  if(busy)return;
+  const checked=normalizeEntryInput({
+   teamId,kind:values.kind,amountCents:parseEuroToCents(values.amount),
+   entryDate:values.entryDate,description:values.description,
+  });
+  if(!checked.ok){
+   const key=fieldFor(ENTRY_MESSAGES,checked.error);
+   setErrors(key?{[key]:checked.error}:{});
+   setFormError(key?'':checked.error);
+   return;
+  }
+  setBusy(true);setFormError('');
+  try{
+   await apiFetch('/api/cash/entries',{workspaceId,body:checked.value});
+   notify.success('Eintrag gespeichert.');
+   onSaved();
+  }catch(error){
+   const message=error?.message||'Der Eintrag konnte nicht gespeichert werden.';
+   const key=fieldFor(ENTRY_MESSAGES,message);
+   if(key){setErrors({[key]:message});setFormError('')}
+   else{setErrors({});setFormError(message)}
+  }finally{setBusy(false)}
+ }
+
+ return <Dialog open onOpenChange={open=>{if(!open&&!busy)onClose()}}>
+  <DialogContent className="max-h-[92dvh] overflow-y-auto bg-card sm:max-w-lg">
+   <DialogHeader>
+    <DialogTitle>Einnahme/Ausgabe erfassen</DialogTitle>
+    <DialogDescription>Eigenes Geld der Mannschaft, etwa Spenden oder Bälle.</DialogDescription>
+   </DialogHeader>
+   <form className="space-y-4" onSubmit={submit} noValidate>
+    <div className="grid gap-4 sm:grid-cols-2">
+     <div>
+      <Label htmlFor="cash-entry-kind" className="mb-1.5">Art</Label>
+      <NativeSelect id="cash-entry-kind" className="min-h-11 bg-card" value={values.kind}
+       onChange={event=>field('kind',event.target.value)} disabled={busy}
+       aria-invalid={!!errors.kind} aria-describedby={errors.kind?'cash-entry-kind-error':undefined}>
+       {CASH_KINDS.map(kind=><option key={kind} value={kind}>{CASH_KIND_LABELS[kind]}</option>)}
+      </NativeSelect>
+      <FieldError id="cash-entry-kind-error" message={errors.kind}/>
+     </div>
+     <div>
+      <Label htmlFor="cash-entry-amount" className="mb-1.5">Betrag in Euro</Label>
+      <Input id="cash-entry-amount" type="text" inputMode="decimal" autoComplete="off" placeholder="z. B. 12,50" className="min-h-11"
+       value={values.amount} onChange={event=>field('amount',event.target.value)} disabled={busy}
+       aria-invalid={!!errors.amount} aria-describedby={errors.amount?'cash-entry-amount-error':undefined}/>
+      <FieldError id="cash-entry-amount-error" message={errors.amount}/>
+     </div>
+     <div>
+      <Label htmlFor="cash-entry-date" className="mb-1.5">Datum</Label>
+      <Input id="cash-entry-date" type="date" className="min-h-11" value={values.entryDate}
+       onChange={event=>field('entryDate',event.target.value)} disabled={busy}
+       aria-invalid={!!errors.entryDate} aria-describedby={errors.entryDate?'cash-entry-date-error':undefined}/>
+      <FieldError id="cash-entry-date-error" message={errors.entryDate}/>
+     </div>
+     <div>
+      <Label htmlFor="cash-entry-description" className="mb-1.5">Beschreibung</Label>
+      <Input id="cash-entry-description" maxLength={CASH_LIMITS.descriptionMax} autoComplete="off" className="min-h-11"
+       value={values.description} onChange={event=>field('description',event.target.value)} disabled={busy}
+       aria-invalid={!!errors.description} aria-describedby={errors.description?'cash-entry-description-error':undefined}/>
+      <FieldError id="cash-entry-description-error" message={errors.description}/>
+     </div>
+    </div>
+    {formError&&<p role="alert" className="text-sm font-semibold text-destructive">{formError}</p>}
+    <DialogFooter>
+     <Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={onClose}>Abbrechen</Button>
+     <Button type="submit" className="min-h-11" disabled={busy}>
+      {busy?<LoaderCircle className="animate-spin" aria-hidden="true"/>:<Check aria-hidden="true"/>}Speichern
+     </Button>
+    </DialogFooter>
+   </form>
+  </DialogContent>
+ </Dialog>;
+}
+
+function ChargeStatusSelect({fee,charge,busy,label,onChangeCharge}){
+ return <NativeSelect aria-label={label} className="min-h-11 w-auto bg-card" value={charge.status} disabled={busy}
+  onChange={event=>{
+   const status=event.target.value;
+   onChangeCharge(fee,charge,{status,paidOn:status==='paid'?(charge.paidOn||todayBerlinDate()):null,note:charge.note??''});
+  }}>
+  {CASH_STATUSES.map(status=><option key={status} value={status}>{CASH_STATUS_LABELS[status]}</option>)}
+ </NativeSelect>;
+}
+
+function playerGroups(fees){
+ const groups=new Map();
+ for(const fee of fees){
+  for(const charge of Array.isArray(fee.charges)?fee.charges:[]){
+   if(!groups.has(charge.userId))groups.set(charge.userId,{
+    userId:charge.userId,name:charge.name||'Unbekannt',openCents:0,paidCents:0,items:[],
+   });
+   const group=groups.get(charge.userId);
+   const amount=fee.amountCents||0;
+   if(charge.status==='open')group.openCents+=amount;
+   else if(charge.status==='paid')group.paidCents+=amount;
+   group.items.push({fee,charge});
+  }
+ }
+ return [...groups.values()].sort((a,b)=>a.name.localeCompare(b.name,'de')||String(a.userId).localeCompare(String(b.userId)));
+}
+
+function PlayerCashView({fees,busyKey,onChangeCharge}){
+ const groups=playerGroups(fees);
+ if(!groups.length)return <Card className="border-dashed px-5 py-6 text-center"><p className="text-sm text-muted-foreground">Noch keine Spieler im Kader.</p></Card>;
+ return <ul className="space-y-3" aria-label="Beiträge nach Spieler">
+  {groups.map(group=><li key={group.userId}>
+   <Card className="gap-0 overflow-hidden py-0">
+    <div className="px-4 py-4 sm:px-5">
+     <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5">
+      <h4 className="truncate text-base font-semibold">{group.name}</h4>
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+       <span>Offen <span className="font-semibold tabular-nums text-foreground">{formatEuro(group.openCents)}</span></span>
+       <span>Bezahlt <span className="font-semibold tabular-nums text-foreground">{formatEuro(group.paidCents)}</span></span>
+      </p>
+     </div>
+     <ul className="mt-3 divide-y divide-border overflow-hidden rounded-lg border border-border" aria-label={`Beiträge von ${group.name}`}>
+      {group.items.map(({fee,charge})=>{
+       const busy=busyKey===fee.id+':'+charge.userId;
+       return <li key={fee.id} className="px-3 py-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+         <span className="min-w-0 flex-1 truncate text-sm">{fee.title}</span>
+         <Badge variant="secondary" className="shrink-0">{CASH_STATUS_LABELS[charge.status]||charge.status}</Badge>
+         <ChargeStatusSelect fee={fee} charge={charge} busy={busy}
+          label={`Status für ${charge.name} bei ${fee.title}`} onChangeCharge={onChangeCharge}/>
+        </div>
+       </li>;
+      })}
+     </ul>
+    </div>
+   </Card>
+  </li>)}
+ </ul>;
+}
+
+function FeeCard({fee,busyKey,onChangeCharge}){
+ const charges=Array.isArray(fee.charges)?fee.charges:[];
+ const total=charges.length;
+ const paidCount=fee.counts?.paid??0;
+ return <Card className="gap-0 overflow-hidden py-0">
+  <div className="px-4 py-4 sm:px-5">
+   <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5">
+    <div className="min-w-0">
+     <h4 className="truncate text-base font-semibold">{fee.title}</h4>
+     <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+      <span className="font-semibold tabular-nums text-foreground">{formatEuro(fee.amountCents)}</span>
+      {fee.season&&<span>{fee.season}</span>}
+      {fee.dueOn&&<span>Fällig am {formatDate(fee.dueOn)}</span>}
+     </p>
+    </div>
+    <Badge variant="secondary" className="shrink-0 tabular-nums">{`${paidCount} von ${total} bezahlt`}</Badge>
+   </div>
+   {charges.length>0
+    ?<ul className="mt-3 divide-y divide-border overflow-hidden rounded-lg border border-border" aria-label={`Zahlungen ${fee.title}`}>
+      {charges.map(charge=>{
+       const busy=busyKey===fee.id+':'+charge.userId;
+       return <li key={charge.userId} className="px-3 py-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+         <span className="min-w-0 flex-1 truncate text-sm">{charge.name}</span>
+         <ChargeStatusSelect fee={fee} charge={charge} busy={busy}
+          label={`Status für ${charge.name}`} onChangeCharge={onChangeCharge}/>
+        </div>
+        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+         {charge.status==='paid'&&<Input key="paid-on" type="date" aria-label="Bezahlt am" className="min-h-11" value={charge.paidOn||''} disabled={busy}
+          onChange={event=>onChangeCharge(fee,charge,{status:'paid',paidOn:event.target.value,note:charge.note??''})}/>}
+         <Input key="note" aria-label={`Notiz für ${charge.name}`} placeholder="Notiz (optional)" maxLength={CASH_LIMITS.noteMax} className="min-h-11"
+          defaultValue={charge.note||''} disabled={busy}
+          onBlur={event=>{
+           const note=event.target.value;
+           if(note===(charge.note||''))return;
+           onChangeCharge(fee,charge,{status:charge.status,paidOn:charge.paidOn,note});
+          }}/>
+        </div>
+       </li>;
+      })}
+     </ul>
+    :<p className="mt-3 text-sm text-muted-foreground">Noch keine Spieler im Kader.</p>}
+  </div>
+ </Card>;
+}
+
+function reminderExtras(result){
+ const skipped=Array.isArray(result?.skipped)?result.skipped.length:0;
+ const failed=Array.isArray(result?.failed)?result.failed.length:0;
+ const unreachable=Array.isArray(result?.unreachable)?result.unreachable.length:0;
+ const parts=[];
+ if(skipped)parts.push(`${skipped} heute bereits erinnert`);
+ if(unreachable)parts.push(`${unreachable} nicht erreichbar`);
+ if(failed)parts.push(`${failed} fehlgeschlagen`);
+ return parts.join(', ');
+}
+
+export default function Cash({workspaceId}){
+ const [teams,setTeams]=useState({status:'loading',items:[],error:''});
+ const [teamsKey,setTeamsKey]=useState(0);
+ const [teamId,setTeamId]=useState('');
+ const [overview,setOverview]=useState({status:'idle',data:null,error:''});
+ const [view,setView]=useState('fee');
+ const [feeOpen,setFeeOpen]=useState(false);
+ const [entryOpen,setEntryOpen]=useState(false);
+ const [busyKey,setBusyKey]=useState('');
+ const [reminding,setReminding]=useState(false);
+ const [reportBusy,setReportBusy]=useState('');
+ const [printingReport,setPrintingReport]=useState(false);
+ const [report,setReport]=useState(null);
+ // Aktuelle Auswahl fuer asynchrone Abschluesse (Mutationen, Nachladen).
+ const teamIdRef=useRef(teamId);
+ const loadTicket=useRef(0);
+ teamIdRef.current=teamId;
+
+ useEffect(()=>{
+  const controller=new AbortController(),{signal}=controller;
+  setTeams({status:'loading',items:[],error:''});
+  apiFetch('/api/cash',{workspaceId,signal})
+   .then(data=>{
+    if(signal.aborted)return;
+    const items=Array.isArray(data?.teams)?data.teams:[];
+    setTeams({status:'ready',items,error:''});
+    if(items.length)setTeamId(current=>current&&items.some(team=>team.id===current)?current:items[0].id);
+   })
+   .catch(error=>{
+    if(error?.name==='AbortError'||signal.aborted)return;
+    setTeams({status:'error',items:[],error:error?.message||'Die Mannschaftskasse konnte nicht geladen werden.'});
+   });
+  return()=>controller.abort();
+ },[workspaceId,teamsKey]);
+
+ // Uebersicht laden; ohne Signal nach Aenderungen, mit Signal beim Wechsel der Mannschaft.
+ // teamIdRef und die laufende Nummer verwerfen spaete Antworten: eine Antwort der
+ // alten Mannschaft darf die neu gewaehlte nicht ueberschreiben.
+ const loadOverview=useCallback(async(signal)=>{
+  const requestedTeam=teamIdRef.current;
+  if(!requestedTeam)return;
+  const ticket=++loadTicket.current;
+  const stillCurrent=()=>ticket===loadTicket.current&&teamIdRef.current===requestedTeam;
+  try{
+   const data=await apiFetch('/api/cash?teamId='+encodeURIComponent(requestedTeam),{workspaceId,signal});
+   if(signal?.aborted||!stillCurrent())return;
+   if(data?.teamId&&data.teamId!==requestedTeam)return;
+   setOverview({status:'ready',data,error:''});
+  }catch(error){
+   if(error?.name==='AbortError'||signal?.aborted||!stillCurrent())return;
+   setOverview({status:'error',data:null,error:error?.message||'Die Mannschaftskasse konnte nicht geladen werden.'});
+  }
+ },[workspaceId]);
+
+ useEffect(()=>{
+  if(!teamId)return undefined;
+  const controller=new AbortController();
+  setOverview({status:'loading',data:null,error:''});
+  loadOverview(controller.signal);
+  return()=>controller.abort();
+ },[loadOverview,teamId]);
+
+ const reload=useCallback(()=>loadOverview(),[loadOverview]);
+
+ async function changeCharge(fee,charge,patch){
+  const checked=normalizeChargeInput({
+   feeId:fee.id,userId:charge.userId,status:patch.status,
+   paidOn:patch.paidOn??null,note:patch.note??charge.note??'',
+  });
+  if(!checked.ok){notify.error(checked.error);return}
+  const key=fee.id+':'+charge.userId;
+  const originTeam=teamIdRef.current;
+  setBusyKey(key);
+  try{
+   await apiFetch('/api/cash/charges',{workspaceId,method:'PATCH',body:checked.value});
+   // Nur die noch gewaehlte Mannschaft nachladen; die Anfrage selbst darf enden.
+   if(teamIdRef.current===originTeam)await reload();
+  }catch(error){notify.error(error.message)}
+  finally{setBusyKey('')}
+ }
+
+ async function deleteEntry(entry){
+  if(!confirm('Eintrag löschen?'))return;
+  const originTeam=teamIdRef.current;
+  setBusyKey('entry:'+entry.id);
+  try{
+   await apiFetch('/api/cash/entries?id='+encodeURIComponent(entry.id),{workspaceId,method:'DELETE'});
+   notify.success('Eintrag gelöscht.');
+   if(teamIdRef.current===originTeam)await reload();
+  }catch(error){notify.error(error.message)}
+  finally{setBusyKey('')}
+ }
+
+ async function remind(){
+  if(reminding||!teamId)return;
+  setReminding(true);
+  try{
+   const result=await apiFetch('/api/cash/remind',{workspaceId,body:{teamId}});
+   const sent=Number.isInteger(result?.sent)?result.sent:0;
+   const extras=reminderExtras(result);
+   if(sent>0){
+    notify.success(`Erinnerung gesendet: ${sent}`);
+    if(extras)notify.info(extras+'.');
+   }else{
+    notify.info(extras?`Keine Erinnerung gesendet: ${extras}.`:'Keine Erinnerung gesendet.');
+   }
+  }catch(error){notify.error(error.message)}
+  finally{setReminding(false)}
+ }
+
+ // Kassenbericht laden: alle Beitraege und Ein-/Ausgaben der Mannschaft.
+ // Derselbe Report traegt Druck und CSV-Download.
+ async function loadReport(requestedTeam){
+  const query='teamId='+encodeURIComponent(requestedTeam);
+  return apiFetch('/api/cash/report?'+query,{workspaceId});
+ }
+
+ async function printReport(){
+  const originTeam=teamIdRef.current;
+  if(reportBusy||printingReport||!originTeam)return;
+  setReportBusy('print');
+  try{
+   const loaded=await loadReport(originTeam);
+   if(!loaded||teamIdRef.current!==originTeam)return;
+   setReport(loaded);
+   setPrintingReport(true);
+  }catch(error){notify.error(error.message)}
+  finally{setReportBusy('')}
+ }
+
+ async function downloadCsv(){
+  const originTeam=teamIdRef.current;
+  if(reportBusy||printingReport||!originTeam)return;
+  setReportBusy('csv');
+  try{
+   const loaded=await loadReport(originTeam);
+   if(!loaded)return;
+   const teamName=loaded.teamName||teams.items.find(team=>team.id===originTeam)?.name||'Mannschaft';
+   const filename=reportFilename(teamName);
+   const blob=new Blob([cashReportCsv(loaded)],{type:'text/csv;charset=utf-8'});
+   const url=URL.createObjectURL(blob);
+   const link=document.createElement('a');
+   link.href=url;link.download=filename;
+   document.body.appendChild(link);link.click();link.remove();
+   const timer=setTimeout(()=>URL.revokeObjectURL(url),2000);
+   timer?.unref?.();
+   notify.success('CSV heruntergeladen: '+filename);
+  }catch(error){notify.error(error.message)}
+  finally{setReportBusy('')}
+ }
+
+ if(teams.status==='error')return <Card className="border-destructive/30 px-5 py-5">
+  <p role="alert" className="text-sm font-semibold text-destructive">{teams.error}</p>
+  <Button type="button" variant="outline" className="mt-3 min-h-11 w-fit" onClick={()=>setTeamsKey(value=>value+1)}>Erneut versuchen</Button>
+ </Card>;
+
+ // Ohne berechtigte Mannschaft (auch ohne Kassenrecht) bleibt der Reiter leer.
+ if(!teams.items.length)return null;
+
+ const data=overview.data;
+ const fees=Array.isArray(data?.fees)?data.fees:[];
+ const entries=Array.isArray(data?.entries)?data.entries:[];
+ const stand=data?.stand||{paidCents:0,incomeCents:0,expenseCents:0,balanceCents:0};
+ const openCount=fees.reduce((sum,fee)=>sum+(fee.counts?.open||0),0);
+
+ return <section className="space-y-5">
+  <Card className="gap-0 overflow-hidden py-0">
+   <div className="flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-end sm:justify-between">
+    <div className="min-w-0">
+     <h2 className="flex items-center gap-2 font-display text-[1.9rem] font-semibold leading-none">
+      <Wallet className="size-6 text-primary" aria-hidden="true"/>Kasse
+     </h2>
+     <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Beiträge, Ein- und Ausgaben deiner Mannschaft.</p>
+    </div>
+    <div className="min-w-0 sm:w-64">
+     <Label htmlFor="cash-team" className="mb-1.5">Mannschaft</Label>
+     <NativeSelect id="cash-team" aria-label="Mannschaft" className="min-h-11 bg-card" value={teamId} onChange={event=>setTeamId(event.target.value)}>
+      {teams.items.map(team=><option key={team.id} value={team.id}>{team.name}</option>)}
+     </NativeSelect>
+    </div>
+   </div>
+  </Card>
+
+  {overview.status==='error'&&<Card className="border-destructive/30 px-5 py-5">
+   <p role="alert" className="text-sm font-semibold text-destructive">{overview.error}</p>
+   <Button type="button" variant="outline" className="mt-3 min-h-11 w-fit" onClick={()=>reload()}>Erneut versuchen</Button>
+  </Card>}
+
+  {overview.status==='loading'&&!data&&<p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
+   <LoaderCircle className="size-4 animate-spin" aria-hidden="true"/>Kasse wird geladen …
+  </p>}
+
+  {data&&<>
+   <Card className="gap-0 overflow-hidden py-0">
+    <div className="px-5 py-5">
+     <p className="text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">Kassenstand</p>
+     <p className="mt-1.5 font-display text-[2.4rem] font-semibold leading-none tabular-nums">{formatEuro(stand.balanceCents)}</p>
+     <p className="mt-3 text-sm text-muted-foreground">
+      {`Beiträge bezahlt ${formatEuro(stand.paidCents)} · Einnahmen ${formatEuro(stand.incomeCents)} · Ausgaben ${formatEuro(stand.expenseCents)}`}
+     </p>
+    </div>
+   </Card>
+
+   <section className="space-y-3">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+     <h3 className="font-display text-[1.5rem] font-semibold leading-tight">Beiträge</h3>
+     <Button type="button" className="min-h-11" onClick={()=>setFeeOpen(true)}><Plus aria-hidden="true"/>Beitrag anlegen</Button>
+    </div>
+    <div role="tablist" aria-label="Beiträge anzeigen" className="inline-flex w-fit rounded-lg border border-border bg-card p-1">
+     <Button type="button" role="tab" aria-selected={view==='fee'} variant={view==='fee'?'secondary':'ghost'} className="min-h-11" onClick={()=>setView('fee')}>Nach Beitrag</Button>
+     <Button type="button" role="tab" aria-selected={view==='player'} variant={view==='player'?'secondary':'ghost'} className="min-h-11" onClick={()=>setView('player')}>Nach Spieler</Button>
+    </div>
+    {fees.length===0
+     ?<Card className="border-dashed px-5 py-6 text-center"><p className="text-sm text-muted-foreground">Noch keine Beiträge.</p></Card>
+     :view==='player'
+      ?<PlayerCashView fees={fees} busyKey={busyKey} onChangeCharge={changeCharge}/>
+      :fees.map(fee=><FeeCard key={fee.id} fee={fee} busyKey={busyKey} onChangeCharge={changeCharge}/>)}
+    </section>
+
+   <section className="space-y-3">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+     <h3 className="font-display text-[1.5rem] font-semibold leading-tight">Ein-/Ausgaben</h3>
+     <Button type="button" variant="outline" className="min-h-11" onClick={()=>setEntryOpen(true)}><Plus aria-hidden="true"/>Einnahme/Ausgabe erfassen</Button>
+    </div>
+    {entries.length===0
+     ?<Card className="border-dashed px-5 py-6 text-center"><p className="text-sm text-muted-foreground">Noch keine Ein-/Ausgaben.</p></Card>
+     :<div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+       {entries.map(entry=>{
+        const busy=busyKey==='entry:'+entry.id;
+        return <div key={entry.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-3">
+         <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-medium">{entry.description}</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">{formatDate(entry.entryDate)} · {CASH_KIND_LABELS[entry.kind]||entry.kind}</p>
+         </div>
+         <span className="shrink-0 text-sm font-semibold tabular-nums">{formatEuro(entry.amountCents)}</span>
+         <Button type="button" variant="ghost" className="min-h-11 shrink-0 text-destructive hover:text-destructive" disabled={busy}
+          aria-label={`${entry.description} löschen`} onClick={()=>deleteEntry(entry)}>
+          {busy?<LoaderCircle className="animate-spin" aria-hidden="true"/>:<Trash2 aria-hidden="true"/>}Löschen
+         </Button>
+        </div>;
+       })}
+      </div>}
+   </section>
+
+   <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+    <p className="text-xs text-muted-foreground">
+     {openCount===0?'Alle Beiträge sind bezahlt oder befreit.':openCount===1?'1 offene Zahlung':`${openCount} offene Zahlungen`}
+    </p>
+    <div className="flex flex-wrap items-center gap-2">
+     <Button type="button" variant="outline" className="min-h-11" disabled={!!reportBusy||printingReport} onClick={printReport}>
+      {reportBusy==='print'?<LoaderCircle className="animate-spin" aria-hidden="true"/>:<Printer aria-hidden="true"/>}Kassenbericht drucken
+     </Button>
+     <Button type="button" variant="outline" className="min-h-11" disabled={!!reportBusy||printingReport} onClick={downloadCsv}>
+      {reportBusy==='csv'?<LoaderCircle className="animate-spin" aria-hidden="true"/>:<Download aria-hidden="true"/>}CSV herunterladen
+     </Button>
+     {openCount>0&&<Button type="button" variant="outline" className="min-h-11" disabled={reminding} onClick={remind}>
+      {reminding?<LoaderCircle className="animate-spin" aria-hidden="true"/>:<Bell aria-hidden="true"/>}Erinnerung an Offene
+     </Button>}
+    </div>
+   </div>
+   </>}
+
+  {feeOpen&&<FeeForm workspaceId={workspaceId} teamId={teamId} onSaved={()=>{setFeeOpen(false);reload()}} onClose={()=>setFeeOpen(false)}/>}
+  {entryOpen&&<EntryForm workspaceId={workspaceId} teamId={teamId} onSaved={()=>{setEntryOpen(false);reload()}} onClose={()=>setEntryOpen(false)}/>}
+  {printingReport&&report&&<CashReportPrint report={report} onDone={()=>{setPrintingReport(false);setReport(null)}}/>}
+ </section>;
+}

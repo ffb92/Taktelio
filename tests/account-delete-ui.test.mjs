@@ -19,6 +19,7 @@ function mount({ownedClubs=[],onLogout}){
  globalThis.fetch=async(path,options={})=>{
   calls.push({path,options,body:options.body?JSON.parse(options.body):null});
   if(path==='/api/teams')return Response.json({teams:[]});
+  if(path==='/api/cash/mine')return Response.json({charges:[]});
   if(path.startsWith('/api/images'))return Response.json({images:{}});
   if(path==='/api/account/status')return Response.json({status:{ownedClubs}});
   if(path==='/api/account/delete')return Response.json({ok:true});

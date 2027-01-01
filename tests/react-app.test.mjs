@@ -27,6 +27,8 @@ function mockBackend(clubs){
   if(path==='/api/status')return Response.json({ready:false,message:'KI-Zugang noch nicht eingerichtet.'});
   if(path==='/api/exercises')return Response.json({exercises:[]});
   if(path==='/api/teams')return Response.json({role:'trainer',canManage:true,teams:clubs.length?[teamA]:[]});
+  if(path==='/api/cash')return Response.json({teams:[]});
+  if(path==='/api/cash/mine')return Response.json({charges:[]});
   if(path==='/api/events')return Response.json({role:'trainer',canManage:true,events:[]});
   if(path==='/api/tactics/lineups')return Response.json({lineups:[]});
   if(path==='/api/tactics/boards')return Response.json({boards:[]});
@@ -164,6 +166,7 @@ test('a club owner cannot delete the account before transferring the club',async
    if(path==='/api/status')return Response.json({ready:false,message:'KI-Zugang noch nicht eingerichtet.'});
    if(path==='/api/exercises')return Response.json({exercises:[]});
    if(path==='/api/teams')return Response.json({role:'owner',canManage:true,teams:[teamA]});
+   if(path==='/api/cash/mine')return Response.json({charges:[]});
    if(path==='/api/events')return Response.json({role:'owner',canManage:true,events:[]});
    if(path==='/api/account/status')return Response.json({status:{ownedClubs:[{id:clubA.id,name:'Verein A'}]}});
    throw Error('Unexpected request: '+path);
@@ -346,6 +349,7 @@ test('a profile picture is uploaded through the image API and shown in the accou
    if(path==='/api/status')return Response.json({ready:false,message:'KI-Zugang noch nicht eingerichtet.'});
    if(path==='/api/exercises')return Response.json({exercises:[]});
    if(path==='/api/teams')return Response.json({role:'trainer',canManage:true,teams:[teamA]});
+   if(path==='/api/cash/mine')return Response.json({charges:[]});
    if(path==='/api/events')return Response.json({role:'trainer',canManage:true,events:[]});
    if(path.startsWith('/api/images?'))return Response.json({images:{user:uploaded?'https://taktelio.app/storage/v1/object/public/avatars/user/11111111-1111-4111-8111-111111111111.webp?v=1':null}});
    if(path.startsWith('/api/images')&&options.method==='POST'){uploaded=true;return Response.json({ok:true,image:'https://taktelio.app/storage/v1/object/public/avatars/user/11111111-1111-4111-8111-111111111111.webp?v=1'})}
@@ -379,6 +383,7 @@ test('an admin can change a member role and remove a member, but not the owner',
    if(path==='/api/status')return Response.json({ready:false,message:'x'});
    if(path==='/api/exercises')return Response.json({exercises:[]});
    if(path==='/api/teams')return Response.json({role:'owner',canManage:true,teams:[teamA]});
+   if(path==='/api/cash')return Response.json({teams:[]});
    if(path==='/api/events')return Response.json({role:'owner',canManage:true,events:[]});
    if(path==='/api/club/member')return Response.json({ok:true});
    if(path==='/api/club')return Response.json({club:{...clubA},role:'owner',members,invitations:[],memberTeams:[]});

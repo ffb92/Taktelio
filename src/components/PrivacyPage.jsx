@@ -67,19 +67,20 @@ export default function PrivacyPage(){
 
      <Section id="verantwortlich" title="Verantwortlich" first>
       <p>Verantwortlich für die Verarbeitung ist <strong className="font-semibold text-foreground">Benjamin Westphal, AllaboutITBW, Bergisch Gladbach</strong>. Datenschutzanfragen gehen an <InlineLink href={supportMailto('Datenschutzanfrage')}>{SUPPORT_EMAIL}</InlineLink>.</p>
-      <p>Taktelio wird für Fußballvereine betrieben. Vereine legen eigene Konten und Mannschaften an und entscheiden, wen sie einladen und welche Inhalte sie in Terminen, Übungen und Trainingseinheiten erfassen. Für diese Inhalte ist der jeweilige Verein verantwortlich; wir verarbeiten sie, um die App bereitzustellen.</p>
+      <p>Taktelio wird für Fußballvereine betrieben. Vereine legen eigene Konten und Mannschaften an und entscheiden, wen sie einladen und welche Inhalte sie in Terminen, Übungen, Trainingseinheiten und der Mannschaftskasse erfassen. Für diese Inhalte ist der jeweilige Verein verantwortlich; wir verarbeiten sie, um die App bereitzustellen.</p>
      </Section>
 
      <Section id="daten" title="Welche Daten wir verarbeiten">
-      <p>Wir verarbeiten die Daten, die für Anmeldung, Vereinsverwaltung, Termine und Trainingsplanung anfallen. Manche Angaben sind freiwillig; wo das so ist, steht es dabei.</p>
+      <p>Wir verarbeiten die Daten, die für Anmeldung, Vereinsverwaltung, Termine, Trainingsplanung und Mannschaftskasse anfallen. Manche Angaben sind freiwillig; wo das so ist, steht es dabei.</p>
       <dl className="mt-4">
        <DataRow label="Konto und Anmeldung">E-Mail-Adresse, Passwort (nur als Hash gespeichert), Zeitpunkt der Kontoanlage, der Bestätigung und der letzten Anmeldung.</DataRow>
-       <DataRow label="Profil">Vorname, Nachname, Anzeigename (optional), Telefonnummer (optional), Trainerqualifikation (optional), Sichtbarkeit der Telefonnummer, Einstellung zu Termin-Mails, Profilbild. Deinen Namen sehen die Mitglieder deines Vereins, deine E-Mail-Adresse Trainer und Administratoren. Deine Telefonnummer regelst du über die Sichtbarkeitseinstellung.</DataRow>
+       <DataRow label="Profil">Vorname, Nachname, Anzeigename (optional), Telefonnummer (optional), Trainerqualifikation (optional), Sichtbarkeit der Telefonnummer, Einstellung zu Termin- und Zahlungserinnerungs-Mails, Profilbild. Deinen Namen sehen die Mitglieder deines Vereins, deine E-Mail-Adresse Trainer, Administratoren und Kassenwarte deiner Mannschaft. Deine Telefonnummer regelst du über die Sichtbarkeitseinstellung.</DataRow>
        <DataRow label="Verein und Mannschaft">Vereinszugehörigkeit mit Rolle (Inhaber, Administrator, Trainer, Spieler) und Mannschaftszugehörigkeiten mit Mannschaftsrolle.</DataRow>
        <DataRow label="Termine">Termine und Terminserien, die du anlegst; deine Zusagen und Absagen zu Terminen mit dem optionalen Hinweistext.</DataRow>
+       <DataRow label="Mannschaftskasse">Beiträge der Mannschaftskasse mit Titel, Betrag, Saison, Fälligkeit und Zuordnung zu den Kaderspielern; je Spieler Zahlungsstatus, Zahldatum und Notiz; Kassenwart-Zuordnung je Mannschaft; Beiträge und Ein-/Ausgaben des Vereins mit Art, Betrag, Datum und Beschreibung. Vereinsadministratoren, Trainer und Kassenwarte der Mannschaft sehen die Kasse ihrer Mannschaft; Spieler sehen nur den eigenen Zahlungsstand.</DataRow>
        <DataRow label="Training">Deine Trainingseinheiten mit Inhalt; Übungen, die du anlegst; Übungsmeldungen mit Kategorie, Text und optionalem Kontaktfeld. Bei KI-Anfragen speichern wir Status, Tokenzahl, Kosten, die erzeugte Antwort und einen Hash der Eingabe zur Wiederholungserkennung.</DataRow>
-       <DataRow label="Einladungen und Versand">E-Mail-Adresse der eingeladenen Person, Rolle, Ablaufdatum und Annahmestatus der Einladung. Im Versandprotokoll stehen Empfänger, Vorlage, Status, Anzahl der Versuche und Zeitpunkte.</DataRow>
-       <DataRow label="Benachrichtigungen">Ob du Termin-Mails per E-Mail erhalten möchtest.</DataRow>
+       <DataRow label="Einladungen und Versand">E-Mail-Adresse der eingeladenen Person, Rolle, Ablaufdatum und Annahmestatus der Einladung. Im Versandprotokoll stehen Empfänger, Vorlage, Status, Anzahl der Versuche und Zeitpunkte; das gilt auch für Zahlungserinnerungen der Mannschaftskasse.</DataRow>
+       <DataRow label="Benachrichtigungen">Ob du Termin-Mails und Zahlungserinnerungen der Mannschaftskasse per E-Mail erhalten möchtest.</DataRow>
       </dl>
      </Section>
 
@@ -88,7 +89,8 @@ export default function PrivacyPage(){
       <Bullets items={[
        'die Anmeldung und die Zuordnung zu Verein und Mannschaft zu ermöglichen,',
        'Termine, Rückmeldungen, Übungen und Trainingseinheiten bereitzustellen,',
-       'Einladungen und Termin-Mails an die hinterlegte Adresse zu senden,',
+       'die Mannschaftskasse mit Beiträgen, Zahlungsständen und Ein-/Ausgaben bereitzustellen,',
+       'Einladungen, Termin-Mails und Zahlungserinnerungen der Mannschaftskasse an die hinterlegte Adresse zu senden,',
        'gemeldete Übungsprobleme fachlich zu prüfen und',
        'Missbrauch und Kosten von KI-Anfragen über das Monatsbudget des Vereins zu begrenzen.',
       ]}/>
@@ -100,10 +102,10 @@ export default function PrivacyPage(){
       <Bullets items={[
        'Supabase: Datenbank, Anmeldung und Speicher für Bilder',
        'Vercel: Auslieferung der App und Ausführung der Serverfunktionen',
-       'Resend: Versand der E-Mails (Bestätigung, Passwort-Reset, Einladungen, Termin-Mails)',
+       'Resend: Versand der E-Mails (Bestätigung, Passwort-Reset, Einladungen, Termin-Mails, Zahlungserinnerungen der Mannschaftskasse)',
        'OpenAI: Erzeugung von Trainingsentwürfen. Übermittelt werden Trainingsvorgaben, die ausgewählte Übungsliste, der bisherige Entwurf und Änderungswünsche; nicht dein Name, deine E-Mail-Adresse oder dein Profil.',
       ]}/>
-      <p>Innerhalb eines Vereins sehen Trainer und Administratoren die Daten der Personen, die ihren Mannschaften zugeordnet sind. Deine Telefonnummer siehst du in der Sichtbarkeitseinstellung: nur Trainerschaft und Administration oder alle Vereinsmitglieder.</p>
+      <p>Innerhalb eines Vereins sehen Trainer und Administratoren die Daten der Personen, die ihren Mannschaften zugeordnet sind. Kassenwarte sehen die Kasse ihrer Mannschaft, den Zahlungsstand und die Namen und E-Mail-Adressen der Spieler ihrer Mannschaft. Deine Telefonnummer siehst du in der Sichtbarkeitseinstellung: nur Trainerschaft und Administration oder alle Vereinsmitglieder.</p>
       <p>Darüber hinaus geben wir keine Daten weiter, außer wenn eine gesetzliche Pflicht es verlangt.</p>
      </Section>
 
@@ -121,12 +123,14 @@ export default function PrivacyPage(){
        'Einladungen an deine Adresse und von dir angenommene Einladungen',
        'Deine Trainingseinheiten, Übungen, Termine und Terminserien',
        'Deine Termin-Rückmeldungen mit Hinweistext und deine Übungsmeldungen mit Kontaktfeld',
+       'Mannschaftskasse: selbst angelegte Beiträge und Ein-/Ausgaben, dein eigener Zahlungsstand (Status, bezahlt am, Notiz) und deine Kassenwart-Zuordnungen',
        'Versandprotokoll an deine E-Mail-Adresse',
        'Zeitpunkt der letzten Änderung deines Profilbilds',
       ]}/>
       <Subhead>Nicht enthalten</Subhead>
       <Bullets items={[
        'Daten anderer Personen: Antworten anderer auf deine Termine, Einladungen, die du an Dritte geschickt hast, samt deren Adressen',
+       'Zahlungsstände und Notizen anderer Spieler desselben Beitrags sowie wer eine Kassenwart-Zuordnung angelegt hat',
        'Das Profilbild als Bilddatei (nur der Änderungszeitpunkt)',
        'Passwörter, Sitzungstoken und Server-Schlüssel',
        'KI-Anfragen mit erzeugtem Planinhalt',
@@ -150,6 +154,7 @@ export default function PrivacyPage(){
        'Profilbild',
        'Vereinsmitgliedschaften und Mannschaftszuordnungen',
        'Deine Termin-Rückmeldungen samt Hinweistext',
+       'Dein Zahlungsstand in der Mannschaftskasse und deine Kassenwart-Zuordnungen',
        'Deine persönlichen Trainingseinheiten',
        'Das Kontaktfeld deiner Übungsmeldungen',
        'Einladungen an deine E-Mail-Adresse und Einträge im Versandprotokoll an deine Adresse',
@@ -162,6 +167,7 @@ export default function PrivacyPage(){
        'Mannschaften und der Verein',
        'Vereinsübungen, die du angelegt hast – ohne Autorenangabe',
        'Offene Einladungen an andere Personen – ohne Absender',
+       'Beiträge und Ein-/Ausgaben der Mannschaftskasse, die du angelegt hast – ohne Autorenangabe',
        'Übungsmeldungen ohne Kontaktfeld – ohne Absender',
        'KI-Abrechnungszeilen mit Status, Tokenzahl und Kosten – ohne Nutzerbezug und ohne Planinhalt, weil sie zum Monatsbudget des Vereins zählen',
       ]}/>
@@ -170,6 +176,7 @@ export default function PrivacyPage(){
       <Bullets items={[
        'Deine Zusagen und Absagen verschwinden. Anwesenheitszahlen vergangener Termine sinken dadurch rückwirkend.',
        'Von dir angelegte Termine bleiben bestehen. Das Recht, deine eigenen Termine zu löschen, endet mit dem Konto.',
+       'Dein Zahlungsstand und deine Kassenwart-Zuordnungen in der Mannschaftskasse verschwinden; von dir angelegte Beiträge und Ein-/Ausgaben bleiben ohne Autorenangabe bestehen.',
        'Freitextinhalte wie Terminnotizen oder Meldungstexte können deinen Namen enthalten. Sie werden nicht automatisch geändert; dazu siehe „Noch zu prüfen“.',
        'Deine E-Mail-Adresse und dein Name können in Datenbanksicherungen noch bis zu acht Wochen enthalten sein, bis die Sicherung ersetzt wird.',
       ]}/>
@@ -181,7 +188,7 @@ export default function PrivacyPage(){
        'Versandprotokoll: Zeilen an deine E-Mail-Adresse werden bei der Kontolöschung entfernt.',
        'Datenbanksicherung: Die Datenbank wird wöchentlich gesichert. Sicherungen werden acht Wochen aufbewahrt, danach ersetzt, und dienen ausschließlich der Wiederherstellung nach einem Ausfall.',
       ]}/>
-      <p>Aufbewahrungsfristen für Vereinsinhalte (Termine, Übungen, Meldungen) sind noch nicht festgelegt und stehen unter „Noch zu prüfen“.</p>
+      <p>Aufbewahrungsfristen für Vereinsinhalte (Termine, Übungen, Meldungen, Mannschaftskasse) sind noch nicht festgelegt und stehen unter „Noch zu prüfen“.</p>
      </Section>
 
      <Section id="rechte" title="Deine Rechte">
@@ -202,12 +209,12 @@ export default function PrivacyPage(){
       <p>Diese Punkte sind bekannt, aber noch nicht abschließend geklärt. Bis dahin bleibt die Seite ein Entwurf.</p>
       <ol className="space-y-2.5">
        {[
-        ['Freitextinhalte mit Namen', 'Terminnotizen, Übungstexte und Meldungstexte bleiben beim Verein und können den Namen der gelöschten Person enthalten. Sie werden nicht automatisch bereinigt. Nötig sind eine benannte Ansprechperson und ein Ablauf für die manuelle Sichtung bei begründetem Verlangen.'],
+        ['Freitextinhalte mit Namen', 'Terminnotizen, Übungstexte, Meldungstexte und Zahlungsnotizen der Mannschaftskasse bleiben beim Verein und können den Namen der gelöschten Person enthalten. Sie werden nicht automatisch bereinigt. Nötig sind eine benannte Ansprechperson und ein Ablauf für die manuelle Sichtung bei begründetem Verlangen.'],
         ['Versandprotokoll', 'Zeilen an die gelöschte E-Mail-Adresse werden entfernt. Ob Vereine Versandnachweise bei Bedarf aufbewahren müssen, ist rechtlich zu prüfen.'],
         ['Rechtliche Bewertung insgesamt', 'Art. 17 DSGVO, berechtigtes Interesse an der Vereinshistorie, minderjährige Spieler und Aufbewahrungsfristen sind technisch eingeordnet, aber nicht rechtlich abschließend geprüft.'],
         ['Pflichtangaben', 'Vollständige Postanschrift des Verantwortlichen und die Informationen nach Art. 13 DSGVO werden vor dem öffentlichen Betrieb ergänzt.'],
         ['Rechtsgrundlagen', 'Die Zuordnung der Rechtsgrundlagen nach Art. 6 DSGVO zu den einzelnen Zwecken steht aus.'],
-        ['Aufbewahrung von Vereinsinhalten', 'Fristen für Termine, Übungen und Meldungen sind festzulegen. Sicherungen werden derzeit acht Wochen aufbewahrt.'],
+        ['Aufbewahrung von Vereinsinhalten', 'Fristen für Termine, Übungen, Meldungen und Mannschaftskasse sind festzulegen. Sicherungen werden derzeit acht Wochen aufbewahrt.'],
        ].map(([title,text])=><li key={title} className="flex gap-3"><span className="mt-[0.55rem] size-1.5 shrink-0 rounded-full bg-primary/55" aria-hidden="true"/><span><strong className="font-semibold text-foreground">{title}:</strong> {text}</span></li>)}
       </ol>
       <div className="mt-5 flex flex-wrap gap-2">

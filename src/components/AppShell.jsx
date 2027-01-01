@@ -1,10 +1,11 @@
 import {useEffect,useState} from 'react';
-import {CalendarDays,ClipboardList,ChevronsUpDown,Megaphone,Search,Users,UserRound,Building2,LogOut,PenTool,LifeBuoy,ShieldCheck} from 'lucide-react';
+import {CalendarDays,ClipboardList,ChevronsUpDown,Home,Megaphone,Search,Users,UserRound,Building2,LogOut,PenTool,LifeBuoy,ShieldCheck} from 'lucide-react';
 import {cachedImage,loadImages} from '@/lib/avatar.js';
 import {cn} from '@/lib/utils';
 import {DropdownMenu,DropdownMenuContent,DropdownMenuItem,DropdownMenuLabel,DropdownMenuSeparator,DropdownMenuTrigger} from '@/components/ui/dropdown-menu';
 
 const NAV_ITEMS=[
+ {id:'start',label:'Start',shortLabel:'Start',icon:Home,coachOnly:true},
  {id:'training',label:'Training',shortLabel:'Training',icon:ClipboardList,coachOnly:true},
  {id:'events',label:'Termine',shortLabel:'Termine',icon:CalendarDays},
  {id:'social',label:'Social Media',shortLabel:'Social',icon:Megaphone,coachOnly:true},
@@ -12,7 +13,7 @@ const NAV_ITEMS=[
  {id:'taktik',label:'Taktik',shortLabel:'Taktik',icon:PenTool,coachOnly:true},
 ];
 
-const PAGE_TITLES={training:'Training',events:'Termine',social:'Social Media',scouting:'Scouting',taktik:'Taktik',profil:'Profil',verein:'Verein',mannschaft:'Mannschaft'};
+const PAGE_TITLES={start:'Start',training:'Training',events:'Termine',social:'Social Media',scouting:'Scouting',taktik:'Taktik',profil:'Profil',verein:'Verein',mannschaft:'Mannschaft'};
 const ACCOUNT_PAGES=['profil','verein','mannschaft'];
 
 export function Brand({className,inverted=false}){
@@ -42,7 +43,7 @@ function SidebarPitch(){
  </svg>;
 }
 
-export default function AppShell({page,onNavigate,onLogout,role='trainer',user,workspaces=[],workspaceId,navigation=true,children}){
+export default function AppShell({page,onNavigate,onLogout,role='trainer',user,workspaces=[],workspaceId,navigation=true,dark=false,children}){
  const club=workspaces.find(w=>w.id===workspaceId);
  const profile=user?.profile||{};
  const fullName=profile.displayName||[profile.firstName,profile.lastName].filter(Boolean).join(' ')||user?.email||'Trainer';
@@ -57,7 +58,7 @@ export default function AppShell({page,onNavigate,onLogout,role='trainer',user,w
   return()=>window.removeEventListener('taktelio:images',sync);
  },[user?.id,workspaceId]);
  const items=NAV_ITEMS.filter(item=>!item.coachOnly||role!=='player');
- const columns=items.length>=5?'grid-cols-5':items.length===4?'grid-cols-4':items.length===3?'grid-cols-3':items.length===2?'grid-cols-2':'grid-cols-1';
+ const columns=items.length>=6?'grid-cols-6':items.length>=5?'grid-cols-5':items.length===4?'grid-cols-4':items.length===3?'grid-cols-3':items.length===2?'grid-cols-2':'grid-cols-1';
  const accountActive=ACCOUNT_PAGES.includes(page);
 
  return <div className="flex min-h-dvh flex-col lg:flex-row">
@@ -125,24 +126,25 @@ export default function AppShell({page,onNavigate,onLogout,role='trainer',user,w
    </DropdownMenu>
   </aside>}
 
-  <div className="flex min-w-0 flex-1 flex-col">
-   <header className={cn('print-hidden sticky top-0 z-30 flex items-center gap-3 border-b border-border/75 bg-background/88 backdrop-blur-md',navigation?'h-14 px-4 lg:h-16 lg:px-10':'h-16 px-4 sm:px-6')}>
+  <div className={cn('flex min-w-0 flex-1 flex-col',dark&&'relative bg-gradient-to-b from-[#0b2a1c] to-[#08261a] text-[#eff4ec]')}>
+   {dark&&<div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{backgroundImage:'linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px)',backgroundSize:'44px 44px'}}/>}
+   <header className={cn('print-hidden sticky top-0 z-30 flex items-center gap-3 border-b',dark?'border-transparent bg-transparent':'border-border/75 bg-background/88 backdrop-blur-md',navigation?'h-14 px-4 lg:h-16 lg:px-10':'h-16 px-4 sm:px-6',dark&&'relative z-10')}>
     {navigation?<>
      <div className="flex min-w-0 items-center gap-2.5 lg:hidden">
       <h1 className="sr-only">{PAGE_TITLES[page]||'Taktelio'}</h1>
-      <Brand className="[&>span>span]:hidden"/>
+      <Brand inverted={dark} className="[&>span>span]:hidden"/>
      </div>
      <div className="hidden min-w-0 items-center gap-3 lg:flex">
-      <span className="h-7 w-0.5 rounded-full bg-primary/70" aria-hidden="true"/>
+      <span className={cn('h-7 w-0.5 rounded-full',dark?'bg-brand-lime':'bg-primary/70')} aria-hidden="true"/>
       <div className="min-w-0">
-       <p className="truncate text-[11px] font-medium leading-tight text-muted-foreground">{club?.name||'Taktelio'}</p>
-       <h1 className="truncate font-display text-[1.35rem] font-semibold leading-tight">{PAGE_TITLES[page]||'Taktelio'}</h1>
+       <p className={cn('truncate text-[11px] font-medium leading-tight',dark?'text-white/60':'text-muted-foreground')}>{club?.name||'Taktelio'}</p>
+       <h1 className={cn('truncate font-display text-[1.35rem] font-semibold leading-tight',dark&&'text-[#eff4ec]')}>{PAGE_TITLES[page]||'Taktelio'}</h1>
       </div>
      </div>
     </>:<Brand/>}
    </header>
 
-   <main className={cn('mx-auto w-full flex-1 px-4 py-5 sm:px-6',navigation?'max-w-[80rem] pb-28 lg:px-10 lg:py-8 lg:pb-14':'max-w-xl pb-12 pt-8')}>
+   <main className={cn('mx-auto w-full flex-1 px-4 py-5 sm:px-6',navigation?'max-w-[80rem] pb-28 lg:px-10 lg:py-8 lg:pb-14':'max-w-xl pb-12 pt-8',dark&&'relative z-10')}>
     {children}
    </main>
   </div>

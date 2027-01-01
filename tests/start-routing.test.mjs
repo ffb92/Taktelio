@@ -1,0 +1,168 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {JSDOM} from 'jsdom';
+const dom=new JSDOM('<!doctype html><html><body></body></html>',{url:'https://example.com/'});
+for(const name of ['window','document','HTMLElement','HTMLInputElement','HTMLTextAreaElement','Event','CustomEvent','KeyboardEvent','MouseEvent','PointerEvent','Element','Node','NodeFilter','location','history','localStorage','sessionStorage','MutationObserver'])Object.defineProperty(globalThis,name,{value:dom.window[name],configurable:true,writable:true});
+Object.defineProperty(globalThis,'navigator',{value:dom.window.navigator,configurable:true});
+Object.defineProperty(globalThis,'getComputedStyle',{value:dom.window.getComputedStyle.bind(dom.window),configurable:true,writable:true});
+globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+const React=(await import('react')).default;
+const {render,screen,fireEvent,waitFor,cleanup}=await import('@testing-library/react');
+const {default:App}=await import('../src/App.jsx');
+const {clearToasts}=await import('../src/lib/toast.js');
+const realFetch=globalThis.fetch;
+
+const trainerClub={id:'11111111-1111-4111-8111-111111111111',name:'Verein A',role:'trainer'};
+const playerClub={id:'22222222-2222-4222-8222-222222222222',name:'Verein B',role:'player'};
+const teamU13={id:'t1',name:'U13',myRole:'coach',memberCount:12};
+const catalog=[{id:'tk-001',title:'Passdreieck',topic:'Passspiel',duration:15},{id:'tk-002',title:'Dreierkette',topic:'Passspiel',duration:20}];
+const criteria={age:'U13',players:12,minutes:60,goal:'Passspiel unter Druck',material:'8 Bälle, 12 Hütchen, Leibchen, 2 Minitore',space:'Halber Platz',notes:''};
+const planBlock=(title,phase)=>({sourceExerciseId:'',title,phase,minutes:30,groups:[6,6],organization:'Zwei Felder 20 × 20 m',materials:'Bälle',fieldSize:'20 × 20 m',steps:['Passen und freilaufen'],coaching:['Anbieten'],easier:'Mehr Raum',harder:'Weniger Kontakte',diagram:{caption:'Zwei Felder',objects:[],arrows:[]}});
+const planRecord={criteria,mode:'hybrid',plan:{title:'Passspiel unter Druck',summary:'Schwerpunkt Passspiel mit vielen Ballkontakten.',blocks:[planBlock('Passdreieck im Wechsel','Einstieg'),planBlock('4 gegen 2 auf Ballhalten','Spielform')]}};
+const hints=[
+ {id:'event',kind:'eventWithoutPlan',eventId:'e1',title:'Training U13',startsAt:'2027-01-05T17:30:00Z'},
+ {id:'ideas',kind:'exerciseIdeas',topic:'Passspiel',exercises:[{id:'tk-001',title:'Passdreieck',duration:15,topic:'Passspiel'}]},
+];
+
+function backend({role='trainer'}={}){
+ let authenticated=false;
+ const workspace=role==='player'?{...playerClub,role:'player'}:{...trainerClub,role:'trainer'};
+ globalThis.fetch=async(path,options={})=>{
+  const method=options.method||'GET';
+  if(path==='/api/auth/refresh')return Response.json({error:'Bitte anmelden'},{status:401});
+  if(path==='/api/auth/me')return Response.json(authenticated?{user:{id:'u1',email:role==='player'?'player@example.com':'trainer@example.com',profile:{firstName:role==='player'?'Pia':'Benni',lastName:'Test'}}}:{user:null},{status:authenticated?200:401});
+  if(path==='/api/auth/login'){authenticated=true;return Response.json({ok:true})}
+  if(path==='/api/auth/logout'){authenticated=false;return Response.json({ok:true})}
+  if(path==='/api/workspaces')return Response.json({workspaces:[workspace]});
+  if(path==='/api/teams')return Response.json({role,canManage:role!=='player',teams:[role==='player'?{...teamU13,myRole:'player'}:teamU13]});
+  if(path==='/api/exercises')return Response.json({exercises:catalog});
+  if(path==='/api/status')return Response.json({ready:false,message:'KI-Zugang wird geprüft …'});
+  if(path==='/api/coach/conversations'&&method==='GET')return Response.json({conversations:[]});
+  if(path.startsWith('/api/coach/conversations?id=')&&method==='DELETE')return Response.json({ok:true});
+  if(path.startsWith('/api/coach/suggestions'))return Response.json({hints});
+  if(path==='/api/coach/chat'&&method==='POST')return Response.json({conversationId:'c9',messageId:'m1',reply:'Hier ist dein Plan.',proposal:{kind:'plan',record:planRecord,teamId:null}});
+  if(path.startsWith('/api/coach/messages?'))return Response.json({messages:[]});
+  if(path==='/api/coach/apply'&&method==='POST')return Response.json({ok:true,kind:'plan',record:{id:'p9',payload:planRecord,teamId:null,mine:true}});
+  if(path.startsWith('/api/storage?id='))return Response.json({records:[{id:'p9',payload:planRecord,team_id:null,mine:true}]});
+  if(path==='/api/storage'&&method==='GET')return Response.json({records:[],nextOffset:null});
+  if(path==='/api/events')return Response.json({role,canManage:role!=='player',events:[]});
+  if(path==='/api/tactics/boards')return Response.json({boards:[]});
+  if(path==='/api/tactics/lineups')return Response.json({lineups:[]});
+  throw Error('Unexpected request: '+path);
+ };
+}
+
+async function login(email='trainer@example.com'){
+ await screen.findByRole('button',{name:'Anmelden',exact:true});
+ fireEvent.change(screen.getByLabelText('E-Mail'),{target:{value:email}});
+ fireEvent.change(screen.getByLabelText('Passwort'),{target:{value:'test-password'}});
+ fireEvent.submit(screen.getByLabelText('Passwort').closest('form'));
+ await waitFor(()=>assert.equal(screen.queryByRole('button',{name:'Anmelden',exact:true}),null));
+}
+
+test('Trainer landen nach dem Login auf Start, mit Start als erstem Nav-Eintrag und sechs Punkten unten',async()=>{
+ backend();
+ try{
+  render(React.createElement(App));
+  await login();
+  await screen.findByText('Guten Tag, Benni');
+  assert.equal(screen.getByRole('button',{name:'Start'}).getAttribute('aria-current'),'page');
+
+  const nav=screen.getByRole('navigation',{name:'Hauptnavigation'});
+  const labels=[...nav.querySelectorAll('button')].map(button=>button.getAttribute('aria-label'));
+  assert.deepEqual(labels,['Start','Training','Termine','Social Media','Scouting','Taktik']);
+  assert.ok(nav.classList.contains('grid-cols-6'),'die untere Leiste hat sechs Spalten');
+ }finally{cleanup();globalThis.fetch=realFetch;clearToasts();localStorage.clear();sessionStorage.clear()}
+});
+
+test('Training-Tab zeigt die Zwei-Karten-Auswahl und öffnet das KI-Formular',async()=>{
+ backend();
+ try{
+  render(React.createElement(App));
+  await login();
+  await screen.findByText('Guten Tag, Benni');
+  fireEvent.click(screen.getByRole('button',{name:'Training'}));
+  await screen.findByRole('heading',{name:'Wie möchtest du planen?'});
+  assert.equal(screen.getByRole('button',{name:'Training'}).getAttribute('aria-current'),'page');
+  assert.ok(screen.getByRole('button',{name:/Mit KI planen/}));
+  assert.ok(screen.getByRole('button',{name:/Selbst erstellen/}));
+  assert.equal(screen.queryByLabelText('Nachricht an den Co-Trainer'),null,'kein Chat-Eingabefeld im Training-Tab');
+
+  fireEvent.click(screen.getByRole('button',{name:/Mit KI planen/}));
+  await screen.findByRole('button',{name:'KI-Training erstellen'});
+ }finally{cleanup();globalThis.fetch=realFetch;clearToasts();localStorage.clear();sessionStorage.clear()}
+});
+
+test('Spieler sehen Start nicht und landen auf Termine',async()=>{
+ backend({role:'player'});
+ try{
+  render(React.createElement(App));
+  await login('player@example.com');
+  await screen.findByRole('heading',{name:'Termine und Anwesenheit'});
+  assert.equal(screen.queryByRole('button',{name:'Start'}),null);
+  const nav=screen.getByRole('navigation',{name:'Hauptnavigation'});
+  assert.deepEqual([...nav.querySelectorAll('button')].map(button=>button.getAttribute('aria-label')),['Termine']);
+ }finally{cleanup();globalThis.fetch=realFetch;clearToasts();localStorage.clear();sessionStorage.clear()}
+});
+
+test('Hinweis-Aktion „Plan erstellen“ öffnet im Training-Tab das KI-Formular',async()=>{
+ backend();
+ try{
+  render(React.createElement(App));
+  await login();
+  await screen.findByText('Guten Tag, Benni');
+  await screen.findByText('Training U13');
+  fireEvent.click(screen.getByRole('button',{name:'Plan erstellen'}));
+  await screen.findByRole('button',{name:'KI-Training erstellen'});
+  assert.equal(screen.getByRole('button',{name:'Training'}).getAttribute('aria-current'),'page');
+  assert.equal(screen.queryByText('Guten Tag, Benni'),null);
+ }finally{cleanup();globalThis.fetch=realFetch;clearToasts();localStorage.clear();sessionStorage.clear()}
+});
+
+test('Bibliotheks-Link öffnet den Übungen-Tab mit dem Suchbegriff',async()=>{
+ backend();
+ try{
+  render(React.createElement(App));
+  await login();
+  await screen.findByText('Guten Tag, Benni');
+  await screen.findByText('Letzter Schwerpunkt: Passspiel');
+  fireEvent.click(screen.getByRole('button',{name:'Übungsideen ansehen'}));
+  await screen.findByLabelText('Übung suchen');
+  await waitFor(()=>assert.equal(screen.getByLabelText('Übung suchen').value,'Passspiel'));
+  assert.equal(screen.getByRole('button',{name:'Übungen',exact:true}).getAttribute('aria-current'),'page');
+  assert.equal(screen.getByRole('button',{name:'Training'}).getAttribute('aria-current'),'page');
+ }finally{cleanup();globalThis.fetch=realFetch;clearToasts();localStorage.clear();sessionStorage.clear()}
+});
+
+test('„Übernehmen“ eines Planvorschlags öffnet die gespeicherte Einheit im Training-Tab',async()=>{
+ backend();
+ try{
+  render(React.createElement(App));
+  await login();
+  await screen.findByText('Guten Tag, Benni');
+  await screen.findByText('U13');
+  fireEvent.change(screen.getByLabelText('Nachricht an den Co-Trainer'),{target:{value:'Plan für Dienstag, 60 Minuten, 12 Spieler'}});
+  fireEvent.click(screen.getByRole('button',{name:'Senden'}));
+  await screen.findByRole('button',{name:'Übernehmen'});
+  fireEvent.click(screen.getByRole('button',{name:'Übernehmen'}));
+  await screen.findByRole('heading',{name:'Passspiel unter Druck'});
+  assert.equal(screen.queryByText('Guten Tag, Benni'),null,'die Startseite ist nicht mehr sichtbar');
+  assert.equal(screen.getByRole('button',{name:'Training'}).getAttribute('aria-current'),'page');
+ }finally{cleanup();globalThis.fetch=realFetch;clearToasts();localStorage.clear();sessionStorage.clear()}
+});
+
+test('Startseite ist dunkel, Termine bleibt hell',async()=>{
+ backend();
+ try{
+  render(React.createElement(App));
+  await login();
+  await screen.findByText('Guten Tag, Benni');
+  assert.ok(document.querySelector('.bg-gradient-to-b'),'dunkle Fläche der Startseite');
+  assert.ok(document.querySelector('[class*="from-[#0b2a1c]"]'),'Farbverlauf der Startseite');
+
+  fireEvent.click(screen.getByRole('button',{name:'Termine'}));
+  await screen.findByRole('heading',{name:'Termine und Anwesenheit'});
+  await waitFor(()=>assert.equal(document.querySelector('.bg-gradient-to-b'),null));
+  assert.equal(document.querySelector('[class*="from-[#0b2a1c]"]'),null);
+ }finally{cleanup();globalThis.fetch=realFetch;clearToasts();localStorage.clear();sessionStorage.clear()}
+});

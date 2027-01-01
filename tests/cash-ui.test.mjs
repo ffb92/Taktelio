@@ -7,7 +7,7 @@ Object.defineProperty(globalThis,'navigator',{value:dom.window.navigator,configu
 Object.defineProperty(globalThis,'getComputedStyle',{value:dom.window.getComputedStyle.bind(dom.window),configurable:true,writable:true});
 globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 const React=(await import('react')).default;
-const {render,screen,fireEvent,waitFor,cleanup,within}=await import('@testing-library/react');
+const {render,screen,fireEvent,waitFor,cleanup,within,act}=await import('@testing-library/react');
 const {default:Cash}=await import('../src/components/Cash.jsx');
 const {default:Toaster}=await import('../src/components/Toaster.jsx');
 const {clearToasts}=await import('../src/lib/toast.js');
@@ -51,8 +51,8 @@ function seedOverview(){
 
 // Simuliert die Kassen-API mit echtem Zustand: Anlegen, Statuswechsel,
 // Loeschen und Erinnerung wirken auf denselben Bestand, den ein erneutes Laden sieht.
-function backend({teams=[{id:teamA,name:'C-Jugend'},{id:teamB,name:'D-Jugend'}],overview=seedOverview(),remind=null,fail=null}={}){
- const state={teams,overview:JSON.parse(JSON.stringify(overview)),remind:remind||{teamId:teamA,day:today,sent:2,skipped:[],failed:[],unreachable:[]},fail,requests:[],writes:[],feeSeq:1,entrySeq:1};
+function backend({teams=[{id:teamA,name:'C-Jugend'},{id:teamB,name:'D-Jugend'}],overview=seedOverview(),overviewB=null,remind=null,fail=null,deferPatch=false}={}){
+ const state={teams,overview:JSON.parse(JSON.stringify(overview)),overviewB:overviewB?JSON.parse(JSON.stringify(overviewB)):null,remind:remind||{teamId:teamA,day:today,sent:2,skipped:[],failed:[],unreachable:[]},fail,deferPatch,releasePatch:null,requests:[],writes:[],feeSeq:1,entrySeq:1};
  const recompute=()=>{
   const fees=state.overview.fees;
   for(const fee of fees){
@@ -78,6 +78,7 @@ function backend({teams=[{id:teamA,name:'C-Jugend'},{id:teamB,name:'D-Jugend'}],
   if(url.pathname==='/api/cash'&&method==='GET'){
    const teamId=url.searchParams.get('teamId');
    if(!teamId)return Response.json({teams:state.teams});
+   if(state.overviewB&&teamId===teamB)return Response.json(state.overviewB);
    const team=state.teams.find(entry=>entry.id===teamId);
    state.overview.teamId=teamId;
    state.overview.teamName=team?.name||state.overview.teamName;
@@ -91,18 +92,22 @@ function backend({teams=[{id:teamA,name:'C-Jugend'},{id:teamB,name:'D-Jugend'}],
    return Response.json({fee:{id}});
   }
   if(url.pathname==='/api/cash/charges'&&method==='PATCH'){
-   write({method,path:url.pathname,id:body?.feeId??null,body});
-   for(const fee of state.overview.fees){
-    if(fee.id!==body.feeId)continue;
-    const charge=(fee.charges||[]).find(entry=>entry.userId===body.userId);
-    if(charge){
-     charge.status=body.status;
-     charge.paidOn=body.status==='paid'?body.paidOn:null;
-     if(body.note!==undefined)charge.note=body.note;
+   const apply=()=>{
+    write({method,path:url.pathname,id:body?.feeId??null,body});
+    for(const fee of state.overview.fees){
+     if(fee.id!==body.feeId)continue;
+     const charge=(fee.charges||[]).find(entry=>entry.userId===body.userId);
+     if(charge){
+      charge.status=body.status;
+      charge.paidOn=body.status==='paid'?body.paidOn:null;
+      if(body.note!==undefined)charge.note=body.note;
+     }
     }
-   }
-   recompute();
-   return Response.json({charge:{feeId:body.feeId,userId:body.userId,status:body.status,paidOn:body.status==='paid'?body.paidOn:null,note:body.note??''}});
+    recompute();
+    return Response.json({charge:{feeId:body.feeId,userId:body.userId,status:body.status,paidOn:body.status==='paid'?body.paidOn:null,note:body.note??''}});
+   };
+   if(state.deferPatch)return new Promise(resolve=>{state.releasePatch=()=>{state.releasePatch=null;resolve(apply())}});
+   return apply();
   }
   if(url.pathname==='/api/cash/entries'&&method==='POST'){
    write({method,path:url.pathname,body});
@@ -388,6 +393,80 @@ test('eine 409-Antwort erscheint als Servermeldung im Toast und laesst den Statu
   assert.equal(state.writes.length,0);
   assert.equal(state.requests.filter(request=>request.method==='PATCH').length,1);
   assert.equal(state.requests.filter(request=>request.path==='/api/cash'&&request.params.teamId===teamA).length,1);
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('ein Mannschaftswechsel waehrend einer laufenden Status-Aenderung behaelt die neue Mannschaft',async()=>{
+ const overviewB={
+  teamId:teamB,teamName:'D-Jugend',
+  stand:{paidCents:0,incomeCents:900,expenseCents:0,balanceCents:900},
+  fees:[{
+   id:'88888888-8888-4888-8888-888888888888',title:'Sommerbeitrag',season:'2027',amountCents:1000,dueOn:null,createdAt:'2027-01-01T10:00:00.000Z',
+   counts:{open:1,paid:0,waived:0},paidCents:0,openCents:1000,
+   charges:[{userId:userMax,name:'Max Muster',status:'open',paidOn:null,note:''}],
+  }],
+  entries:[{id:'99999999-9999-4999-8999-999999999999',kind:'income',amountCents:900,entryDate:'2026-12-20',description:'Sommerfest',createdAt:'2026-12-20T10:00:00.000Z'}],
+ };
+ const state=backend({overviewB,deferPatch:true});
+ try{
+  mount();
+  const select=await openOverview();
+  fireEvent.change(within(chargeRow('Lena Beispiel')).getByLabelText('Status für Lena Beispiel'),{target:{value:'paid'}});
+  await waitFor(()=>assert.equal(typeof state.releasePatch,'function'));
+  assert.equal(state.writes.length,0);
+
+  // Mannschaft wechseln, waehrend die Aenderung der alten Mannschaft noch laeuft.
+  fireEvent.change(select,{target:{value:teamB}});
+  await screen.findByText('Sommerbeitrag');
+  assert.equal(select.value,teamB);
+  assert.equal(screen.queryByText('Jahresbeitrag'),null);
+  assert.ok(screen.getByText('0 von 1 bezahlt'));
+
+  // Die spaete Antwort der alten Mannschaft darf die neue Ansicht nicht ueberschreiben.
+  await act(async()=>{state.releasePatch()});
+  await new Promise(resolve=>setTimeout(resolve,60));
+  assert.equal(state.writes.length,1);
+  assert.equal(state.overview.fees[0].charges[1].status,'paid');
+  assert.equal(select.value,teamB);
+  assert.ok(screen.getByText('Sommerbeitrag'));
+  assert.ok(screen.getByText('Sommerfest'));
+  assert.equal(screen.queryByText('Jahresbeitrag'),null);
+  assert.equal(screen.queryByText('Spendenlauf'),null);
+  // Der neue Stand der alten Mannschaft (56,00) erscheint nicht.
+  assert.equal(screen.queryByText(euro(5600)),null);
+  // Nach dem Wechsel wurde die alte Mannschaft nicht mehr geladen.
+  assert.equal(state.requests.filter(request=>request.path==='/api/cash'&&request.params.teamId===teamA).length,1);
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('die Betragsmeldung verschwindet beim Tippen im Betragsfeld',async()=>{
+ backend();
+ try{
+  mount();
+  await openOverview();
+  fireEvent.click(screen.getByRole('button',{name:'Beitrag anlegen'}));
+  const feeDialog=await screen.findByRole('dialog',{name:'Beitrag anlegen'});
+  fireEvent.change(within(feeDialog).getByLabelText('Titel'),{target:{value:'Turnierkasse'}});
+  fireEvent.change(within(feeDialog).getByLabelText('Betrag in Euro'),{target:{value:'zwölf'}});
+  fireEvent.click(within(feeDialog).getByRole('button',{name:'Speichern'}));
+  await within(feeDialog).findByText(AMOUNT_MESSAGE);
+  assert.equal(within(feeDialog).getByLabelText('Betrag in Euro').getAttribute('aria-invalid'),'true');
+  fireEvent.change(within(feeDialog).getByLabelText('Betrag in Euro'),{target:{value:'12,50'}});
+  assert.equal(within(feeDialog).queryByText(AMOUNT_MESSAGE),null);
+  assert.equal(within(feeDialog).getByLabelText('Betrag in Euro').getAttribute('aria-invalid'),'false');
+  fireEvent.click(within(feeDialog).getByRole('button',{name:'Abbrechen'}));
+  await waitFor(()=>assert.equal(screen.queryByRole('dialog',{name:'Beitrag anlegen'}),null));
+
+  fireEvent.click(screen.getByRole('button',{name:'Einnahme/Ausgabe erfassen'}));
+  const entryDialog=await screen.findByRole('dialog',{name:'Einnahme/Ausgabe erfassen'});
+  fireEvent.change(within(entryDialog).getByLabelText('Beschreibung'),{target:{value:'Turnierbälle'}});
+  fireEvent.change(within(entryDialog).getByLabelText('Betrag in Euro'),{target:{value:'0'}});
+  fireEvent.click(within(entryDialog).getByRole('button',{name:'Speichern'}));
+  await within(entryDialog).findByText(AMOUNT_MESSAGE);
+  assert.equal(within(entryDialog).getByLabelText('Betrag in Euro').getAttribute('aria-invalid'),'true');
+  fireEvent.change(within(entryDialog).getByLabelText('Betrag in Euro'),{target:{value:'25'}});
+  assert.equal(within(entryDialog).queryByText(AMOUNT_MESSAGE),null);
+  assert.equal(within(entryDialog).getByLabelText('Betrag in Euro').getAttribute('aria-invalid'),'false');
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
 

@@ -1,4 +1,4 @@
-import {useCallback,useEffect,useState} from 'react';
+import {useCallback,useEffect,useRef,useState} from 'react';
 import {apiFetch} from '../lib/api.js';
 import {notify} from '../lib/toast.js';
 import {Button} from '@/components/ui/button';
@@ -37,10 +37,10 @@ function probeMessages(normalize,base,probes){
 
 const FEE_MESSAGES=probeMessages(normalizeFeeInput,
  {teamId:'00000000-0000-4000-8000-000000000000',title:'Titel',amountCents:100,season:'',dueOn:null},
- {title:{title:''},amountCents:{amountCents:null},season:{season:'x'.repeat(CASH_LIMITS.seasonMax+1)},dueOn:{dueOn:'kaputt'}});
+ {title:{title:''},amount:{amountCents:null},season:{season:'x'.repeat(CASH_LIMITS.seasonMax+1)},dueOn:{dueOn:'kaputt'}});
 const ENTRY_MESSAGES=probeMessages(normalizeEntryInput,
  {teamId:'00000000-0000-4000-8000-000000000000',kind:'income',amountCents:100,entryDate:'2027-01-01',description:'Beschreibung'},
- {kind:{kind:'kaputt'},amountCents:{amountCents:null},entryDate:{entryDate:'kaputt'},description:{description:''}});
+ {kind:{kind:'kaputt'},amount:{amountCents:null},entryDate:{entryDate:'kaputt'},description:{description:''}});
 
 function fieldFor(messages,error){
  for(const [field,message] of Object.entries(messages))if(message&&message===error)return field;
@@ -110,8 +110,8 @@ function FeeForm({workspaceId,teamId,onSaved,onClose}){
       <Label htmlFor="cash-fee-amount" className="mb-1.5">Betrag in Euro</Label>
       <Input id="cash-fee-amount" type="text" inputMode="decimal" autoComplete="off" placeholder="z. B. 12,50" className="min-h-11"
        value={values.amount} onChange={event=>field('amount',event.target.value)} disabled={busy}
-       aria-invalid={!!errors.amountCents} aria-describedby={errors.amountCents?'cash-fee-amount-error':undefined}/>
-      <FieldError id="cash-fee-amount-error" message={errors.amountCents}/>
+       aria-invalid={!!errors.amount} aria-describedby={errors.amount?'cash-fee-amount-error':undefined}/>
+      <FieldError id="cash-fee-amount-error" message={errors.amount}/>
      </div>
      <div>
       <Label htmlFor="cash-fee-season" className="mb-1.5">Saison</Label>
@@ -198,8 +198,8 @@ function EntryForm({workspaceId,teamId,onSaved,onClose}){
       <Label htmlFor="cash-entry-amount" className="mb-1.5">Betrag in Euro</Label>
       <Input id="cash-entry-amount" type="text" inputMode="decimal" autoComplete="off" placeholder="z. B. 12,50" className="min-h-11"
        value={values.amount} onChange={event=>field('amount',event.target.value)} disabled={busy}
-       aria-invalid={!!errors.amountCents} aria-describedby={errors.amountCents?'cash-entry-amount-error':undefined}/>
-      <FieldError id="cash-entry-amount-error" message={errors.amountCents}/>
+       aria-invalid={!!errors.amount} aria-describedby={errors.amount?'cash-entry-amount-error':undefined}/>
+      <FieldError id="cash-entry-amount-error" message={errors.amount}/>
      </div>
      <div>
       <Label htmlFor="cash-entry-date" className="mb-1.5">Datum</Label>
@@ -299,6 +299,10 @@ export default function Cash({workspaceId}){
  const [entryOpen,setEntryOpen]=useState(false);
  const [busyKey,setBusyKey]=useState('');
  const [reminding,setReminding]=useState(false);
+ // Aktuelle Auswahl fuer asynchrone Abschluesse (Mutationen, Nachladen).
+ const teamIdRef=useRef(teamId);
+ const loadTicket=useRef(0);
+ teamIdRef.current=teamId;
 
  useEffect(()=>{
   const controller=new AbortController(),{signal}=controller;
@@ -318,17 +322,23 @@ export default function Cash({workspaceId}){
  },[workspaceId,teamsKey]);
 
  // Uebersicht laden; ohne Signal nach Aenderungen, mit Signal beim Wechsel der Mannschaft.
+ // teamIdRef und die laufende Nummer verwerfen spaete Antworten: eine Antwort der
+ // alten Mannschaft darf die neu gewaehlte nicht ueberschreiben.
  const loadOverview=useCallback(async(signal)=>{
-  if(!teamId)return;
+  const requestedTeam=teamIdRef.current;
+  if(!requestedTeam)return;
+  const ticket=++loadTicket.current;
+  const stillCurrent=()=>ticket===loadTicket.current&&teamIdRef.current===requestedTeam;
   try{
-   const data=await apiFetch('/api/cash?teamId='+encodeURIComponent(teamId),{workspaceId,signal});
-   if(signal?.aborted)return;
+   const data=await apiFetch('/api/cash?teamId='+encodeURIComponent(requestedTeam),{workspaceId,signal});
+   if(signal?.aborted||!stillCurrent())return;
+   if(data?.teamId&&data.teamId!==requestedTeam)return;
    setOverview({status:'ready',data,error:''});
   }catch(error){
-   if(error?.name==='AbortError'||signal?.aborted)return;
+   if(error?.name==='AbortError'||signal?.aborted||!stillCurrent())return;
    setOverview({status:'error',data:null,error:error?.message||'Die Mannschaftskasse konnte nicht geladen werden.'});
   }
- },[teamId,workspaceId]);
+ },[workspaceId]);
 
  useEffect(()=>{
   if(!teamId)return undefined;
@@ -347,21 +357,24 @@ export default function Cash({workspaceId}){
   });
   if(!checked.ok){notify.error(checked.error);return}
   const key=fee.id+':'+charge.userId;
+  const originTeam=teamIdRef.current;
   setBusyKey(key);
   try{
    await apiFetch('/api/cash/charges',{workspaceId,method:'PATCH',body:checked.value});
-   await reload();
+   // Nur die noch gewaehlte Mannschaft nachladen; die Anfrage selbst darf enden.
+   if(teamIdRef.current===originTeam)await reload();
   }catch(error){notify.error(error.message)}
   finally{setBusyKey('')}
  }
 
  async function deleteEntry(entry){
   if(!confirm('Eintrag löschen?'))return;
+  const originTeam=teamIdRef.current;
   setBusyKey('entry:'+entry.id);
   try{
    await apiFetch('/api/cash/entries?id='+encodeURIComponent(entry.id),{workspaceId,method:'DELETE'});
    notify.success('Eintrag gelöscht.');
-   await reload();
+   if(teamIdRef.current===originTeam)await reload();
   }catch(error){notify.error(error.message)}
   finally{setBusyKey('')}
  }

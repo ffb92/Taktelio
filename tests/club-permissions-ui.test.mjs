@@ -87,7 +87,7 @@ test('club member tab lists teams, locks admins and team coaches and saves a pla
   // Admin-Mitglied: Schalter zeigt den wirksamen Zustand, gesperrt, Hinweis.
   const adminRow=rowFor('admin@example.com');
   assert.ok(adminRow.getByText('U13 · Spieler'));
-  const adminSwitch=adminRow.getByRole('checkbox',{name:'Kassenwart für U13'});
+  const adminSwitch=adminRow.getByRole('checkbox',{name:'Kassenwart für U13 (admin@example.com)'});
   assert.equal(adminSwitch.checked,true);
   assert.equal(adminSwitch.disabled,true);
   assert.ok(adminRow.getByText('darf als Vereinsadmin'));
@@ -96,14 +96,14 @@ test('club member tab lists teams, locks admins and team coaches and saves a pla
   // Der Inhaber hat keinen Kassenwart-Schalter und keine Teamliste, auch wenn
   // er als Mannschaftsmitglied in memberTeams steht (Spec Abschnitt 8).
   const ownerRow=rowFor(/owner@example\.com/);
-  assert.equal(ownerRow.queryByRole('checkbox',{name:'Kassenwart für U13'}),null);
+  assert.equal(ownerRow.queryByRole('checkbox',{name:/^Kassenwart für U13/}),null);
   assert.equal(ownerRow.queryByText('U13 · Trainer'),null);
 
   // Teamliste mit Teamrolle und Schalter für den Team-Coach: wirksam, gesperrt, Hinweis.
   const coachRow=rowFor('coach@example.com');
   assert.ok(coachRow.getByText('U13 · Trainer'));
-  const coachSwitch=coachRow.getByRole('checkbox',{name:'Kassenwart für U13'});
-  assert.equal(coachSwitch.getAttribute('aria-label'),'Kassenwart für U13');
+  const coachSwitch=coachRow.getByRole('checkbox',{name:'Kassenwart für U13 (coach@example.com)'});
+  assert.equal(coachSwitch.getAttribute('aria-label'),'Kassenwart für U13 (coach@example.com)');
   assert.equal(coachSwitch.checked,true);
   assert.equal(coachSwitch.disabled,true);
   assert.ok(coachRow.getByText('darf als Trainer'));
@@ -114,7 +114,7 @@ test('club member tab lists teams, locks admins and team coaches and saves a pla
   // Spieler-Schalter: vorhanden, bedienbar, aus.
   const playerRow=rowFor('player@example.com');
   assert.ok(playerRow.getByText('U13 · Spieler'));
-  const playerSwitch=playerRow.getByRole('checkbox',{name:'Kassenwart für U13'});
+  const playerSwitch=playerRow.getByRole('checkbox',{name:'Kassenwart für U13 (player@example.com)'});
   assert.equal(playerSwitch.checked,false);
   assert.equal(playerSwitch.disabled,false);
   assert.ok(playerSwitch.closest('label').classList.contains('min-h-11'));
@@ -126,9 +126,9 @@ test('club member tab lists teams, locks admins and team coaches and saves a pla
   assert.deepEqual(save.body,{action:'permission',userId:'member-2',teamId:teamA.id,permission:'cash.write',enabled:true});
   await screen.findByText('Kassenwart gespeichert.');
   // Nach dem Neuladen zeigt der Schalter den gespeicherten Eintrag.
-  await waitFor(()=>assert.equal(rowFor('player@example.com').getByRole('checkbox',{name:'Kassenwart für U13'}).checked,true));
+  await waitFor(()=>assert.equal(rowFor('player@example.com').getByRole('checkbox',{name:'Kassenwart für U13 (player@example.com)'}).checked,true));
   // Die Sperre des Team-Coaches bleibt unabhängig davon bestehen.
-  assert.equal(rowFor('coach@example.com').getByRole('checkbox',{name:'Kassenwart für U13'}).disabled,true);
+  assert.equal(rowFor('coach@example.com').getByRole('checkbox',{name:'Kassenwart für U13 (coach@example.com)'}).disabled,true);
  }finally{cleanup();globalThis.fetch=realFetch;clearToasts();localStorage.clear()}
 });
 
@@ -141,11 +141,11 @@ test('a failed cashier save keeps the switch off and reports the server error',a
   fireEvent.pointerDown(screen.getByRole('button',{name:'Konto-Menü'}),{button:0,ctrlKey:false,pointerType:'mouse'});
   fireEvent.click(await screen.findByRole('menuitem',{name:'Verein'}));
   await screen.findByRole('heading',{name:'Mitglieder'});
-  const playerSwitch=rowFor('player@example.com').getByRole('checkbox',{name:'Kassenwart für U13'});
+  const playerSwitch=rowFor('player@example.com').getByRole('checkbox',{name:'Kassenwart für U13 (player@example.com)'});
   fireEvent.click(playerSwitch);
   await screen.findByText('Speichern nicht möglich.');
-  await waitFor(()=>assert.equal(rowFor('player@example.com').getByRole('checkbox',{name:'Kassenwart für U13'}).checked,false));
-  assert.equal(rowFor('player@example.com').getByRole('checkbox',{name:'Kassenwart für U13'}).disabled,false);
+  await waitFor(()=>assert.equal(rowFor('player@example.com').getByRole('checkbox',{name:'Kassenwart für U13 (player@example.com)'}).checked,false));
+  assert.equal(rowFor('player@example.com').getByRole('checkbox',{name:'Kassenwart für U13 (player@example.com)'}).disabled,false);
   assert.equal(screen.queryByText('Kassenwart gespeichert.'),null);
   assert.ok(calls.some(c=>c.path==='/api/club'&&c.body===null));
  }finally{cleanup();globalThis.fetch=realFetch;clearToasts();localStorage.clear()}

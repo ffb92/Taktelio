@@ -283,3 +283,19 @@ test('cashReportCsv schreibt BOM, Kopfzeile, Chargen und Kassenstand',()=>{
   '',
  ]);
 });
+
+test('cashBalance vertraegt null und ungueltige Werte',()=>{
+ assert.equal(cashBalance(null),0);
+ assert.equal(cashBalance(undefined),0);
+ assert.equal(cashBalance({paidCents:null,incomeCents:'500',expenseCents:NaN}),0);
+ assert.equal(cashBalance({paidCents:100,incomeCents:undefined,expenseCents:undefined}),100);
+});
+
+test('cashReportCsv laesst Prototyp-Schluessel als Status stehen und schreibt null als leeres Feld',()=>{
+ const csv=cashReportCsv({teamName:'A',season:'2026/27',stand:{paidCents:0,incomeCents:0,expenseCents:0},
+  fees:[{title:'B',amountCents:100,charges:[{name:'Max',status:'toString',paidOn:null,note:null},
+   {name:'Lena',status:'paid',paidOn:null,note:'x'}]}]});
+ const lines=csv.split('\r\n');
+ assert.match(lines[1],/;toString;;$/);
+ assert.match(lines[2],/;Bezahlt;;x$/);
+});

@@ -24,7 +24,7 @@ function overview(){
 }
 
 // Simuliert die Endpunkte, die Club und Cash beim Laden brauchen.
-function clubBackend({role='admin',cashTeams=[{id:teamA,name:'C-Jugend'}]}={}){
+function clubBackend({role='admin',cashTeams=[{id:teamA,name:'C-Jugend'}],cashError=false}={}){
  const state={requests:[]};
  globalThis.fetch=async(path,options={})=>{
   const method=options.method||'GET';
@@ -33,6 +33,7 @@ function clubBackend({role='admin',cashTeams=[{id:teamA,name:'C-Jugend'}]}={}){
   if(url.pathname==='/api/club')return Response.json({club:{id:workspaceId,name:'Verein A'},role,members:[],invitations:[]});
   if(url.pathname==='/api/teams')return Response.json({role,canManage:['owner','admin'].includes(role),teams:[{id:teamA,name:'C-Jugend',memberCount:1,myRole:null}]});
   if(url.pathname==='/api/cash'){
+   if(cashError)return Response.json({error:'Die Mannschaftskasse konnte nicht geladen werden.'},{status:500});
    if(!url.searchParams.get('teamId'))return Response.json({teams:cashTeams});
    return Response.json(overview());
   }
@@ -86,5 +87,40 @@ test('Club zeigt ohne Kassenmannschaften keine Reiterleiste',async()=>{
   await waitFor(()=>assert.equal(screen.queryByRole('tablist'),null));
   assert.equal(screen.queryByRole('tab',{name:'Kasse'}),null);
   assert.ok(screen.getByText('Vereinsname'));
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('Club blendet die Reiter bei stummem Fehler von GET /api/cash aus und zeigt keine Fehlermeldung',async()=>{
+ const state=clubBackend({role:'trainer',cashError:true});
+ try{
+  mount(React.createElement(Club,clubProps()));
+  await screen.findByDisplayValue('Verein A');
+  await waitFor(()=>assert.equal(state.requests.filter(request=>request.path==='/api/cash').length,1));
+  await waitFor(()=>assert.equal(screen.queryByRole('tablist'),null));
+  assert.equal(screen.queryByRole('tab',{name:'Kasse'}),null);
+  assert.equal(screen.queryByRole('alert'),null);
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('Club-Reiter sind per Pfeiltaste bedienbar und mit ihren Panels verbunden',async()=>{
+ clubBackend({role:'admin'});
+ try{
+  mount(React.createElement(Club,clubProps()));
+  await screen.findByDisplayValue('Verein A');
+  const tablist=await screen.findByRole('tablist');
+  const vereinTab=within(tablist).getByRole('tab',{name:'Verein'});
+  const kasseTab=within(tablist).getByRole('tab',{name:'Kasse'});
+  assert.equal(vereinTab.getAttribute('aria-controls'),'club-panel-verein');
+  assert.equal(kasseTab.getAttribute('aria-controls'),'club-panel-kasse');
+  assert.equal(vereinTab.getAttribute('tabindex'),'0');
+  assert.equal(kasseTab.getAttribute('tabindex'),'-1');
+  fireEvent.keyDown(vereinTab,{key:'ArrowRight'});
+  await screen.findByText('Kassenstand');
+  const panel=screen.getByRole('tabpanel');
+  assert.equal(panel.getAttribute('id'),'club-panel-kasse');
+  assert.equal(panel.getAttribute('aria-labelledby'),'club-tab-kasse');
+  fireEvent.keyDown(screen.getByRole('tab',{name:'Kasse'}),{key:'ArrowLeft'});
+  await screen.findByDisplayValue('Verein A');
+  assert.equal(screen.getByRole('tabpanel').getAttribute('id'),'club-panel-verein');
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });

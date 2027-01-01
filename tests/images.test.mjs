@@ -65,7 +65,9 @@ test('club and team pictures need the right role',async()=>{
  env=environment({role:'admin'});
  try{
   assert.equal((await imagesApi(formRequest('workspace',OWNER))).status,200);
+  const before=env.calls.length;
   assert.equal((await imagesApi(formRequest('team',TEAM))).status,200);
+  assert.ok(!env.calls.slice(before).some(call=>call.path==='/rest/v1/team_members'||call.path==='/rest/v1/team_permissions'),'Admin braucht keine Teamrollen-Abfrage');
  }finally{env.restore()}
  env=environment({role:'trainer',teams:[{team_id:TEAM,role:'coach'}]});
  try{

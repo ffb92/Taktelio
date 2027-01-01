@@ -3,14 +3,14 @@
 // (RLS); der Worker prüft Mannschaften und Eingaben für verständliche Meldungen
 // und einheitliche Antwortformen.
 import {cloudContext,cloudQuery} from './storage.mjs';
-import {loadAccess} from './permissions.mjs';
-import {can} from '../shared/permissions.mjs';
 import {isUuid,cleanText} from '../shared/events.mjs';
 import {
  CASH_LIMITS,normalizeFeeInput,normalizeFeeEdit,normalizeEntryInput,normalizeEntryEdit,
  normalizeChargeInput,cashBalance,
 } from '../shared/cash.mjs';
 import {remindOpenCharges} from './cash-reminders.mjs';
+import {teamAccess} from './cash-access.mjs';
+import {chargesByFee} from './cash-charges.mjs';
 
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
 const sameOrigin=request=>request.headers.get('origin')===new URL(request.url).origin;
@@ -89,7 +89,7 @@ function toCharge(row,names){
 
 function countsOf(charges){
  const counts={open:0,paid:0,waived:0};
- for(const charge of charges)if(charge.status in counts)counts[charge.status]++;
+ for(const charge of charges)if(Object.hasOwn(counts,charge.status))counts[charge.status]++;
  return counts;
 }
 
@@ -129,23 +129,6 @@ function toEntry(row){
  };
 }
 
-// Kassenrecht je Mannschaft kommt aus der zentralen Rechtepruefung
-// (cash.write: Vereinsadmin, Team-Coach oder Zusatzrecht in team_permissions).
-async function teamAccess(ctx){
- const [teams,access]=await Promise.all([
-  cloudQuery(ctx,'teams?workspace_id=eq.'+ctx.workspaceId+'&select=id,name'),
-  loadAccess(ctx),
- ]);
- const rows=teams||[];
- const ids=new Set(rows.filter(team=>can(access,'cash.write',team.id)).map(team=>team.id));
- return {ids,teams:rows};
-}
-
-// Set der Mannschafts-IDs mit Kassenrecht im aktiven Verein.
-export async function cashTeamIds(ctx){
- return (await teamAccess(ctx)).ids;
-}
-
 const accessIds=async ctx=>(await teamAccess(ctx)).ids;
 const requireTeam=(ids,teamId)=>ids.has(teamId)?null:json({error:TEAM_FORBIDDEN},403);
 
@@ -166,17 +149,19 @@ async function loadOverview(ctx,access,teamId,{season=''}={}){
   cloudQuery(ctx,'rpc/workspace_roster','POST',{wid:ctx.workspaceId}),
  ]);
  const names=namesFromRoster(roster);
+ // PostgREST sortiert bereits ueber order=; die JS-Sortierung haelt die
+ // Reihenfolge auch dann stabil, wenn die Antwort unsortiert oder teilsortiert kommt.
  const feeRowsSorted=(feeRows||[]).slice().sort((a,b)=>(Date.parse(b.created_at)||0)-(Date.parse(a.created_at)||0));
  let chargeRows=[];
  if(feeRowsSorted.length){
-  chargeRows=await cloudQuery(ctx,'team_fee_charges?fee_id=in.('+feeRowsSorted.map(fee=>fee.id).join(',')+')&select='+CHARGE_FIELDS)||[];
+  chargeRows=await chargesByFee(ctx,feeRowsSorted.map(fee=>fee.id),{select:CHARGE_FIELDS});
  }
- const chargesByFee=new Map();
+ const chargesByFeeMap=new Map();
  for(const charge of chargeRows){
-  if(!chargesByFee.has(charge.fee_id))chargesByFee.set(charge.fee_id,[]);
-  chargesByFee.get(charge.fee_id).push(charge);
+  if(!chargesByFeeMap.has(charge.fee_id))chargesByFeeMap.set(charge.fee_id,[]);
+  chargesByFeeMap.get(charge.fee_id).push(charge);
  }
- const fees=feeRowsSorted.map(row=>toFee(row,chargesByFee.get(row.id)||[],names));
+ const fees=feeRowsSorted.map(row=>toFee(row,chargesByFeeMap.get(row.id)||[],names));
  const entryRowsSorted=(entryRows||[]).slice().sort((a,b)=>
   String(dateOnly(b.entry_date)||'').localeCompare(String(dateOnly(a.entry_date)||''))
   ||(Date.parse(b.created_at)||0)-(Date.parse(a.created_at)||0));
@@ -280,7 +265,6 @@ export async function cashApi(request){
    }catch(error){
     if(error?.status===403)return json({error:TEAM_FORBIDDEN},403);
     if(error?.status===404)return json({error:NOT_FOUND},404);
-    if(error?.status===400)return json({error:INVALID},400);
     return cashFailure(error);
    }
   }
@@ -321,8 +305,11 @@ export async function cashApi(request){
      updated_at:new Date().toISOString(),
     });
     if(!updated?.length)return json({error:NOT_FOUND},404);
-    const chargeRows=await cloudQuery(ctx,'team_fee_charges?fee_id=eq.'+b.id+'&select='+CHARGE_FIELDS);
-    return json({fee:feeSummary(updated[0],chargeRows||[],new Map())});
+    const [chargeRows,roster]=await Promise.all([
+     cloudQuery(ctx,'team_fee_charges?fee_id=eq.'+b.id+'&select='+CHARGE_FIELDS),
+     cloudQuery(ctx,'rpc/workspace_roster','POST',{wid:ctx.workspaceId}),
+    ]);
+    return json({fee:feeSummary(updated[0],chargeRows||[],namesFromRoster(roster))});
    }
 
    // DELETE Beitrag.

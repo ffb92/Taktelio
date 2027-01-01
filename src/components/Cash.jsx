@@ -14,15 +14,8 @@ import {
  normalizeFeeInput,normalizeEntryInput,normalizeChargeInput,
 } from '../../shared/cash.mjs';
 import CashReportPrint from './CashReportPrint.jsx';
+import {formatDateGerman as formatDate} from '../../shared/format-date.mjs';
 import {AlertCircle,Bell,Check,Download,LoaderCircle,Plus,Printer,Trash2,Wallet} from 'lucide-react';
-
-const dateFmt=new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
-
-function formatDate(value){
- if(!value)return '';
- const date=new Date(value+'T12:00:00');
- return Number.isFinite(date.getTime())?dateFmt.format(date):value;
-}
 
 // Dateiname der Kassenbericht-CSV: kasse-<teamname-klein-mit-bindestrichen>-
 // <JJJJ-MM-TT>.csv, z. B. kasse-sc-muster-2027-01-01.csv.
@@ -63,8 +56,23 @@ const ENTRY_MESSAGES=probeMessages(normalizeEntryInput,
  {kind:{kind:'kaputt'},amount:{amountCents:null},entryDate:{entryDate:'kaputt'},description:{description:''}});
 
 function fieldFor(messages,error){
- for(const [field,message] of Object.entries(messages))if(message&&message===error)return field;
- return null;
+ const hits=Object.entries(messages).filter(([,message])=>message&&message===error);
+ return hits.length===1?hits[0][0]:null;
+}
+
+// Notizfeld mit eigenem Textzustand: der Server trimmt die Notiz, deshalb wird
+// erst beim Verlassen getrimmt gespeichert und dann mit dem Serverwert
+// synchronisiert. Keine Hin-und-her-Patches bei fuehrenden Leerzeichen.
+function NoteInput({value,name,busy,onCommit}){
+ const [text,setText]=useState(value||'');
+ useEffect(()=>{setText(value||'')},[value]);
+ function commit(){
+  const next=text.trim();
+  if(next===(value||'')){setText(value||'');return}
+  onCommit(next);
+ }
+ return <Input aria-label={`Notiz für ${name}`} placeholder="Notiz (optional)" maxLength={CASH_LIMITS.noteMax} className="min-h-11"
+  value={text} disabled={busy} onChange={event=>setText(event.target.value)} onBlur={commit}/>;
 }
 
 function FieldError({id,message}){
@@ -275,7 +283,7 @@ function playerGroups(fees){
  return [...groups.values()].sort((a,b)=>a.name.localeCompare(b.name,'de')||String(a.userId).localeCompare(String(b.userId)));
 }
 
-function PlayerCashView({fees,busyKey,onChangeCharge}){
+function PlayerCashView({fees,busyKeys,onChangeCharge}){
  const groups=playerGroups(fees);
  if(!groups.length)return <Card className="border-dashed px-5 py-6 text-center"><p className="text-sm text-muted-foreground">Noch keine Spieler im Kader.</p></Card>;
  return <ul className="space-y-3" aria-label="Beiträge nach Spieler">
@@ -291,7 +299,7 @@ function PlayerCashView({fees,busyKey,onChangeCharge}){
      </div>
      <ul className="mt-3 divide-y divide-border overflow-hidden rounded-lg border border-border" aria-label={`Beiträge von ${group.name}`}>
       {group.items.map(({fee,charge})=>{
-       const busy=busyKey===fee.id+':'+charge.userId;
+       const busy=busyKeys?busyKeys.has(fee.id+':'+charge.userId):false;
        return <li key={fee.id} className="px-3 py-2.5">
         <div className="flex flex-wrap items-center gap-2">
          <span className="min-w-0 flex-1 truncate text-sm">{fee.title}</span>
@@ -308,7 +316,7 @@ function PlayerCashView({fees,busyKey,onChangeCharge}){
  </ul>;
 }
 
-function FeeCard({fee,busyKey,onChangeCharge}){
+function FeeCard({fee,busyKeys,onChangeCharge}){
  const charges=Array.isArray(fee.charges)?fee.charges:[];
  const total=charges.length;
  const paidCount=fee.counts?.paid??0;
@@ -328,7 +336,7 @@ function FeeCard({fee,busyKey,onChangeCharge}){
    {charges.length>0
     ?<ul className="mt-3 divide-y divide-border overflow-hidden rounded-lg border border-border" aria-label={`Zahlungen ${fee.title}`}>
       {charges.map(charge=>{
-       const busy=busyKey===fee.id+':'+charge.userId;
+       const busy=busyKeys?busyKeys.has(fee.id+':'+charge.userId):false;
        return <li key={charge.userId} className="px-3 py-2.5">
         <div className="flex flex-wrap items-center gap-2">
          <span className="min-w-0 flex-1 truncate text-sm">{charge.name}</span>
@@ -338,13 +346,7 @@ function FeeCard({fee,busyKey,onChangeCharge}){
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
          {charge.status==='paid'&&<Input key="paid-on" type="date" aria-label="Bezahlt am" className="min-h-11" value={charge.paidOn||''} disabled={busy}
           onChange={event=>onChangeCharge(fee,charge,{status:'paid',paidOn:event.target.value,note:charge.note??''})}/>}
-         <Input key="note" aria-label={`Notiz für ${charge.name}`} placeholder="Notiz (optional)" maxLength={CASH_LIMITS.noteMax} className="min-h-11"
-          defaultValue={charge.note||''} disabled={busy}
-          onBlur={event=>{
-           const note=event.target.value;
-           if(note===(charge.note||''))return;
-           onChangeCharge(fee,charge,{status:charge.status,paidOn:charge.paidOn,note});
-          }}/>
+         <NoteInput key="note" value={charge.note||''} name={charge.name} busy={busy} onCommit={note=>onChangeCharge(fee,charge,{status:charge.status,paidOn:charge.paidOn,note})}/>
         </div>
        </li>;
       })}
@@ -373,7 +375,10 @@ export default function Cash({workspaceId}){
  const [view,setView]=useState('fee');
  const [feeOpen,setFeeOpen]=useState(false);
  const [entryOpen,setEntryOpen]=useState(false);
- const [busyKey,setBusyKey]=useState('');
+ // Laufende Schreibvorgaenge je Schluessel (Beitrag:Spieler, Eintrag).
+ const [busyKeys,setBusyKeys]=useState(()=>new Set());
+ const busyRef=useRef(new Set());
+ const markBusy=(key,on)=>{if(on)busyRef.current.add(key);else busyRef.current.delete(key);setBusyKeys(new Set(busyRef.current))};
  const [reminding,setReminding]=useState(false);
  const [reportBusy,setReportBusy]=useState('');
  const [printingReport,setPrintingReport]=useState(false);
@@ -436,26 +441,29 @@ export default function Cash({workspaceId}){
   });
   if(!checked.ok){notify.error(checked.error);return}
   const key=fee.id+':'+charge.userId;
+  if(busyRef.current.has(key))return;
   const originTeam=teamIdRef.current;
-  setBusyKey(key);
+  markBusy(key,true);
   try{
    await apiFetch('/api/cash/charges',{workspaceId,method:'PATCH',body:checked.value});
    // Nur die noch gewaehlte Mannschaft nachladen; die Anfrage selbst darf enden.
    if(teamIdRef.current===originTeam)await reload();
   }catch(error){notify.error(error.message)}
-  finally{setBusyKey('')}
+  finally{markBusy(key,false)}
  }
 
  async function deleteEntry(entry){
   if(!confirm('Eintrag löschen?'))return;
+  const entryKey='entry:'+entry.id;
+  if(busyRef.current.has(entryKey))return;
   const originTeam=teamIdRef.current;
-  setBusyKey('entry:'+entry.id);
+  markBusy(entryKey,true);
   try{
    await apiFetch('/api/cash/entries?id='+encodeURIComponent(entry.id),{workspaceId,method:'DELETE'});
    notify.success('Eintrag gelöscht.');
    if(teamIdRef.current===originTeam)await reload();
   }catch(error){notify.error(error.message)}
-  finally{setBusyKey('')}
+  finally{markBusy(entryKey,false)}
  }
 
  async function remind(){
@@ -580,8 +588,8 @@ export default function Cash({workspaceId}){
     {fees.length===0
      ?<Card className="border-dashed px-5 py-6 text-center"><p className="text-sm text-muted-foreground">Noch keine Beiträge.</p></Card>
      :view==='player'
-      ?<PlayerCashView fees={fees} busyKey={busyKey} onChangeCharge={changeCharge}/>
-      :fees.map(fee=><FeeCard key={fee.id} fee={fee} busyKey={busyKey} onChangeCharge={changeCharge}/>)}
+      ?<PlayerCashView fees={fees} busyKeys={busyKeys} onChangeCharge={changeCharge}/>
+      :fees.map(fee=><FeeCard key={fee.id} fee={fee} busyKeys={busyKeys} onChangeCharge={changeCharge}/>)}
     </section>
 
    <section className="space-y-3">
@@ -593,7 +601,7 @@ export default function Cash({workspaceId}){
      ?<Card className="border-dashed px-5 py-6 text-center"><p className="text-sm text-muted-foreground">Noch keine Ein-/Ausgaben.</p></Card>
      :<div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
        {entries.map(entry=>{
-        const busy=busyKey==='entry:'+entry.id;
+        const busy=busyKeys.has('entry:'+entry.id);
         return <div key={entry.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-3">
          <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{entry.description}</p>

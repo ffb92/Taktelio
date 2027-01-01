@@ -310,4 +310,51 @@ do $$ declare n int; begin
  if n<>1 then raise exception 'TEST: membership removal deleted another person entry'; end if;
 end $$;
 
+-- 10. Helfer: anon hat kein EXECUTE, authenticated schon; Sortierung stabil.
+do $$ declare ok boolean; begin
+ if has_function_privilege('anon','private.has_team_permission(uuid,text)','EXECUTE') then raise exception 'TEST: anon may execute has_team_permission'; end if;
+ if has_function_privilege('anon','private.can_manage_team_cash(uuid)','EXECUTE') then raise exception 'TEST: anon may execute can_manage_team_cash'; end if;
+ if has_function_privilege('anon','public.club_member_teams(uuid)','EXECUTE') then raise exception 'TEST: anon may execute club_member_teams'; end if;
+ if not has_function_privilege('authenticated','private.has_team_permission(uuid,text)','EXECUTE') then raise exception 'TEST: authenticated missing has_team_permission execute'; end if;
+ if not has_function_privilege('authenticated','private.can_manage_team_cash(uuid)','EXECUTE') then raise exception 'TEST: authenticated missing can_manage_team_cash execute'; end if;
+end $$;
+
+select set_config('request.jwt.claims','{"sub":"82000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
+set local role authenticated;
+do $$ declare row record; prev text:=''; begin
+ for row in select team_name,user_id,permission from public.club_member_teams(current_setting('test.wid')::uuid) loop
+  if prev<>'' and row.team_name<prev then raise exception 'TEST: club_member_teams unsorted at % after %',row.team_name,prev; end if;
+  prev:=row.team_name;
+ end loop;
+end $$;
+reset role;
+
+-- 11. remove_member eines fremden Vereins wird abgewiesen und laesst dessen Zeilen stehen.
+select set_config('request.jwt.claims','{"sub":"82000000-0000-4000-8000-000000000007","role":"authenticated"}',true);
+set local role authenticated;
+select set_config('test.wid2',public.create_workspace('Fremdverein')::text,true);
+reset role;
+insert into public.memberships(workspace_id,user_id,role) values
+(current_setting('test.wid2')::uuid,'82000000-0000-4000-8000-000000000006','player');
+insert into public.teams(id,workspace_id,name,created_by) values
+('83000000-0000-4000-8000-000000000004',current_setting('test.wid2')::uuid,'D-Jugend','82000000-0000-4000-8000-000000000007');
+insert into public.team_permissions(team_id,user_id,permission,created_by) values
+('83000000-0000-4000-8000-000000000004','82000000-0000-4000-8000-000000000006','cash.write','82000000-0000-4000-8000-000000000007');
+select set_config('request.jwt.claims','{"sub":"82000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
+set local role authenticated;
+do $$ begin
+ begin
+  perform public.remove_member(current_setting('test.wid2')::uuid,'82000000-0000-4000-8000-000000000006');
+  raise exception 'TEST: foreign admin removed member';
+ exception when raise_exception then if SQLERRM like 'TEST:%' or SQLERRM<>'Nur Inhaber und Administratoren entfernen Mitglieder' then raise; end if;
+ end;
+end $$;
+reset role;
+do $$ declare n int; begin
+ select count(*) into n from public.team_permissions where team_id='83000000-0000-4000-8000-000000000004' and user_id='82000000-0000-4000-8000-000000000006';
+ if n<>1 then raise exception 'TEST: foreign remove_member deleted % rows',n; end if;
+ select count(*) into n from public.memberships where workspace_id=current_setting('test.wid2')::uuid and user_id='82000000-0000-4000-8000-000000000006';
+ if n<>1 then raise exception 'TEST: foreign remove_member deleted membership'; end if;
+end $$;
+
 rollback;

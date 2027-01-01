@@ -1,25 +1,18 @@
 import {useEffect,useRef} from 'react';
 import {createPortal} from 'react-dom';
 import {CASH_KIND_LABELS,CASH_STATUS_LABELS,cashBalance,formatEuro,todayBerlinDate} from '../../shared/cash.mjs';
-
-const dateFmt=new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
-
-function formatDate(value){
- if(!value)return '';
- const date=new Date(value+'T12:00:00');
- return Number.isFinite(date.getTime())?dateFmt.format(date):value;
-}
+import {formatDateGerman as formatDate} from '../../shared/format-date.mjs';
 
 function money(cents){
  return formatEuro(typeof cents==='number'&&Number.isFinite(cents)?cents:0);
 }
 
 function statusLabel(status){
- return typeof status==='string'&&status in CASH_STATUS_LABELS?CASH_STATUS_LABELS[status]:status||'';
+ return typeof status==='string'&&Object.hasOwn(CASH_STATUS_LABELS,status)?CASH_STATUS_LABELS[status]:status||'';
 }
 
 function kindLabel(kind){
- return typeof kind==='string'&&kind in CASH_KIND_LABELS?CASH_KIND_LABELS[kind]:kind||'';
+ return typeof kind==='string'&&Object.hasOwn(CASH_KIND_LABELS,kind)?CASH_KIND_LABELS[kind]:kind||'';
 }
 
 // Inhalt des Kassenberichts: Kopf, Tabelle der Beitraege mit Zahlungsstand je

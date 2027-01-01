@@ -222,8 +222,10 @@ export function normalizeChargeInput(input){
  * @param {{paidCents?:number,incomeCents?:number,expenseCents?:number}} [values]
  * @returns {number}
  */
-export function cashBalance({paidCents=0,incomeCents=0,expenseCents=0}={}){
- return paidCents+incomeCents-expenseCents;
+export function cashBalance(values){
+ const {paidCents=0,incomeCents=0,expenseCents=0}=values||{};
+ const num=value=>typeof value==='number'&&Number.isFinite(value)?value:0;
+ return num(paidCents)+num(incomeCents)-num(expenseCents);
 }
 
 /**
@@ -267,7 +269,7 @@ export function cashReportCsv(report){
   const charges=Array.isArray(fee?.charges)?fee.charges:[];
   for(const charge of charges){
    const status=typeof charge?.status==='string'?charge.status:'';
-   const statusLabel=status&&status in CASH_STATUS_LABELS?CASH_STATUS_LABELS[status]:status;
+   const statusLabel=status&&Object.hasOwn(CASH_STATUS_LABELS,status)?CASH_STATUS_LABELS[status]:status;
    lines.push([teamName,feeSeason,fee?.title??'',charge?.name??'',reportAmount(fee?.amountCents),
     statusLabel,charge?.paidOn??'',charge?.note??''].map(csvField).join(';'));
   }

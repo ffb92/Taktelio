@@ -24,8 +24,6 @@ export async function createSeriesEvent(ctx,{input,repeat,requestId}){
  if(!rule)throw problem(400,'Bitte Wiederholung und Zeitzone prüfen.');
  const start=resolveSeriesStart(rule,localDate(input.startsAt,rule.timeZone));
  if(!start)throw problem(400,'Das Serienende muss ab dem ersten Termin und höchstens 730 Tage danach liegen.');
- const access=await loadAccess(ctx);
- if(!canManageTeam(access,input.teamId))throw problem(403,'Keine Berechtigung für diese Mannschaft.');
  const {hour,minute,second}=zonedParts(input.startsAt,rule.timeZone);
  const row={
   workspace_id:ctx.workspaceId,team_id:input.teamId,created_by:ctx.user.id,client_request_id:requestId??null,
@@ -35,6 +33,9 @@ export async function createSeriesEvent(ctx,{input,repeat,requestId}){
   duration_minutes:minutes(input.startsAt,input.endsAt,1,1440),meet_offset_minutes:minutes(input.startsAt,input.meetAt,0,1440),
   response_offset_minutes:minutes(input.startsAt,input.responseDeadline,0,10080),
  };
+ // Eingabe zuerst pruefen (400 vor 403), danach die Berechtigung.
+ const access=await loadAccess(ctx);
+ if(!canManageTeam(access,input.teamId))throw problem(403,'Keine Berechtigung für diese Mannschaft.');
  let series;
  try{
   [series]=await cloudQuery(ctx,'event_series','POST',row,IGNORE_DUPLICATES);

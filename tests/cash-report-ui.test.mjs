@@ -150,6 +150,8 @@ test('Kassenbericht drucken laedt den Report und druckt, CSV herunterladen laedt
  const originalClick=dom.window.HTMLAnchorElement.prototype.click;
  const downloads=[];
  dom.window.HTMLAnchorElement.prototype.click=function(){downloads.push({download:this.download,href:this.href})};
+ const revoked=[];
+ URL.revokeObjectURL=url=>{revoked.push(url)};
  const view=render(React.createElement(React.Fragment,null,
   React.createElement(Cash,{workspaceId}),
   React.createElement(Toaster)));
@@ -192,6 +194,7 @@ test('Kassenbericht drucken laedt den Report und druckt, CSV herunterladen laedt
   assert.ok(csv.startsWith('Mannschaft;Saison;Beitrag;Spieler;Betrag (EUR);Status;Bezahlt am;Notiz'));
   assert.ok(csv.includes('SC Muster;2026/27;Jahresbeitrag;Max Muster;25,00;Bezahlt;2026-12-20;'));
   assert.ok(csv.includes('Kassenstand;;;Stand;31,00'));
+  await waitFor(()=>assert.deepEqual(revoked,['blob:kasse-test']),{timeout:2500});
   assert.equal(document.querySelector('.cash-print'),null);
   assert.ok(view.container);
  }finally{

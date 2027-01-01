@@ -18,7 +18,7 @@ export const TEAM_ROLE_LABELS={
  player:'Spieler',
 };
 
-export const PERMISSIONS=[
+const PERMISSION_LIST=[
  {key:'club.manage',label:'Verein und Mitglieder verwalten',scope:'workspace',assignable:false},
  {key:'invite.trainer',label:'Trainer einladen',scope:'workspace',assignable:false},
  {key:'invite.player',label:'Spieler einladen',scope:'workspace',assignable:false},
@@ -41,22 +41,24 @@ export const PERMISSIONS=[
  {key:'plans.share',label:'Trainingsplan für eine Mannschaft freigeben',scope:'team',assignable:false},
  {key:'cash.write',label:'Kassenwart (Kasse schreiben)',scope:'team',assignable:true},
 ];
+for(const entry of PERMISSION_LIST)Object.freeze(entry);
+export const PERMISSIONS=Object.freeze(PERMISSION_LIST);
 
-const ALL_PERMISSIONS=PERMISSIONS.map(p=>p.key);
+const ALL_PERMISSIONS=Object.freeze(PERMISSIONS.map(p=>p.key));
 
-export const ROLE_PERMISSIONS={
+export const ROLE_PERMISSIONS=Object.freeze({
  owner:ALL_PERMISSIONS,
  admin:ALL_PERMISSIONS,
- trainer:['invite.player','invite.own','team.create','library.use','tactics.write','scouting.write','events.respond','cash.read_own','profile.edit_own'],
- player:['events.respond','cash.read_own','profile.edit_own'],
-};
+ trainer:Object.freeze(['invite.player','invite.own','team.create','library.use','tactics.write','scouting.write','events.respond','cash.read_own','profile.edit_own']),
+ player:Object.freeze(['events.respond','cash.read_own','profile.edit_own']),
+});
 
-export const TEAM_ROLE_PERMISSIONS={
- coach:['team.manage_members','events.manage','events.delete','roster.read','images.manage','tactics.share','scouting.share','plans.share','cash.write'],
- player:['roster.read'],
-};
+export const TEAM_ROLE_PERMISSIONS=Object.freeze({
+ coach:Object.freeze(['team.manage_members','events.manage','events.delete','roster.read','images.manage','tactics.share','scouting.share','plans.share','cash.write']),
+ player:Object.freeze(['roster.read']),
+});
 
-export const ASSIGNABLE_PERMISSIONS=PERMISSIONS.filter(p=>p.assignable).map(p=>p.key);
+export const ASSIGNABLE_PERMISSIONS=Object.freeze(PERMISSIONS.filter(p=>p.assignable).map(p=>p.key));
 
 /**
  * Welche Rolle ein vergebbares Zusatzrecht ohnehin hat, je Geltungsbereich:

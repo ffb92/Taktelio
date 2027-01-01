@@ -848,7 +848,6 @@ export default function Cash({workspaceId,user}){
  const [section,setSection]=useState('fees');
  // Eigene Beitraege und Strafen: erst beim ersten Oeffnen des Reiters geladen.
  const [mine,setMine]=useState({status:'idle',charges:[],penalties:[],error:''});
- const mineStarted=useRef(false);
  const [onlyOpen,setOnlyOpen]=useState(true);
  const [feeOpen,setFeeOpen]=useState(false);
  const [feeEdit,setFeeEdit]=useState(null);
@@ -935,10 +934,7 @@ export default function Cash({workspaceId,user}){
 
  function goToSection(id){
   setSection(id);
-  if(id==='mine'&&!mineStarted.current){
-   mineStarted.current=true;
-   loadMine();
-  }
+  if(id==='mine')loadMine();
  }
 
  function openEntryForm(kind){

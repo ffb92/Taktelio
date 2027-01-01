@@ -1350,13 +1350,12 @@ test('Meine Kasse laedt die eigenen Beitraege erst beim Oeffnen und zeigt Name, 
   assert.equal(screen.queryByText('Schulden begleichen'),null);
   assert.equal(screen.queryByText(/Bezahlen/i),null);
 
-  // Ein erneutes Oeffnen nutzt die geladenen Daten und fragt nicht noch einmal ab.
+  // Ein erneutes Oeffnen laedt frisch, damit zwischenzeitliche Aenderungen (z. B. neue Strafe) sichtbar sind.
   fireEvent.click(screen.getByRole('tab',{name:'Beiträge'}));
   await screen.findByText('Jahresbeitrag');
   fireEvent.click(screen.getByRole('tab',{name:'Meine Kasse'}));
   await within(document.getElementById('cash-panel-mine')).findByText('Saisonbeitrag');
-  await new Promise(resolve=>setTimeout(resolve,30));
-  assert.equal(state.requests.filter(request=>request.path==='/api/cash/mine').length,1);
+  await waitFor(()=>assert.equal(state.requests.filter(request=>request.path==='/api/cash/mine').length,2));
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
 

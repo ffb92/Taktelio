@@ -25,19 +25,23 @@ Prüfungen im Worker, verteilt auf 12 Module, mit jeweils eigener Schreibweise (
 
 | Modul | Geprüfte Rechte |
 |---|---|
-| `worker/storage.mjs` | Mitglieder verwalten, Trainer/Spieler einladen, Vereinsdaten ändern, Einladungen lesen |
-| `worker/teams.mjs` | Mannschaft anlegen/ändern/löschen, Trainer zuordnen, Kader lesen |
-| `worker/events.mjs`, `event-series.mjs`, `event-reminders.mjs` | Termine und Serien verwalten, Termin löschen (Ersteller oder Admin), Erinnerungen |
-| `worker/tactics.mjs`, `scouting.mjs` | Schreiben und Teilen je Mannschaft, Spieler ausgeschlossen |
+| `worker/storage.mjs` | Mitglieder verwalten, Trainer/Spieler einladen, Vereinsdaten ändern, Einladungen lesen/widerrufen; `storageApi` zusätzlich Mannschaftsfreigabe von Einheiten und eigene Übungen (`created_by`) |
+| `worker/teams.mjs` | Mannschaft anlegen/ändern/löschen, Trainer zuordnen, Spieler zuordnen/entfernen, Kader lesen |
+| `worker/events.mjs`, `event-series.mjs`, `event-reminders.mjs` | Termine und Serien verwalten, Termin löschen, Erinnerungen, eigene Rückmeldung |
+| `worker/tactics.mjs`, `scouting.mjs` | Schreiben (nur eigene Einträge) und Teilen je Mannschaft, Lesen geteilter Einträge, Spieler ausgeschlossen |
 | `worker/exercise-ai.mjs`, `exercise-reports.mjs` | KI-Nutzung und Übungsberichte nur für Trainer |
-| `worker/images.mjs` | Bild hochladen (Admin oder Trainer der Mannschaft) |
-| `worker/open-responses.mjs` | Offene Antworten nur an Kaderspieler der Mannschaft |
+| `worker/images.mjs` | Bild verwalten (Admin oder Trainer der Mannschaft) |
+| `worker/open-responses.mjs` | wählt offene Kaderspieler über den Kader (RLS `workspace_roster`), keine eigene Rollenprüfung |
+| `worker/api.mjs:175` | zentraler Spieler-Gate für einen Teil der Bereiche (`ctx.role==='player'`) |
 | `worker/account.mjs`, `profile.mjs`, `catalog.mjs`, `auth.mjs` | ohne Rollenprüfung |
+
+Jüngste Fassungen für Export und Purge: `export_user_data` in `20261227170000_event_match_fields.sql`, `purge_account_data` in `20261227181000_scouting_account.sql`; beide Funktionen werden auch von den Kassen-Migrationen auf dem Kassen-Branch überschrieben (dort später nachziehen).
 
 Auffälligkeiten im Bestand (nur gesammelt, siehe Abschnitt 9):
 
 - `worker/teams.mjs:37` meldet der Oberfläche `canManage: ctx.role!=='player'`, obwohl Löschen und Trainerzuordnung nur Admins dürfen.
-- `worker/events.mjs:275` sperrt `player` komplett aus der Terminverwaltung, `worker/events.mjs:378` erlaubt dem Ersteller das Löschen seines Termins unabhängig von der Rolle.
+- `worker/events.mjs:275` sperrt `player` komplett aus der Terminverwaltung; `worker/events.mjs:378` erlaubt dem Ersteller das Löschen seines Termins, die RLS-Policy `event_delete` verlangt zusätzlich Team-Coach (`20261122170000_team_coach_scope.sql:106-111`).
+- Ein Vereinsmitglied mit Rolle `player`, das zugleich Team-Coach ist, wird im Worker überall über `ctx.role==='player'` vor der Teamrolle abgewiesen, obwohl die RLS `is_team_coach` zulässt (`worker/events.mjs:275`, `worker/tactics.mjs:87`, `worker/scouting.mjs:155`, `worker/teams.mjs:77`).
 - `worker/storage.mjs:172` erlaubt jedem Nicht-Spieler das Einladen von Spielern, auch wenn die Personen nicht Trainer einer Mannschaft sind.
 - Der Kassen-Entwurf prüft `is_workspace_admin`, `is_team_coach` und `is_team_treasurer` in SQL und spiegelt dieselbe Logik noch einmal im Worker (`worker/` Kassenmodul folgt).
 
@@ -94,27 +98,35 @@ Rollenrechte (fest im Katalog, nicht änderbar):
 
 | Recht | owner | admin | trainer | player | Team-coach | Team-player | Zusatzrecht |
 |---|---|---|---|---|---|---|---|
-| `club.manage` (Verein ändern, Mitglieder verwalten, einladen) | ja | ja | nur Spieler einladen | nein | | | |
+| `club.manage` (Verein ändern, Mitglieder verwalten, Mannschaften anlegen/löschen) | ja | ja | nein | nein | | | |
+| `invite.trainer` (Trainer einladen) | ja | ja | nein | nein | | | |
+| `invite.player` (Spieler einladen) | ja | ja | ja | nein | | | |
+| `invite.own` (eigene Einladungen lesen und widerrufen) | ja | ja | ja | nein | | | |
 | `team.create` (Mannschaft anlegen) | ja | ja | ja | nein | | | |
-| `team.delete` (Mannschaft löschen) | ja | ja | nein | nein | | | |
 | `team.assign_coach` (Trainer zuordnen) | ja | ja | nein | nein | | | |
-| `team.edit` (Mannschaft umbenennen) | ja | ja | | | ja (eigene) | | |
-| `events.manage` (Termine und Serien) | ja | ja | nein | nein | ja (eigene) | nein | |
-| `event.delete` | admin oder Ersteller | | | | | | |
-| `roster.read` (Kader und Kontaktdaten) | ja | ja | | | ja (eigene) | nein | |
-| `images.upload` | ja | ja | | | ja (eigene) | | |
-| `tactics.write`, `tactics.share` | ja | ja | ja | nein | ja (eigene/gesharte) | nein | |
-| `scouting.write` | ja | ja | ja (eigene Einträge) | nein | lesen geteilt | nein | |
+| `team.manage_members` (Spieler zuordnen/entfernen, Mannschaft umbenennen) | ja | ja | | | ja (eigene) | | |
+| `events.manage` (Termine, Serien, Import, Erinnerungen, Mannschaftsfreigabe von Einheiten) | ja | ja | nein | nein | ja (eigene) | nein | |
+| `events.respond` (eigene Rückmeldung geben) | ja | ja | ja | ja | ja | ja | |
+| `events.delete` (Termin löschen) | ja | ja | | | Ersteller und Team-Coach | | |
+| `roster.read` (Kader, ohne E-Mail für Team-Spieler) | ja | ja | | | ja (eigene) | eigene Mannschaft, ohne E-Mail | |
+| `images.manage` (Bild hochladen/löschen) | ja | ja | | | ja (eigene) | | |
+| `tactics.write` (Bretter/Aufstellungen anlegen/ändern/löschen) | ja | ja | ja (eigene) | nein | ja (eigene) | nein | |
+| `tactics.share` (einer Mannschaft zuordnen) | ja | ja | ja (eigene Mannschaften) | nein | ja (eigene) | nein | |
+| `scouting.write` (eigene Einträge anlegen/ändern/teilen) | ja | ja | ja | nein | ja (eigene) | nein | |
 | `library.use` (KI-Plan, Übung, Berichte) | ja | ja | ja | nein | | | |
 | `cash.write` (Kassenbuch und Beiträge) | ja | ja | | | ja (eigene) | nein | ja |
 | `cash.read_own` (eigener Zahlungsstand) | ja | ja | ja | ja | ja | ja | |
 | `profile.edit_own` (eigenes Profil, eigenes Konto) | ja | ja | ja | ja | ja | ja | |
 
-Bestehendes Verhalten, das der Katalog abbilden muss und nicht glätten soll: `invite.player` darf jedes Nicht-Spieler-Mitglied (`worker/storage.mjs:172`); `event.delete` darf jeder Ersteller (`worker/events.mjs:378`); `team.edit` darf der Team-Coach auch ohne Trainerrolle im Verein (RLS `team_rename`). Die Tabelle ist die Zielbeschreibung, maßgeblich ist beim Umstellen der Ist-Code; jede Abweichung zwischen Tabelle und Code wird im Umsetzungsschritt als Kommentar im Katalog festgehalten.
+Was `can()` nicht abbildet: Eigentumsprüfungen am Ersteller (`created_by===ctx.user.id`) bleiben eigene Vergleiche neben `can()` (Taktik-PUT, Scouting-Schreiben, eigene Übungen, eigene Einladungen, Termin löschen). Sie gehören nicht in den Katalog, weil sie an der Zeile hängen, nicht an der Rolle.
+
+Rollenpräzedenz (bestehendes Verhalten, strikt beibehalten): Ein Vereinsmitglied mit Rolle `player` bekommt keine an die Teamrolle `coach` gebundenen Rechte, auch wenn es eine Coach-Zeile hat; der Worker weist es vorher ab. Einzige Ausnahme sind Einträge in `team_permissions` (ein Spieler als Kassenwart darf Kasse schreiben). `owner` und `admin` haben alle Vereinsrechte und handeln für jede Mannschaft des Vereins wie der Team-Coach.
+
+Bestehendes Verhalten, das der Katalog abbilden muss und nicht glätten soll: `invite.player` darf jedes Nicht-Spieler-Mitglied (`worker/storage.mjs:172`); Termin löschen darf der Ersteller, wirksam aber nur mit Team-Coach-Rolle (RLS `event_delete`); Mannschaft umbenennen darf der Team-Coach auch ohne Trainerrolle im Verein (RLS `team_rename`); Kader der eigenen Mannschaft sehen Team-Spieler, aber ohne E-Mail (`workspace_roster`, `20261218213000_email_notification_optout.sql:157-158`). Maßgeblich ist beim Umstellen der Ist-Code; jede Abweichung zwischen Tabelle und Code wird im Umsetzungsschritt als Kommentar im Katalog festgehalten.
 
 Zusatzrechte (`team_permissions`): nur Schlüssel, die in der Spalte `assignable` des Katalogs stehen. Stufe 1: `cash.write`. Ein Zusatzrecht gilt nur für die eingetragene Mannschaft. Admins des Vereins und der Trainer der Mannschaft bekommen `cash.write` kraft Rolle, ohne Eintrag.
 
-Zugriffsmodell im Code: `can(access, permission, teamId?)`. `access` ist `{ role, teams: [{ teamId, role, permissions: ['cash.write'] }] }`. Der Worker baut `access` einmal je Anfrage aus `ctx` (Vereinsrolle) und den `team_members`- und `team_permissions`-Zeilen der Person. Teambezogene Rechte gelten nur, wenn `teamId` in `access.teams` liegt. `owner` und `admin` haben alle Vereinsrechte, für Mannschaften gelten sie ebenfalls für jede Mannschaft des Vereins.
+Zugriffsmodell im Code: `can(access, permission, teamId?)`. `access` ist `{ role, teams: [{ teamId, role, permissions: ['cash.write'] }] }`. Der Worker baut `access` einmal je Anfrage aus `ctx` (Vereinsrolle) und den `team_members`- und `team_permissions`-Zeilen der Person. Teambezogene Rechte gelten nur, wenn `teamId` in `access.teams` liegt. `owner` und `admin` haben alle Vereinsrechte, für Mannschaften gelten sie ebenfalls für jede Mannschaft des Vereins. `can()` deckt nur Rollen-, Teamrollen- und Zusatzrechte; Erstellerprüfungen bleiben daneben.
 
 ## 6. Code-Aufbau
 
@@ -126,14 +138,14 @@ Zugriffsmodell im Code: `can(access, permission, teamId?)`. `access` ist `{ role
 - `can(access, permission, teamId)` und `canAnywhere(access, permission)` für Listen-Knöpfe (z. B. `canManage` in `/api/events`).
 - `teamPermissionsFor(access, teamId)` für die Oberfläche.
 
-Worker: `cloudContext` in `worker/storage.mjs` bleibt für Rolle und Verein; die Teamzuordnungen lädt ein neuer Helfer in `worker/permissions.mjs` (`loadAccess(ctx)` mit den Zeilen aus `team_members` und `team_permissions` der Person im Verein). Jede bisherige Prüfung `['owner','admin'].includes(ctx.role)`, `ctx.role==='player'`, `role==='trainer'` und die `team_members?...&role=eq.coach`-Abfragen werden durch `can(access, …)` oder `canAnywhere(access, …)` ersetzt. Die Fehlermeldungen und Statuscodes bleiben wortgleich.
+Worker: `cloudContext` in `worker/storage.mjs` bleibt für Rolle und Verein; die Teamzuordnungen lädt ein neuer Helfer in `worker/permissions.mjs` (`loadAccess(ctx)` mit den Zeilen aus `team_members` und `team_permissions` der Person im Verein). Jede bisherige Prüfung `['owner','admin'].includes(ctx.role)`, `ctx.role==='player'`, `role==='trainer'` und die `team_members?...&role=eq.coach`-Abfragen werden durch `can(access, …)` oder `canAnywhere(access, …)` ersetzt. Bezug der Listenflags: `GET /api/teams` `canManage` ist `canAnywhere(access,'team.create')` (heute `ctx.role!=='player'`), `GET /api/events` und `GET /api/events/week` `canManage` ist `canAnywhere(access,'events.manage')`, `event-series` `canManage(ctx,teams,teamId)` ist `can(access,'events.manage',teamId)`, Erinnerungen in `worker/event-reminders.mjs` ebenso. `worker/open-responses.mjs` bleibt unverändert (keine Rollenprüfung, RLS `workspace_roster`). Die Fehlermeldungen und Statuscodes bleiben wortgleich.
 
-SQL: Die Helfer in `private` bleiben namentlich bestehen (`is_workspace_admin`, `is_team_coach`, `is_team_member`, `is_workspace_member`), neue Helfer kommen für Zusatzrechte hinzu:
+SQL: Die Helfer in `private` bleiben namentlich bestehen (`is_workspace_admin`, `is_team_coach`, `is_team_member`, `is_workspace_member`), neue Helfer kommen für Zusatzrechte hinzu, alle `security definer`, `stable`, `set search_path=''`, mit `revoke all … from public,anon` und `grant execute … to authenticated`:
 
 - `private.has_team_permission(tid uuid, perm text)`: Eintrag in `team_permissions` für `auth.uid()`, `tid` und `perm`.
 - `private.can_manage_team_cash(tid uuid)` (aus dem Kassen-Entwurf übernommen, ersetzt `is_team_treasurer`): `is_workspace_admin(team_workspace(tid)) or is_team_coach(tid) or has_team_permission(tid,'cash.write')`.
 
-Gleichlauf: `tests/permissions-parity.test.mjs` liest `shared/permissions.mjs` und die neue Migration, prüft dass die `check`-Liste von `team_permissions.permission` und die Rechte, die SQL-Helfer auswerten, genau den `assignable`-Schlüsseln entsprechen. `tests/permissions-api.test.mjs` prüft die Matrix aus Abschnitt 5 für jede Rolle gegen `can()`; `tests/permissions.sql` prüft die SQL-Helfer mit echten Zeilen (Eintrag gilt nur für seine Mannschaft, Admin und Coach ohne Eintrag, fremde Mannschaft nein).
+Gleichlauf: `tests/permissions.test.mjs` (Node) prüft die Matrix aus Abschnitt 5 für jede Rolle gegen `can()` und `canAnywhere()` sowie die Rollenpräzedenz (Spieler mit Coach-Zeile, Spieler mit `cash.write`); `tests/permissions-parity.test.mjs` liest `shared/permissions.mjs` und die neue Migration und prüft, dass die `check`-Liste von `team_permissions.permission` den `assignable`-Schlüsseln entspricht und die Funktions-Grants für die neuen Helfer gesetzt sind; `tests/permissions.sql` (in `tests/database.test.mjs` eingetragen) prüft die SQL-Helfer mit echten Zeilen (Eintrag gilt nur für seine Mannschaft, Admin und Coach ohne Eintrag, fremde Mannschaft nein, anon darf nicht).
 
 ## 7. Datenbank
 
@@ -157,30 +169,37 @@ grant select,insert,delete on public.team_permissions to authenticated;
 Policies:
 
 - Lesen: `private.is_workspace_admin(private.team_workspace(team_id))` oder eigene Zeile (`user_id = auth.uid()`). Der Admin braucht die Liste für den Mitglieder-Reiter, die Person selbst sieht ihre Einträge.
-- Schreiben und Löschen: nur `private.is_workspace_admin(private.team_workspace(team_id))`. Kein Update-Recht (Eintrag anlegen oder löschen).
+- Schreiben: nur `private.is_workspace_admin(private.team_workspace(team_id))` und der Zielnutzer ist Mitglied desselben Vereins (`private.is_workspace_member(private.team_workspace(team_id), user_id)`). Löschen: nur Admin. Kein Update-Recht (Eintrag anlegen oder löschen).
 
-Die Migration trägt wie gewohnt `revoke all` vor den Grants (Standardrechte-Lücke in Supabase), steht in `scripts/database-schema.mjs` am Listenende, bekommt einen SQL-Test in `tests/database.test.mjs` und erweitert `private.export_user_data` (eigene Einträge mit Mannschaft und Recht) und `private.purge_account_data` (Zeilen mit `user_id` kaskadieren, `created_by` wird null) auf Basis der jüngsten Fassung. `team_treasurers` gibt es in dieser Migration nicht; der Kassen-Branch (noch nicht eingespielt) wird danach auf `team_permissions` mit `permission = 'cash.write'` umgestellt.
+Weitere Änderungen in derselben Migration:
+
+- `private.remove_member(wid uuid, member uuid)` (jüngste Fassung `20261206140000_club_member_admin.sql`) löscht ausdrücklich auch die `team_permissions`-Zeilen der Person in den Mannschaften des Vereins (`delete from public.team_permissions tp using public.teams t where t.id=tp.team_id and t.workspace_id=wid and tp.user_id=member`). `private.set_member_role` bleibt unverändert.
+- `private.purge_account_data(uuid)` (jüngste Fassung `20261227181000_scouting_account.sql`) löscht `auth.users` nicht, deshalb die `team_permissions`-Zeilen der Person ausdrücklich löschen und im Zählerblock mitführen; `created_by` anderer Zeilen wird null. `private.export_user_data(uuid)` (jüngste Fassung `20261227170000_event_match_fields.sql`) bekommt einen Schlüssel `teamPermissions` mit Mannschaftsname und Recht der Person. Beide auf Basis der jüngsten Fassung, Wrapper und Rechte mitgezogen.
+
+Die Migration trägt wie gewohnt `revoke all` vor den Grants (Standardrechte-Lücke in Supabase), steht in `scripts/database-schema.mjs` am Listenende, bekommt `tests/permissions.sql` in der SQL-Testliste von `tests/database.test.mjs`. `team_treasurers` gibt es in dieser Migration nicht; der Kassen-Branch (noch nicht eingespielt) wird danach auf `team_permissions` mit `permission = 'cash.write'` umgestellt und seine Migrationen erhalten neue, spätere Zeitstempel (sie sind heute `20270101120000`/`20270101121000`, also älter als die Rechte-Migration und würden Export/Purge sonst wieder ohne `team_permissions` überschreiben).
 
 ## 8. Oberfläche
 
 Ort: `src/components/Club.jsx`, Karte „Mitglieder“, sichtbar für Admins und Inhaber (wie heute die Rollenauswahl).
 
-Je Mitglied (außer Inhaber) unter der bestehenden Rollenzeile eine aufklappbare oder direkt sichtbare Teamliste: Mannschaft, Teamrolle (`Trainer` oder `Spieler`) und für jede Mannschaft, in der die Person steht, ein Schalter „Kassenwart“. Ein Spieler ohne Trainerkarte bekommt den Schalter trotzdem angezeigt, wenn er zur Mannschaft gehört (Benni: Zusatzrecht auch für Spieler). Schalter an heißt Eintrag `cash.write` in `team_permissions`, Schalter aus heißt Eintrag gelöscht. Speichern sofort beim Umschalten, Fehlermeldung per Toast wie bei der Rollenauswahl, Beschriftung mit `aria-label` („Kassenwart für A-Jugend“), Trefferfläche mindestens 44 px (`min-h-11`).
+Je Mitglied (außer Inhaber) unter der bestehenden Rollenzeile eine Teamliste: Mannschaft, Teamrolle (`Trainer` oder `Spieler`) und je Mannschaft ein Schalter „Kassenwart“. Ein Spieler ohne Trainerkarte bekommt den Schalter angezeigt, wenn er zur Mannschaft gehört (Benni: Zusatzrecht auch für Spieler). Schalter an heißt Eintrag `cash.write` in `team_permissions`, Schalter aus heißt Eintrag gelöscht. Admin und Team-Coach haben `cash.write` ohnehin: bei ihnen zeigt der Schalter den wirksamen Zustand an und ist mit Hinweis „darf als Trainer/Vereinsadmin“ gesperrt; der Schalter verwaltet nur `team_permissions`-Einträge. Speichern sofort beim Umschalten, Fehlermeldung per Toast wie bei der Rollenauswahl, `aria-label` („Kassenwart für A-Jugend“), Trefferfläche mindestens 44 px (`min-h-11`).
 
-API: bestehendes `POST /api/club/member` bekommt die Aktion `permission` mit `{ userId, teamId, permission, enabled }`; Prüfung nur `owner`/`admin`, `permission` muss in `assignable` stehen (sonst 400), `teamId` muss zum Verein des Mitglieds gehören (sonst 400). `GET /api/club` liefert je Mitglied zusätzlich `teams: [{ teamId, name, role, permissions: ['cash.write'] }]` statt der bisherigen `teams: text[]`; die Prüfung `club_members` in SQL wird entsprechend erweitert (Team-ID, Teamrolle des Mitglieds, Einträge aus `team_permissions`). Dazu die Liste der Mannschaften des Vereins im `GET /api/club`, damit der Admin auch eine Person ohne Teamzuordnung als Kassenwart einer Mannschaft eintragen kann; dafür legt die Aktion `permission` mit `enabled: true` fehlende `team_members`-Zuordnung nicht an, der Schalter erscheint nur an Mannschaften, in denen die Person Mitglied ist (Vorschlag, ein Satz: Kassenwart ohne Mannschaftsmitgliedschaft ist ein Sonderfall und bleibt bis auf Weiteres draußen).
+API: Das bestehende `rpc/club_members` bleibt in Rückgabeform unverändert (`teams text[]`). Neue RPC `public.club_member_teams(wid uuid)` (security invoker, dahinter `private.club_member_teams`, nur für Inhaber/Admin) liefert je Zeile `team_id`, `user_id`, `team_name`, `team_role`, `permission` (null oder `'cash.write'`), sortiert nach Teamname und E-Mail; `GET /api/club` gibt das Ergebnis als `memberTeams` mit zurück. Die Mannschaftsliste im Reiter kommt weiter aus `GET /api/teams` wie heute. `POST /api/club/member` bekommt die Aktion `permission` mit `{ userId, teamId, permission, enabled }`: Prüfung `owner`/`admin` ausdrücklich vor der Aktion (nicht wie bei `role`/`remove` erst die Datenbank), `permission` muss in `assignable` stehen (sonst 400), `teamId` muss zum Verein gehören und die Person muss Mitglied dieser Mannschaft sein (sonst 400). Schreiben in `team_permissions` per REST (`POST`/`DELETE` auf `team_permissions`), die Datenbank prüft die Rechte zusätzlich per RLS.
 
 ## 9. Sammelliste Lücken (nicht Teil dieser Runde)
 
 - `worker/teams.mjs:37`: `canManage` an der Oberfläche breiter als die tatsächlichen Rechte (Löschen und Trainerzuordnung nur Admin).
-- `worker/events.mjs:275` gegen `worker/events.mjs:378`: Spieler können keine Termine verwalten, aber einen eigenen Termin löschen, auch wenn die Rolle inzwischen Spieler ist.
+- `worker/events.mjs:275` gegen `worker/events.mjs:378` und RLS `event_delete`: Spieler können keine Termine verwalten, ein Ersteller löscht aber nur, solange er Team-Coach ist.
+- Vereinsmitglied mit Rolle `player` und Teamrolle `coach` wird im Worker vor der Teamrolle abgewiesen, in der RLS gilt die Teamrolle.
 - `worker/storage.mjs:172`: Spieler einladen darf jedes Nicht-Spieler-Mitglied, nicht nur Trainer einer Mannschaft.
+- Eigentumsprüfungen (`created_by`) stehen neben den Rollenprüfungen und wandern nicht in `can()`.
 - Doppelung zwischen SQL-Policies und Worker-Prüfungen bleibt bestehen (technisch nicht vermeidbar, RLS bleibt maßgeblich).
 
 ## 10. Umsetzungsschritte (Vorschlag)
 
-1. `shared/permissions.mjs` mit Katalog, `can()`, Parity-Test und Rollenmatrix-Test. Worker-Prüfungen umstellen, vorher und nachher Fehlermeldungen und Statuscodes wortgleich; Nachweis über die vorhandenen API-Tests.
-2. Migration `team_permissions` samt SQL-Helfern, `team_permissions` in `GET /api/club`, neue Aktion `permission` in `POST /api/club/member`, Mitglieder-Reiter in `Club.jsx`, API- und SQL-Tests.
-3. Kassen-Branch `feature/mannschaftskasse` nach dem Merge dieses Branches auf `team_permissions` umstellen (`team_treasurers` streichen, `can_manage_team_cash` nutzt `has_team_permission`), erst dann Kasse live nehmen.
+1. `shared/permissions.mjs` mit Katalog, `can()`, `canAnywhere()`, Tests für Matrix und Präzedenz. `worker/permissions.mjs` mit `loadAccess(ctx)` und Umstellung aller Prüfungen in den oben genannten Modulen, strikt verhaltensgleich; Nachweis über die vorhandenen API-Tests.
+2. Migration `team_permissions` samt SQL-Helfern, `remove_member`-Aufräumen, Export/Purge, RPC `club_member_teams`, Aktion `permission` in `POST /api/club/member`, Mitglieder-Reiter in `Club.jsx`, API- und SQL-Tests.
+3. Kassen-Branch `feature/mannschaftskasse` nach dem Merge dieses Branches auf `team_permissions` umstellen (`team_treasurers` streichen, `can_manage_team_cash` nutzt `has_team_permission`, Migrationen mit neuen Zeitstempeln), erst dann Kasse live nehmen.
 
 Offen und in dieser Runde nicht entschieden: ob die Lücken aus Abschnitt 9 danach einzeln angegangen werden.
 

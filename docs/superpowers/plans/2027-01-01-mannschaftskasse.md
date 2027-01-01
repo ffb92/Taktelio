@@ -15,6 +15,7 @@
 - Spec §4 nennt `created_by on delete cascade` für alle Tabellen. Beiträge und Ein-/Ausgaben sind Vereinsdaten wie Termine: `created_by` ist nullable mit `on delete set null`, die Purge-Funktion entkoppelt den Autor (`update … set created_by=null`). Nur `team_fee_charges.user_id` und `team_treasurers.user_id` kaskadieren auf `auth.users`.
 - Spec §6 nennt `PUT/DELETE /api/teams/treasurer`; gebaut wird stattdessen als Aktionen `addTreasurer`/`removeTreasurer` auf dem bestehenden `POST /api/teams`, weil die Teams-API alle Schreibaktionen so führt.
 - Spec §7 nennt „Bereich Verein/Mannschaft“; der Reiter „Kasse“ sitzt auf der Verein-Seite (`Club.jsx`), weil Spieler mit Kassenwart-Berechtigung nur die Seiten Termine, Profil und Verein sehen und dort Zugang brauchen.
+- Spec §7 nennt die Kassenwart-Auswahl in den Mannschaftseinstellungen; gebaut ist sie in der Mannschaftsliste (`Teams.jsx`) und führt genau einen Kassenwart je Mannschaft (ein Wechsel entfernt den bisherigen Eintrag).
 
 ## Global Constraints
 

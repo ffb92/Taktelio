@@ -71,8 +71,8 @@ Muster wie `training_plans`: RLS an, `revoke all on public.<tabelle> from public
 
 ## 7. Oberfläche
 
-- Bereich Verein/Mannschaft bekommt einen Reiter „Kasse“ (Vereinsadmin, Kassenwart und Trainer der Mannschaft sehen und bearbeiten ihn): oben Kassenstand, darunter Beiträge (nach Spieler und nach Beitrag umschaltbar), Ein-/Ausgaben, Knopf „Erinnerung an Offene“.
-- Kassenwart einstellen: in den Mannschaftseinstellungen der Vereinsseite wählt der Vereinsadmin aus den Vereinsmitgliedern, wer Kasse dieser Mannschaft darf.
+- Der Reiter „Kasse“ sitzt auf der Verein-Seite (`Club.jsx`) und ist für Vereinsadmin, Kassenwart und Trainer der Mannschaft sichtbar und bearbeitbar: oben Kassenstand, darunter Beiträge (nach Beitrag und nach Spieler umschaltbar, Standard „Nach Beitrag“), Ein-/Ausgaben, Knopf „Erinnerung an Offene“.
+- Kassenwart einstellen: in der Mannschaftsliste (`Teams.jsx`) wählt der Vereinsadmin aus den Vereinsmitgliedern genau einen Kassenwart je Mannschaft; ein Wechsel entfernt den bisherigen Eintrag.
 - Beitrag anlegen: Titel (z. B. „Jahresbeitrag 2026/27“), Betrag, Fälligkeit, Zuordnung an alle Kaderspieler; einzelne Spieler auf „befreit“.
 - Kassenbericht drucken über eine Druckansicht wie die Taktik-Exporte (Browserdruck, keine PDF-Datei über einen Dienst), CSV per Knopfdruck.
 - Die Gestaltung liefert das Designer-Profil mit zwei Entwürfen (Ablauf `webapp-projekt`).

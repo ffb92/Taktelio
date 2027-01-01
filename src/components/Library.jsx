@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useState,useEffect} from 'react';
 import {Search,BookOpen,Sparkles,Filter,Plus,Pencil,Trash2,Flag} from 'lucide-react';
 import {ExerciseContent} from './Plan.jsx';
 import EmptyPitch from './EmptyPitch.jsx';
@@ -43,8 +43,15 @@ function Detail({exercise,workspaceId,onClose,onEdit,onDelete}){
  </Dialog>;
 }
 
-export default function Library({catalog,onPlan,message,workspaceId,onCreated}){
+export default function Library({catalog,onPlan,message,workspaceId,onCreated,focus,onFocusHandled}){
  const [query,setQuery]=useState(''),[topic,setTopic]=useState(''),[age,setAge]=useState(''),[detail,setDetail]=useState(null),[creating,setCreating]=useState(false),[editing,setEditing]=useState(null),[aiOpen,setAiOpen]=useState(false),[aiDraft,setAiDraft]=useState(null);
+ // Ziel aus dem Chat: Suche setzen oder den Detaildialog einer Übung öffnen.
+ useEffect(()=>{
+  if(!focus)return;
+  if(typeof focus.query==='string'){setQuery(focus.query);setTopic('');setAge('')}
+  if(focus.exerciseId)setDetail((Array.isArray(catalog)?catalog:[]).find(e=>e.id===focus.exerciseId)||null);
+  onFocusHandled?.();
+ },[focus,catalog,onFocusHandled]);
  const found=catalog.filter(e=>(!query||(e.title+' '+e.topic+' '+e.organization).toLowerCase().includes(query.toLowerCase()))&&(!topic||e.topic===topic)&&(!age||(+age>=e.ageMin&&+age<=e.ageMax)));
  return <section>
   <SectionHeader title="Übungsbibliothek" description="Fertige Übungen als Auswahl für eure Planung." actions={<>

@@ -14,7 +14,7 @@ const originalFetch=globalThis.fetch;
 const workspaceId='11111111-1111-4111-8111-111111111111';
 // Der Trainingsbildschirm meldet Ergebnisse über Toasts; die müssen im Test mitlaufen.
 const openSettings=()=>{const button=screen.queryByRole('button',{name:'Vorgaben ändern'});if(button)fireEvent.click(button)};
-const renderTraining=()=>{const result=render(React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(Training,{workspaceId,onBusy:()=>{}})));const choice=screen.queryByRole('button',{name:/Mit KI planen/});if(choice)fireEvent.click(choice);return result};
+const renderTraining=()=>{const result=render(React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(Training,{workspaceId,onBusy:()=>{}})));const choice=screen.queryByRole('button',{name:/Genauer planen/});if(choice)fireEvent.click(choice);return result};
 const criteria={age:'U11',players:12,minutes:60,goal:'Passen',material:'Bälle',space:'Halber Platz',notes:''};
 // Jeder Block trägt eindeutige Textmarker, damit ein Vergleich alle sichtbaren
 // Felder abdeckt und nicht nur Titel, Minuten und Teilnehmerzahl.
@@ -34,6 +34,8 @@ function mockBackend(){
   // Oberfläche, dass nach der Generierung der Serverwert erneut gelesen wird.
   if(path==='/api/status'){state.statusCalls++;return Response.json({ready:true,message:`${state.statusCalls===1?8:7} von 10 KI-Generierungen verwendet`})}
   if(path==='/api/exercises')return Response.json({exercises:state.catalog});
+  if(path==='/api/coach/conversations')return Response.json({conversations:[]});
+  if(path==='/api/coach/suggestions')return Response.json({hints:[]});
   if(path==='/api/plan'){
    const body=JSON.parse(options.body);state.planCalls.push(body);
    if(state.failNextPlan){state.failNextPlan=false;return Response.json({error:'Vorübergehend nicht erreichbar'},{status:503})}

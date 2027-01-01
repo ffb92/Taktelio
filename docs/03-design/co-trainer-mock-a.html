@@ -1,0 +1,989 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taktelio · Co-Trainer auf der Startseite · Entwurf A</title>
+<style>
+@font-face{font-family:"Barlow";font-weight:400;font-style:normal;font-display:swap;src:url("fonts/barlow-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-style:normal;font-display:swap;src:url("fonts/barlow-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow";font-weight:700;font-style:normal;font-display:swap;src:url("fonts/barlow-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-style:normal;font-display:swap;src:url("fonts/barlow-condensed-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-style:normal;font-display:swap;src:url("fonts/barlow-condensed-latin-700-normal.woff2") format("woff2")}
+
+:root{
+  --bg:#f1f3ee; --ink:#14251b; --card:#ffffff; --primary:#0f3b26; --secondary:#e4ebe1;
+  --accent:#e7f4c4; --accent-ink:#1f3810; --muted:#e9eee6; --muted-ink:#58685e; --line:#d6ded3;
+  --input:#7a8b75; --danger:#b42318; --sidebar:#0b2a1c; --side-ink:#eff4ec; --side-line:#1b4331;
+  --side-accent:#143b29; --lime:#c6f24e; --ink-soft:#0c2a1c;
+  --display:"Barlow Condensed","Barlow",ui-sans-serif,system-ui,sans-serif;
+  --sans:"Barlow",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#e4e9df;color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p,ol,ul,figure{margin:0}
+img{display:block;max-width:100%;height:auto}
+button,input,select,textarea{font:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.spin{animation:spin 900ms linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+
+/* ---------- Board (Präsentation, kein App-Inhalt) ---------- */
+.doc-head{max-width:1280px;margin:0 auto;padding:36px 24px 0}
+.doc-kicker{font-size:13px;font-weight:600;color:#46564c}
+.doc-title{font-family:var(--display);font-weight:600;font-size:clamp(2rem,4vw,2.7rem);line-height:1;letter-spacing:.008em;margin-top:8px}
+.doc-lede{margin-top:12px;max-width:62ch;font-size:16px;line-height:1.55;color:#33443a}
+.doc-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tag{border:1px solid #bcc8b7;border-radius:999px;padding:4px 10px;font-size:12.5px;color:#33443a;background:#eef2ea}
+.sechead{max-width:1280px;margin:40px auto 12px;padding:16px 24px 0;border-top:1px solid #bcc8b7}
+.sechead .num{font-size:12.5px;font-weight:600;color:#46564c}
+.sechead h2{font-family:var(--display);font-weight:600;font-size:1.8rem;line-height:1.05;letter-spacing:.008em;margin-top:6px}
+.sechead p{margin-top:6px;max-width:74ch;font-size:14.5px;line-height:1.5;color:#33443a}
+.shot{max-width:1280px;margin:0 auto;padding:0 24px}
+.screen{border:1px solid #b7c3b2;border-radius:16px;overflow:hidden;box-shadow:0 1px 0 rgba(15,59,38,.05),0 14px 30px -26px rgba(8,38,26,.5)}
+.phones{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+.phonefig{flex:0 0 auto;width:390px;max-width:100%}
+.phone{border:1px solid #b7c3b2;border-radius:26px;overflow:hidden;box-shadow:0 14px 30px -24px rgba(8,38,26,.5);background:var(--bg)}
+.phone .screen{border:0;border-radius:0;box-shadow:none}
+.phonefig figcaption{margin-top:10px;font-size:13.5px;line-height:1.45;color:#33443a}
+@media (max-width:719px){
+  .doc-head{padding:24px 14px 0}
+  .sechead{margin-top:32px;padding:14px 14px 0}
+  .shot{padding:0 12px}
+  .sechead h2{font-size:1.55rem}
+}
+
+/* ---------- App-Rahmen (AppShell nachgebaut) ---------- */
+.screen{container-type:inline-size;container-name:app;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5}
+.screen :focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:6px}
+.side{display:none}
+.topbar{display:flex;align-items:center;height:56px;padding:0 16px;border-bottom:1px solid rgba(214,222,211,.8);background:rgba(241,243,238,.9)}
+.topbar__m{display:flex;align-items:center;gap:10px}
+.topbar__m .brandicon{width:34px;height:34px}
+.topbar__m .wm{width:104px}
+.topbar__d{display:none}
+.bottomnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:8px 8px 10px;background:var(--sidebar)}
+.bn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:56px;padding:4px;border:0;border-radius:10px;background:none;color:rgba(255,255,255,.62);font-size:11px;font-weight:600;line-height:1.1}
+.bn[aria-current="page"]{color:#fff}
+.bn[aria-current="page"]::before{content:"";position:absolute;top:2px;left:50%;transform:translateX(-50%);width:24px;height:2px;border-radius:2px;background:var(--lime)}
+.bn[aria-current="page"] .ic{color:var(--lime)}
+.bottomnav :focus-visible,.side :focus-visible{outline-color:var(--lime)}
+.content{min-width:0;padding:20px 16px 30px}
+.page{max-width:46rem;margin:0 auto}
+
+@container app (min-width:1024px){
+  .screen{display:grid;grid-template-columns:264px minmax(0,1fr)}
+  .side{display:flex;flex-direction:column;min-width:0;background:var(--sidebar);color:var(--side-ink);padding-bottom:0;overflow:hidden;position:relative}
+  .side::before{content:"";position:absolute;inset:0;background-image:linear-gradient(to right,rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.045) 1px,transparent 1px);background-size:44px 44px;pointer-events:none}
+  .side>*{position:relative}
+  .bottomnav{display:none}
+  .topbar{height:64px;padding:0 40px}
+  .topbar__m{display:none}
+  .topbar__d{display:flex;align-items:center;gap:12px;min-width:0}
+  .topbar__bar{width:2px;height:28px;border-radius:2px;background:rgba(15,59,38,.7);flex:none}
+  .topbar__club{font-size:11px;font-weight:600;line-height:1.2;color:var(--muted-ink)}
+  .topbar__title{font-family:var(--display);font-weight:600;font-size:1.35rem;line-height:1.1}
+  .content{padding:32px 40px 56px}
+}
+.side__brand{display:flex;align-items:center;gap:12px;padding:24px 20px 20px}
+.side__brand img.icon{width:40px;height:40px}
+.side__brandtx{display:flex;flex-direction:column;min-width:0}
+.side__brandtx img{width:113px;height:24px;filter:brightness(0) invert(1)}
+.side__brandtx span{font-size:11px;line-height:1.3;color:rgba(239,244,236,.62)}
+.side__club{display:flex;align-items:center;gap:12px;margin:0 12px;padding:10px 12px;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:rgba(255,255,255,.04)}
+.side__clubic{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:10px;background:rgba(255,255,255,.1);color:var(--lime)}
+.side__club .k{font-size:11px;font-weight:600;color:rgba(239,244,236,.62)}
+.side__club .v{font-size:14px;font-weight:600;line-height:1.25;color:#fff}
+.side__nav{display:flex;flex-direction:column;gap:2px;margin-top:24px;padding:0 12px}
+.side__navi{position:relative;display:flex;align-items:center;gap:12px;min-height:44px;padding:10px 12px;border:0;border-radius:8px;background:none;color:rgba(239,244,236,.72);font-size:14px;font-weight:600;text-align:left}
+.side__navi[aria-current="page"]{background:var(--side-accent);color:#fff}
+.side__navi[aria-current="page"] .ic{color:var(--lime)}
+.side__navi[aria-current="page"]::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:20px;border-radius:0 3px 3px 0;background:var(--lime)}
+.side__konto{display:flex;align-items:center;gap:12px;margin-top:auto;padding:16px;border-top:1px solid var(--side-line)}
+.avatar{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:50%;background:var(--lime);color:var(--ink-soft);font-size:12px;font-weight:700}
+.side__konto .n{font-size:14px;font-weight:600;line-height:1.2;color:#fff}
+.side__konto .e{font-size:12px;line-height:1.3;color:rgba(239,244,236,.62)}
+.side__konto .chev{margin-left:auto;color:rgba(239,244,236,.6)}
+
+/* ---------- Knöpfe (ui/button) ---------- */
+.btn{display:inline-flex;flex:none;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid transparent;border-radius:10px;background:none;color:var(--ink);font-size:15px;font-weight:600;line-height:1.2;letter-spacing:.005em;text-decoration:none;cursor:pointer}
+.btn .ic{width:16px;height:16px}
+.btn--primary{background:var(--primary);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 1px 2px rgba(8,38,26,.22)}
+.btn--primary .ic{color:var(--lime)}
+.btn--outline{border-color:var(--input);background:var(--card);color:var(--ink)}
+.btn--ghost{color:#1b3526}
+.btn--danger{border-color:rgba(180,35,24,.35);background:var(--card);color:var(--danger)}
+.btn--destructive{background:var(--danger);color:#fff}
+.btn--icon{width:44px;padding:0}
+.btn--sm{padding:0 12px;font-size:14px}
+.btn--lg{min-height:48px;padding:0 22px;font-size:15.5px}
+.btn:disabled{opacity:.55;cursor:default}
+
+/* ---------- Chatkopf, Composer, Wege ---------- */
+.chathead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.chathead__main{min-width:0}
+.greet{font-family:var(--display);font-weight:600;font-size:2rem;line-height:1.02;letter-spacing:.008em}
+.chathead p{margin-top:10px;max-width:50ch;font-size:16px;line-height:1.5;color:var(--ink)}
+.composer{margin-top:18px;padding:10px 12px 12px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:0 1px 0 rgba(15,59,38,.03)}
+.composer:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px rgba(15,59,38,.1)}
+.composer textarea{display:block;width:100%;min-height:78px;padding:6px 6px 0;border:0;border-radius:8px;background:transparent;font-size:16px;line-height:1.5;resize:none}
+.composer textarea::placeholder{color:var(--muted-ink);opacity:1}
+.composer textarea:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.composer textarea:disabled{opacity:1;color:var(--muted-ink)}
+.composer__foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;padding-left:6px}
+.composer__hint{font-size:13px;line-height:1.35;color:var(--muted-ink)}
+.ways{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.ways__label{font-size:13px;color:var(--muted-ink);margin-right:4px}
+@media (max-width:719px){.greet{font-size:1.8rem}}
+
+/* ---------- Verlauf ---------- */
+.thread{list-style:none;margin:26px 0 0;padding:0;display:flex;flex-direction:column;gap:22px}
+.msg--user{display:flex;justify-content:flex-end}
+.msg--user p{max-width:min(100%,34rem);padding:10px 14px;border-radius:14px 14px 4px 14px;background:var(--secondary);font-size:15.5px;line-height:1.45}
+.bot{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--muted-ink)}
+.bot__mark{display:grid;place-items:center;width:24px;height:24px;flex:none;border-radius:8px;background:var(--primary);color:var(--lime)}
+.bot__mark .ic{width:14px;height:14px}
+.msg__text{margin-top:8px;font-size:16px;line-height:1.55;max-width:62ch}
+
+/* ---------- Vorschlagskarten ---------- */
+.prop{margin-top:12px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.prop__head{padding:14px 16px 12px;border-bottom:1px solid var(--line)}
+.prop__kind{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--primary)}
+.prop__title{font-family:var(--display);font-weight:600;font-size:1.55rem;line-height:1.06;letter-spacing:.008em;margin-top:6px}
+.prop__meta{margin-top:6px;font-size:13px;line-height:1.45;color:var(--muted-ink)}
+.prop__body{padding:4px 16px}
+.prop__foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+.prop__note{flex:1 0 100%;font-size:13px;line-height:1.45;color:var(--muted-ink)}
+.blocks{list-style:none;margin:0;padding:4px 16px}
+.blocks li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.blocks li:last-child{border-bottom:0}
+.blocks__n{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--secondary);font-family:var(--display);font-size:1.05rem;font-weight:600;color:var(--primary)}
+.blocks__t{font-size:15px;font-weight:600;line-height:1.3}
+.blocks__m{margin-top:2px;font-size:13px;line-height:1.4;color:var(--muted-ink)}
+.blocks__d{font-size:13px;font-weight:600;line-height:1.6;font-variant-numeric:tabular-nums;white-space:nowrap}
+.diff{list-style:none;margin:0;padding:4px 16px}
+.diff li{display:grid;gap:4px;padding:10px 0;border-bottom:1px solid var(--line)}
+.diff li:last-child{border-bottom:0}
+.diff__b{font-size:14px;font-weight:600;line-height:1.3}
+.diff__v{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;font-variant-numeric:tabular-nums}
+.diff__from{color:var(--muted-ink);text-decoration:line-through}
+.diff__to{font-weight:600}
+.diff__v .ic{width:16px;height:16px;color:var(--muted-ink)}
+.exs{list-style:none;margin:0;padding:4px 16px}
+.exs li{display:grid;gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}
+.exs li:last-child{border-bottom:0}
+.exs h4{font-family:var(--display);font-weight:600;font-size:1.3rem;line-height:1.08}
+.exs__m{margin-top:3px;font-size:13px;line-height:1.45;color:var(--muted-ink)}
+.exs__link{display:inline-flex;align-items:center;gap:6px;min-height:44px;width:max-content;max-width:100%;color:var(--primary);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+@container app (min-width:560px){
+  .diff li{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px}
+  .diff__v{justify-content:flex-end}
+  .exs li{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px}
+}
+
+/* ---------- Wartezustand ---------- */
+.wait{margin-top:12px;max-width:40rem;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px}
+.wait__head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.wait__t{font-size:14px;font-weight:600;line-height:1.25}
+.wait__s{font-size:13px;line-height:1.3;color:var(--muted-ink)}
+.wait__time{font-family:var(--display);font-size:1.6rem;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.steps{list-style:none;margin:0;padding:8px 0 4px}
+.step{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start;padding:7px 0}
+.step__ic{display:grid;place-items:center;width:24px;height:24px;border:1px solid var(--line);border-radius:50%;color:var(--muted-ink)}
+.step__ic .ic{width:14px;height:14px}
+.step--done .step__ic{border-color:var(--primary);background:var(--primary);color:var(--lime)}
+.step--active .step__ic{border-color:var(--primary);background:var(--accent);color:var(--primary)}
+.step__t{font-size:15px;line-height:1.35;color:var(--muted-ink)}
+.step--done .step__t{color:var(--ink)}
+.step--active .step__t{font-weight:600;color:var(--ink)}
+.step__r{margin-top:2px;font-size:13px;line-height:1.4;color:var(--muted-ink)}
+.wait__foot{display:flex;gap:10px;margin-top:8px;padding-top:12px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.5;color:var(--muted-ink)}
+.wait__foot .ic{width:16px;height:16px;margin-top:1px;color:var(--primary)}
+
+/* ---------- Hinweise (leerer Zustand) ---------- */
+.hints{margin-top:30px}
+.hints__h{font-family:var(--display);font-weight:600;font-size:1.4rem;line-height:1.1;letter-spacing:.008em}
+.hint{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 12px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}
+.hints .hint:last-child{border-bottom:1px solid var(--line)}
+.hint__ic{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--secondary);color:var(--primary)}
+.hint h3{font-size:15.5px;font-weight:600;line-height:1.3}
+.hint p{margin-top:4px;font-size:13.5px;line-height:1.45;color:var(--muted-ink)}
+.hint .btn{grid-column:1/-1;justify-self:start}
+@container app (min-width:600px){
+  .hint{grid-template-columns:auto minmax(0,1fr) auto;align-items:center}
+  .hint .btn{grid-column:auto;justify-self:end}
+}
+
+/* ---------- Verlaufsliste ---------- */
+.content--split{display:grid;gap:24px}
+.drawer{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:6px 12px 10px;align-self:start}
+.drawer__head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0 8px}
+.drawer__title{font-family:var(--display);font-weight:600;font-size:1.45rem;line-height:1.1}
+.convs{list-style:none;margin:0;padding:0}
+.conv{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;border-top:1px solid var(--line)}
+.conv--current{background:var(--muted);border-radius:10px;padding-left:8px;margin-left:-8px;padding-right:4px}
+.conv__open{display:flex;flex-direction:column;gap:2px;min-height:56px;padding:8px 4px;border:0;border-radius:8px;background:none;text-align:left}
+.conv__t{font-size:15px;font-weight:600;line-height:1.3}
+.conv--current .conv__t{color:var(--primary)}
+.conv__m{font-size:13px;line-height:1.3;color:var(--muted-ink)}
+.conv__del{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:10px;background:none;color:var(--muted-ink)}
+.conv__del:hover{background:#fbeceb;color:var(--danger)}
+.conv--confirm{display:block;padding:12px 4px 14px}
+.conv__q{font-size:14px;font-weight:600;line-height:1.35}
+.conv__q span{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--muted-ink)}
+.conv__actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+@container app (min-width:1024px){
+  .content--split{grid-template-columns:minmax(0,1fr) 320px;gap:32px;align-items:start}
+  .content--split .page{margin:0}
+}
+
+/* ---------- Bestehende Formulare (Training.jsx) ---------- */
+.back{margin-bottom:10px;margin-left:-12px}
+.formcard{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.formcard__head{padding:16px 20px;border-bottom:1px solid var(--line)}
+.formcard__title{font-family:var(--display);font-weight:600;font-size:1.65rem;line-height:1.05;letter-spacing:.008em}
+.formcard__sub{margin-top:6px;font-size:13.5px;line-height:1.45;color:var(--muted-ink)}
+.form{display:grid;gap:16px;padding:18px 20px 20px}
+.field{display:grid;gap:6px;min-width:0}
+.field--full{grid-column:1/-1}
+.field label,.field .lab{font-size:14px;font-weight:500;line-height:1.3}
+.field label span{font-weight:400;color:var(--muted-ink)}
+.field input,.field select,.field textarea{width:100%;min-height:44px;padding:0 12px;border:1px solid var(--input);border-radius:10px;background:var(--card);font-size:16px;color:var(--ink)}
+.field select{appearance:none;padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2358685e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.field textarea{min-height:92px;padding:10px 12px;line-height:1.5;resize:vertical}
+.field input::placeholder,.field textarea::placeholder{color:var(--muted-ink);opacity:1}
+.note{display:flex;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:rgba(241,243,238,.55);font-size:13px;line-height:1.5;color:var(--ink)}
+.note .ic{width:16px;height:16px;margin-top:1px;color:var(--primary)}
+.form__actions{grid-column:1/-1;display:flex;flex-direction:column;gap:8px}
+.form__actions .btn{align-self:flex-start}
+.form__help{font-size:13px;line-height:1.45;color:var(--muted-ink)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg button{min-height:44px;padding:0 6px;border:1px solid var(--input);border-radius:10px;background:var(--card);font-size:14px;font-weight:600;color:var(--ink)}
+.seg button[aria-pressed="true"]{border-color:var(--primary);background:var(--primary);color:#fff}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper .btn{width:44px;padding:0}
+.stepper__v{flex:1;text-align:center;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.fold{border:1px solid var(--line);border-radius:10px;background:rgba(241,243,238,.5);padding:0 14px}
+.fold summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;font-size:14px;font-weight:500;cursor:pointer;list-style:none}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary span{font-weight:400;color:var(--muted-ink)}
+.fold summary .ic{color:var(--muted-ink)}
+.fold__body{display:grid;gap:8px;padding:2px 0 14px}
+@container app (min-width:640px){
+  .form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .form__actions .btn{width:auto;min-width:260px}
+}
+
+/* ---------- Handyfiguren ---------- */
+.phone .content{padding:16px 14px 24px}
+</style>
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true" focusable="false"><defs>
+<symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
+<symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></symbol>
+<symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+<symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+<symbol id="i-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+<symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="i-megaphone" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol>
+<symbol id="i-pentool" viewBox="0 0 24 24"><path d="M15.707 21.293a1 1 0 0 1-1.414 0l-1.586-1.586a1 1 0 0 1 0-1.414l5.586-5.586a1 1 0 0 1 1.414 0l1.586 1.586a1 1 0 0 1 0 1.414z"/><path d="m18 13-1.375-6.874a1 1 0 0 0-.746-.776L3.235 2.028a1 1 0 0 0-1.207 1.207L5.35 15.879a2 2 0 0 0 .776.746L13 18"/><path d="m2.3 2.3 7.286 7.286"/><circle cx="11" cy="11" r="2"/></symbol>
+<symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-chevs" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="i-loader" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></symbol>
+</defs></svg>
+
+<header class="doc-head">
+  <p class="doc-kicker">Taktelio · Co-Trainer auf der Startseite · Entwurf A</p>
+  <h1 class="doc-title">Composer oben, Verlauf darunter</h1>
+  <p class="doc-lede">Die Startseite wird zum Assistenten: Begrüßung, großes Eingabefeld, darunter der Verlauf als ruhige Lesespalte. Alte Wege stehen als schmale Leiste direkt unter dem Feld, Hinweise und Vorschläge bleiben im selben Lesefluss. Kein Seitenpanel, keine feste Liste – der Verlauf öffnet sich auf Knopfdruck als Karte rechts.</p>
+  <div class="doc-tags"><span class="tag">Zielbreite 390 und 1280 px</span><span class="tag">Tokens aus src/index.css</span><span class="tag">Barlow · Barlow Condensed, lokal</span><span class="tag">Stand 01.01.2027</span></div>
+</header>
+
+<!-- ============ 1 ============ -->
+<div class="sechead"><p class="num">Anschnitt 1 von 6</p><h2>Startseite mit Chat und drei Vorschlagskarten</h2><p>Begrüßung, Eingabefeld mit Senden, darunter der Verlauf: Planvorschlag, Planänderung und Übungsvorschlag. Nichts wird gespeichert, bis „Übernehmen“ gedrückt wird.</p></div>
+<div class="shot"><div class="screen">
+  <aside class="side">
+    <div class="side__brand"><img class="icon" src="img/brand-icon.webp" alt="" width="40" height="40"><span class="side__brandtx"><img src="img/brand-wordmark.webp" alt="Taktelio" width="113" height="24"><span>Raum für dein Team.</span></span></div>
+    <div class="side__club"><span class="side__clubic"><svg class="ic"><use href="#i-users"/></svg></span><div><p class="k">Verein</p><p class="v">SV Odenthal</p></div></div>
+    <nav class="side__nav" aria-label="Hauptnavigation">
+      <button type="button" class="side__navi" aria-current="page"><svg class="ic"><use href="#i-clipboard"/></svg>Training</button>
+      <button type="button" class="side__navi"><svg class="ic"><use href="#i-calendar"/></svg>Termine</button>
+      <button type="button" class="side__navi"><svg class="ic"><use href="#i-megaphone"/></svg>Social Media</button>
+      <button type="button" class="side__navi"><svg class="ic"><use href="#i-search"/></svg>Scouting</button>
+      <button type="button" class="side__navi"><svg class="ic"><use href="#i-pentool"/></svg>Taktik</button>
+    </nav>
+    <div class="side__konto"><span class="avatar" aria-hidden="true">BW</span><div><p class="n">Benjamin Westphal</p><p class="e">benni@sv-odenthal.de</p></div><svg class="ic chev"><use href="#i-chevs"/></svg></div>
+  </aside>
+  <div>
+    <header class="topbar">
+      <div class="topbar__m"><img class="brandicon" src="img/brand-icon.webp" alt="" width="34" height="34"><img class="wm" src="img/brand-wordmark.webp" alt="Taktelio" width="104" height="22"></div>
+      <div class="topbar__d"><span class="topbar__bar" aria-hidden="true"></span><div><p class="topbar__club">SV Odenthal</p><h1 class="topbar__title">Training</h1></div></div>
+    </header>
+    <main class="content">
+      <div class="page">
+        <div class="chathead">
+          <div class="chathead__main">
+            <h2 class="greet">Was steht an?</h2>
+            <p>Hallo Benni. Ich kenne Kader, Termine und Pläne deiner Mannschaft. Sag einfach, was du brauchst – vorschlagen tue ich, entscheiden tust du.</p>
+          </div>
+          <button type="button" class="btn btn--outline btn--icon" aria-label="Verlauf öffnen" title="Verlauf"><svg class="ic"><use href="#i-history"/></svg></button>
+        </div>
+
+        <form class="composer" onsubmit="return false">
+          <label class="sr" for="msg-1">Nachricht an den Co-Trainer</label>
+          <textarea id="msg-1" rows="2" placeholder="Zum Beispiel: Plan für Donnerstag, 60 Minuten, 12 Spieler, Schwerpunkt Passspiel unter Druck"></textarea>
+          <div class="composer__foot">
+            <p class="composer__hint">Antwort meist in 20 bis 30 Sekunden</p>
+            <button type="submit" class="btn btn--primary">Senden<svg class="ic"><use href="#i-arrow-up"/></svg></button>
+          </div>
+        </form>
+        <div class="ways" role="group" aria-label="Bisherige Wege">
+          <span class="ways__label">Bisherige Wege</span>
+          <button type="button" class="btn btn--outline btn--sm"><svg class="ic"><use href="#i-sparkles"/></svg>Genauer planen</button>
+          <button type="button" class="btn btn--ghost btn--sm"><svg class="ic"><use href="#i-pencil"/></svg>Manuell</button>
+        </div>
+
+        <ol class="thread" aria-label="Verlauf">
+          <li class="msg msg--user"><p>Am Donnerstag fehlen zwei Spieler, ich habe 12 statt 14 und nur 60 Minuten. Schwerpunkt Passspiel unter Druck.</p></li>
+          <li class="msg msg--bot">
+            <p class="bot"><span class="bot__mark" aria-hidden="true"><svg class="ic"><use href="#i-sparkles"/></svg></span>Co-Trainer</p>
+            <p class="msg__text">Termin und Kader sind geprüft: Donnerstag, 19:00 auf Platz 2, 12 Zusagen, U13. Der Plan ist auf 60 Minuten und 12 Spieler ausgelegt.</p>
+            <article class="prop" aria-label="Vorschlag: Neuer Trainingsplan">
+              <div class="prop__head">
+                <p class="prop__kind"><svg class="ic"><use href="#i-clipboard"/></svg>Neuer Trainingsplan</p>
+                <h3 class="prop__title">Passspiel unter Druck</h3>
+                <p class="prop__meta">Donnerstag, 14.01. · 19:00–20:00 · U13 · 12 Spieler · 60 Minuten</p>
+              </div>
+              <ol class="blocks">
+                <li><span class="blocks__n">1</span><div><p class="blocks__t">Passdreieck im Wechsel</p><p class="blocks__m">Einstieg · 2 Felder à 6</p></div><span class="blocks__d">10 min</span></li>
+                <li><span class="blocks__n">2</span><div><p class="blocks__t">4 gegen 2 auf Ballhalten</p><p class="blocks__m">Hauptteil · 2 Felder à 6</p></div><span class="blocks__d">20 min</span></li>
+                <li><span class="blocks__n">3</span><div><p class="blocks__t">6 gegen 6 mit Überzahl</p><p class="blocks__m">Spielform · 1 Feld, 12 Spieler</p></div><span class="blocks__d">25 min</span></li>
+                <li><span class="blocks__n">4</span><div><p class="blocks__t">Torschuss-Wettbewerb</p><p class="blocks__m">Abschluss · 2 Gruppen à 6</p></div><span class="blocks__d">5 min</span></li>
+              </ol>
+              <div class="prop__foot">
+                <button type="button" class="btn btn--primary">Übernehmen</button>
+                <button type="button" class="btn btn--ghost">Verwerfen</button>
+                <p class="prop__note">„Übernehmen“ speichert den Plan als neue Einheit für Donnerstag.</p>
+              </div>
+            </article>
+          </li>
+
+          <li class="msg msg--user"><p>Die Spielform ist zu lang. Kürze sie auf 20 Minuten und gib die Minuten dem 4 gegen 2.</p></li>
+          <li class="msg msg--bot">
+            <p class="bot"><span class="bot__mark" aria-hidden="true"><svg class="ic"><use href="#i-sparkles"/></svg></span>Co-Trainer</p>
+            <p class="msg__text">Angepasst. Die Einheit bleibt bei 60 Minuten und 12 Spielern, nur die Blöcke verschieben sich.</p>
+            <article class="prop" aria-label="Vorschlag: Planänderung">
+              <div class="prop__head">
+                <p class="prop__kind"><svg class="ic"><use href="#i-swap"/></svg>Planänderung</p>
+                <h3 class="prop__title">Änderung an „Passspiel unter Druck“</h3>
+                <p class="prop__meta">Gespeicherte Einheit vom 09.01. · Donnerstag, 14.01.</p>
+              </div>
+              <ul class="diff">
+                <li>
+                  <span class="diff__b">Block 3 · 6 gegen 6 mit Überzahl</span>
+                  <span class="diff__v"><span class="sr">bisher</span><span class="diff__from">25 min</span><svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg><span class="sr">neu</span><span class="diff__to">20 min</span></span>
+                </li>
+                <li>
+                  <span class="diff__b">Block 2 · 4 gegen 2 auf Ballhalten</span>
+                  <span class="diff__v"><span class="sr">bisher</span><span class="diff__from">20 min</span><svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg><span class="sr">neu</span><span class="diff__to">25 min</span></span>
+                </li>
+              </ul>
+              <div class="prop__foot">
+                <button type="button" class="btn btn--primary">Übernehmen</button>
+                <button type="button" class="btn btn--ghost">Verwerfen</button>
+                <p class="prop__note">„Übernehmen“ schreibt die Änderung in die bestehende Einheit.</p>
+              </div>
+            </article>
+          </li>
+
+          <li class="msg msg--user"><p>Hast du eine Alternative fürs Aufwärmen? Die Jungs brauchen mehr Ballkontakte.</p></li>
+          <li class="msg msg--bot">
+            <p class="bot"><span class="bot__mark" aria-hidden="true"><svg class="ic"><use href="#i-sparkles"/></svg></span>Co-Trainer</p>
+            <p class="msg__text">Drei Übungen aus dem Katalog, die zu U13 und 12 Spielern passen.</p>
+            <article class="prop" aria-label="Vorschlag: Übungsvorschlag">
+              <div class="prop__head">
+                <p class="prop__kind"><svg class="ic"><use href="#i-book"/></svg>Übungsvorschlag</p>
+                <h3 class="prop__title">Aufwärmen mit mehr Ballkontakten</h3>
+                <p class="prop__meta">Drei Übungen aus der Bibliothek, passend zu U13 und 12 Spielern.</p>
+              </div>
+              <ul class="exs">
+                <li>
+                  <div><h4>Passdreieck mit Hinterlaufen</h4><p class="exs__m">12 Min. · Einstieg · Passspiel und Laufwege</p></div>
+                  <a class="exs__link" href="#bibliothek">In der Bibliothek öffnen<svg class="ic"><use href="#i-up-right"/></svg></a>
+                </li>
+                <li>
+                  <div><h4>4 gegen 2 auf Ballhalten</h4><p class="exs__m">20 Min. · Hauptteil · Ballhalten unter Gegnerdruck</p></div>
+                  <a class="exs__link" href="#bibliothek">In der Bibliothek öffnen<svg class="ic"><use href="#i-up-right"/></svg></a>
+                </li>
+                <li>
+                  <div><h4>Kurzpass-Spiel auf vier Tore</h4><p class="exs__m">18 Min. · Spielform · Umschalten nach Ballgewinn</p></div>
+                  <a class="exs__link" href="#bibliothek">In der Bibliothek öffnen<svg class="ic"><use href="#i-up-right"/></svg></a>
+                </li>
+              </ul>
+              <div class="prop__foot">
+                <button type="button" class="btn btn--primary">Übernehmen</button>
+                <button type="button" class="btn btn--ghost">Verwerfen</button>
+                <p class="prop__note">Speichert keine Übung: „Übernehmen“ merkt den Vorschlag nur als übernommen.</p>
+              </div>
+            </article>
+          </li>
+        </ol>
+      </div>
+    </main>
+  </div>
+  <nav class="bottomnav" aria-label="Hauptnavigation">
+    <button type="button" class="bn" aria-current="page"><svg class="ic"><use href="#i-clipboard"/></svg><span>Training</span></button>
+    <button type="button" class="bn"><svg class="ic"><use href="#i-calendar"/></svg><span>Termine</span></button>
+    <button type="button" class="bn"><svg class="ic"><use href="#i-megaphone"/></svg><span>Social</span></button>
+    <button type="button" class="bn"><svg class="ic"><use href="#i-search"/></svg><span>Scouting</span></button>
+    <button type="button" class="bn"><svg class="ic"><use href="#i-pentool"/></svg><span>Taktik</span></button>
+  </nav>
+</div></div>
+
+<!-- ============ 2 ============ -->
+<div class="sechead"><p class="num">Anschnitt 2 von 6</p><h2>Wartezustand: Fortschritt in Schritten</h2><p>Statt leerer Fläche oder reinem Spinner stehen die Arbeitsschritte mit Ergebnis. Der laufende Schritt ist markiert, der Zeitstand läuft mit, darunter der Hinweis auf die 60-Sekunden-Grenze.</p></div>
+<div class="shot"><div class="screen">
+  <aside class="side">
+    <div class="side__brand"><img class="icon" src="img/brand-icon.webp" alt="" width="40" height="40"><span class="side__brandtx"><img src="img/brand-wordmark.webp" alt="Taktelio" width="113" height="24"><span>Raum für dein Team.</span></span></div>
+    <div class="side__club"><span class="side__clubic"><svg class="ic"><use href="#i-users"/></svg></span><div><p class="k">Verein</p><p class="v">SV Odenthal</p></div></div>
+    <nav class="side__nav" aria-label="Hauptnavigation">
+      <button type="button" class="side__navi" aria-current="page"><svg class="ic"><use href="#i-clipboard"/></svg>Training</button>
+      <button type="button" class="side__navi"><svg class="ic"><use href="#i-calendar"/></svg>Termine</button>
+      <button type="button" class="side__navi"><svg class="ic"><use href="#i-megaphone"/></svg>Social Media</button>
+      <button type="button" class="side__navi"><svg class="ic"><use href="#i-search"/></svg>Scouting</button>
+      <button type="button" class="side__navi"><svg class="ic"><use href="#i-pentool"/></svg>Taktik</button>
+    </nav>
+    <div class="side__konto"><span class="avatar" aria-hidden="true">BW</span><div><p class="n">Benjamin Westphal</p><p class="e">benni@sv-odenthal.de</p></div><svg class="ic chev"><use href="#i-chevs"/></svg></div>
+  </aside>
+  <div>
+    <header class="topbar">
+      <div class="topbar__m"><img class="brandicon" src="img/brand-icon.webp" alt="" width="34" height="34"><img class="wm" src="img/brand-wordmark.webp" alt="Taktelio" width="104" height="22"></div>
+      <div class="topbar__d"><span class="topbar__bar" aria-hidden="true"></span><div><p class="topbar__club">SV Odenthal</p><h1 class="topbar__title">Training</h1></div></div>
+    </header>
+    <main class="content">
+      <div class="page">
+        <form class="composer" onsubmit="return false">
+          <label class="sr" for="msg-2">Nachricht an den Co-Trainer</label>
+          <textarea id="msg-2" rows="2" placeholder="Antwort läuft …" disabled></textarea>
+          <div class="composer__foot">
+            <p class="composer__hint">Eine Nachricht, ein Vorschlag</p>
+            <button type="submit" class="btn btn--primary" disabled><svg class="ic spin" aria-hidden="true"><use href="#i-loader"/></svg>Läuft</button>
+          </div>
+        </form>
+        <ol class="thread" aria-label="Verlauf">
+          <li class="msg msg--user"><p>Plan für Donnerstag, 60 Minuten, 12 Spieler, Schwerpunkt Passspiel unter Druck.</p></li>
+          <li class="msg msg--bot">
+            <div class="wait" role="status" aria-live="polite">
+              <div class="wait__head">
+                <span class="bot__mark" aria-hidden="true"><svg class="ic"><use href="#i-sparkles"/></svg></span>
+                <div><p class="wait__t">Co-Trainer arbeitet</p><p class="wait__s">Meist 20 bis 30 Sekunden</p></div>
+                <span class="wait__time" aria-hidden="true">0:18</span>
+              </div>
+              <ol class="steps">
+                <li class="step step--done"><span class="step__ic"><svg class="ic"><use href="#i-check"/></svg></span><div><p class="step__t">Liest deinen letzten Plan und Schwerpunkt</p><p class="step__r">Passspiel unter Druck</p></div></li>
+                <li class="step step--done"><span class="step__ic"><svg class="ic"><use href="#i-check"/></svg></span><div><p class="step__t">Prüft Termin und Zusagen</p><p class="step__r">Do, 19:00 · 12 zugesagt, 2 offen</p></div></li>
+                <li class="step step--active"><span class="step__ic"><svg class="ic spin" aria-hidden="true"><use href="#i-loader"/></svg></span><div><p class="step__t">Schaut in den Kader …</p><p class="step__r">Spieler, Rollen und Torwart</p></div></li>
+                <li class="step"><span class="step__ic"></span><div><p class="step__t">Wählt Übungen aus der Bibliothek</p></div></li>
+                <li class="step"><span class="step__ic"></span><div><p class="step__t">Stellt Blöcke und Zeiten zusammen</p></div></li>
+              </ol>
+              <div class="wait__foot"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><p>Nach spätestens 60 Sekunden bekommst du eine Antwort mit dem, was bis dahin vorliegt.</p></div>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </main>
+  </div>
+  <nav class="bottomnav" aria-label="Hauptnavigation">
+    <button type="button" class="bn" aria-current="page"><svg class="ic"><use href="#i-clipboard"/></svg><span>Training</span></button>
+    <button type="button" class="bn"><svg class="ic"><use href="#i-calendar"/></svg><span>Termine</span></button>
+    <button type="button" class="bn"><svg class="ic"><use href="#i-megaphone"/></svg><span>Social</span></button>
+    <button type="button" class="bn"><svg class="ic"><use href="#i-search"/></svg><span>Scouting</span></button>
+    <button type="button" class="bn"><svg class="ic"><use href="#i-pentool"/></svg><span>Taktik</span></button>
+  </nav>
+</div></div>
+
+<!-- ============ 3 ============ -->
+<div class="sechead"><p class="num">Anschnitt 3 von 6</p><h2>Leerer Zustand mit den zwei Hinweisen</h2><p>Ohne Verlauf bleibt die Seite ruhig: Begrüßung, Feld, bisherige Wege, dann zwei Zeilen mit Knopf. Die Hinweise kommen aus festen Regeln, ohne KI und ohne Kontingent.</p></div>
+<div class="shot"><div class="screen">
+  <aside class="side">
+    <div class="side__brand"><img class="icon" src="img/brand-icon.webp" alt="" width="40" height="40"><span class="side__brandtx"><img src="img/brand-wordmark.webp" alt="Taktelio" width="113" height="24"><span>Raum für dein Team.</span></span></div>
+    <div class="side__club"><span class="side__clubic"><svg class="ic"><use href="#i-users"/></svg></span><div><p class="k">Verein</p><p class="v">SV Odenthal</p></div></div>
+    <nav class="side__nav" aria-label="Hauptnavigation">
+      <button type="button" class="side__navi" aria-current="page"><svg class="ic"><use href="#i-clipboard"/></svg>Training</button>
+      <button type="button" class="side__navi"><svg class="ic"><use href="#i-calendar"/></svg>Termine</button>
+      <button type="button" class="side__navi"><svg class="ic"><use href="#i-megaphone"/></svg>Social Media</button>
+      <button type="button" class="side__navi"><svg class="ic"><use href="#i-search"/></svg>Scouting</button>
+      <button type="button" class="side__navi"><svg class="ic"><use href="#i-pentool"/></svg>Taktik</button>
+    </nav>
+    <div class="side__konto"><span class="avatar" aria-hidden="true">BW</span><div><p class="n">Benjamin Westphal</p><p class="e">benni@sv-odenthal.de</p></div><svg class="ic chev"><use href="#i-chevs"/></svg></div>
+  </aside>
+  <div>
+    <header class="topbar">
+      <div class="topbar__m"><img class="brandicon" src="img/brand-icon.webp" alt="" width="34" height="34"><img class="wm" src="img/brand-wordmark.webp" alt="Taktelio" width="104" height="22"></div>
+      <div class="topbar__d"><span class="topbar__bar" aria-hidden="true"></span><div><p class="topbar__club">SV Odenthal</p><h1 class="topbar__title">Training</h1></div></div>
+    </header>
+    <main class="content">
+      <div class="page">
+        <div class="chathead">
+          <div class="chathead__main">
+            <h2 class="greet">Was steht an?</h2>
+            <p>Hallo Benni. Ich kenne Kader, Termine und Pläne deiner Mannschaft. Sag einfach, was du brauchst – vorschlagen tue ich, entscheiden tust du.</p>
+          </div>
+        </div>
+
+        <form class="composer" onsubmit="return false">
+          <label class="sr" for="msg-3">Nachricht an den Co-Trainer</label>
+          <textarea id="msg-3" rows="2" placeholder="Zum Beispiel: Plan für Donnerstag, 60 Minuten, 12 Spieler, Schwerpunkt Passspiel unter Druck"></textarea>
+          <div class="composer__foot">
+            <p class="composer__hint">Antwort meist in 20 bis 30 Sekunden</p>
+            <button type="submit" class="btn btn--primary" disabled>Senden<svg class="ic"><use href="#i-arrow-up"/></svg></button>
+          </div>
+        </form>
+        <div class="ways" role="group" aria-label="Bisherige Wege">
+          <span class="ways__label">Bisherige Wege</span>
+          <button type="button" class="btn btn--outline btn--sm"><svg class="ic"><use href="#i-sparkles"/></svg>Genauer planen</button>
+          <button type="button" class="btn btn--ghost btn--sm"><svg class="ic"><use href="#i-pencil"/></svg>Manuell</button>
+        </div>
+
+        <section class="hints" aria-labelledby="hints-title">
+          <h3 class="hints__h" id="hints-title">Hinweise aus dem Verein</h3>
+          <div class="hint">
+            <span class="hint__ic" aria-hidden="true"><svg class="ic"><use href="#i-calendar"/></svg></span>
+            <div><h3>Nächster Termin ohne Trainingsplan</h3><p>Donnerstag, 14.01., 19:00 · U13 · 12 zugesagt, 2 offen</p></div>
+            <button type="button" class="btn btn--outline">Plan vorschlagen</button>
+          </div>
+          <div class="hint">
+            <span class="hint__ic" aria-hidden="true"><svg class="ic"><use href="#i-book"/></svg></span>
+            <div><h3>Letzter Schwerpunkt: drei Übungsideen</h3><p>Passspiel unter Druck · zuletzt am 09.01. geplant</p></div>
+            <button type="button" class="btn btn--outline">Ideen zeigen</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <nav class="bottomnav" aria-label="Hauptnavigation">
+    <button type="button" class="bn" aria-current="page"><svg class="ic"><use href="#i-clipboard"/></svg><span>Training</span></button>
+    <button type="button" class="bn"><svg class="ic"><use href="#i-calendar"/></svg><span>Termine</span></button>
+    <button type="button" class="bn"><svg class="ic"><use href="#i-megaphone"/></svg><span>Social</span></button>
+    <button type="button" class="bn"><svg class="ic"><use href="#i-search"/></svg><span>Scouting</span></button>
+    <button type="button" class="bn"><svg class="ic"><use href="#i-pentool"/></svg><span>Taktik</span></button>
+  </nav>
+</div></div>
+
+<!-- ============ 4 ============ -->
+<div class="sechead"><p class="num">Anschnitt 4 von 6</p><h2>Bisherige Wege: „Genauer planen“ und „Manuell“</h2><p>„Genauer planen“ öffnet das bestehende KI-Formular unverändert (4a), „Manuell“ die manuelle Auswahl (4b). Beide haben oben „Zurück zum Chat“; die alte Zwei-Karten-Auswahl entfällt als Einstieg und bleibt nur als schmale Leiste unter dem Eingabefeld (Anschnitt 1 und 3).</p></div>
+<div class="shot"><div class="screen">
+  <aside class="side">
+    <div class="side__brand"><img class="icon" src="img/brand-icon.webp" alt="" width="40" height="40"><span class="side__brandtx"><img src="img/brand-wordmark.webp" alt="Taktelio" width="113" height="24"><span>Raum für dein Team.</span></span></div>
+    <div class="side__club"><span class="side__clubic"><svg class="ic"><use href="#i-users"/></svg></span><div><p class="k">Verein</p><p class="v">SV Odenthal</p></div></div>
+    <nav class="side__nav" aria-label="Hauptnavigation">
+      <button type="button" class="side__navi" aria-current="page"><svg class="ic"><use href="#i-clipboard"/></svg>Training</button>
+      <button type="button" class="side__navi"><svg class="ic"><use href="#i-calendar"/></svg>Termine</button>
+      <button type="button" class="side__navi"><svg class="ic"><use href="#i-megaphone"/></svg>Social Media</button>
+      <button type="button" class="side__navi"><svg class="ic"><use href="#i-search"/></svg>Scouting</button>
+      <button type="button" class="side__navi"><svg class="ic"><use href="#i-pentool"/></svg>Taktik</button>
+    </nav>
+    <div class="side__konto"><span class="avatar" aria-hidden="true">BW</span><div><p class="n">Benjamin Westphal</p><p class="e">benni@sv-odenthal.de</p></div><svg class="ic chev"><use href="#i-chevs"/></svg></div>
+  </aside>
+  <div>
+    <header class="topbar">
+      <div class="topbar__m"><img class="brandicon" src="img/brand-icon.webp" alt="" width="34" height="34"><img class="wm" src="img/brand-wordmark.webp" alt="Taktelio" width="104" height="22"></div>
+      <div class="topbar__d"><span class="topbar__bar" aria-hidden="true"></span><div><p class="topbar__club">SV Odenthal</p><h1 class="topbar__title">Training</h1></div></div>
+    </header>
+    <main class="content">
+      <div class="page">
+        <button type="button" class="btn btn--ghost btn--sm back"><svg class="ic"><use href="#i-arrow-left"/></svg>Zurück zum Chat</button>
+        <p class="sechead__sub" style="font-size:13px;color:var(--muted-ink);margin-bottom:8px">4a · „Genauer planen“ öffnet das bestehende KI-Formular</p>
+        <div class="formcard">
+          <div class="formcard__head"><h2 class="formcard__title">Dein Ziel. Dein Training.</h2><p class="formcard__sub">Vorgaben eingeben, Entwurf erhalten, in Ruhe prüfen.</p></div>
+          <form class="form" onsubmit="return false">
+            <div class="field">
+              <label for="fa-age">Altersgruppe</label>
+              <select id="fa-age"><option>U9</option><option>U11</option><option selected>U13</option><option>U15</option><option>U17 / U19</option><option>Senioren</option></select>
+            </div>
+            <div class="field">
+              <label for="fa-mode">Planungsmodus</label>
+              <select id="fa-mode"><option selected>Fertige Übungen + neue Ideen</option><option>Nur fertige Übungen</option><option>Neue Übungen entwerfen</option></select>
+            </div>
+            <div class="field">
+              <label for="fa-players">Teilnehmende</label>
+              <input id="fa-players" type="number" min="6" max="24" value="12">
+            </div>
+            <div class="field">
+              <label for="fa-minutes">Minuten</label>
+              <input id="fa-minutes" type="number" min="30" max="120" value="60">
+            </div>
+            <div class="field field--full">
+              <label for="fa-goal">Schwerpunkt</label>
+              <input id="fa-goal" value="Passspiel unter Druck">
+            </div>
+            <div class="field">
+              <label for="fa-material">Verfügbares Material</label>
+              <input id="fa-material" value="8 Bälle, 12 Hütchen, Leibchen, 2 Minitore">
+            </div>
+            <div class="field">
+              <label for="fa-space">Fläche</label>
+              <input id="fa-space" value="Halber Platz">
+            </div>
+            <p class="note field--full"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span>Übungsentwürfe als Grundlage. Alle fachlich ungeprüft. Die KI passt Gruppen und Ablauf an eure Vorgaben an.</span></p>
+            <div class="field field--full">
+              <label for="fa-notes">Weitere Wünsche <span>(optional)</span></label>
+              <textarea id="fa-notes" rows="3"></textarea>
+            </div>
+            <div class="form__actions">
+              <p class="form__help">Alle Angaben außer „Weitere Wünsche“ sind Pflichtfelder.</p>
+              <button type="submit" class="btn btn--primary btn--lg"><svg class="ic"><use href="#i-sparkles"/></svg>KI-Training erstellen</button>
+              <p class="form__help">Bitte keine Spielernamen oder Gesundheitsdaten eingeben. KI-Entwürfe vor dem Training fachlich prüfen.</p>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+  <nav class="bottomnav" aria-label="Hauptnavigation">
+    <button type="button" class="bn" aria-current="page"><svg class="ic"><use href="#i-clipboard"/></svg><span>Training</span></button>
+    <button type="button" class="bn"><svg class="ic"><use href="#i-calendar"/></svg><span>Termine</span></button>
+    <button type="button" class="bn"><svg class="ic"><use href="#i-megaphone"/></svg><span>Social</span></button>
+    <button type="button" class="bn"><svg class="ic"><use href="#i-search"/></svg><span>Scouting</span></button>
+    <button type="button" class="bn"><svg class="ic"><use href="#i-pentool"/></svg><span>Taktik</span></button>
+  </nav>
+</div></div>
+
+<div class="shot" style="margin-top:24px"><div class="screen">
+  <aside class="side">
+    <div class="side__brand"><img class="icon" src="img/brand-icon.webp" alt="" width="40" height="40"><span class="side__brandtx"><img src="img/brand-wordmark.webp" alt="Taktelio" width="113" height="24"><span>Raum für dein Team.</span></span></div>
+    <div class="side__club"><span class="side__clubic"><svg class="ic"><use href="#i-users"/></svg></span><div><p class="k">Verein</p><p class="v">SV Odenthal</p></div></div>
+    <nav class="side__nav" aria-label="Hauptnavigation">
+      <button type="button" class="side__navi" aria-current="page"><svg class="ic"><use href="#i-clipboard"/></svg>Training</button>
+      <button type="button" class="side__navi"><svg class="ic"><use href="#i-calendar"/></svg>Termine</button>
+      <button type="button" class="side__navi"><svg class="ic"><use href="#i-megaphone"/></svg>Social Media</button>
+      <button type="button" class="side__navi"><svg class="ic"><use href="#i-search"/></svg>Scouting</button>
+      <button type="button" class="side__navi"><svg class="ic"><use href="#i-pentool"/></svg>Taktik</button>
+    </nav>
+    <div class="side__konto"><span class="avatar" aria-hidden="true">BW</span><div><p class="n">Benjamin Westphal</p><p class="e">benni@sv-odenthal.de</p></div><svg class="ic chev"><use href="#i-chevs"/></svg></div>
+  </aside>
+  <div>
+    <header class="topbar">
+      <div class="topbar__m"><img class="brandicon" src="img/brand-icon.webp" alt="" width="34" height="34"><img class="wm" src="img/brand-wordmark.webp" alt="Taktelio" width="104" height="22"></div>
+      <div class="topbar__d"><span class="topbar__bar" aria-hidden="true"></span><div><p class="topbar__club">SV Odenthal</p><h1 class="topbar__title">Training</h1></div></div>
+    </header>
+    <main class="content">
+      <div class="page">
+        <button type="button" class="btn btn--ghost btn--sm back"><svg class="ic"><use href="#i-arrow-left"/></svg>Zurück zum Chat</button>
+        <p style="font-size:13px;color:var(--muted-ink);margin-bottom:8px">4b · „Manuell“ öffnet die manuelle Auswahl</p>
+        <div class="formcard">
+          <div class="formcard__head"><h2 class="formcard__title">Rahmenbedingungen festlegen</h2><p class="formcard__sub">Leere Einheit mit vier Blöcken. Übungen, Zeiten und Ablauf füllst du selbst.</p></div>
+          <form class="form" onsubmit="return false">
+            <div class="field field--full">
+              <span class="lab" id="fb-age">Altersgruppe</span>
+              <div class="seg" role="group" aria-labelledby="fb-age">
+                <button type="button" aria-pressed="false">U9</button>
+                <button type="button" aria-pressed="false">U11</button>
+                <button type="button" aria-pressed="true">U13</button>
+                <button type="button" aria-pressed="false">U15</button>
+                <button type="button" aria-pressed="false">U17 / U19</button>
+                <button type="button" aria-pressed="false">Senioren</button>
+              </div>
+            </div>
+            <div class="field">
+              <span class="lab" id="fb-players">Teilnehmende</span>
+              <div class="stepper" role="group" aria-labelledby="fb-players">
+                <button type="button" class="btn btn--outline" aria-label="Weniger Teilnehmende">−</button>
+                <span class="stepper__v">12</span>
+                <button type="button" class="btn btn--outline" aria-label="Mehr Teilnehmende">+</button>
+              </div>
+            </div>
+            <div class="field">
+              <span class="lab" id="fb-minutes">Dauer</span>
+              <div class="seg" role="group" aria-labelledby="fb-minutes">
+                <button type="button" aria-pressed="false">30</button>
+                <button type="button" aria-pressed="false">45</button>
+                <button type="button" aria-pressed="true">60</button>
+                <button type="button" aria-pressed="false">75</button>
+                <button type="button" aria-pressed="false">90</button>
+                <button type="button" aria-pressed="false">120</button>
+              </div>
+            </div>
+            <div class="field field--full">
+              <label for="fb-goal">Schwerpunkt</label>
+              <input id="fb-goal" placeholder="Zum Beispiel Dribbling oder Passspiel" value="Passspiel unter Druck">
+            </div>
+            <details class="fold field--full">
+              <summary>Material und Platz <span>(optional)</span><svg class="ic" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+              <div class="fold__body">
+                <div class="field"><label class="sr" for="fb-material">Material</label><input id="fb-material" value="8 Bälle, 12 Hütchen"></div>
+                <div class="field"><label class="sr" for="fb-space">Fläche</label><input id="fb-space" value="Halber Platz"></div>
+              </div>
+            </details>
+            <div class="form__actions">
+              <button type="submit" class="btn btn--primary btn--lg"><svg class="ic"><use href="#i-pencil"/></svg>Einheit anlegen</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+  <nav class="bottomnav" aria-label="Hauptnavigation">
+    <button type="button" class="bn" aria-current="page"><svg class="ic"><use href="#i-clipboard"/></svg><span>Training</span></button>
+    <button type="button" class="bn"><svg class="ic"><use href="#i-calendar"/></svg><span>Termine</span></button>
+    <button type="button" class="bn"><svg class="ic"><use href="#i-megaphone"/></svg><span>Social</span></button>
+    <button type="button" class="bn"><svg class="ic"><use href="#i-search"/></svg><span>Scouting</span></button>
+    <button type="button" class="bn"><svg class="ic"><use href="#i-pentool"/></svg><span>Taktik</span></button>
+  </nav>
+</div></div>
+
+<!-- ============ 5 ============ -->
+<div class="sechead"><p class="num">Anschnitt 5 von 6</p><h2>Eigene Unterhaltungen mit Löschen</h2><p>„Verlauf“ öffnet die Karte rechts neben der Chatspalte; mobil steht sie unter dem Feld. Jede Zeile hat einen eigenen Löschen-Knopf mit Rückfrage, die aktuelle Unterhaltung ist markiert.</p></div>
+<div class="shot"><div class="screen">
+  <aside class="side">
+    <div class="side__brand"><img class="icon" src="img/brand-icon.webp" alt="" width="40" height="40"><span class="side__brandtx"><img src="img/brand-wordmark.webp" alt="Taktelio" width="113" height="24"><span>Raum für dein Team.</span></span></div>
+    <div class="side__club"><span class="side__clubic"><svg class="ic"><use href="#i-users"/></svg></span><div><p class="k">Verein</p><p class="v">SV Odenthal</p></div></div>
+    <nav class="side__nav" aria-label="Hauptnavigation">
+      <button type="button" class="side__navi" aria-current="page"><svg class="ic"><use href="#i-clipboard"/></svg>Training</button>
+      <button type="button" class="side__navi"><svg class="ic"><use href="#i-calendar"/></svg>Termine</button>
+      <button type="button" class="side__navi"><svg class="ic"><use href="#i-megaphone"/></svg>Social Media</button>
+      <button type="button" class="side__navi"><svg class="ic"><use href="#i-search"/></svg>Scouting</button>
+      <button type="button" class="side__navi"><svg class="ic"><use href="#i-pentool"/></svg>Taktik</button>
+    </nav>
+    <div class="side__konto"><span class="avatar" aria-hidden="true">BW</span><div><p class="n">Benjamin Westphal</p><p class="e">benni@sv-odenthal.de</p></div><svg class="ic chev"><use href="#i-chevs"/></svg></div>
+  </aside>
+  <div>
+    <header class="topbar">
+      <div class="topbar__m"><img class="brandicon" src="img/brand-icon.webp" alt="" width="34" height="34"><img class="wm" src="img/brand-wordmark.webp" alt="Taktelio" width="104" height="22"></div>
+      <div class="topbar__d"><span class="topbar__bar" aria-hidden="true"></span><div><p class="topbar__club">SV Odenthal</p><h1 class="topbar__title">Training</h1></div></div>
+    </header>
+    <main class="content content--split">
+      <div class="page">
+        <div class="chathead">
+          <div class="chathead__main">
+            <h2 class="greet">Was steht an?</h2>
+            <p>Hallo Benni. Ich kenne Kader, Termine und Pläne deiner Mannschaft. Sag einfach, was du brauchst – vorschlagen tue ich, entscheiden tust du.</p>
+          </div>
+          <button type="button" class="btn btn--outline btn--icon" aria-label="Verlauf schließen" aria-expanded="true" title="Verlauf"><svg class="ic"><use href="#i-history"/></svg></button>
+        </div>
+        <form class="composer" onsubmit="return false">
+          <label class="sr" for="msg-5">Nachricht an den Co-Trainer</label>
+          <textarea id="msg-5" rows="2" placeholder="Zum Beispiel: Plan für Donnerstag, 60 Minuten, 12 Spieler, Schwerpunkt Passspiel unter Druck"></textarea>
+          <div class="composer__foot">
+            <p class="composer__hint">Antwort meist in 20 bis 30 Sekunden</p>
+            <button type="submit" class="btn btn--primary" disabled>Senden<svg class="ic"><use href="#i-arrow-up"/></svg></button>
+          </div>
+        </form>
+        <div class="ways" role="group" aria-label="Bisherige Wege">
+          <span class="ways__label">Bisherige Wege</span>
+          <button type="button" class="btn btn--outline btn--sm"><svg class="ic"><use href="#i-sparkles"/></svg>Genauer planen</button>
+          <button type="button" class="btn btn--ghost btn--sm"><svg class="ic"><use href="#i-pencil"/></svg>Manuell</button>
+        </div>
+        <p style="margin-top:26px;font-size:13.5px;line-height:1.5;color:var(--muted-ink)">Noch keine Unterhaltung ausgewählt. Wähle rechts eine aus dem Verlauf oder beginne oben eine neue.</p>
+      </div>
+
+      <aside class="drawer" aria-label="Deine Unterhaltungen">
+        <div class="drawer__head">
+          <h2 class="drawer__title">Unterhaltungen</h2>
+          <button type="button" class="btn btn--outline btn--sm"><svg class="ic"><use href="#i-plus"/></svg>Neue</button>
+        </div>
+        <ul class="convs">
+          <li class="conv conv--current">
+            <button type="button" class="conv__open" aria-current="true"><span class="conv__t">Plan für Donnerstag</span><span class="conv__m">Heute, 14:32 · U13</span></button>
+            <button type="button" class="conv__del" aria-label="Unterhaltung „Plan für Donnerstag“ löschen"><svg class="ic"><use href="#i-trash"/></svg></button>
+          </li>
+          <li class="conv">
+            <button type="button" class="conv__open"><span class="conv__t">Aufwärmen mit mehr Ballkontakten</span><span class="conv__m">Gestern, 18:05 · U13</span></button>
+            <button type="button" class="conv__del" aria-label="Unterhaltung „Aufwärmen mit mehr Ballkontakten“ löschen"><svg class="ic"><use href="#i-trash"/></svg></button>
+          </li>
+          <li class="conv">
+            <button type="button" class="conv__open"><span class="conv__t">Spielform kürzen</span><span class="conv__m">09.01., 20:14 · U13</span></button>
+            <button type="button" class="conv__del" aria-label="Unterhaltung „Spielform kürzen“ löschen"><svg class="ic"><use href="#i-trash"/></svg></button>
+          </li>
+          <li class="conv conv--confirm">
+            <p class="conv__q">„Dribbling für sechs Spieler“ löschen?<span>Die Unterhaltung und alle Vorschläge darin werden dauerhaft entfernt.</span></p>
+            <div class="conv__actions">
+              <button type="button" class="btn btn--destructive btn--sm">Löschen</button>
+              <button type="button" class="btn btn--ghost btn--sm">Abbrechen</button>
+            </div>
+          </li>
+        </ul>
+      </aside>
+    </main>
+  </div>
+  <nav class="bottomnav" aria-label="Hauptnavigation">
+    <button type="button" class="bn" aria-current="page"><svg class="ic"><use href="#i-clipboard"/></svg><span>Training</span></button>
+    <button type="button" class="bn"><svg class="ic"><use href="#i-calendar"/></svg><span>Termine</span></button>
+    <button type="button" class="bn"><svg class="ic"><use href="#i-megaphone"/></svg><span>Social</span></button>
+    <button type="button" class="bn"><svg class="ic"><use href="#i-search"/></svg><span>Scouting</span></button>
+    <button type="button" class="bn"><svg class="ic"><use href="#i-pentool"/></svg><span>Taktik</span></button>
+  </nav>
+</div></div>
+
+<!-- ============ 6 ============ -->
+<div class="sechead"><p class="num">Anschnitt 6 von 6</p><h2>Handyansicht bei 390 px</h2><p>Dieselbe Seite im schmalen Rahmen: Kopfzeile mit Marke, Chatspalte einspaltig, Senden-Knopf bleibt rechts unten im Feld, Bottom-Navigation mit fünf Punkten. Der Verlauf wird als eigene Karte unter dem Feld gezeigt.</p></div>
+<div class="shot">
+  <div class="phones">
+    <figure class="phonefig">
+      <div class="phone"><div class="screen">
+        <header class="topbar">
+          <div class="topbar__m"><img class="brandicon" src="img/brand-icon.webp" alt="" width="34" height="34"><img class="wm" src="img/brand-wordmark.webp" alt="Taktelio" width="104" height="22"></div>
+        </header>
+        <main class="content">
+          <div class="chathead">
+            <div class="chathead__main">
+              <h2 class="greet">Was steht an?</h2>
+              <p>Hallo Benni. Ich kenne Kader, Termine und Pläne deiner Mannschaft. Sag einfach, was du brauchst – vorschlagen tue ich, entscheiden tust du.</p>
+            </div>
+            <button type="button" class="btn btn--outline btn--icon" aria-label="Verlauf öffnen" title="Verlauf"><svg class="ic"><use href="#i-history"/></svg></button>
+          </div>
+          <form class="composer" onsubmit="return false">
+            <label class="sr" for="msg-6">Nachricht an den Co-Trainer</label>
+            <textarea id="msg-6" rows="3" placeholder="Zum Beispiel: Plan für Donnerstag, 60 Minuten, 12 Spieler, Schwerpunkt Passspiel unter Druck"></textarea>
+            <div class="composer__foot">
+              <p class="composer__hint">Meist 20 bis 30 Sekunden</p>
+              <button type="submit" class="btn btn--primary">Senden<svg class="ic"><use href="#i-arrow-up"/></svg></button>
+            </div>
+          </form>
+          <div class="ways" role="group" aria-label="Bisherige Wege">
+            <span class="ways__label">Bisherige Wege</span>
+            <button type="button" class="btn btn--outline btn--sm"><svg class="ic"><use href="#i-sparkles"/></svg>Genauer planen</button>
+            <button type="button" class="btn btn--ghost btn--sm"><svg class="ic"><use href="#i-pencil"/></svg>Manuell</button>
+          </div>
+          <ol class="thread" aria-label="Verlauf">
+            <li class="msg msg--user"><p>Am Donnerstag fehlen zwei Spieler, ich habe 12 statt 14 und nur 60 Minuten. Schwerpunkt Passspiel unter Druck.</p></li>
+            <li class="msg msg--bot">
+              <p class="bot"><span class="bot__mark" aria-hidden="true"><svg class="ic"><use href="#i-sparkles"/></svg></span>Co-Trainer</p>
+              <p class="msg__text">Termin und Kader sind geprüft: Donnerstag, 19:00 auf Platz 2, 12 Zusagen, U13.</p>
+              <article class="prop" aria-label="Vorschlag: Neuer Trainingsplan">
+                <div class="prop__head">
+                  <p class="prop__kind"><svg class="ic"><use href="#i-clipboard"/></svg>Neuer Trainingsplan</p>
+                  <h3 class="prop__title">Passspiel unter Druck</h3>
+                  <p class="prop__meta">Donnerstag, 14.01. · 19:00–20:00 · U13 · 12 Spieler · 60 Minuten</p>
+                </div>
+                <ol class="blocks">
+                  <li><span class="blocks__n">1</span><div><p class="blocks__t">Passdreieck im Wechsel</p><p class="blocks__m">Einstieg · 2 Felder à 6</p></div><span class="blocks__d">10 min</span></li>
+                  <li><span class="blocks__n">2</span><div><p class="blocks__t">4 gegen 2 auf Ballhalten</p><p class="blocks__m">Hauptteil · 2 Felder à 6</p></div><span class="blocks__d">20 min</span></li>
+                  <li><span class="blocks__n">3</span><div><p class="blocks__t">6 gegen 6 mit Überzahl</p><p class="blocks__m">Spielform · 1 Feld, 12 Spieler</p></div><span class="blocks__d">25 min</span></li>
+                  <li><span class="blocks__n">4</span><div><p class="blocks__t">Torschuss-Wettbewerb</p><p class="blocks__m">Abschluss · 2 Gruppen à 6</p></div><span class="blocks__d">5 min</span></li>
+                </ol>
+                <div class="prop__foot">
+                  <button type="button" class="btn btn--primary">Übernehmen</button>
+                  <button type="button" class="btn btn--ghost">Verwerfen</button>
+                </div>
+              </article>
+            </li>
+            <li class="msg msg--user"><p>Hast du eine Alternative fürs Aufwärmen?</p></li>
+            <li class="msg msg--bot">
+              <p class="bot"><span class="bot__mark" aria-hidden="true"><svg class="ic"><use href="#i-sparkles"/></svg></span>Co-Trainer</p>
+              <p class="msg__text">Drei Übungen aus dem Katalog, die zu U13 und 12 Spielern passen.</p>
+              <article class="prop" aria-label="Vorschlag: Übungsvorschlag">
+                <div class="prop__head">
+                  <p class="prop__kind"><svg class="ic"><use href="#i-book"/></svg>Übungsvorschlag</p>
+                  <h3 class="prop__title">Aufwärmen mit mehr Ballkontakten</h3>
+                </div>
+                <ul class="exs">
+                  <li><div><h4>Passdreieck mit Hinterlaufen</h4><p class="exs__m">12 Min. · Einstieg · Passspiel und Laufwege</p></div><a class="exs__link" href="#bibliothek">In der Bibliothek öffnen<svg class="ic"><use href="#i-up-right"/></svg></a></li>
+                  <li><div><h4>4 gegen 2 auf Ballhalten</h4><p class="exs__m">20 Min. · Hauptteil · Ballhalten unter Gegnerdruck</p></div><a class="exs__link" href="#bibliothek">In der Bibliothek öffnen<svg class="ic"><use href="#i-up-right"/></svg></a></li>
+                  <li><div><h4>Kurzpass-Spiel auf vier Tore</h4><p class="exs__m">18 Min. · Spielform · Umschalten nach Ballgewinn</p></div><a class="exs__link" href="#bibliothek">In der Bibliothek öffnen<svg class="ic"><use href="#i-up-right"/></svg></a></li>
+                </ul>
+                <div class="prop__foot">
+                  <button type="button" class="btn btn--primary">Übernehmen</button>
+                  <button type="button" class="btn btn--ghost">Verwerfen</button>
+                </div>
+              </article>
+            </li>
+          </ol>
+          <section class="hints" aria-labelledby="hints-title-m">
+            <h3 class="hints__h" id="hints-title-m">Hinweise aus dem Verein</h3>
+            <div class="hint">
+              <span class="hint__ic" aria-hidden="true"><svg class="ic"><use href="#i-calendar"/></svg></span>
+              <div><h3>Nächster Termin ohne Trainingsplan</h3><p>Donnerstag, 14.01., 19:00 · U13 · 12 zugesagt, 2 offen</p></div>
+              <button type="button" class="btn btn--outline">Plan vorschlagen</button>
+            </div>
+            <div class="hint">
+              <span class="hint__ic" aria-hidden="true"><svg class="ic"><use href="#i-book"/></svg></span>
+              <div><h3>Letzter Schwerpunkt: drei Übungsideen</h3><p>Passspiel unter Druck · zuletzt am 09.01. geplant</p></div>
+              <button type="button" class="btn btn--outline">Ideen zeigen</button>
+            </div>
+          </section>
+        </main>
+        <nav class="bottomnav" aria-label="Hauptnavigation">
+          <button type="button" class="bn" aria-current="page"><svg class="ic"><use href="#i-clipboard"/></svg><span>Training</span></button>
+          <button type="button" class="bn"><svg class="ic"><use href="#i-calendar"/></svg><span>Termine</span></button>
+          <button type="button" class="bn"><svg class="ic"><use href="#i-megaphone"/></svg><span>Social</span></button>
+          <button type="button" class="bn"><svg class="ic"><use href="#i-search"/></svg><span>Scouting</span></button>
+          <button type="button" class="bn"><svg class="ic"><use href="#i-pentool"/></svg><span>Taktik</span></button>
+        </nav>
+      </div></div>
+      <figcaption>390 px · Startseite mit Verlauf, Vorschlagskarten und Hinweisen. Eingabefeld und Senden bleiben untereinander lesbar, „Übernehmen“/„Verwerfen“ stehen über die volle Breite.</figcaption>
+    </figure>
+
+    <figure class="phonefig">
+      <div class="phone"><div class="screen">
+        <header class="topbar">
+          <div class="topbar__m"><img class="brandicon" src="img/brand-icon.webp" alt="" width="34" height="34"><img class="wm" src="img/brand-wordmark.webp" alt="Taktelio" width="104" height="22"></div>
+        </header>
+        <main class="content">
+          <div class="chathead">
+            <div class="chathead__main"><h2 class="greet">Unterhaltungen</h2></div>
+            <button type="button" class="btn btn--outline btn--icon" aria-label="Verlauf schließen" title="Verlauf"><svg class="ic"><use href="#i-x"/></svg></button>
+          </div>
+          <div class="drawer" style="margin-top:14px" aria-label="Deine Unterhaltungen">
+            <div class="drawer__head">
+              <h2 class="drawer__title" style="font-size:1.2rem">Zuletzt</h2>
+              <button type="button" class="btn btn--outline btn--sm"><svg class="ic"><use href="#i-plus"/></svg>Neue</button>
+            </div>
+            <ul class="convs">
+              <li class="conv conv--current">
+                <button type="button" class="conv__open" aria-current="true"><span class="conv__t">Plan für Donnerstag</span><span class="conv__m">Heute, 14:32 · U13</span></button>
+                <button type="button" class="conv__del" aria-label="Unterhaltung „Plan für Donnerstag“ löschen"><svg class="ic"><use href="#i-trash"/></svg></button>
+              </li>
+              <li class="conv">
+                <button type="button" class="conv__open"><span class="conv__t">Aufwärmen mit mehr Ballkontakten</span><span class="conv__m">Gestern, 18:05 · U13</span></button>
+                <button type="button" class="conv__del" aria-label="Unterhaltung „Aufwärmen mit mehr Ballkontakten“ löschen"><svg class="ic"><use href="#i-trash"/></svg></button>
+              </li>
+              <li class="conv">
+                <button type="button" class="conv__open"><span class="conv__t">Spielform kürzen</span><span class="conv__m">09.01., 20:14 · U13</span></button>
+                <button type="button" class="conv__del" aria-label="Unterhaltung „Spielform kürzen“ löschen"><svg class="ic"><use href="#i-trash"/></svg></button>
+              </li>
+              <li class="conv conv--confirm">
+                <p class="conv__q">„Dribbling für sechs Spieler“ löschen?<span>Die Unterhaltung und alle Vorschläge darin werden dauerhaft entfernt.</span></p>
+                <div class="conv__actions">
+                  <button type="button" class="btn btn--destructive btn--sm">Löschen</button>
+                  <button type="button" class="btn btn--ghost btn--sm">Abbrechen</button>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </main>
+        <nav class="bottomnav" aria-label="Hauptnavigation">
+          <button type="button" class="bn" aria-current="page"><svg class="ic"><use href="#i-clipboard"/></svg><span>Training</span></button>
+          <button type="button" class="bn"><svg class="ic"><use href="#i-calendar"/></svg><span>Termine</span></button>
+          <button type="button" class="bn"><svg class="ic"><use href="#i-megaphone"/></svg><span>Social</span></button>
+          <button type="button" class="bn"><svg class="ic"><use href="#i-search"/></svg><span>Scouting</span></button>
+          <button type="button" class="bn"><svg class="ic"><use href="#i-pentool"/></svg><span>Taktik</span></button>
+        </nav>
+      </div></div>
+      <figcaption>390 px · Verlauf als Karte unter dem Kopf: Zeilen mit eigenem Löschen-Knopf (44 × 44), Rückfrage mit „Löschen“/„Abbrechen“.</figcaption>
+    </figure>
+  </div>
+</div>
+
+</body>
+</html>

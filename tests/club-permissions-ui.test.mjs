@@ -29,10 +29,10 @@ const memberTeams=[
  {user_id:'member-2',team_id:teamA.id,team_name:'U13',team_role:'player',permission:null},
 ];
 
-async function login(){await screen.findByRole('button',{name:'Anmelden',exact:true});fireEvent.change(screen.getByLabelText('E-Mail'),{target:{value:'owner@example.com'}});fireEvent.change(screen.getByLabelText('Passwort'),{target:{value:'test-password'}});fireEvent.submit(screen.getByLabelText('Passwort').closest('form'));await waitFor(()=>assert.equal(screen.queryByRole('button',{name:'Anmelden',exact:true}),null));const choice=screen.queryByRole('button',{name:/Mit KI planen/});if(choice)fireEvent.click(choice)}
+async function login(){await screen.findByRole('button',{name:'Anmelden',exact:true});fireEvent.change(screen.getByLabelText('E-Mail'),{target:{value:'owner@example.com'}});fireEvent.change(screen.getByLabelText('Passwort'),{target:{value:'test-password'}});fireEvent.submit(screen.getByLabelText('Passwort').closest('form'));await waitFor(()=>assert.equal(screen.queryByRole('button',{name:'Anmelden',exact:true}),null));const choice=screen.queryByRole('button',{name:/Genauer planen/});if(choice)fireEvent.click(choice)}
 // Die App lädt nach der Anmeldung zuerst den Verein. Tests warten, bis dieser
 // Zwischenzustand vorbei ist, damit Elemente nicht an einer Ladeansicht scheitern.
-async function settled(){await waitFor(()=>assert.equal(Boolean(screen.queryByText('Verein wird geladen …')),false));await waitFor(()=>assert.ok(screen.queryByRole('button',{name:/Mit KI planen/})||screen.queryByRole('button',{name:'KI-Training erstellen'})||screen.queryByRole('heading',{name:'Termine und Anwesenheit'})||screen.queryByRole('heading',{name:'Wie heißt du?'})||screen.queryByRole('heading',{name:/Du wurdest eingeladen/})||screen.queryByRole('heading',{name:'Dein Verein'})));const choice=screen.queryByRole('button',{name:/Mit KI planen/});if(choice){fireEvent.click(choice);await waitFor(()=>assert.ok(screen.queryByRole('button',{name:'KI-Training erstellen'})))}}
+async function settled(){await waitFor(()=>assert.equal(Boolean(screen.queryByText('Verein wird geladen …')),false));await waitFor(()=>assert.ok(screen.queryByRole('button',{name:/Genauer planen/})||screen.queryByRole('button',{name:'KI-Training erstellen'})||screen.queryByRole('heading',{name:'Termine und Anwesenheit'})||screen.queryByRole('heading',{name:'Wie heißt du?'})||screen.queryByRole('heading',{name:/Du wurdest eingeladen/})||screen.queryByRole('heading',{name:'Dein Verein'})));const choice=screen.queryByRole('button',{name:/Genauer planen/});if(choice){fireEvent.click(choice);await waitFor(()=>assert.ok(screen.queryByRole('button',{name:'KI-Training erstellen'})))}}
 
 function backend({onPermission}={}){
  let authenticated=false,cashier=false;
@@ -46,6 +46,8 @@ function backend({onPermission}={}){
   if(path==='/api/workspaces')return Response.json({workspaces:[{...clubA,role:'owner'}]});
   if(path==='/api/status')return Response.json({ready:false,message:'x'});
   if(path==='/api/exercises')return Response.json({exercises:[]});
+  if(path==='/api/coach/conversations')return Response.json({conversations:[]});
+  if(path==='/api/coach/suggestions')return Response.json({hints:[]});
   if(path==='/api/teams')return Response.json({role:'owner',canManage:true,teams:[teamA]});
   if(path==='/api/events')return Response.json({role:'owner',canManage:true,events:[]});
   if(path==='/api/club/member'){

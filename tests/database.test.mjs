@@ -29,7 +29,7 @@ test('fresh-install assembly accounts for every existing migration',async()=>{
  }
 });
 
-for(const file of ['club-invitations.sql','ai-limits.sql','tenant-isolation.sql','events.sql','event-import.sql','profile-visibility.sql','account-lifecycle.sql','club-member-admin.sql','plan-sharing.sql','exercise-edit.sql','mail-log.sql','plan-duplicate-search.sql','notification-preferences.sql','exercise-reports.sql','exercise-schema-v2.sql','user-data-export.sql','account-purge.sql','scouting.sql','tactics.sql','permissions.sql','team-cash.sql','team-cash-account.sql','team-cash-roster.sql']){
+for(const file of ['club-invitations.sql','ai-limits.sql','tenant-isolation.sql','events.sql','event-import.sql','profile-visibility.sql','account-lifecycle.sql','club-member-admin.sql','plan-sharing.sql','exercise-edit.sql','mail-log.sql','plan-duplicate-search.sql','notification-preferences.sql','exercise-reports.sql','exercise-schema-v2.sql','user-data-export.sql','account-purge.sql','scouting.sql','tactics.sql','permissions.sql','team-cash.sql','team-cash-account.sql','team-cash-roster.sql','coach.sql','coach-account.sql','ai-quota-pilot.sql']){
  test('Postgres security regression: '+file,async()=>{
   const db=await testDatabase();
   try{await db.exec(await readFile(new URL(file,import.meta.url),'utf8'))}

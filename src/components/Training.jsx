@@ -4,7 +4,7 @@ import {blankPlan,blockHasContent,duplicateBlock,legacyQualityPlan,missingBlockF
 import {useSlidingPill} from '../lib/sliding-pill.js';
 import {BLOCK_QUALITY_LABELS,PLAN_QUALITY_LABELS,PROGRESSION_LABELS,GOALKEEPER_LABELS,blockQualityMessages,planQualityMessages} from '../../shared/plan-quality.mjs';
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {Sparkles,LibraryBig,ClipboardList,LoaderCircle,Save,Printer,Undo2,WandSparkles,CircleAlert,CheckCircle2,Info,Pencil,ArrowLeft,Plus,ArrowRight,ShieldCheck} from 'lucide-react';
+import {Sparkles,LibraryBig,ClipboardList,LoaderCircle,Save,Printer,Undo2,WandSparkles,CircleAlert,CheckCircle2,Info,Pencil,ArrowLeft,Plus,ShieldCheck} from 'lucide-react';
 import {apiFetch,AI_REQUEST_TIMEOUT_MS} from '../lib/api.js';
 import {notify} from '../lib/toast.js';
 import {loadTrainingCriteria,saveTrainingCriteria,loadTrainingSession,saveTrainingSession} from '../lib/training-session.js';
@@ -14,6 +14,7 @@ import SavedPlans from './SavedPlans.jsx';
 import DiagramEditor from './DiagramEditor.jsx';
 import PlanPrint from './PlanPrint.jsx';
 import SectionHeader from './SectionHeader.jsx';
+import CoachChat from './CoachChat.jsx';
 import {Button} from '@/components/ui/button';
 import {Card} from '@/components/ui/card';
 import {Input} from '@/components/ui/input';
@@ -74,6 +75,8 @@ export default function Training({workspaceId,userId,openPlanId,onPlanOpened,onB
  // Startauswahl: erst KI oder selbst erstellen, dann das Formular.
  const [startMode,setStartMode]=useState(()=>(restored?.draft||restored?.pending)?'ai':null);
  const [formOpen,setFormOpen]=useState(true);
+ // Ziel aus dem Chat (Suche oder Übungsdetail in der Bibliothek), einmalig.
+ const [libraryFocus,setLibraryFocus]=useState(null);
  const [online,setOnline]=useState(()=>navigator.onLine!==false);
  const pending=useRef(restored?.pending||null),flight=useRef(false),alive=useRef(true),form=useRef(null),savedRef=useRef(null);
  const offlineMessage='Keine Verbindung. Dein bisheriger Entwurf und gespeicherte Einheiten bleiben nutzbar. Speichern und neue Generierungen brauchen eine Verbindung.';
@@ -213,51 +216,12 @@ export default function Training({workspaceId,userId,openPlanId,onPlanOpened,onB
     {!formOpen&&startMode!=='manual'&&<Button variant="ghost" className="min-h-11" onClick={()=>setFormOpen(true)}>Vorgaben ändern</Button>}
    </>:null}/>}
 
-  {view==='library'&&<Library catalog={catalog} message={catalogMessage} workspaceId={workspaceId} onCreated={reloadCatalog} onPlan={e=>{setCriteria(old=>({...old,goal:e.topic,notes:`Bitte die Übung „${e.title}“ (${e.id}) als einen Baustein verwenden, sofern Alter, Gruppengröße und Material passen.`}));setMode('hybrid');setView('ai')}}/>}
+  {view==='library'&&<Library catalog={catalog} message={catalogMessage} workspaceId={workspaceId} focus={libraryFocus} onFocusHandled={()=>setLibraryFocus(null)} onCreated={reloadCatalog} onPlan={e=>{setCriteria(old=>({...old,goal:e.topic,notes:`Bitte die Übung „${e.title}“ (${e.id}) als einen Baustein verwenden, sofern Alter, Gruppengröße und Material passen.`}));setMode('hybrid');setView('ai')}}/>}
   {view==='saved'&&<SavedPlans workspaceId={workspaceId} onOpen={input=>{if(confirmDiscard())load(input)}}/>}
 
   <div hidden={view!=='ai'} id="ai">
    {!record&&startMode===null
-    ? <div className="space-y-5">
-      <div>
-       <h3 className="font-display text-[1.9rem] font-semibold leading-none">Wie möchtest du planen?</h3>
-       <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground">Beide Wege führen zum selben Plan. Blöcke lassen sich anschließend in jedem Fall bearbeiten.</p>
-      </div>
-      <div className="grid gap-4 md:grid-cols-2">
-       <button type="button" onClick={()=>{setStartMode('ai');setFormOpen(true)}} className="group relative min-h-[17.5rem] overflow-hidden rounded-xl bg-sidebar p-6 text-left text-white ring-1 ring-inset ring-white/[0.06] transition hover:bg-[#0e3524] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/40">
-        <span className="pitch-lines pointer-events-none absolute inset-0 opacity-80" aria-hidden="true"/>
-        <svg aria-hidden="true" viewBox="0 0 240 220" className="pointer-events-none absolute -right-10 -bottom-6 h-[13rem] w-[13rem] text-brand-lime/30 opacity-35 sm:-right-6 sm:bottom-0 sm:h-[15rem] sm:w-[15rem] sm:opacity-100" fill="none" stroke="currentColor" strokeWidth="1.4">
-         <rect x="12" y="12" width="216" height="196" rx="2" strokeOpacity=".35"/>
-         <line x1="120" y1="12" x2="120" y2="208" strokeOpacity=".35"/>
-         <circle cx="120" cy="110" r="34" strokeOpacity=".35"/>
-         <path d="M55 168 C 92 148, 134 112, 170 70" stroke="#c6f24e" strokeWidth="2" strokeDasharray="6 5"/>
-         <path d="M170 70 l-3 14 M170 70 l-13 3" stroke="#c6f24e" strokeWidth="2"/>
-         <circle cx="55" cy="168" r="6" fill="#c6f24e" fillOpacity=".9" stroke="none"/>
-         <circle cx="170" cy="70" r="6" fill="none" stroke="#ffffff" strokeOpacity=".8" strokeWidth="1.6"/>
-         <path d="M110 52 h20 v20 h-20 z" stroke="#ffffff" strokeOpacity=".45"/>
-         <path d="M150 152 l8 16 h-16 z" fill="#c6f24e" fillOpacity=".5" stroke="none"/>
-        </svg>
-        <span className="relative flex h-full flex-col">
-         <span className="flex items-start justify-between gap-3">
-          <span className="grid size-10 place-items-center rounded-lg bg-brand-lime text-ink"><Sparkles className="size-5"/></span>
-          <span className="text-xs font-medium text-white/60">Automatisch</span>
-         </span>
-         <span className="mt-7 block font-display text-[2.2rem] font-semibold leading-none text-white">Mit KI planen</span>
-         <span className="mt-2.5 block max-w-[19rem] text-sm leading-relaxed text-white/70">Vorgaben eingeben, einen vollständigen Entwurf erhalten und anschließend anpassen.</span>
-         <span className="mt-auto flex items-center justify-between gap-3 border-t border-white/10 pt-4 text-sm font-semibold text-brand-lime">Vorgaben eingeben<ArrowRight className="size-4 transition-transform group-hover:translate-x-1"/></span>
-        </span>
-       </button>
-       <button type="button" onClick={()=>{setStartMode('manual');setFormOpen(true)}} className="group relative flex min-h-[17.5rem] flex-col rounded-xl border border-border bg-card p-6 text-left transition hover:border-primary/40 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-        <span className="flex items-start justify-between gap-3">
-         <span className="grid size-10 place-items-center rounded-lg bg-secondary text-primary"><Pencil className="size-5"/></span>
-         <span className="text-xs font-medium text-muted-foreground">Manuell</span>
-        </span>
-        <span className="mt-7 block font-display text-[2.2rem] font-semibold leading-none">Selbst erstellen</span>
-        <span className="mt-2.5 block max-w-[19rem] text-sm leading-relaxed text-muted-foreground">Leere Einheit mit vier Blöcken. Du füllst Übungen, Zeiten und Ablauf selbst.</span>
-        <span className="mt-auto flex items-center justify-between gap-3 border-t border-border pt-4 text-sm font-semibold text-primary">Loslegen<ArrowRight className="size-4 transition-transform group-hover:translate-x-1"/></span>
-       </button>
-      </div>
-     </div>
+    ? <CoachChat workspaceId={workspaceId} teamId={teamId} teams={teams.map(team=>({id:team.id,name:team.name}))} catalog={catalog} onOpenPlan={input=>{if(confirmDiscard())load(input)}} onOpenLibrary={focus=>{setLibraryFocus(focus);setView('library')}} onExplainPlan={()=>{setStartMode('ai');setFormOpen(true)}} onManual={()=>{setStartMode('manual');setFormOpen(true)}}/>
     : <div className={!record?'grid gap-5 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start':formVisible?'grid gap-6 xl:grid-cols-[minmax(0,420px)_minmax(0,1fr)] xl:items-start':'space-y-4'}>
    {formVisible&&<Card className={cn('print-hidden gap-0 overflow-hidden py-0',record?'xl:sticky xl:top-20 xl:max-h-[calc(100dvh-6rem)] xl:overflow-y-auto':'')}>
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border bg-card px-5 py-4">

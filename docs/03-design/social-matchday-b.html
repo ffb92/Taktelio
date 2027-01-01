@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matchday-Bild – Richtung B: Anstoßzeit als Blickfang · Taktelio</title>
+<style>
+@font-face{font-family:"Barlow";font-weight:400;font-style:normal;font-display:swap;src:url("fonts/barlow-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-style:normal;font-display:swap;src:url("fonts/barlow-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow";font-weight:700;font-style:normal;font-display:swap;src:url("fonts/barlow-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-style:normal;font-display:swap;src:url("fonts/barlow-condensed-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-style:normal;font-display:swap;src:url("fonts/barlow-condensed-latin-700-normal.woff2") format("woff2")}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+:root{
+  --bg:#f1f3ee; --fg:#14251b; --border:#d6ded3; --border-strong:#b9c5b8;
+  --muted-fg:#58685e; --text-soft:#3f5247; --lime:#c6f24e; --pitch:#0b2a1c; --ink:#0b1220;
+  --display:"Barlow Condensed","Barlow",ui-sans-serif,system-ui,sans-serif;
+  --sans:"Barlow",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --k:.42;
+}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,figure{margin:0}
+:focus-visible{outline:2px solid #0f3b26;outline-offset:2px}
+img{display:block}
+
+/* Board (Annotation, kein Bildinhalt) */
+.doc{max-width:1040px;margin:0 auto;padding:28px 16px 64px}
+.kicker{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#2f5a45}
+.doc-title{font-family:var(--display);font-size:clamp(30px,5vw,44px);font-weight:600;line-height:1.02;letter-spacing:.006em;margin:8px 0 10px}
+.doc-lede{font-size:14px;line-height:1.55;color:var(--text-soft);max-width:70ch}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tag{font-family:var(--mono);font-size:11px;padding:3px 8px;border:1px solid var(--border-strong);border-radius:6px;color:#2f4738}
+.sechead{margin:36px 0 16px;padding-top:14px;border-top:1px dashed var(--border-strong)}
+.sechead .num{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#2f5a45}
+.sechead h2{font-family:var(--display);font-size:26px;font-weight:600;line-height:1.05;margin-top:4px}
+.sechead p{font-size:13px;line-height:1.5;color:var(--muted-fg);margin-top:5px;max-width:74ch}
+.piece{margin:0 0 30px}
+.piece__cap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:8px;font-size:12.5px;color:var(--muted-fg)}
+.piece__cap strong{font-family:var(--display);font-size:19px;font-weight:600;color:var(--fg);letter-spacing:.01em}
+.chip{font-family:var(--mono);font-size:10.5px;padding:2px 7px;border-radius:5px;background:#e4ebe1;color:#1b3526}
+.chip--ph{background:#0b1220;color:#c6f24e}
+.frame{position:relative;overflow:hidden;border-radius:6px;background:#0b1220;box-shadow:0 2px 14px rgba(11,18,32,.18);width:calc(1080px * var(--k));max-width:100%}
+.frame--story{height:calc(1920px * var(--k))}
+.frame--feed{height:calc(1350px * var(--k))}
+.art{position:absolute;left:0;top:0;width:1080px;transform-origin:top left;transform:scale(var(--k))}
+.art--story{height:1920px}
+.art--feed{height:1350px}
+.hint{font-size:13px;line-height:1.5;color:var(--muted-fg);margin-top:8px;max-width:72ch}
+
+/* KI-Hintergrund-Platzhalter: ruhige Nachtflaeche mit einem Lichtkegel */
+.bg{position:absolute;inset:0;overflow:hidden;background:
+  radial-gradient(62% 44% at 86% -4%,rgba(214,255,170,.42),transparent 70%),
+  radial-gradient(70% 50% at 8% 100%,rgba(198,242,78,.14),transparent 72%),
+  linear-gradient(196deg,#071418 0%,#0b1220 30%,#0b2a1c 68%,#06140e 100%)}
+.bg::before{content:"";position:absolute;left:44%;right:-18%;top:-16%;height:74%;
+  background:linear-gradient(176deg,rgba(214,255,170,.20),rgba(214,255,170,.03) 62%,transparent 88%);
+  transform:rotate(8deg);filter:blur(2px)}
+.bg::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-16%;height:58%;
+  background:
+    repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 120px,transparent 120px 240px),
+    linear-gradient(180deg,transparent,rgba(4,14,10,.92));}
+
+.veil-top{position:absolute;left:0;right:0;top:0;height:520px;background:linear-gradient(180deg,rgba(11,18,32,.86),rgba(11,18,32,0))}
+.veil-bot{position:absolute;left:0;right:0;bottom:0;height:700px;background:linear-gradient(0deg,rgba(11,18,32,.92),rgba(11,18,32,0))}
+.art--feed .veil-top{height:360px}
+.art--feed .veil-bot{height:460px}
+
+.layer{position:absolute;inset:0;color:#fff}
+.t{position:absolute;color:#fff}
+
+.comp{display:flex;align-items:center;gap:16px;font-family:var(--sans);font-weight:600;letter-spacing:.3em;color:var(--lime);text-transform:uppercase}
+.comp::before{content:"";width:12px;height:12px;background:var(--lime);flex:none}
+.clubname{font-family:var(--sans);font-weight:400;color:rgba(255,255,255,.55)}
+.crest{position:absolute;display:block}
+.label{font-family:var(--sans);font-weight:600;letter-spacing:.34em;color:rgba(255,255,255,.55);text-transform:uppercase}
+.date{font-family:var(--display);font-weight:600;letter-spacing:.012em;color:#fff;text-transform:uppercase}
+.time{font-family:var(--display);font-weight:700;line-height:.8;letter-spacing:-.005em;color:var(--lime)}
+.uhr{font-family:var(--sans);font-weight:600;letter-spacing:.3em;color:rgba(255,255,255,.58);text-transform:uppercase}
+.rule{position:absolute;left:84px;right:84px;height:1px;background:rgba(255,255,255,.22)}
+.rule::before{content:"";position:absolute;left:0;top:-2px;width:132px;height:4px;background:var(--lime)}
+.vsline{position:absolute;left:84px;right:84px;height:1px;background:rgba(255,255,255,.14)}
+.vsline span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:0 16px;background:transparent;font-family:var(--display);font-weight:700;font-size:34px;line-height:1;color:var(--lime);letter-spacing:.06em}
+.row{position:absolute;left:84px;right:84px;display:flex;align-items:center;gap:30px}
+.row__logo{width:118px;height:130px;flex:none;display:flex;align-items:center;justify-content:center}
+.row__logo--round{height:118px}
+.row__text{min-width:0}
+.row__name{font-family:var(--display);font-weight:700;line-height:.92;color:#fff;text-transform:uppercase}
+.row__name--opp{font-weight:600}
+.row__sub{font-family:var(--sans);font-weight:400;color:rgba(255,255,255,.62)}
+.place{position:absolute;left:84px;display:flex;align-items:center;gap:14px;font-family:var(--sans);font-weight:400;color:rgba(255,255,255,.82)}
+.place::before{content:"";width:10px;height:10px;background:var(--lime);flex:none}
+.brandline{position:absolute;left:84px;display:flex;align-items:center;gap:9px;font-family:var(--sans);font-weight:600;letter-spacing:.06em;color:rgba(255,255,255,.88)}
+.brandline i{display:block;width:9px;height:9px;border-radius:50%;background:var(--lime)}
+
+/* Story 1080 x 1920 */
+.art--story .comp{position:absolute;left:84px;top:170px;font-size:30px}
+.art--story .clubname{position:absolute;left:84px;top:216px;font-size:26px}
+.art--story .crest{right:84px;top:150px;width:110px;height:121px}
+.art--story .label{position:absolute;left:84px;top:516px;font-size:28px}
+.art--story .date{position:absolute;left:84px;top:558px;font-size:84px}
+.art--story .time{position:absolute;left:76px;top:648px;font-size:430px}
+.art--story .uhr{position:absolute;left:88px;top:1012px;font-size:40px}
+.art--story .rule{top:1110px}
+.art--story .vsline{top:1310px}
+.art--story .row--home{top:1158px}
+.art--story .row--away{top:1346px}
+.art--story .row__name{font-size:86px}
+.art--story .row__name--opp{font-size:62px}
+.art--story .row__sub{font-size:28px;margin-top:10px}
+.art--story .place{top:1602px;font-size:34px}
+.art--story .brandline{top:1730px;font-size:32px}
+
+/* Feed 1080 x 1350 */
+.art--feed .comp{position:absolute;left:84px;top:64px;font-size:28px}
+.art--feed .clubname{position:absolute;left:84px;top:106px;font-size:24px}
+.art--feed .crest{right:84px;top:56px;width:84px;height:92px}
+.art--feed .label{position:absolute;left:84px;top:366px;font-size:26px}
+.art--feed .date{position:absolute;left:84px;top:402px;font-size:66px}
+.art--feed .time{position:absolute;left:78px;top:468px;font-size:330px}
+.art--feed .uhr{position:absolute;left:88px;top:746px;font-size:32px}
+.art--feed .rule{top:818px}
+.art--feed .vsline{top:1014px}
+.art--feed .vsline span{font-size:28px}
+.art--feed .row--home{top:880px}
+.art--feed .row--away{top:1048px}
+.art--feed .row__logo{width:100px;height:112px;margin-left:-6px}
+.art--feed .row__logo--round{height:100px}
+.art--feed .row__name{font-size:74px}
+.art--feed .row__name--opp{font-size:52px}
+.art--feed .row__sub{font-size:24px;margin-top:8px}
+.art--feed .place{top:1206px;font-size:28px}
+.art--feed .brandline{top:1282px;font-size:28px}
+
+/* Badge */
+.badge{display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--ink);color:var(--lime);border:5px solid var(--lime);font-family:var(--display);font-weight:700;line-height:1;letter-spacing:.02em;flex:none}
+.art--story .badge--club{position:absolute;right:84px;top:150px;width:110px;height:110px;font-size:44px}
+.art--story .badge--row{width:118px;height:118px;font-size:42px}
+.art--feed .badge--club{position:absolute;right:84px;top:56px;width:84px;height:84px;font-size:34px}
+.art--feed .badge--row{width:100px;height:100px;font-size:36px}
+
+@media (max-width:520px){:root{--k:.32}}
+/* Screenshot-Modus: nur ein Bild, 540 px breit */
+body.shot{background:#0b1220}
+body.shot .doc{max-width:none;padding:0}
+body.shot .doc > *:not(.is-shown){display:none}
+body.shot .is-shown{display:block;margin:0}
+body.shot .is-shown .piece__cap{display:none}
+body.shot .is-shown .piece{margin:0}
+body.shot .is-shown .frame{--k:.5;border-radius:0;box-shadow:none;width:540px;max-width:none}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="crest-club" viewBox="0 0 200 220">
+    <path d="M100 6 188 30V112c0 52-38 84-88 102-50-18-88-50-88-102V30Z" fill="#0b1220" stroke="#c6f24e" stroke-width="7"/>
+    <path d="M22 132 178 76v36c0 44-32 72-78 89-46-17-78-45-78-89Z" fill="#0b2a1c"/>
+    <path d="M30 96 170 46" stroke="#c6f24e" stroke-width="10" opacity=".9"/>
+    <text x="100" y="118" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="64" fill="#ffffff" letter-spacing="2">SC</text>
+    <text x="100" y="158" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="38" fill="#c6f24e" letter-spacing="4">27</text>
+  </symbol>
+  <symbol id="crest-opp" viewBox="0 0 200 200">
+    <circle cx="100" cy="100" r="92" fill="#f4f7ef" stroke="#0b1220" stroke-width="8"/>
+    <circle cx="100" cy="100" r="70" fill="none" stroke="#0b2a1c" stroke-width="4" opacity=".55"/>
+    <text x="100" y="98" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="58" fill="#0b1220" letter-spacing="2">DJK</text>
+    <text x="100" y="134" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="600" font-size="32" fill="#0b2a1c" letter-spacing="5">SSV</text>
+  </symbol>
+</svg>
+
+<main class="doc">
+  <header>
+    <p class="kicker">Taktelio · Social Media · Matchday-Bild · Entwurf B</p>
+    <h1 class="doc-title">B – Modern reduziert: die Anstoßzeit ist das Motiv</h1>
+    <p class="doc-lede">Alles linksbündig an einer Kante. Die Uhrzeit steht als riesige Zifferngruppe im Zentrum, Datum und Wettbewerb bleiben klein darüber, das Duell rückt als zwei schmale Zeilen unter die Zeit. Wenige Linien, viel Fläche, keine Symmetrie.</p>
+    <div class="tags"><span class="tag">Story 1080 × 1920</span><span class="tag">Feed 1080 × 1350</span><span class="tag">Barlow Condensed / Barlow</span><span class="tag">Platzhalter-Hintergrund: Flutlicht</span></div>
+  </header>
+
+  <div class="sechead">
+    <p class="num">Ansicht 1 von 4</p>
+    <h2>Story mit Logo</h2>
+    <p>1080 × 1920. „15:15“ trägt das Bild, das Duell ist eine ruhige Zweizeiler-Liste, das Vereinslogo steht allein oben rechts.</p>
+  </div>
+  <div data-shot="story-logo">
+    <figure class="piece">
+      <figcaption class="piece__cap"><strong>Story 1080 × 1920</strong><span class="chip">Vereinslogo Platzhalter</span><span class="chip">Gegnerlogo Platzhalter</span><span class="chip chip--ph">KI-Hintergrund: Platzhalter (Flutlicht)</span></figcaption>
+      <div class="frame frame--story">
+        <div class="art art--story">
+          <div class="bg"></div>
+          <div class="veil-top"></div>
+          <div class="veil-bot"></div>
+          <div class="layer">
+            <div class="t comp">Kreispokal A-Klasse</div>
+            <p class="t clubname">SC 27 Bergisch Gladbach</p>
+            <svg class="crest" viewBox="0 0 200 220" role="img" aria-label="Vereinslogo (Platzhalter)"><use href="#crest-club"/></svg>
+            <p class="t label">Anstoß</p>
+            <p class="t date">Samstag, 24.01.2027</p>
+            <p class="t time">15:15</p>
+            <p class="t uhr">Uhr</p>
+            <div class="rule"></div>
+            <div class="vsline"><span>VS</span></div>
+            <div class="row row--home">
+              <span class="row__logo"><svg viewBox="0 0 200 220" width="118" height="130" role="img" aria-label="Vereinslogo SC 27 Bergisch Gladbach (Platzhalter)"><use href="#crest-club"/></svg></span>
+              <div class="row__text">
+                <p class="row__name">U15</p>
+                <p class="row__sub">SC 27 Bergisch Gladbach · Heim</p>
+              </div>
+            </div>
+            <div class="row row--away">
+              <span class="row__logo row__logo--round"><svg viewBox="0 0 200 200" width="118" height="118" role="img" aria-label="Gegnerlogo DJK SSV Ommerborn Sand (Platzhalter)"><use href="#crest-opp"/></svg></span>
+              <div class="row__text">
+                <p class="row__name row__name--opp">DJK SSV Ommerborn Sand</p>
+                <p class="row__sub">Gast</p>
+              </div>
+            </div>
+            <p class="t place">Sportplatz Bergisch Gladbach</p>
+            <p class="t brandline">Taktelio <i></i></p>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+
+  <div class="sechead">
+    <p class="num">Ansicht 2 von 4</p>
+    <h2>Feed mit Logo</h2>
+    <p>1080 × 1350. Die Zeit bleibt der größte Block, die Zeilen rücken zusammen, Datum und Anstoß stehen oben links.</p>
+  </div>
+  <div data-shot="feed-logo">
+    <figure class="piece">
+      <figcaption class="piece__cap"><strong>Feed 1080 × 1350</strong><span class="chip">Vereinslogo Platzhalter</span><span class="chip">Gegnerlogo Platzhalter</span><span class="chip chip--ph">KI-Hintergrund: Platzhalter (Flutlicht)</span></figcaption>
+      <div class="frame frame--feed">
+        <div class="art art--feed">
+          <div class="bg"></div>
+          <div class="veil-top"></div>
+          <div class="veil-bot"></div>
+          <div class="layer">
+            <div class="t comp">Kreispokal A-Klasse</div>
+            <p class="t clubname">SC 27 Bergisch Gladbach</p>
+            <svg class="crest" viewBox="0 0 200 220" role="img" aria-label="Vereinslogo (Platzhalter)"><use href="#crest-club"/></svg>
+            <p class="t label">Anstoß</p>
+            <p class="t date">Samstag, 24.01.2027</p>
+            <p class="t time">15:15</p>
+            <p class="t uhr">Uhr</p>
+            <div class="rule"></div>
+            <div class="vsline"><span>VS</span></div>
+            <div class="row row--home">
+              <span class="row__logo"><svg viewBox="0 0 200 220" width="100" height="112" role="img" aria-label="Vereinslogo SC 27 Bergisch Gladbach (Platzhalter)"><use href="#crest-club"/></svg></span>
+              <div class="row__text">
+                <p class="row__name">U15</p>
+                <p class="row__sub">SC 27 Bergisch Gladbach · Heim</p>
+              </div>
+            </div>
+            <div class="row row--away">
+              <span class="row__logo row__logo--round"><svg viewBox="0 0 200 200" width="100" height="100" role="img" aria-label="Gegnerlogo DJK SSV Ommerborn Sand (Platzhalter)"><use href="#crest-opp"/></svg></span>
+              <div class="row__text">
+                <p class="row__name row__name--opp">DJK SSV Ommerborn Sand</p>
+                <p class="row__sub">Gast</p>
+              </div>
+            </div>
+            <p class="t place">Sportplatz Bergisch Gladbach</p>
+            <p class="t brandline">Taktelio <i></i></p>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+
+  <div class="sechead">
+    <p class="num">Ansicht 3 von 4</p>
+    <h2>Story mit Initialen-Badge</h2>
+    <p>Ohne Logo sitzt der Badge an der Logostelle oben rechts und links in den beiden Zeilen. Gleiche Kanten, gleiche Abstände.</p>
+  </div>
+  <div data-shot="story-badge">
+    <figure class="piece">
+      <figcaption class="piece__cap"><strong>Story 1080 × 1920</strong><span class="chip">Initialen-Badge</span><span class="chip chip--ph">KI-Hintergrund: Platzhalter (Flutlicht)</span></figcaption>
+      <div class="frame frame--story">
+        <div class="art art--story">
+          <div class="bg"></div>
+          <div class="veil-top"></div>
+          <div class="veil-bot"></div>
+          <div class="layer">
+            <div class="t comp">Kreispokal A-Klasse</div>
+            <p class="t clubname">SC 27 Bergisch Gladbach</p>
+            <span class="badge badge--club">SC</span>
+            <p class="t label">Anstoß</p>
+            <p class="t date">Samstag, 24.01.2027</p>
+            <p class="t time">15:15</p>
+            <p class="t uhr">Uhr</p>
+            <div class="rule"></div>
+            <div class="vsline"><span>VS</span></div>
+            <div class="row row--home">
+              <span class="badge badge--row">SC</span>
+              <div class="row__text">
+                <p class="row__name">U15</p>
+                <p class="row__sub">SC 27 Bergisch Gladbach · Heim</p>
+              </div>
+            </div>
+            <div class="row row--away">
+              <span class="badge badge--row">DJK</span>
+              <div class="row__text">
+                <p class="row__name row__name--opp">DJK SSV Ommerborn Sand</p>
+                <p class="row__sub">Gast</p>
+              </div>
+            </div>
+            <p class="t place">Sportplatz Bergisch Gladbach</p>
+            <p class="t brandline">Taktelio <i></i></p>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+
+  <div class="sechead">
+    <p class="num">Ansicht 4 von 4</p>
+    <h2>Feed mit Initialen-Badge</h2>
+    <p>4:5 mit Badge. Badge-Durchmesser entspricht der Breite des Logo-Platzes.</p>
+  </div>
+  <div data-shot="feed-badge">
+    <figure class="piece">
+      <figcaption class="piece__cap"><strong>Feed 1080 × 1350</strong><span class="chip">Initialen-Badge</span><span class="chip chip--ph">KI-Hintergrund: Platzhalter (Flutlicht)</span></figcaption>
+      <div class="frame frame--feed">
+        <div class="art art--feed">
+          <div class="bg"></div>
+          <div class="veil-top"></div>
+          <div class="veil-bot"></div>
+          <div class="layer">
+            <div class="t comp">Kreispokal A-Klasse</div>
+            <p class="t clubname">SC 27 Bergisch Gladbach</p>
+            <span class="badge badge--club">SC</span>
+            <p class="t label">Anstoß</p>
+            <p class="t date">Samstag, 24.01.2027</p>
+            <p class="t time">15:15</p>
+            <p class="t uhr">Uhr</p>
+            <div class="rule"></div>
+            <div class="vsline"><span>VS</span></div>
+            <div class="row row--home">
+              <span class="badge badge--row">SC</span>
+              <div class="row__text">
+                <p class="row__name">U15</p>
+                <p class="row__sub">SC 27 Bergisch Gladbach · Heim</p>
+              </div>
+            </div>
+            <div class="row row--away">
+              <span class="badge badge--row">DJK</span>
+              <div class="row__text">
+                <p class="row__name row__name--opp">DJK SSV Ommerborn Sand</p>
+                <p class="row__sub">Gast</p>
+              </div>
+            </div>
+            <p class="t place">Sportplatz Bergisch Gladbach</p>
+            <p class="t brandline">Taktelio <i></i></p>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <p class="hint">Hinweis zur Umsetzung: Hintergrund und Logos werden als Bilddateien geladen und auf Canvas gezeichnet; die gezeigten Wappen sind reine Platzhaltergrafiken, keine KI-Bilder und keine echten Vereinslogos.</p>
+</main>
+
+<script>
+(()=>{
+  const id=new URLSearchParams(location.search).get('shot');
+  if(!id)return;
+  const target=document.querySelector(`[data-shot="${id}"]`);
+  if(!target)return;
+  document.body.classList.add('shot');
+  target.classList.add('is-shown');
+})();
+</script>
+</body>
+</html>

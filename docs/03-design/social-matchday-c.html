@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matchday-Bild – Richtung C: Kantig-grafisch mit Limettenblöcken · Taktelio</title>
+<style>
+@font-face{font-family:"Barlow";font-weight:400;font-style:normal;font-display:swap;src:url("fonts/barlow-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-style:normal;font-display:swap;src:url("fonts/barlow-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow";font-weight:700;font-style:normal;font-display:swap;src:url("fonts/barlow-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-style:normal;font-display:swap;src:url("fonts/barlow-condensed-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-style:normal;font-display:swap;src:url("fonts/barlow-condensed-latin-700-normal.woff2") format("woff2")}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+:root{
+  --bg:#f1f3ee; --fg:#14251b; --border:#d6ded3; --border-strong:#b9c5b8;
+  --muted-fg:#58685e; --text-soft:#3f5247; --lime:#c6f24e; --pitch:#0b2a1c; --ink:#0b1220;
+  --display:"Barlow Condensed","Barlow",ui-sans-serif,system-ui,sans-serif;
+  --sans:"Barlow",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --k:.42;
+}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,figure{margin:0}
+:focus-visible{outline:2px solid #0f3b26;outline-offset:2px}
+img{display:block}
+
+/* Board (Annotation, kein Bildinhalt) */
+.doc{max-width:1040px;margin:0 auto;padding:28px 16px 64px}
+.kicker{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#2f5a45}
+.doc-title{font-family:var(--display);font-size:clamp(30px,5vw,44px);font-weight:600;line-height:1.02;letter-spacing:.006em;margin:8px 0 10px}
+.doc-lede{font-size:14px;line-height:1.55;color:var(--text-soft);max-width:70ch}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tag{font-family:var(--mono);font-size:11px;padding:3px 8px;border:1px solid var(--border-strong);border-radius:6px;color:#2f4738}
+.sechead{margin:36px 0 16px;padding-top:14px;border-top:1px dashed var(--border-strong)}
+.sechead .num{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#2f5a45}
+.sechead h2{font-family:var(--display);font-size:26px;font-weight:600;line-height:1.05;margin-top:4px}
+.sechead p{font-size:13px;line-height:1.5;color:var(--muted-fg);margin-top:5px;max-width:74ch}
+.piece{margin:0 0 30px}
+.piece__cap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:8px;font-size:12.5px;color:var(--muted-fg)}
+.piece__cap strong{font-family:var(--display);font-size:19px;font-weight:600;color:var(--fg);letter-spacing:.01em}
+.chip{font-family:var(--mono);font-size:10.5px;padding:2px 7px;border-radius:5px;background:#e4ebe1;color:#1b3526}
+.chip--ph{background:#0b1220;color:#c6f24e}
+.frame{position:relative;overflow:hidden;border-radius:6px;background:#0b1220;box-shadow:0 2px 14px rgba(11,18,32,.18);width:calc(1080px * var(--k));max-width:100%}
+.frame--story{height:calc(1920px * var(--k))}
+.frame--feed{height:calc(1350px * var(--k))}
+.art{position:absolute;left:0;top:0;width:1080px;transform-origin:top left;transform:scale(var(--k))}
+.art--story{height:1920px}
+.art--feed{height:1350px}
+.hint{font-size:13px;line-height:1.5;color:var(--muted-fg);margin-top:8px;max-width:72ch}
+
+/* KI-Hintergrund-Platzhalter: grafische Flaeche, dunkles Gruen/Schwarz, Limettenlinien */
+.bg{position:absolute;inset:0;overflow:hidden;background:
+  linear-gradient(152deg,#0b1220 0%,#071a14 40%,#0b2a1c 72%,#091118 100%)}
+.bg::before{content:"";position:absolute;inset:0;
+  background:
+    repeating-linear-gradient(90deg,rgba(198,242,78,.08) 0 1px,transparent 1px 90px),
+    repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 90px);
+  mask-image:linear-gradient(180deg,transparent 0,#000 22%,#000 78%,transparent 100%)}
+.bg::after{content:"";position:absolute;inset:-20% -10%;
+  background:
+    repeating-linear-gradient(118deg,transparent 0 178px,rgba(198,242,78,.34) 178px 182px,transparent 182px 300px),
+    repeating-linear-gradient(118deg,transparent 0 64px,rgba(198,242,78,.12) 64px 66px,transparent 66px 300px)}
+.veil-top{position:absolute;left:0;right:0;top:0;height:480px;background:linear-gradient(180deg,rgba(11,18,32,.92),rgba(11,18,32,0))}
+.veil-bot{position:absolute;left:0;right:0;bottom:0;height:640px;background:linear-gradient(0deg,rgba(11,18,32,.94),rgba(11,18,32,0))}
+.art--feed .veil-top{height:320px}
+.art--feed .veil-bot{height:420px}
+
+.layer{position:absolute;inset:0;color:#fff}
+.t{position:absolute;color:#fff}
+.comp{display:flex;align-items:center;gap:14px;font-family:var(--sans);font-weight:600;letter-spacing:.28em;color:#fff;text-transform:uppercase}
+.comp::before{content:"";width:14px;height:14px;background:var(--lime);flex:none}
+.clubname{font-family:var(--sans);font-weight:400;color:rgba(255,255,255,.6)}
+.crest{position:absolute;display:block}
+
+.slab{position:absolute;left:-120px;right:-120px;background:var(--lime);transform:skewY(-6deg);display:flex;align-items:center;justify-content:center}
+.slab b{display:block;font-family:var(--display);font-weight:700;line-height:.9;letter-spacing:.012em;color:var(--ink);text-transform:uppercase}
+
+.card{position:absolute;display:flex;flex-direction:column;align-items:center}
+.card--own{left:84px;width:440px;background:var(--lime);color:var(--ink);clip-path:polygon(0 0,100% 0,100% calc(100% - 44px),calc(100% - 44px) 100%,0 100%)}
+.card--away{right:84px;width:440px;background:rgba(11,18,32,.84);color:#fff;border:3px solid var(--lime);clip-path:polygon(44px 0,100% 0,100% 100%,0 100%,0 44px)}
+.card__logo{display:flex;align-items:center;justify-content:center}
+.card__name{font-family:var(--display);font-weight:700;line-height:.9;text-transform:uppercase;text-align:center}
+.card__name--opp{font-weight:600}
+.card__tag{display:inline-flex;align-items:center;gap:10px;font-family:var(--sans);font-weight:700;letter-spacing:.24em;text-transform:uppercase}
+.card--own .card__tag{color:var(--ink)}
+.card--away .card__tag{color:var(--lime)}
+.card__tag::before{content:"";width:10px;height:10px;background:currentColor}
+.diamond{position:absolute;left:50%;background:var(--ink);border:3px solid var(--lime);transform:rotate(45deg);display:flex;align-items:center;justify-content:center}
+.diamond span{transform:rotate(-45deg);font-family:var(--display);font-weight:700;color:var(--lime);line-height:1;letter-spacing:.04em}
+
+.daylbl{font-family:var(--sans);font-weight:600;letter-spacing:.3em;color:var(--lime);text-transform:uppercase}
+.day{font-family:var(--display);font-weight:600;letter-spacing:.01em;color:#fff;text-transform:uppercase}
+.clock{font-family:var(--display);font-weight:700;line-height:.8;color:var(--lime);letter-spacing:-.005em;text-align:right}
+.uhr{font-family:var(--sans);font-weight:600;letter-spacing:.3em;color:rgba(255,255,255,.6);text-transform:uppercase;text-align:right}
+.place{display:flex;align-items:center;gap:12px;font-family:var(--sans);font-weight:400;color:rgba(255,255,255,.82)}
+.place::before{content:"";width:10px;height:10px;background:var(--lime);flex:none}
+.hairline{position:absolute;left:84px;right:84px;height:1px;background:rgba(255,255,255,.2)}
+.brandline{display:flex;align-items:center;gap:9px;font-family:var(--sans);font-weight:600;letter-spacing:.06em;color:rgba(255,255,255,.88)}
+.brandline i{display:block;width:9px;height:9px;border-radius:50%;background:var(--lime)}
+
+/* Story 1080 x 1920 */
+.art--story .comp{left:84px;top:156px;font-size:30px}
+.art--story .clubname{left:84px;top:204px;font-size:26px}
+.art--story .crest{right:84px;top:140px;width:116px;height:128px}
+.art--story .slab{top:540px;height:320px}
+.art--story .slab b{font-size:230px}
+.art--story .card{top:940px;height:400px}
+.art--story .card__logo{margin-top:30px;width:150px;height:165px}
+.art--story .card__logo--round{height:150px}
+.art--story .card__name{margin-top:14px;font-size:110px}
+.art--story .card__name--opp{margin-top:20px;font-size:58px;max-width:390px}
+.art--story .card__tag{margin-top:16px;font-size:28px}
+.art--story .diamond{top:1084px;width:112px;height:112px;margin-left:-56px}
+.art--story .diamond span{font-size:54px}
+.art--story .daylbl{left:84px;top:1400px;font-size:34px}
+.art--story .day{left:84px;top:1444px;font-size:92px}
+.art--story .clock{right:84px;top:1438px;font-size:190px}
+.art--story .uhr{right:84px;top:1618px;font-size:26px}
+.art--story .place{left:84px;top:1652px;font-size:30px}
+.art--story .hairline{top:1704px}
+.art--story .brandline{left:84px;top:1730px;font-size:30px}
+
+/* Feed 1080 x 1350 */
+.art--feed .comp{left:84px;top:60px;font-size:28px}
+.art--feed .clubname{left:84px;top:104px;font-size:24px}
+.art--feed .crest{right:84px;top:52px;width:84px;height:92px}
+.art--feed .slab{top:258px;height:228px}
+.art--feed .slab b{font-size:156px}
+.art--feed .card{top:566px;height:366px}
+.art--feed .card__logo{margin-top:26px;width:120px;height:132px}
+.art--feed .card__logo--round{height:120px}
+.art--feed .card__name{margin-top:12px;font-size:84px}
+.art--feed .card__name--opp{margin-top:16px;font-size:46px;max-width:380px}
+.art--feed .card__tag{margin-top:14px;font-size:24px}
+.art--feed .diamond{top:702px;width:88px;height:88px;margin-left:-44px}
+.art--feed .diamond span{font-size:42px}
+.art--feed .daylbl{left:84px;top:968px;font-size:28px}
+.art--feed .day{left:84px;top:1004px;font-size:72px}
+.art--feed .clock{right:84px;top:996px;font-size:150px}
+.art--feed .uhr{right:84px;top:1132px;font-size:24px}
+.art--feed .place{left:84px;top:1182px;font-size:26px}
+.art--feed .hairline{top:1244px}
+.art--feed .brandline{left:84px;top:1262px;font-size:26px}
+
+/* Badge */
+.badge{display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--ink);color:var(--lime);border:5px solid var(--lime);font-family:var(--display);font-weight:700;line-height:1;letter-spacing:.02em;flex:none}
+.card--own .badge{border-color:var(--ink);background:var(--ink);color:var(--lime)}
+.art--story .badge--club{position:absolute;right:84px;top:140px;width:116px;height:116px;font-size:46px}
+.art--story .card__logo.badge{width:150px;height:150px;font-size:56px}
+.art--story .card__logo--opp.badge{width:150px;height:150px;font-size:52px}
+.art--feed .badge--club{position:absolute;right:84px;top:52px;width:84px;height:84px;font-size:34px}
+.art--feed .card__logo.badge{width:120px;height:120px;font-size:44px}
+.art--feed .card__logo--opp.badge{width:120px;height:120px;font-size:42px}
+
+@media (max-width:520px){:root{--k:.32}}
+/* Screenshot-Modus: nur ein Bild, 540 px breit */
+body.shot{background:#0b1220}
+body.shot .doc{max-width:none;padding:0}
+body.shot .doc > *:not(.is-shown){display:none}
+body.shot .is-shown{display:block;margin:0}
+body.shot .is-shown .piece__cap{display:none}
+body.shot .is-shown .piece{margin:0}
+body.shot .is-shown .frame{--k:.5;border-radius:0;box-shadow:none;width:540px;max-width:none}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="crest-club" viewBox="0 0 200 220">
+    <path d="M100 6 188 30V112c0 52-38 84-88 102-50-18-88-50-88-102V30Z" fill="#0b1220" stroke="#c6f24e" stroke-width="7"/>
+    <path d="M22 132 178 76v36c0 44-32 72-78 89-46-17-78-45-78-89Z" fill="#0b2a1c"/>
+    <path d="M30 96 170 46" stroke="#c6f24e" stroke-width="10" opacity=".9"/>
+    <text x="100" y="118" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="64" fill="#ffffff" letter-spacing="2">SC</text>
+    <text x="100" y="158" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="38" fill="#c6f24e" letter-spacing="4">27</text>
+  </symbol>
+  <symbol id="crest-opp" viewBox="0 0 200 200">
+    <circle cx="100" cy="100" r="92" fill="#f4f7ef" stroke="#0b1220" stroke-width="8"/>
+    <circle cx="100" cy="100" r="70" fill="none" stroke="#0b2a1c" stroke-width="4" opacity=".55"/>
+    <text x="100" y="98" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="58" fill="#0b1220" letter-spacing="2">DJK</text>
+    <text x="100" y="134" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="600" font-size="32" fill="#0b2a1c" letter-spacing="5">SSV</text>
+  </symbol>
+</svg>
+
+<main class="doc">
+  <header>
+    <p class="kicker">Taktelio · Social Media · Matchday-Bild · Entwurf C</p>
+    <h1 class="doc-title">C – Kantig-grafisch: Limettenband, Schrägen, zwei Blöcke</h1>
+    <p class="doc-lede">Ein breites, schräg geschnittenes Limettenband trägt „MATCHDAY“ in Tinte. Darunter stehen sich zwei eckige Karten gegenüber, dazwischen ein Rauten-„VS“. Datum links, riesige Uhrzeit rechts, harte Kanten und keine Rundungen.</p>
+    <div class="tags"><span class="tag">Story 1080 × 1920</span><span class="tag">Feed 1080 × 1350</span><span class="tag">Barlow Condensed / Barlow</span><span class="tag">Platzhalter-Hintergrund: Grafisch</span></div>
+  </header>
+
+  <div class="sechead">
+    <p class="num">Ansicht 1 von 4</p>
+    <h2>Story mit Logo</h2>
+    <p>1080 × 1920. Das Band kreuzt die Mittelachse, die beiden Karten sind gegenläufig angeschnitten.</p>
+  </div>
+  <div data-shot="story-logo">
+    <figure class="piece">
+      <figcaption class="piece__cap"><strong>Story 1080 × 1920</strong><span class="chip">Vereinslogo Platzhalter</span><span class="chip">Gegnerlogo Platzhalter</span><span class="chip chip--ph">KI-Hintergrund: Platzhalter (Grafisch)</span></figcaption>
+      <div class="frame frame--story">
+        <div class="art art--story">
+          <div class="bg"></div>
+          <div class="veil-top"></div>
+          <div class="veil-bot"></div>
+          <div class="layer">
+            <div class="t comp">Kreispokal A-Klasse</div>
+            <p class="t clubname">SC 27 Bergisch Gladbach</p>
+            <svg class="crest" viewBox="0 0 200 220" role="img" aria-label="Vereinslogo (Platzhalter)"><use href="#crest-club"/></svg>
+            <div class="slab"><b>Matchday</b></div>
+            <div class="card card--own">
+              <span class="card__logo"><svg viewBox="0 0 200 220" width="150" height="165" role="img" aria-label="Vereinslogo SC 27 Bergisch Gladbach (Platzhalter)"><use href="#crest-club"/></svg></span>
+              <p class="card__name">U15</p>
+              <span class="card__tag">Heim</span>
+            </div>
+            <div class="card card--away">
+              <span class="card__logo card__logo--round"><svg viewBox="0 0 200 200" width="150" height="150" role="img" aria-label="Gegnerlogo DJK SSV Ommerborn Sand (Platzhalter)"><use href="#crest-opp"/></svg></span>
+              <p class="card__name card__name--opp">DJK SSV<br>Ommerborn Sand</p>
+              <span class="card__tag">Gast</span>
+            </div>
+            <div class="diamond"><span>VS</span></div>
+            <p class="t daylbl">Samstag</p>
+            <p class="t day">24.01.2027</p>
+            <p class="t clock">15:15</p>
+            <p class="t uhr">Uhr</p>
+            <p class="t place">Sportplatz Bergisch Gladbach</p>
+            <div class="hairline"></div>
+            <p class="t brandline">Taktelio <i></i></p>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+
+  <div class="sechead">
+    <p class="num">Ansicht 2 von 4</p>
+    <h2>Feed mit Logo</h2>
+    <p>1080 × 1350. Band und Karten bleiben schräg und eckig, die Zeit wandert kompakter an die rechte Kante.</p>
+  </div>
+  <div data-shot="feed-logo">
+    <figure class="piece">
+      <figcaption class="piece__cap"><strong>Feed 1080 × 1350</strong><span class="chip">Vereinslogo Platzhalter</span><span class="chip">Gegnerlogo Platzhalter</span><span class="chip chip--ph">KI-Hintergrund: Platzhalter (Grafisch)</span></figcaption>
+      <div class="frame frame--feed">
+        <div class="art art--feed">
+          <div class="bg"></div>
+          <div class="veil-top"></div>
+          <div class="veil-bot"></div>
+          <div class="layer">
+            <div class="t comp">Kreispokal A-Klasse</div>
+            <p class="t clubname">SC 27 Bergisch Gladbach</p>
+            <svg class="crest" viewBox="0 0 200 220" role="img" aria-label="Vereinslogo (Platzhalter)"><use href="#crest-club"/></svg>
+            <div class="slab"><b>Matchday</b></div>
+            <div class="card card--own">
+              <span class="card__logo"><svg viewBox="0 0 200 220" width="120" height="132" role="img" aria-label="Vereinslogo SC 27 Bergisch Gladbach (Platzhalter)"><use href="#crest-club"/></svg></span>
+              <p class="card__name">U15</p>
+              <span class="card__tag">Heim</span>
+            </div>
+            <div class="card card--away">
+              <span class="card__logo card__logo--round"><svg viewBox="0 0 200 200" width="120" height="120" role="img" aria-label="Gegnerlogo DJK SSV Ommerborn Sand (Platzhalter)"><use href="#crest-opp"/></svg></span>
+              <p class="card__name card__name--opp">DJK SSV<br>Ommerborn Sand</p>
+              <span class="card__tag">Gast</span>
+            </div>
+            <div class="diamond"><span>VS</span></div>
+            <p class="t daylbl">Samstag</p>
+            <p class="t day">24.01.2027</p>
+            <p class="t clock">15:15</p>
+            <p class="t uhr">Uhr</p>
+            <p class="t place">Sportplatz Bergisch Gladbach</p>
+            <div class="hairline"></div>
+            <p class="t brandline">Taktelio <i></i></p>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+
+  <div class="sechead">
+    <p class="num">Ansicht 3 von 4</p>
+    <h2>Story mit Initialen-Badge</h2>
+    <p>Badge in derselben Kreisform, auf der Limettenkarte mit dunklem Ring, auf der dunklen Karte mit Limettenring.</p>
+  </div>
+  <div data-shot="story-badge">
+    <figure class="piece">
+      <figcaption class="piece__cap"><strong>Story 1080 × 1920</strong><span class="chip">Initialen-Badge</span><span class="chip chip--ph">KI-Hintergrund: Platzhalter (Grafisch)</span></figcaption>
+      <div class="frame frame--story">
+        <div class="art art--story">
+          <div class="bg"></div>
+          <div class="veil-top"></div>
+          <div class="veil-bot"></div>
+          <div class="layer">
+            <div class="t comp">Kreispokal A-Klasse</div>
+            <p class="t clubname">SC 27 Bergisch Gladbach</p>
+            <span class="badge badge--club">SC</span>
+            <div class="slab"><b>Matchday</b></div>
+            <div class="card card--own">
+              <span class="card__logo badge">SC</span>
+              <p class="card__name">U15</p>
+              <span class="card__tag">Heim</span>
+            </div>
+            <div class="card card--away">
+              <span class="card__logo card__logo--opp badge">DJK</span>
+              <p class="card__name card__name--opp">DJK SSV<br>Ommerborn Sand</p>
+              <span class="card__tag">Gast</span>
+            </div>
+            <div class="diamond"><span>VS</span></div>
+            <p class="t daylbl">Samstag</p>
+            <p class="t day">24.01.2027</p>
+            <p class="t clock">15:15</p>
+            <p class="t uhr">Uhr</p>
+            <p class="t place">Sportplatz Bergisch Gladbach</p>
+            <div class="hairline"></div>
+            <p class="t brandline">Taktelio <i></i></p>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+
+  <div class="sechead">
+    <p class="num">Ansicht 4 von 4</p>
+    <h2>Feed mit Initialen-Badge</h2>
+    <p>4:5 mit Badge. Die Badge sitzt auf dem Mittelfeld des Logoplatzes, die Kartenhöhe bleibt.</p>
+  </div>
+  <div data-shot="feed-badge">
+    <figure class="piece">
+      <figcaption class="piece__cap"><strong>Feed 1080 × 1350</strong><span class="chip">Initialen-Badge</span><span class="chip chip--ph">KI-Hintergrund: Platzhalter (Grafisch)</span></figcaption>
+      <div class="frame frame--feed">
+        <div class="art art--feed">
+          <div class="bg"></div>
+          <div class="veil-top"></div>
+          <div class="veil-bot"></div>
+          <div class="layer">
+            <div class="t comp">Kreispokal A-Klasse</div>
+            <p class="t clubname">SC 27 Bergisch Gladbach</p>
+            <span class="badge badge--club">SC</span>
+            <div class="slab"><b>Matchday</b></div>
+            <div class="card card--own">
+              <span class="card__logo badge">SC</span>
+              <p class="card__name">U15</p>
+              <span class="card__tag">Heim</span>
+            </div>
+            <div class="card card--away">
+              <span class="card__logo card__logo--opp badge">DJK</span>
+              <p class="card__name card__name--opp">DJK SSV<br>Ommerborn Sand</p>
+              <span class="card__tag">Gast</span>
+            </div>
+            <div class="diamond"><span>VS</span></div>
+            <p class="t daylbl">Samstag</p>
+            <p class="t day">24.01.2027</p>
+            <p class="t clock">15:15</p>
+            <p class="t uhr">Uhr</p>
+            <p class="t place">Sportplatz Bergisch Gladbach</p>
+            <div class="hairline"></div>
+            <p class="t brandline">Taktelio <i></i></p>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <p class="hint">Hinweis zur Umsetzung: Hintergrund und Logos werden als Bilddateien geladen und auf Canvas gezeichnet; die gezeigten Wappen sind reine Platzhaltergrafiken, keine KI-Bilder und keine echten Vereinslogos.</p>
+</main>
+
+<script>
+(()=>{
+  const id=new URLSearchParams(location.search).get('shot');
+  if(!id)return;
+  const target=document.querySelector(`[data-shot="${id}"]`);
+  if(!target)return;
+  document.body.classList.add('shot');
+  target.classList.add('is-shown');
+})();
+</script>
+</body>
+</html>

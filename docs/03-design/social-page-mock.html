@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Social Media – Matchday-Bilder · Taktelio</title>
+<style>
+@font-face{font-family:"Barlow";font-weight:400;font-style:normal;font-display:swap;src:url("fonts/barlow-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-style:normal;font-display:swap;src:url("fonts/barlow-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow";font-weight:700;font-style:normal;font-display:swap;src:url("fonts/barlow-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-style:normal;font-display:swap;src:url("fonts/barlow-condensed-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-style:normal;font-display:swap;src:url("fonts/barlow-condensed-latin-700-normal.woff2") format("woff2")}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+:root{
+  --bg:#f1f3ee; --fg:#14251b; --card:#ffffff; --border:#d6ded3; --border-strong:#b9c5b8; --input:#7a8b75;
+  --primary:#0f3b26; --primary-hover:#0b2f1e; --secondary:#e4ebe1; --secondary-ink:#1b3526;
+  --muted:#e9eee6; --muted-fg:#58685e; --text-soft:#3f5247;
+  --accent:#e7f4c4; --accent-ink:#1f3810; --destructive:#b42318; --destructive-ink:#9a2216; --danger-soft:#fbece9;
+  --side:#0b2a1c; --side-fg:#eff4ec; --side-border:#1b4331; --side-accent:#143b29;
+  --lime:#c6f24e; --deep:#08261a; --ring:#0f3b26; --ink:#0b1220;
+  --sans:"Barlow",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --display:"Barlow Condensed","Barlow",ui-sans-serif,system-ui,sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p,figure{margin:0}
+ul,ol{margin:0;padding:0;list-style:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input,select{font:inherit;color:inherit}
+img{display:block}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.side :focus-visible,.bnav :focus-visible{outline-color:var(--lime)}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:absolute;left:8px;top:-80px;z-index:100;background:var(--primary);color:#fff;padding:12px 16px;border-radius:8px;font-weight:600;text-decoration:none}
+.skip:focus{top:8px}
+h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:.008em}
+
+/* ---------- Shell (AppShell nachgebaut) ---------- */
+.shell{display:flex;flex-direction:column;min-height:100dvh}
+.col{display:flex;flex-direction:column;min-width:0;flex:1}
+.main{width:100%;max-width:80rem;margin:0 auto;flex:1;padding:16px 16px 32px}
+.side{display:none}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;height:56px;padding:0 16px;background:rgba(241,243,238,.88);backdrop-filter:blur(10px);border-bottom:1px solid rgba(214,222,211,.75)}
+.topbar__brand{display:flex;align-items:center;gap:10px;min-width:0}
+.topbar__brand img{border-radius:8px}
+.topbar__word{height:20px;width:auto}
+.topbar__desk{display:none}
+.topbar__acct{display:grid;place-items:center;width:44px;height:44px;border-radius:999px}
+.avatar{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:999px;background:var(--lime);color:var(--deep);font-size:12px;font-weight:700}
+.bnav{position:sticky;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(6,1fr);gap:2px;padding:6px 6px max(8px,env(safe-area-inset-bottom));background:var(--side);color:var(--side-fg);border-top:1px solid var(--side-border)}
+.bnav__item{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:56px;border-radius:8px;font-size:11px;font-weight:500;color:rgba(255,255,255,.64);padding:0 2px}
+.bnav__item svg{color:rgba(255,255,255,.7);flex:none}
+.bnav__item[aria-current="page"]{color:#fff}
+.bnav__item[aria-current="page"] svg{color:var(--lime)}
+.bnav__item[aria-current="page"]::before{content:"";position:absolute;top:-6px;left:50%;width:24px;height:2px;margin-left:-12px;border-radius:2px;background:var(--lime)}
+.bnav__item:focus-visible{outline-offset:-2px}
+@media (max-width:379px){.bnav__item{font-size:10px}}
+
+@media (min-width:1024px){
+  .shell{flex-direction:row}
+  .bnav{display:none}
+  .side{position:sticky;top:0;display:flex;flex-direction:column;width:264px;flex:none;height:100dvh;overflow:hidden;background:var(--side);color:var(--side-fg);border-right:1px solid var(--side-border)}
+  .side__brand{display:flex;align-items:center;gap:12px;padding:24px 20px 20px}
+  .side__icon{border-radius:10px}
+  .side__word img{filter:brightness(0) invert(1);height:24px;width:auto}
+  .side__club{display:flex;align-items:center;gap:12px;margin:0 12px;padding:10px 12px;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:rgba(255,255,255,.04)}
+  .side__clubicon{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:8px;background:rgba(255,255,255,.1);color:var(--lime)}
+  .side__clubtext{min-width:0}
+  .side .k{font-size:11px;font-weight:500;color:rgba(255,255,255,.62)}
+  .side .v{font-size:14px;font-weight:600;color:#fff;line-height:1.2}
+  .snav{display:flex;flex-direction:column;gap:2px;padding:0 12px;margin-top:24px;flex:1}
+  .snav__item{position:relative;display:flex;align-items:center;gap:12px;min-height:44px;padding:10px 12px;border-radius:6px;font-size:14px;font-weight:500;color:rgba(255,255,255,.62);text-align:left}
+  .snav__item:hover{background:rgba(255,255,255,.05);color:#fff}
+  .snav__item[aria-current="page"]{background:var(--side-accent);color:#fff}
+  .snav__item[aria-current="page"] svg{color:var(--lime)}
+  .snav__item[aria-current="page"]::before{content:"";position:absolute;left:0;top:50%;width:3px;height:20px;margin-top:-10px;border-radius:0 999px 999px 0;background:var(--lime)}
+  .side__acct{display:flex;align-items:center;gap:12px;padding:16px;border-top:1px solid var(--side-border)}
+  .side__accttext{display:flex;flex-direction:column;min-width:0;flex:1}
+  .side__accttext .v{font-size:14px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .side__accttext .k{font-size:12px;color:rgba(255,255,255,.64);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .topbar{height:64px;padding:0 40px}
+  .topbar__brand,.topbar__acct{display:none}
+  .topbar__desk{display:flex;align-items:center;gap:12px;min-width:0}
+  .topbar__rule{width:2px;height:28px;border-radius:2px;background:rgba(15,59,38,.7);flex:none}
+  .topbar__club{display:block;font-size:11px;font-weight:500;line-height:1.2;color:var(--muted-fg)}
+  .topbar__title{display:block;font-family:var(--display);font-size:1.35rem;font-weight:600;line-height:1.1}
+  .main{padding:28px 40px 56px}
+}
+body.shot .side{position:static;height:auto;align-self:stretch}
+body.shot .topbar,body.shot .bnav{position:static}
+
+/* ---------- Board ---------- */
+.doc-head{max-width:80rem;margin:0 auto;padding:24px 16px 0}
+@media (min-width:1024px){.doc-head{padding:24px 40px 0}}
+.kicker{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#2f5a45}
+.doc-title{font-family:var(--display);font-size:clamp(28px,5vw,40px);font-weight:600;line-height:1.02;margin:8px 0 8px}
+.doc-lede{font-size:14px;line-height:1.55;color:var(--text-soft);max-width:72ch}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{font-family:var(--mono);font-size:11px;padding:3px 8px;border:1px solid var(--border-strong);border-radius:6px;color:#2f4738}
+.sechead{margin:34px 0 14px;padding-top:14px;border-top:1px dashed var(--border-strong)}
+.sechead .num{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#2f5a45}
+.sechead h2{font-family:var(--display);font-size:26px;font-weight:600;line-height:1.05;margin-top:4px}
+.sechead p{font-size:13px;line-height:1.5;color:var(--muted-fg);margin-top:5px;max-width:74ch}
+.boardwrap{max-width:80rem;margin:20px auto 0;padding:0 16px}
+@media (min-width:1024px){.boardwrap{padding:0 40px}}
+
+/* ---------- Seite ---------- */
+.intro{padding:4px 0 16px}
+.pagehead{font-family:var(--display);font-size:1.95rem;font-weight:600;line-height:1;letter-spacing:.006em}
+.intro p{font-size:13.5px;line-height:1.5;color:var(--text-soft);margin-top:6px;max-width:62ch}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+@media (min-width:1024px){.layout{grid-template-columns:minmax(0,1fr) minmax(380px,440px);gap:24px}}
+.colstack{display:grid;gap:16px;min-width:0}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:0 1px 0 rgba(15,59,38,.03);min-width:0}
+.panel__head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 12px;padding:14px 16px 0}
+.panel__head h3{font-family:var(--display);font-size:1.35rem;font-weight:600;line-height:1.1}
+.panel__head p,.panel__hint{font-size:12.5px;line-height:1.45;color:var(--muted-fg)}
+.panel__body{padding:14px 16px 16px;display:grid;gap:14px}
+.panel__hint{margin-top:-4px}
+
+/* Terminliste */
+.matches{display:grid;gap:8px}
+.match{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--card);text-align:left;transition:background-color .15s,border-color .15s}
+.match:hover{background:var(--secondary)}
+.match[aria-pressed="true"]{border-color:var(--primary);background:var(--accent);box-shadow:inset 3px 0 0 var(--primary)}
+.match__date{display:flex;flex-direction:column;align-items:center;justify-content:center;width:52px;min-height:52px;flex:none;border-radius:8px;background:var(--secondary);color:var(--secondary-ink);line-height:1.1}
+.match[aria-pressed="true"] .match__date{background:var(--primary);color:#fff}
+.match__day{font-family:var(--display);font-size:1.35rem;font-weight:700}
+.match__mon{font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.match__text{display:block;min-width:0;flex:1}
+.match__name{display:block;font-size:14.5px;font-weight:600;line-height:1.25;color:var(--fg)}
+.match__meta{display:block;font-size:12.5px;color:var(--muted-fg);margin-top:2px}
+.match__tick{flex:none;color:var(--primary);display:none}
+.match[aria-pressed="true"] .match__tick{display:block}
+
+/* Formular */
+.fields{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:480px){.fields{grid-template-columns:1fr 1fr}.field--wide{grid-column:1 / -1}}
+.field{display:flex;flex-direction:column;min-width:0}
+.field label{display:block;font-size:13.5px;font-weight:600;line-height:1.3;margin-bottom:5px}
+.field input,.field select{display:block;width:100%;min-width:0;min-height:44px;height:44px;padding:0 12px;border:1px solid var(--input);border-radius:8px;background:#fff;font-size:16px;line-height:1.4}
+.field select{appearance:none;-webkit-appearance:none;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2358685e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px}
+.field input:hover,.field select:hover{border-color:rgba(15,59,38,.45)}
+.field input:focus-visible,.field select:focus-visible{border-color:var(--primary);outline:2px solid var(--ring);outline-offset:0;box-shadow:0 0 0 3px rgba(15,59,38,.18)}
+
+/* Knoepfe */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:44px;padding:0 14px;border:1px solid transparent;border-radius:8px;font-size:14px;font-weight:600;line-height:1.1;text-align:center;white-space:nowrap;transition:background-color .15s,color .15s,border-color .15s}
+.btn svg{flex:none}
+.btn--primary{background:var(--primary);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 1px 2px rgba(8,38,26,.22)}
+.btn--primary:hover{background:var(--primary-hover)}
+.btn--outline{background:var(--card);border-color:var(--input);color:var(--fg)}
+.btn--outline:hover{background:var(--secondary)}
+.btn--ghost{background:transparent;color:var(--fg)}
+.btn--ghost:hover{background:var(--secondary)}
+.btn--danger{background:transparent;color:var(--destructive-ink)}
+.btn--danger:hover{background:var(--danger-soft)}
+.btn--sm{padding:0 12px;font-size:13px}
+.btn--block{width:100%}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn-row{display:flex;flex-wrap:wrap;gap:8px}
+
+/* Stimmung */
+.moodrow{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
+.seg{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 auto}
+.seg__btn{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:0;padding:0 10px;border:1px solid var(--input);border-radius:8px;background:var(--card);font-size:14px;font-weight:600;color:var(--fg)}
+.seg__btn:hover{background:var(--secondary)}
+.seg__btn[aria-pressed="true"]{border-color:var(--primary);background:var(--primary);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.seg__btn[aria-pressed="true"] .seg__dot{background:var(--lime)}
+.seg__dot{width:8px;height:8px;border-radius:50%;background:var(--input);flex:none}
+.moodnew{display:flex;flex-direction:column;gap:4px;flex:0 1 auto}
+.moodnew .panel__hint{margin:0}
+
+/* Logos */
+.logos{display:grid;gap:14px}
+.logo-block{border:1px solid var(--border);border-radius:10px;padding:12px;background:rgba(241,243,238,.5);display:grid;gap:10px}
+.logo-block__head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo-block__title{font-size:13.5px;font-weight:600}
+.logo-row{display:flex;align-items:center;gap:12px;min-width:0}
+.logo-thumb{display:grid;place-items:center;width:64px;height:64px;flex:none;border-radius:10px;background:#fff;border:1px solid var(--border)}
+.logo-thumb svg{display:block}
+.logo-text{min-width:0}
+.logo-text strong{display:block;font-size:14px;font-weight:600;line-height:1.25}
+.logo-text span{display:block;font-size:12.5px;color:var(--muted-fg);margin-top:2px}
+.badge{display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;background:var(--ink);color:var(--lime);border:3px solid var(--lime);font-family:var(--display);font-weight:700;font-size:26px;line-height:1;letter-spacing:.02em;flex:none}
+.badge--sm{width:48px;height:48px;font-size:20px;border-width:2px}
+
+/* Vorschau */
+.preview{position:sticky;top:80px}
+.previews{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pv{display:flex;flex-direction:column;gap:8px;min-width:0}
+.pv__frame{border-radius:10px;overflow:hidden;border:1px solid var(--border);background:#0b1220;box-shadow:0 2px 10px rgba(11,18,32,.16)}
+.pv__frame svg{display:block;width:100%;height:auto}
+.pv__label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12.5px;font-weight:600;color:var(--text-soft)}
+.pv__label span{font-family:var(--mono);font-weight:400;font-size:11px;color:var(--muted-fg)}
+.pv__actions{display:grid;gap:6px;margin-top:auto}
+.only-mobile{display:inline-flex}
+@media (min-width:1024px){.only-mobile{display:none}}
+.pv-note{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.45;color:var(--muted-fg)}
+.pv-note svg{flex:none;margin-top:2px;color:var(--primary)}
+
+/* Zustaende */
+.states{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:760px){.states{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.state{border:1px solid var(--border);border-radius:12px;background:var(--card);padding:14px;display:grid;gap:8px;align-content:start}
+.state__label{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#2f5a45}
+.state__row{display:flex;align-items:flex-start;gap:10px;font-size:13.5px;line-height:1.45}
+.spinner{width:18px;height:18px;flex:none;margin-top:1px;border-radius:50%;border:2px solid rgba(15,59,38,.2);border-top-color:var(--primary);animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spinner{animation:none}}
+.state--error{border-color:#e0b3ac;background:var(--danger-soft)}
+.state--error .state__label,.state--error .state__row strong{color:var(--destructive-ink)}
+.state--empty{border-style:dashed;border-color:var(--input);background:rgba(255,255,255,.6)}
+.state .btn{justify-self:start}
+.state__icon{display:grid;place-items:center;width:36px;height:36px;border-radius:9px;flex:none}
+.state--error .state__icon{background:#fff;color:var(--destructive-ink)}
+.state--empty .state__icon{background:var(--secondary);color:var(--primary)}
+
+body.shot .preview{position:static}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
+
+<header class="doc-head">
+  <p class="kicker">Taktelio · Social Media · Seiten-Mock</p>
+  <h1 class="doc-title">Social Media: Matchday-Bilder</h1>
+  <p class="doc-lede">Eine Spalte auf dem Handy, zweispaltig ab 1024 px. Links Termin, Angaben, Stimmung und Logos, rechts die beiden Vorschauen. Der Zustand „lädt/Fehler/leer“ steht unten als Zustandsleiste.</p>
+  <div class="tags"><span class="tag">Zielbreite 360 / 390 / 1280 px</span><span class="tag">Tokens aus src/index.css</span><span class="tag">Berührungsflächen ≥ 44 px</span></div>
+</header>
+
+<div class="boardwrap">
+<div class="shell">
+<aside class="side">
+  <div class="side__brand">
+    <img class="side__icon" src="img/brand-icon.webp" alt="" width="40" height="40">
+    <span class="side__word"><img src="img/brand-wordmark.webp" alt="Taktelio" width="113" height="24"></span>
+  </div>
+  <div class="side__club">
+    <span class="side__clubicon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+    <div class="side__clubtext"><p class="k">Verein</p><p class="v">SC 27 Bergisch Gladbach</p></div>
+  </div>
+  <nav class="snav" aria-label="Hauptnavigation">
+    <button type="button" class="snav__item"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg><span>Start</span></button>
+    <button type="button" class="snav__item"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></svg><span>Training</span></button>
+    <button type="button" class="snav__item"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Termine</span></button>
+    <button type="button" class="snav__item" aria-current="page"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg><span>Social Media</span></button>
+    <button type="button" class="snav__item"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>Scouting</span></button>
+    <button type="button" class="snav__item"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.707 21.293a1 1 0 0 1-1.414 0l-1.586-1.586a1 1 0 0 1 0-1.414l5.586-5.586a1 1 0 0 1 1.414 0l1.586 1.586a1 1 0 0 1 0 1.414z"/><path d="m18 13-1.375-6.874a1 1 0 0 0-.746-.776L3.235 2.028a1 1 0 0 0-1.207 1.207L5.35 15.879a1 1 0 0 0 .776.746L13 18"/><path d="m2.3 2.3 7.286 7.286"/><circle cx="11" cy="11" r="2"/></svg><span>Taktik</span></button>
+  </nav>
+  <div class="side__acct">
+    <span class="avatar">BW</span>
+    <span class="side__accttext"><span class="v">Benjamin Westphal</span><span class="k">benjamin@sc27-bg.de</span></span>
+  </div>
+</aside>
+
+<div class="col">
+<header class="topbar">
+  <span class="topbar__brand"><img src="img/brand-icon.webp" alt="" width="34" height="34"><img class="topbar__word" src="img/brand-wordmark.webp" alt="Taktelio" width="113" height="24"></span>
+  <span class="topbar__desk">
+    <span class="topbar__rule" aria-hidden="true"></span>
+    <span><span class="topbar__club">SC 27 Bergisch Gladbach</span><span class="topbar__title">Social Media</span></span>
+  </span>
+  <button type="button" class="topbar__acct" aria-label="Konto-Menü"><span class="avatar">BW</span></button>
+</header>
+
+<main class="main" id="main">
+  <h1 class="sr">Social Media</h1>
+  <div class="intro">
+    <h2 class="pagehead">Matchday-Bilder</h2>
+    <p>Die KI erzeugt nur den Hintergrund. Texte und Logos setzt Taktelio sauber darüber – Änderungen an den Angaben erscheinen sofort in der Vorschau.</p>
+  </div>
+
+  <div class="layout">
+    <div class="colstack">
+
+      <section class="panel" aria-labelledby="h-matches">
+        <div class="panel__head"><h3 id="h-matches">Kommende Spiele</h3><p>Termin wählen, Angaben sind vorbelegt</p></div>
+        <div class="panel__body">
+          <div class="matches" role="group" aria-label="Kommende Spiele">
+            <button type="button" class="match" aria-pressed="true" data-team="U15" data-opp="DJK SSV Ommerborn Sand" data-home="Heimspiel" data-date="2027-01-24" data-time="15:15" data-comp="Kreispokal A-Klasse" data-place="Sportplatz Bergisch Gladbach">
+              <span class="match__date"><span class="match__day">24</span><span class="match__mon">Jan</span></span>
+              <span class="match__text"><span class="match__name">U15 – DJK SSV Ommerborn Sand</span><span class="match__meta">Samstag, 24.01.2027 · 15:15 · Heimspiel</span></span>
+              <svg class="match__tick" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            </button>
+            <button type="button" class="match" aria-pressed="false" data-team="U15" data-opp="TuS Moitzfeld" data-home="Heimspiel" data-date="2027-01-31" data-time="11:00" data-comp="Kreispokal A-Klasse" data-place="Sportplatz Bergisch Gladbach">
+              <span class="match__date"><span class="match__day">31</span><span class="match__mon">Jan</span></span>
+              <span class="match__text"><span class="match__name">U15 – TuS Moitzfeld</span><span class="match__meta">Samstag, 31.01.2027 · 11:00 · Heimspiel</span></span>
+              <svg class="match__tick" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            </button>
+            <button type="button" class="match" aria-pressed="false" data-team="Herren" data-opp="SV Altenberg 08" data-home="Auswärtsspiel" data-date="2027-02-08" data-time="13:30" data-comp="Kreispokal A-Klasse" data-place="Sportplatz Altenberg">
+              <span class="match__date"><span class="match__day">08</span><span class="match__mon">Feb</span></span>
+              <span class="match__text"><span class="match__name">Herren – SV Altenberg 08</span><span class="match__meta">Sonntag, 08.02.2027 · 13:30 · Auswärtsspiel</span></span>
+              <svg class="match__tick" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-data">
+        <div class="panel__head"><h3 id="h-data">Angaben zum Bild</h3><p>Vorbelegt aus dem Termin</p></div>
+        <div class="panel__body">
+          <div class="fields">
+            <div class="field"><label for="f-team">Mannschaft</label>
+              <select id="f-team"><option selected>U15</option><option>Herren</option><option>B-Jugend</option></select></div>
+            <div class="field"><label for="f-home">Heim / Auswärts</label>
+              <select id="f-home"><option selected>Heimspiel</option><option>Auswärtsspiel</option></select></div>
+            <div class="field field--wide"><label for="f-opp">Gegner</label>
+              <input id="f-opp" type="text" value="DJK SSV Ommerborn Sand" maxlength="80" autocomplete="off"></div>
+            <div class="field"><label for="f-date">Datum</label>
+              <input id="f-date" type="date" value="2027-01-24"></div>
+            <div class="field"><label for="f-time">Uhrzeit</label>
+              <input id="f-time" type="time" value="15:15"></div>
+            <div class="field"><label for="f-comp">Wettbewerb</label>
+              <input id="f-comp" type="text" value="Kreispokal A-Klasse" maxlength="120" autocomplete="off"></div>
+            <div class="field"><label for="f-place">Ort</label>
+              <input id="f-place" type="text" value="Sportplatz Bergisch Gladbach" maxlength="120" autocomplete="off"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-mood">
+        <div class="panel__head"><h3 id="h-mood">Stimmung</h3><p>Hintergrundbild je Mannschaft</p></div>
+        <div class="panel__body">
+          <div class="moodrow">
+            <div class="seg" role="group" aria-label="Stimmung">
+              <button type="button" class="seg__btn" aria-pressed="true"><span class="seg__dot" aria-hidden="true"></span>Flutlicht</button>
+              <button type="button" class="seg__btn" aria-pressed="false"><span class="seg__dot" aria-hidden="true"></span>Spieltag</button>
+              <button type="button" class="seg__btn" aria-pressed="false"><span class="seg__dot" aria-hidden="true"></span>Grafisch</button>
+            </div>
+            <div class="moodnew">
+              <button type="button" class="btn btn--outline"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>Neues Motiv</button>
+              <p class="panel__hint">erzeugt ein neues KI-Bild</p>
+            </div>
+          </div>
+          <p class="panel__hint">Gleiche Mannschaft und Stimmung nutzen den gespeicherten Hintergrund wieder. „Neues Motiv“ erzeugt ihn neu.</p>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-logos">
+        <div class="panel__head"><h3 id="h-logos">Logos</h3><p>Echtes Bild statt Lücke</p></div>
+        <div class="panel__body">
+          <div class="logos">
+            <div class="logo-block">
+              <div class="logo-block__head"><span class="logo-block__title">Vereinslogo</span></div>
+              <div class="logo-row">
+                <span class="logo-thumb" aria-hidden="true"><svg viewBox="0 0 200 220" width="48" height="53"><use href="#crest-club"/></svg></span>
+                <div class="logo-text">
+                  <strong>SC 27 Bergisch Gladbach</strong>
+                  <span>In der Verein-Seite änderbar</span>
+                </div>
+              </div>
+            </div>
+            <div class="logo-block">
+              <div class="logo-block__head"><span class="logo-block__title">Gegnerlogo</span><span class="panel__hint">PNG oder WebP, max. 2 MB</span></div>
+              <div class="logo-row">
+                <span class="logo-thumb" aria-hidden="true"><svg viewBox="0 0 200 200" width="52" height="52"><use href="#crest-opp"/></svg></span>
+                <div class="logo-text">
+                  <strong>DJK SSV Ommerborn Sand</strong>
+                  <span>Für diesen Gegner gemerkt</span>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn--outline btn--sm"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>Hochladen</button>
+                <button type="button" class="btn btn--outline btn--sm"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20H8.5a4.5 4.5 0 0 1 0-9h9"/><path d="m14 8 3 3-3 3"/></svg>Freistellen</button>
+                <button type="button" class="btn btn--danger btn--sm"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Entfernen</button>
+              </div>
+            </div>
+            <div class="logo-row">
+              <span class="badge" aria-hidden="true">DJK</span>
+              <div class="logo-text">
+                <strong>Ohne Logo wird ein Initialen-Badge verwendet</strong>
+                <span>Limette auf dunklem Kreis, Initialen aus dem Namen</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel preview" aria-labelledby="h-preview">
+      <div class="panel__head"><h3 id="h-preview">Vorschau</h3><p>Fertig zum Herunterladen</p></div>
+      <div class="panel__body">
+        <div class="previews">
+          <div class="pv">
+            <p class="pv__label">Feed <span>1080 × 1350</span></p>
+            <div class="pv__frame">
+              <svg viewBox="0 0 1080 1350" role="img" aria-label="Vorschau Feed 1080 mal 1350: Matchday, U15 gegen DJK SSV Ommerborn Sand, Samstag 24.01.2027, 15:15 Uhr, Sportplatz Bergisch Gladbach">
+                <defs>
+                  <linearGradient id="pgf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06130d"/><stop offset=".45" stop-color="#0b2a1c"/><stop offset="1" stop-color="#071a12"/></linearGradient>
+                  <radialGradient id="pglf" cx=".24" cy=".1" r=".6"><stop offset="0" stop-color="#d6ffaa" stop-opacity=".42"/><stop offset="1" stop-color="#d6ffaa" stop-opacity="0"/></radialGradient>
+                </defs>
+                <rect width="1080" height="1350" fill="url(#pgf)"/>
+                <rect width="1080" height="1350" fill="url(#pglf)"/>
+                <ellipse cx="540" cy="980" rx="620" ry="240" fill="none" stroke="#c6f24e" stroke-opacity=".22" stroke-width="4"/>
+                <text x="540" y="106" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="600" font-size="34" letter-spacing="10" fill="#c6f24e">KREISPOKAL A-KLASSE</text>
+                <circle cx="540" cy="196" r="52" fill="#0b1220" stroke="#c6f24e" stroke-width="5"/>
+                <text x="540" y="212" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="46" fill="#fff">SC</text>
+                <text x="540" y="292" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="600" font-size="27" fill="#ffffff" fill-opacity=".86">SC 27 Bergisch Gladbach</text>
+                <text x="540" y="500" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="180" letter-spacing="2" fill="#fff">MATCHDAY</text>
+                <rect x="402" y="540" width="276" height="58" rx="4" fill="#c6f24e"/>
+                <text x="540" y="579" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="700" font-size="27" letter-spacing="6" fill="#0b1220">HEIMSPIEL</text>
+                <circle cx="286" cy="720" r="76" fill="#0b1220" stroke="#c6f24e" stroke-width="6"/>
+                <text x="286" y="736" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="58" fill="#fff">SC</text>
+                <circle cx="794" cy="720" r="76" fill="#f4f7ef"/>
+                <text x="794" y="734" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="48" fill="#0b1220">DJK</text>
+                <circle cx="540" cy="720" r="44" fill="none" stroke="#c6f24e" stroke-width="4"/>
+                <text x="540" y="736" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="44" fill="#c6f24e">VS</text>
+                <text x="286" y="880" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="96" fill="#fff">U15</text>
+                <text x="794" y="852" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="600" font-size="48" fill="#fff">DJK SSV</text>
+                <text x="794" y="906" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="600" font-size="48" fill="#fff">OMMERBORN SAND</text>
+                <text x="540" y="1020" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="600" font-size="34" letter-spacing="5" fill="#fff">SAMSTAG, 24.01.2027</text>
+                <text x="540" y="1128" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="120" fill="#c6f24e">15:15</text>
+                <text x="540" y="1196" text-anchor="middle" font-family="Barlow, sans-serif" font-size="28" fill="#fff" fill-opacity=".82">Sportplatz Bergisch Gladbach</text>
+                <text x="540" y="1290" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="600" font-size="28" fill="#fff" fill-opacity=".86">Taktelio</text>
+                <circle cx="646" cy="1280" r="6" fill="#c6f24e"/>
+              </svg>
+            </div>
+            <div class="pv__actions">
+              <button type="button" class="btn btn--primary btn--sm btn--block"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>Herunterladen</button>
+              <button type="button" class="btn btn--outline btn--sm btn--block only-mobile"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>Teilen</button>
+            </div>
+          </div>
+          <div class="pv">
+            <p class="pv__label">Story <span>1080 × 1920</span></p>
+            <div class="pv__frame">
+              <svg viewBox="0 0 1080 1920" role="img" aria-label="Vorschau Story 1080 mal 1920: Matchday, U15 gegen DJK SSV Ommerborn Sand, Samstag 24.01.2027, 15:15 Uhr, Sportplatz Bergisch Gladbach">
+                <defs>
+                  <linearGradient id="pgs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06130d"/><stop offset=".45" stop-color="#0b2a1c"/><stop offset="1" stop-color="#071a12"/></linearGradient>
+                  <radialGradient id="pgls" cx=".24" cy=".1" r=".6"><stop offset="0" stop-color="#d6ffaa" stop-opacity=".42"/><stop offset="1" stop-color="#d6ffaa" stop-opacity="0"/></radialGradient>
+                </defs>
+                <rect width="1080" height="1920" fill="url(#pgs)"/>
+                <rect width="1080" height="1920" fill="url(#pgls)"/>
+                <ellipse cx="540" cy="1180" rx="620" ry="300" fill="none" stroke="#c6f24e" stroke-opacity=".22" stroke-width="4"/>
+                <text x="540" y="180" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="600" font-size="34" letter-spacing="10" fill="#c6f24e">KREISPOKAL A-KLASSE</text>
+                <circle cx="540" cy="310" r="66" fill="#0b1220" stroke="#c6f24e" stroke-width="6"/>
+                <text x="540" y="330" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="56" fill="#fff">SC</text>
+                <text x="540" y="424" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="600" font-size="30" fill="#ffffff" fill-opacity=".86">SC 27 Bergisch Gladbach</text>
+                <text x="540" y="760" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="230" letter-spacing="2" fill="#fff">MATCHDAY</text>
+                <rect x="394" y="810" width="292" height="64" rx="4" fill="#c6f24e"/>
+                <text x="540" y="854" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="700" font-size="30" letter-spacing="7" fill="#0b1220">HEIMSPIEL</text>
+                <circle cx="286" cy="1040" r="96" fill="#0b1220" stroke="#c6f24e" stroke-width="7"/>
+                <text x="286" y="1062" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="72" fill="#fff">SC</text>
+                <circle cx="794" cy="1040" r="96" fill="#f4f7ef"/>
+                <text x="794" y="1060" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="60" fill="#0b1220">DJK</text>
+                <circle cx="540" cy="1040" r="52" fill="none" stroke="#c6f24e" stroke-width="4"/>
+                <text x="540" y="1060" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="52" fill="#c6f24e">VS</text>
+                <text x="286" y="1250" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="124" fill="#fff">U15</text>
+                <text x="794" y="1210" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="600" font-size="58" fill="#fff">DJK SSV</text>
+                <text x="794" y="1274" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="600" font-size="58" fill="#fff">OMMERBORN SAND</text>
+                <text x="540" y="1420" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="600" font-size="40" letter-spacing="6" fill="#fff">SAMSTAG, 24.01.2027</text>
+                <text x="540" y="1560" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="170" fill="#c6f24e">15:15</text>
+                <text x="540" y="1640" text-anchor="middle" font-family="Barlow, sans-serif" font-size="34" fill="#fff" fill-opacity=".82">Sportplatz Bergisch Gladbach</text>
+                <text x="540" y="1770" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="600" font-size="32" fill="#fff" fill-opacity=".86">Taktelio</text>
+                <circle cx="660" cy="1760" r="7" fill="#c6f24e"/>
+              </svg>
+            </div>
+            <div class="pv__actions">
+              <button type="button" class="btn btn--primary btn--sm btn--block"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>Herunterladen</button>
+              <button type="button" class="btn btn--outline btn--sm btn--block only-mobile"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>Teilen</button>
+            </div>
+          </div>
+        </div>
+        <p class="pv-note"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span>Die Vorschau zeigt deine Angaben und die Logos. Heruntergeladen wird als PNG mit 1080 px Breite; die Vorschau selbst ist nur verkleinert.</span></p>
+      </div>
+    </section>
+  </div>
+</main>
+</div>
+
+<nav class="bnav" aria-label="Hauptnavigation">
+  <button type="button" class="bnav__item"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg><span>Start</span></button>
+  <button type="button" class="bnav__item"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></svg><span>Training</span></button>
+  <button type="button" class="bnav__item"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Termine</span></button>
+  <button type="button" class="bnav__item" aria-current="page"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg><span>Social</span></button>
+  <button type="button" class="bnav__item"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>Scouting</span></button>
+  <button type="button" class="bnav__item"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.707 21.293a1 1 0 0 1-1.414 0l-1.586-1.586a1 1 0 0 1 0-1.414l5.586-5.586a1 1 0 0 1 1.414 0l1.586 1.586a1 1 0 0 1 0 1.414z"/><path d="m18 13-1.375-6.874a1 1 0 0 0-.746-.776L3.235 2.028a1 1 0 0 0-1.207 1.207L5.35 15.879a1 1 0 0 0 .776.746L13 18"/><path d="m2.3 2.3 7.286 7.286"/><circle cx="11" cy="11" r="2"/></svg><span>Taktik</span></button>
+</nav>
+</div>
+</div>
+
+<section class="boardwrap" aria-labelledby="h-states">
+  <div class="sechead"><p class="num">Zustände</p><h2>Zustandsleiste</h2><p>Warten, Fehler und leer erscheinen an der Stelle der Vorschau, die Angaben bleiben bedienbar.</p></div>
+  <div class="states">
+    <div class="state">
+      <span class="state__label">Warten</span>
+      <div class="state__row"><span class="spinner" aria-hidden="true"></span><span>Hintergrund wird erzeugt …</span></div>
+      <div class="state__row" style="font-size:12.5px;color:#58685e">„Neues Motiv“ und der erste Aufruf je Mannschaft und Stimmung lösen das aus. Gespeicherte Hintergründe erscheinen ohne Warten.</div>
+    </div>
+    <div class="state state--error">
+      <span class="state__label">Fehler</span>
+      <div class="state__row">
+        <span class="state__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></span>
+        <span><strong>Der Hintergrund konnte nicht erzeugt werden.</strong><br>Bitte später erneut versuchen.</span>
+      </div>
+      <button type="button" class="btn btn--outline btn--sm">Erneut versuchen</button>
+    </div>
+    <div class="state state--empty">
+      <span class="state__label">Leer</span>
+      <div class="state__row">
+        <span class="state__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+        <span>Keine kommenden Spiele gefunden. Termine unter Termine anlegen oder importieren.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="crest-club" viewBox="0 0 200 220">
+    <path d="M100 6 188 30V112c0 52-38 84-88 102-50-18-88-50-88-102V30Z" fill="#0b1220" stroke="#c6f24e" stroke-width="7"/>
+    <path d="M22 132 178 76v36c0 44-32 72-78 89-46-17-78-45-78-89Z" fill="#0b2a1c"/>
+    <path d="M30 96 170 46" stroke="#c6f24e" stroke-width="10" opacity=".9"/>
+    <text x="100" y="118" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="64" fill="#ffffff" letter-spacing="2">SC</text>
+    <text x="100" y="158" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="38" fill="#c6f24e" letter-spacing="4">27</text>
+  </symbol>
+  <symbol id="crest-opp" viewBox="0 0 200 200">
+    <circle cx="100" cy="100" r="92" fill="#f4f7ef" stroke="#0b1220" stroke-width="8"/>
+    <circle cx="100" cy="100" r="70" fill="none" stroke="#0b2a1c" stroke-width="4" opacity=".55"/>
+    <text x="100" y="98" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="58" fill="#0b1220" letter-spacing="2">DJK</text>
+    <text x="100" y="134" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="600" font-size="32" fill="#0b2a1c" letter-spacing="5">SSV</text>
+  </symbol>
+</svg>
+
+<script>
+// Terminauswahl: eine Zeile ist gedrueckt, die Angaben darunter werden vorbelegt.
+const matches=[...document.querySelectorAll('.match')];
+function selectMatch(btn){
+  matches.forEach(m=>m.setAttribute('aria-pressed',String(m===btn)));
+  document.getElementById('f-team').value=btn.dataset.team==='Herren'?'Herren':'U15';
+  document.getElementById('f-home').value=btn.dataset.home;
+  document.getElementById('f-opp').value=btn.dataset.opp;
+  document.getElementById('f-date').value=btn.dataset.date;
+  document.getElementById('f-time').value=btn.dataset.time;
+  document.getElementById('f-comp').value=btn.dataset.comp;
+  document.getElementById('f-place').value=btn.dataset.place;
+}
+matches.forEach(m=>m.addEventListener('click',()=>selectMatch(m)));
+// Stimmung: genau eine Option gedrueckt.
+const moods=[...document.querySelectorAll('.seg__btn')];
+moods.forEach(b=>b.addEventListener('click',()=>moods.forEach(m=>m.setAttribute('aria-pressed',String(m===b)))));
+</script>
+</body>
+</html>

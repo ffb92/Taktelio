@@ -10,7 +10,7 @@ Das Modul Social Media ersetzt den Platzhalter im Navigationspunkt „Social Med
 - Formate: Feed 1080×1350 und Story 1080×1920.
 - Einstieg: eigene Seite auf dem vorhandenen Navi-Platz „Social Media“ mit Terminliste; dazu ein Knopf im Spiel-Termin, der die Seite mit diesem Termin vorbelegt.
 - Erzeugung: KI-Hintergrund über fal (kostet Credits), Texte und Logos sauber per Zeichnung im Browser, Download als PNG.
-- Aussehen: Designer-Profil liefert 2–3 Entwürfe zur Wahl.
+- Aussehen: Designer-Profil liefert 2–3 Entwürfe zur Wahl. Benni hat am 02.01.2027 alle drei Entwürfe (A Poster, B Zeit, C Grafik) als auswählbare Vorlagen freigegeben.
 - KI nur für den Hintergrund; alle Texte und Logos werden programmatisch aufgesetzt (Bildmodelle verfälschen Text).
 - Hintergrund je Mannschaft und Stimmung einmal erzeugen und wiederverwenden; Knopf „Neues Motiv“ erzeugt neu.
 - Kein Kontingent und kein Budget in der Pilotphase (Bennis Entscheidung, solange die Pilotphase läuft).
@@ -36,7 +36,7 @@ Das Modul Social Media ersetzt den Platzhalter im Navigationspunkt „Social Med
 
 1. Trainer öffnet „Social Media“ (oder drückt im Spiel-Termin „Matchday-Bild“).
 2. Seite lädt `GET /api/social`: Verein mit Logo, Stimmungen, kommende Spiel-Termine der sichtbaren Mannschaften (Trainer: eigene; Admins: alle), deren Gegnerlogos und vorhandene Hintergründe.
-3. Trainer wählt Termin; Formular ist vorbelegt und änderbar. Stimmung wählen (Standard „Flutlicht“).
+3. Trainer wählt Termin; Formular ist vorbelegt und änderbar. Vorlage (Standard „Poster“) und Stimmung (Standard „Flutlicht“) wählen.
 4. Fehlt der Hintergrund für Mannschaft und Stimmung, wird er beim ersten Bedarf erzeugt (`POST /api/social?action=background`, Wartehinweis „Hintergrund wird erzeugt …“), sonst die gespeicherte Datei geladen.
 5. Vorschau zeigt Feed und Story (Canvas). Fehlen Logos, zeigen die Stellen das Initialen-Badge; der Trainer lädt direkt am Gegnerlogo-Feld hoch oder lässt freistellen. Das Vereinslogo steht nur zur Anzeige (Änderung auf der Verein-Seite).
 6. „Herunterladen“ unter jeder Vorschau erzeugt das PNG im Browser (native 1080×1350 bzw. 1080×1920); auf Geräten mit `navigator.share` zusätzlich „Teilen“.
@@ -120,7 +120,8 @@ Zwei Migrationen, beide in `scripts/database-schema.mjs` ans Listenende (nach `2
 - Schrift: Barlow Condensed (Überschriften) und Barlow (Fließtext), eingebunden über `@fontsource` in `src/main.jsx:4-9`/`src/index.css:55-56`; vor dem Zeichnen `document.fonts.ready` abwarten. Kein neues Paket, keine Emojis.
 - Lange Namen: Schriftgröße schrittweise verkleinern bis Mindestgröße, danach Umbruch auf höchstens zwei Zeilen mit Auslassungspunkten; Messung per `measureText`, Zeilenumbruch an Leerzeichen (Logik testbar mit Stub-Messfunktion, wie die reinen Logikmodule `shared/plan-quality.mjs` und `src/lib/plan-print.js`).
 - Export: `canvas.toBlob('image/png')`. In `src/lib/tactic-export.js` `downloadBlob` exportieren und eine neue Funktion `shareBlob(blob, filename)` herausziehen (Dateifreigabe über `navigator.share` mit `AbortError` → `cancelled`, sonst Download-Fallback); `sharePng` nutzt `shareBlob`, `matchday-render.js` nutzt beide. Kein eigener dritter Download-Weg.
-- Layout-Feinheiten (Positionen, Größen, Badge-Form) kommen aus dem gewählten Designer-Entwurf; dieses Dokument legt nur Inhalt, Formate und sichere Zonen fest.
+- Vorlagen (alle drei wählbar, `SOCIAL_TEMPLATES` in `shared/social.mjs`): `poster` (A – klassisches Poster, Duell mittig), `zeit` (B – modern reduziert, Anstoßzeit als Motiv), `grafik` (C – kantig-grafisch, Limettenband und Karten). Maße, Positionen, Schriftgrößen und Badge-Plätze je Vorlage und Format stehen in `docs/03-design/social-matchday-notizen.md`; die Mocks `docs/03-design/social-matchday-{a,b,c}.html` sind die Vorlage für die Zeichnung. Jede Vorlage hat eigene Koordinaten für Story und Feed (Feed ist neu gesetzt, nicht beschnitten).
+- Layout-Feinheiten kommen aus den drei Designer-Entwürfen; dieses Dokument legt nur Inhalt, Formate, Vorlagen und sichere Zonen fest.
 
 ## Oberfläche (`src/components/Social.jsx`, `src/components/Club.jsx`, `src/components/Events.jsx`, `src/App.jsx`)
 
@@ -131,6 +132,7 @@ Zwei Migrationen, beide in `scripts/database-schema.mjs` ans Listenende (nach `2
   - Kopf: „Matchday-Bilder“ mit kurzem Hinweis, dass die KI nur den Hintergrund erzeugt.
   - Terminliste (kommende Spiele, erste Auswahl = nächster Termin oder der übergebene Termin) mit Gegner, Datum, Mannschaft; gewählter Termin hervorgehoben.
   - „Angaben zum Bild“: Mannschaft, Gegner, Heim/Auswärts, Datum, Uhrzeit, Wettbewerb, Ort — vorbelegt und änderbar.
+  - „Vorlage“: drei Auswahlknöpfe (Poster, Zeit, Grafik) mit `aria-pressed`, Standard „Poster“; die Vorschau zeichnet beide Formate in der gewählten Vorlage neu.
   - „Stimmung“: drei Auswahlknöpfe (Flutlicht, Spieltag, Grafisch) mit `aria-pressed` wie die Status-Knopfgruppen der Kasse; „Neues Motiv“ als outline-Knopf mit Hinweis „erzeugt ein neues KI-Bild“.
   - „Logos“: Vereinslogo mit Vorschau; ohne `club.manage` nur Anzeige mit Hinweis „In der Verein-Seite änderbar“. Gegnerlogo mit Vorschau, „Hochladen“, „Freistellen“ (beim Hochladen wählbar oder eigener Knopf), „Entfernen“. Fehlt ein Logo: Hinweis „Ohne Logo wird ein Initialen-Badge verwendet“ samt Badge-Vorschau.
   - Vorschau: zwei Canvas-Vorschauen (Feed, Story) responsiv skaliert, jeweils „Herunterladen“ (und „Teilen“ auf Mobilgeräten). Während der Erzeugung: Platzhalter mit Spinner und „Hintergrund wird erzeugt …“; Fehlerzeile mit „Erneut versuchen“.
@@ -169,13 +171,13 @@ Recherche am 02.01.2027 über die Hilfeseiten und öffentlichen Seiten der Anbie
 - `tests/social-render.test.mjs`: Layoutlogik (Textanpassung, Umbruch, Badge-Platzhalter, Bildmaße) mit Stub-Messfunktion; Zeichnen selbst nur Sichtprüfung im Browser.
 - `tests/social.sql`: Tabellen, Checks (`not null`, Längen), Unique-Indizes, RLS (Trainer/Admin lesen, Spieler und Nichtmitglied nicht, `authenticated` ohne Schreibrecht, `service_role` mit Insert/Update/Delete), Kaskaden (Team, Verein). `tests/social-storage.sql.test.mjs`: Bucket `social` angelegt (Muster `tests/images-storage.sql.test.mjs`). `tests/social-account.sql`: Purge-Zähler, `created_by` null, Export-Schlüssel.
 - `tests/social-api.test.mjs` über `api(request, env)`: `GET /api/social` (Filter, Rechte, `eventId`, Trainer ohne Mannschaft = leere Liste), Hintergrund cached vs. `fresh` (fal gestubbt, Aufrufzähler, neue Version nach `fresh`), fehlender `FAL_KEY` 503, fal-Fehler 502, Rechte je Rolle (Spieler 403, fremder Trainer 403, Vereins-Spieler mit Teamrolle Coach 403 für Gegnerlogo, Admin frei, Coach Team A darf Gegnerlogo anlegen/löschen), Logo-Upload (PNG/WebP, Transparenz bleibt, 2-MB-Grenze, falscher Typ), Freistellen (fal gestubbt, Temp-Datei gelöscht, alte Logo-Datei bei Endungswechsel gelöscht), Gegner-Key-Normalisierung, `updated_at`-Cache-Buster, Origin-Prüfung; `/api/events` liefert `canSocial`.
-- `tests/social-ui.test.mjs`: Seite mit Terminliste, Vorbelegung aus `initialEventId` samt `onEventHandled`, Ändern der Angaben, Stimmung, fehlende Logos mit Badge-Hinweis, Upload (fetch-Stub), Download-Knöpfe und Dateinamen, Leerzustand; Termin-Detail zeigt „Matchday-Bild“ nur bei `canSocial` und öffnet die Seite; Verein-Seite zeigt „Vereinslogo“; `tests/react-app.test.mjs`-Mock um `/api/social` ergänzen.
+- `tests/social-ui.test.mjs`: Seite mit Terminliste, Vorbelegung aus `initialEventId` samt `onEventHandled`, Ändern der Angaben, Vorlagenwechsel (drei Knöpfe, `aria-pressed`, Vorschau neu gezeichnet), Stimmung, fehlende Logos mit Badge-Hinweis, Upload (fetch-Stub), Download-Knöpfe und Dateinamen, Leerzustand; Termin-Detail zeigt „Matchday-Bild“ nur bei `canSocial` und öffnet die Seite; Verein-Seite zeigt „Vereinslogo“; `tests/react-app.test.mjs`-Mock um `/api/social` ergänzen.
 - `npm run test`, `npm run test:db`, `npm run lint`, `npm run typecheck`, `npm run build`; danach Sichtprüfung 360/1280 px mit Trainerkonto (Hintergrund echt erzeugen, beide Formate herunterladen, CORS-Antwort der Bucket-URL prüfen, Gegnerlogo hochladen und freistellen, Badge-Fall ohne Logo).
 
 ## Offene Punkte
 
 - `FAL_KEY` in Vercel: Benni legt den Key an; ohne Key bleibt nur die Erzeugung gesperrt, alles andere läuft. Beim Bau Schema von `blackforestlabs/flux-3/klein/text-to-image` und `fal-ai/birefnet/v2` gegen `fal.run` prüfen (Feldnamen, Größenstufe 1K/2K, Preise) und die Tests darauf stubben.
-- Designer-Entwürfe (2–3 zur Wahl) für Story und Feed mit Platzhalter-Hintergrund; erst nach Bennis Wahl werden Positionen und Gestaltung im Plan festgeschrieben.
+- Designer-Entwürfe: alle drei Richtungen sind am 02.01.2027 gewählt und liegen als Mocks samt Maßen in `docs/03-design/social-matchday-{a,b,c}.html` und `docs/03-design/social-matchday-notizen.md`; der Seiten-Mock ist `docs/03-design/social-page-mock.html`.
 - Endgültige Stimmungstexte und -labels kann Benni nach dem ersten echten Bild ändern; die Prompts stehen zentral in `shared/social.mjs`.
 - Kontingent/Budget für fal ist bewusst offen (Pilotphase ohne Grenze); falls später gewünscht, kann die vorhandene Gate-Logik (`worker/limits.mjs`) nachgerüstet werden.
 - Deploy-Reihenfolge: erst Migrationen (`20270102100000`, `20270102101000`), dann Worker-Code (er fragt die neuen Tabellen und den Bucket ab).

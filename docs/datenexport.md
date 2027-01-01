@@ -62,6 +62,10 @@ Sitzung (Profil, Sichtbarkeit, Benachrichtigung); alles andere liefert
 | `notificationPreferences` | E-Mail-Benachrichtigung an/aus | `public.notification_preferences.user_id` |
 | `emailLog` | Versandprotokoll an die eigene Adresse (Vorlage, Status, Versuche, Termin, Zeiten) | `public.mail_log.recipient` |
 | `avatar` | Zeitpunkt der letzten Änderung des Profilbilds | `public.image_versions` (Scope `user`) |
+| `team_fees` | selbst angelegte Beiträge mit Verein, Mannschaft, Titel, Betrag, Saison und Fälligkeit | `public.team_fees.created_by` |
+| `team_cash_entries` | selbst angelegte Ein-/Ausgaben mit Verein, Mannschaft, Art, Betrag, Datum und Beschreibung | `public.team_cash_entries.created_by` |
+| `team_fee_charges` | eigener Zahlungsstand je Beitrag (Status, bezahlt am, Notiz); die Zuordnung anderer Spieler desselben Beitrags ist nicht enthalten | `public.team_fee_charges.user_id` |
+| `team_treasurers` | eigene Kassenwart-Zuordnungen mit Mannschaft und Verein; wer die Person zugewiesen hat, bleibt draußen | `public.team_treasurers.user_id` |
 
 Die Datei wird mit 2 Leerzeichen eingerückt. Avatar-Dateien selbst liegen im
 Storage-Bucket `avatars` und sind über ihre öffentliche URL erreichbar; die

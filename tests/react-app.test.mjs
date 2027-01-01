@@ -38,10 +38,11 @@ function mockBackend(clubs){
   throw Error('Unexpected request: '+path);
  };return calls;
 }
-async function login(){await screen.findByRole('button',{name:'Anmelden',exact:true});fireEvent.change(screen.getByLabelText('E-Mail'),{target:{value:'trainer@example.com'}});fireEvent.change(screen.getByLabelText('Passwort'),{target:{value:'test-password'}});fireEvent.submit(screen.getByLabelText('Passwort').closest('form'));await waitFor(()=>assert.equal(screen.queryByRole('button',{name:'Anmelden',exact:true}),null));const choice=screen.queryByRole('button',{name:/Genauer planen/});if(choice)fireEvent.click(choice)}
-// Die App lädt nach der Anmeldung zuerst den Verein. Tests warten, bis dieser
-// Zwischenzustand vorbei ist, damit Elemente nicht an einer Ladeansicht scheitern.
-async function settled(){await waitFor(()=>assert.equal(Boolean(screen.queryByText('Verein wird geladen …')),false));await waitFor(()=>assert.ok(screen.queryByRole('button',{name:/Genauer planen/})||screen.queryByRole('button',{name:'KI-Training erstellen'})||screen.queryByRole('heading',{name:'Termine und Anwesenheit'})||screen.queryByRole('heading',{name:'Wie heißt du?'})||screen.queryByRole('heading',{name:/Du wurdest eingeladen/})||screen.queryByRole('heading',{name:'Dein Verein'})));const choice=screen.queryByRole('button',{name:/Genauer planen/});if(choice){fireEvent.click(choice);await waitFor(()=>assert.ok(screen.queryByRole('button',{name:'KI-Training erstellen'})))}}
+async function login(){await screen.findByRole('button',{name:'Anmelden',exact:true});fireEvent.change(screen.getByLabelText('E-Mail'),{target:{value:'trainer@example.com'}});fireEvent.change(screen.getByLabelText('Passwort'),{target:{value:'test-password'}});fireEvent.submit(screen.getByLabelText('Passwort').closest('form'));await waitFor(()=>assert.equal(screen.queryByRole('button',{name:'Anmelden',exact:true}),null))}
+// Die App lädt nach der Anmeldung zuerst den Verein und startet auf „Start“. Tests
+// warten den Zwischenzustand ab und gehen für das KI-Formular über den Nav-Punkt
+// Training und die Karte „Mit KI planen“.
+async function settled(){await waitFor(()=>assert.equal(Boolean(screen.queryByText('Verein wird geladen …')),false));await waitFor(()=>assert.ok(screen.queryByRole('button',{name:'Start'})||screen.queryByRole('button',{name:'KI-Training erstellen'})||screen.queryByRole('heading',{name:'Termine und Anwesenheit'})||screen.queryByRole('heading',{name:'Wie heißt du?'})||screen.queryByRole('heading',{name:/Du wurdest eingeladen/})||screen.queryByRole('heading',{name:'Dein Verein'})));const training=screen.queryByRole('button',{name:'Training'});if(training){fireEvent.click(training);const choice=screen.queryByRole('button',{name:/Mit KI planen/});if(choice){fireEvent.click(choice);await waitFor(()=>assert.ok(screen.queryByRole('button',{name:'KI-Training erstellen'})))}}}
 test('React login reports server errors without entering the app',async()=>{
  try{globalThis.fetch=async()=>Response.json({error:'Anmeldung fehlgeschlagen.'},{status:400});let entered=false;render(React.createElement(Auth,{onLogin:()=>{entered=true}}));fireEvent.change(screen.getByLabelText('E-Mail'),{target:{value:'trainer@example.com'}});fireEvent.change(screen.getByLabelText('Passwort'),{target:{value:'test-password'}});fireEvent.submit(screen.getByLabelText('Passwort').closest('form'));await screen.findByText('Anmeldung fehlgeschlagen.');assert.equal(entered,false)}finally{cleanup();globalThis.fetch=realFetch}
 });
@@ -223,7 +224,7 @@ test('players see their team events and respond without the trainer planner',asy
 
 test('React planner retries uncertain requests with the same ID and saves the result',async()=>{
  const {default:Training}=await import('../src/components/Training.jsx');
- const renderTraining=()=>{const result=render(React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(Training,{workspaceId:clubA.id,onBusy:()=>{}})));const choice=screen.queryByRole('button',{name:/Genauer planen/});if(choice)fireEvent.click(choice);return result};
+ const renderTraining=()=>{const result=render(React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(Training,{workspaceId:clubA.id,onBusy:()=>{}})));const choice=screen.queryByRole('button',{name:/Mit KI planen/});if(choice)fireEvent.click(choice);return result};
  const ids=[];let saved;
  const plan={title:'Passspiel am Dienstag',summary:'Gemeinsam trainieren',blocks:[{title:'Passdreieck',phase:'Hauptteil',minutes:40,groups:[6,6],sourceExerciseId:'',fieldSize:'20 x 20 m',materials:'Bälle',organization:'Zwei Felder',steps:['Passen'],coaching:['Freilaufen'],easier:'Mehr Platz',harder:'Weniger Kontakte',diagram:{caption:'Eine Gruppe',objects:[],arrows:[]}},{title:'Abschluss',phase:'Abschluss',minutes:35,groups:[6,6],sourceExerciseId:'',fieldSize:'20 x 20 m',materials:'Bälle',organization:'Zwei Felder',steps:['Spielen'],coaching:['Freilaufen'],easier:'Mehr Platz',harder:'Weniger Kontakte',diagram:{caption:'Eine Gruppe',objects:[],arrows:[]}}]};
  try{
@@ -307,6 +308,7 @@ test('accepting an invitation opens the invited club instead of the previously a
   if(path==='/api/exercises')return Response.json({exercises:[]});
   if(path==='/api/coach/conversations')return Response.json({conversations:[]});
   if(path==='/api/coach/suggestions')return Response.json({hints:[]});
+  if(path==='/api/teams')return Response.json({role:'trainer',canManage:true,teams:[teamA]});
   throw Error('Unexpected request: '+path);
  };
  try{
@@ -491,7 +493,8 @@ test('a coach can start a blank plan without the AI and edit the first block',as
   mockBackend([clubA]);render(React.createElement(App));await login();await settled();
   await screen.findByRole('button',{name:'KI-Training erstellen'});
   fireEvent.click(screen.getByRole('button',{name:'Zurück zur Auswahl'}));
-  fireEvent.click(await screen.findByRole('button',{name:'Manuell'}));
+  await screen.findByRole('heading',{name:'Wie möchtest du planen?'});
+  fireEvent.click(await screen.findByRole('button',{name:/Selbst erstellen/}));
   await screen.findByRole('button',{name:'Einheit anlegen'});
   fireEvent.click(screen.getByRole('button',{name:'Einheit anlegen'}));
   await screen.findByRole('heading',{name:/Block 1/});
@@ -521,7 +524,7 @@ test('saving a plan passes the coached team so the squad can see it',async()=>{
    throw Error(path);
   };
   render(React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(Training,{workspaceId:clubA.id,onBusy:()=>{}})));
-  fireEvent.click(screen.getByRole('button',{name:/Genauer planen/}));
+  fireEvent.click(screen.getByRole('button',{name:/Mit KI planen/}));
   await waitFor(()=>assert.equal(screen.getByRole('button',{name:'KI-Training erstellen'}).disabled,false));
   fireEvent.change(screen.getByLabelText('Minuten'),{target:{value:'60'}});
   fireEvent.click(screen.getByRole('button',{name:'KI-Training erstellen'}));
@@ -838,7 +841,7 @@ test('an empty manual plan shows no warning list and becomes savable with title,
  try{
   sessionStorage.clear();localStorage.clear();
   render(React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(Training,{workspaceId:clubA.id,userId:'test-user',onBusy:()=>{}})));
-  fireEvent.click(await screen.findByRole('button',{name:'Manuell'}));
+  fireEvent.click(await screen.findByRole('button',{name:/Selbst erstellen/}));
   await screen.findByRole('button',{name:'Einheit anlegen'});
   fireEvent.click(screen.getByRole('button',{name:'Einheit anlegen'}));
   await screen.findByRole('heading',{name:/Block 1/});

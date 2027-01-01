@@ -27,6 +27,7 @@ function mockBackend(clubs){
   if(path==='/api/status')return Response.json({ready:false,message:'KI-Zugang noch nicht eingerichtet.'});
   if(path==='/api/exercises')return Response.json({exercises:[]});
   if(path==='/api/teams')return Response.json({role:'trainer',canManage:true,teams:clubs.length?[teamA]:[]});
+  if(path==='/api/cash')return Response.json({teams:[]});
   if(path==='/api/events')return Response.json({role:'trainer',canManage:true,events:[]});
   if(path==='/api/tactics/lineups')return Response.json({lineups:[]});
   if(path==='/api/tactics/boards')return Response.json({boards:[]});
@@ -379,6 +380,7 @@ test('an admin can change a member role and remove a member, but not the owner',
    if(path==='/api/status')return Response.json({ready:false,message:'x'});
    if(path==='/api/exercises')return Response.json({exercises:[]});
    if(path==='/api/teams')return Response.json({role:'owner',canManage:true,teams:[teamA]});
+   if(path==='/api/cash')return Response.json({teams:[]});
    if(path==='/api/events')return Response.json({role:'owner',canManage:true,events:[]});
    if(path==='/api/club/member')return Response.json({ok:true});
    if(path==='/api/club')return Response.json({club:{...clubA},role:'owner',members,invitations:[]});

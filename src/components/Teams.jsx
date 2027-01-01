@@ -27,6 +27,16 @@ export default function Teams({workspaceId,teams,club,role,onReload}){
   const data=await apiFetch('/api/teams/roster?teamId='+encodeURIComponent(teamId),{workspaceId});
   setRosters(old=>({...old,[teamId]:data.members}));
  }
+ async function changeTreasurer(team,userId){
+  const current=(team.treasurers||[])[0]||'';
+  if(userId===current)return;
+  if(!userId){
+   if(!current)return;
+   await run('treasurer-'+team.id,()=>apiFetch('/api/teams',{workspaceId,body:{action:'removeTreasurer',teamId:team.id,userId:current}}),'Kassenwart geändert.');
+   return;
+  }
+  await run('treasurer-'+team.id,()=>apiFetch('/api/teams',{workspaceId,body:{action:'addTreasurer',teamId:team.id,userId}}),'Kassenwart geändert.');
+ }
  async function loadRoster(teamId){
   if(openId===teamId){setOpenId('');return}
   setOpenId(teamId);
@@ -44,7 +54,7 @@ export default function Teams({workspaceId,teams,club,role,onReload}){
   <p className="text-xs leading-relaxed text-muted-foreground">Spieler sehen nur Termine ihrer Mannschaft. Spieler-Zugänge lädst du weiter unten per E-Mail ein.{admin?' Trainer verwalten nur die Mannschaften, denen sie hier zugeordnet sind.':''}</p>
 
   <div className="space-y-2">
-   {teams.map(team=>{const canEdit=admin||team.myRole==='coach';return <div key={team.id} className="overflow-hidden rounded-xl border border-border bg-card">
+   {teams.map(team=>{const canEdit=admin||team.myRole==='coach';const treasurers=team.treasurers||[];const treasurer=treasurers[0]||'';const otherTreasurers=treasurers.slice(1);return <div key={team.id} className="overflow-hidden rounded-xl border border-border bg-card">
     <div className="flex flex-wrap items-center gap-2 px-3 py-2.5">
      {canEdit
       ? <ImageUpload compact scope="team" id={team.id} workspaceId={workspaceId} label={'Bild für '+team.name} className="size-9" disabled={!!busy} fallback={<Users className="size-4"/>}/>
@@ -75,6 +85,13 @@ export default function Teams({workspaceId,teams,club,role,onReload}){
       </div>)}
       {rosters[team.id]&&!rosters[team.id].length&&<p className="py-2 text-xs text-muted-foreground">Noch niemand in dieser Mannschaft.</p>}
      </div>
+     {admin&&<div className="mt-3 border-t border-border pt-3">
+      <Label htmlFor={'team-treasurer-'+team.id} className="mb-1.5">Kassenwart</Label>
+      <NativeSelect id={'team-treasurer-'+team.id} aria-label={'Kassenwart für '+team.name} className="min-h-11" value={treasurer} disabled={!!busy} onChange={e=>changeTreasurer(team,e.target.value)}>
+       <option value="">Kein Kassenwart</option>
+       {(club?.members||[]).filter(m=>!otherTreasurers.includes(m.user_id)).map(m=><option key={m.user_id} value={m.user_id}>{m.email}</option>)}
+      </NativeSelect>
+     </div>}
      {canEdit&&club?.members?.length>0&&<>
       <Separator className="my-3"/>
       <form className="flex flex-col gap-2 sm:flex-row sm:items-end" onSubmit={e=>{e.preventDefault();const userId=picker[team.id];if(!userId)return;run('add-'+team.id,async()=>{await apiFetch('/api/teams',{workspaceId,body:{action:'addMember',teamId:team.id,userId,role:memberRole[team.id]||'player'}});setPicker(old=>({...old,[team.id]:''}));setMemberRole(old=>({...old,[team.id]:'player'}));await fetchRoster(team.id)},'Person hinzugefügt.')}}>

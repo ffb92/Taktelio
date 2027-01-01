@@ -10,10 +10,11 @@ import {NativeSelect} from '@/components/ui/native-select';
 import {Dialog,DialogContent,DialogDescription,DialogFooter,DialogHeader,DialogTitle} from '@/components/ui/dialog';
 import {
  CASH_STATUSES,CASH_STATUS_LABELS,CASH_KINDS,CASH_KIND_LABELS,CASH_LIMITS,
- parseEuroToCents,formatEuro,todayBerlinDate,
+ parseEuroToCents,formatEuro,todayBerlinDate,cashReportCsv,
  normalizeFeeInput,normalizeEntryInput,normalizeChargeInput,
 } from '../../shared/cash.mjs';
-import {AlertCircle,Bell,Check,LoaderCircle,Plus,Trash2,Wallet} from 'lucide-react';
+import CashReportPrint from './CashReportPrint.jsx';
+import {AlertCircle,Bell,Check,Download,LoaderCircle,Plus,Printer,Trash2,Wallet} from 'lucide-react';
 
 const dateFmt=new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
 
@@ -21,6 +22,25 @@ function formatDate(value){
  if(!value)return '';
  const date=new Date(value+'T12:00:00');
  return Number.isFinite(date.getTime())?dateFmt.format(date):value;
+}
+
+// Dateiname der Kassenbericht-CSV: kasse-<teamname-klein-mit-bindestrichen>-
+// <JJJJ-MM-TT>.csv, z. B. kasse-sc-muster-2027-01-01.csv.
+function teamSlug(name){
+ return String(name??'')
+  .toLowerCase()
+  .replace(/ä/g,'ae')
+  .replace(/ö/g,'oe')
+  .replace(/ü/g,'ue')
+  .replace(/ß/g,'ss')
+  .replace(/[^a-z0-9]+/g,'-')
+  .replace(/^-+|-+$/g,'')
+  .slice(0,40)
+  .replace(/-+$/g,'');
+}
+
+function reportFilename(teamName){
+ return `kasse-${teamSlug(teamName)||'mannschaft'}-${todayBerlinDate()}.csv`;
 }
 
 // Die Meldungen kommen aus den gemeinsamen Normalisierern in shared/cash.mjs.
@@ -299,6 +319,9 @@ export default function Cash({workspaceId}){
  const [entryOpen,setEntryOpen]=useState(false);
  const [busyKey,setBusyKey]=useState('');
  const [reminding,setReminding]=useState(false);
+ const [reportBusy,setReportBusy]=useState('');
+ const [printingReport,setPrintingReport]=useState(false);
+ const [report,setReport]=useState(null);
  // Aktuelle Auswahl fuer asynchrone Abschluesse (Mutationen, Nachladen).
  const teamIdRef=useRef(teamId);
  const loadTicket=useRef(0);
@@ -396,6 +419,48 @@ export default function Cash({workspaceId}){
   finally{setReminding(false)}
  }
 
+ // Kassenbericht laden: bei gesetzter Saison-Auswahl der Uebersicht nur diese
+ // Saison, sonst alle. Derselbe Report traegt Druck und CSV-Download.
+ async function loadReport(requestedTeam){
+  const selectedSeason=typeof overview.data?.season==='string'?overview.data.season.trim():'';
+  const query='teamId='+encodeURIComponent(requestedTeam)+(selectedSeason?'&season='+encodeURIComponent(selectedSeason):'');
+  return apiFetch('/api/cash/report?'+query,{workspaceId});
+ }
+
+ async function printReport(){
+  const originTeam=teamIdRef.current;
+  if(reportBusy||printingReport||!originTeam)return;
+  setReportBusy('print');
+  try{
+   const loaded=await loadReport(originTeam);
+   if(!loaded||teamIdRef.current!==originTeam)return;
+   setReport(loaded);
+   setPrintingReport(true);
+  }catch(error){notify.error(error.message)}
+  finally{setReportBusy('')}
+ }
+
+ async function downloadCsv(){
+  const originTeam=teamIdRef.current;
+  if(reportBusy||printingReport||!originTeam)return;
+  setReportBusy('csv');
+  try{
+   const loaded=await loadReport(originTeam);
+   if(!loaded)return;
+   const teamName=loaded.teamName||teams.items.find(team=>team.id===originTeam)?.name||'Mannschaft';
+   const filename=reportFilename(teamName);
+   const blob=new Blob([cashReportCsv(loaded)],{type:'text/csv;charset=utf-8'});
+   const url=URL.createObjectURL(blob);
+   const link=document.createElement('a');
+   link.href=url;link.download=filename;
+   document.body.appendChild(link);link.click();link.remove();
+   const timer=setTimeout(()=>URL.revokeObjectURL(url),2000);
+   timer?.unref?.();
+   notify.success('CSV heruntergeladen: '+filename);
+  }catch(error){notify.error(error.message)}
+  finally{setReportBusy('')}
+ }
+
  if(teams.status==='error')return <Card className="border-destructive/30 px-5 py-5">
   <p role="alert" className="text-sm font-semibold text-destructive">{teams.error}</p>
   <Button type="button" variant="outline" className="mt-3 min-h-11 w-fit" onClick={()=>setTeamsKey(value=>value+1)}>Erneut versuchen</Button>
@@ -487,13 +552,22 @@ export default function Cash({workspaceId}){
     <p className="text-xs text-muted-foreground">
      {openCount===0?'Alle Beiträge sind bezahlt oder befreit.':openCount===1?'1 offene Zahlung':`${openCount} offene Zahlungen`}
     </p>
-    {openCount>0&&<Button type="button" variant="outline" className="min-h-11" disabled={reminding} onClick={remind}>
-     {reminding?<LoaderCircle className="animate-spin" aria-hidden="true"/>:<Bell aria-hidden="true"/>}Erinnerung an Offene
-    </Button>}
+    <div className="flex flex-wrap items-center gap-2">
+     <Button type="button" variant="outline" className="min-h-11" disabled={!!reportBusy||printingReport} onClick={printReport}>
+      {reportBusy==='print'?<LoaderCircle className="animate-spin" aria-hidden="true"/>:<Printer aria-hidden="true"/>}Kassenbericht drucken
+     </Button>
+     <Button type="button" variant="outline" className="min-h-11" disabled={!!reportBusy||printingReport} onClick={downloadCsv}>
+      {reportBusy==='csv'?<LoaderCircle className="animate-spin" aria-hidden="true"/>:<Download aria-hidden="true"/>}CSV herunterladen
+     </Button>
+     {openCount>0&&<Button type="button" variant="outline" className="min-h-11" disabled={reminding} onClick={remind}>
+      {reminding?<LoaderCircle className="animate-spin" aria-hidden="true"/>:<Bell aria-hidden="true"/>}Erinnerung an Offene
+     </Button>}
+    </div>
    </div>
-  </>}
+   </>}
 
   {feeOpen&&<FeeForm workspaceId={workspaceId} teamId={teamId} onSaved={()=>{setFeeOpen(false);reload()}} onClose={()=>setFeeOpen(false)}/>}
   {entryOpen&&<EntryForm workspaceId={workspaceId} teamId={teamId} onSaved={()=>{setEntryOpen(false);reload()}} onClose={()=>setEntryOpen(false)}/>}
+  {printingReport&&report&&<CashReportPrint report={report} onDone={()=>{setPrintingReport(false);setReport(null)}}/>}
  </section>;
 }

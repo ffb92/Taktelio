@@ -8,6 +8,7 @@ import {
  normalizeFeeInput,normalizeFeeEdit,normalizeEntryInput,normalizeEntryEdit,
  normalizeChargeInput,cashBalance,
 } from '../shared/cash.mjs';
+import {remindOpenCharges} from './cash-reminders.mjs';
 
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
 const sameOrigin=request=>request.headers.get('origin')===new URL(request.url).origin;
@@ -28,6 +29,7 @@ const BODY_LIMIT=20000;
 
 const ROUTES={
  '/api/cash':['GET'],
+ '/api/cash/remind':['POST'],
  '/api/cash/fees':['POST','PATCH','DELETE'],
  '/api/cash/charges':['PATCH'],
  '/api/cash/entries':['POST','PATCH','DELETE'],
@@ -212,6 +214,31 @@ export async function cashApi(request){
    const forbidden=requireTeam(access.ids,teamId);
    if(forbidden)return forbidden;
    return await overview(ctx,access,teamId);
+  }
+
+  if(path==='/api/cash/remind'){
+   const parsed=await body(request);
+   if(parsed.error)return parsed.error;
+   const b=parsed.value;
+   if(!isUuid(b.teamId))return json({error:INVALID},400);
+   const hasFee=b.feeId!==undefined&&b.feeId!==null;
+   if(hasFee&&!isUuid(b.feeId))return json({error:INVALID},400);
+   const feeId=hasFee?b.feeId:null;
+   const forbidden=requireTeam(await accessIds(ctx),b.teamId);
+   if(forbidden)return forbidden;
+   if(feeId){
+    const rows=await cloudQuery(ctx,'team_fees?id=eq.'+feeId+'&team_id=eq.'+b.teamId+'&workspace_id=eq.'+ctx.workspaceId+'&select='+FEE_LOAD_FIELDS);
+    if(!rows?.length)return json({error:NOT_FOUND},404);
+   }
+   try{
+    const result=await remindOpenCharges(ctx,b.teamId,feeId,{origin:new URL(request.url).origin});
+    return json(result);
+   }catch(error){
+    if(error?.status===403)return json({error:TEAM_FORBIDDEN},403);
+    if(error?.status===404)return json({error:NOT_FOUND},404);
+    if(error?.status===400)return json({error:INVALID},400);
+    return cashFailure(error);
+   }
   }
 
   if(path==='/api/cash/fees'){

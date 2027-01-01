@@ -45,6 +45,7 @@ const SUBJECTS={
  event_cancelled:vars=>`Termin abgesagt: ${vars.title}`,
  event_reminder:vars=>`Erinnerung: ${vars.title}`,
  exercise_report:vars=>`Problem gemeldet: ${vars.exerciseTitle||vars.exerciseId}`,
+ cash_reminder:vars=>`Zahlungserinnerung: ${vars.teamName}`,
 };
 const templateCache=new Map();
 

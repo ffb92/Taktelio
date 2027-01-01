@@ -230,45 +230,66 @@ async function applyRoute(request,ctx,access){
  if(!conversationRows?.length)return json({error:PROPOSAL_MISSING},404);
  if(message.proposal_status!=='open')return json({error:PROPOSAL_CLOSED},409);
 
- if(action==='discard'){
-  await cloudQuery(ctx,'coach_messages?id=eq.'+messageId,'PATCH',{proposal_status:'discarded'});
-  return json({ok:true});
+ const proposal=message.proposal;
+ // Vorgaben und Rechte vor der Statusanforderung pruefen: Ablehnungen duerfen
+ // den Vorschlag nicht als uebernommen markieren.
+ let planToSave=null;
+ let changeToSave=null;
+ if(action==='apply'){
+  if(proposal.kind==='plan'){
+   const payload=normalizeRecord(proposal.record);
+   if(!payload)return json({error:CHANGE_FORBIDDEN},422);
+   delete payload.id;delete payload.created_at;delete payload.updated_at;
+   const teamId=typeof proposal.teamId==='string'&&proposal.teamId?proposal.teamId:null;
+   if(teamId){
+    const teamRows=isCoachUuid(teamId)
+     ?await cloudQuery(ctx,'teams?id=eq.'+teamId+'&workspace_id=eq.'+ctx.workspaceId+'&select=id')
+     :[];
+    if(!teamRows?.length||!can(access,'plans.share',teamId))return json({error:SHARE_FORBIDDEN},403);
+   }
+   planToSave={payload,teamId};
+  }else if(proposal.kind==='planChange'){
+   const planId=typeof proposal.planId==='string'?proposal.planId:'';
+   if(!isCoachUuid(planId))return json({error:CHANGE_FORBIDDEN},422);
+   const planRows=await cloudQuery(ctx,'training_plans?id=eq.'+planId+'&workspace_id=eq.'+ctx.workspaceId+'&select=id,payload,team_id,created_by,created_at,updated_at');
+   const plan=planRows?.length?planRows[0]:null;
+   if(!plan)return json({error:PLAN_MISSING},404);
+   if(!validPlanChange(plan.payload,proposal.record))return json({error:CHANGE_FORBIDDEN},422);
+   const payload=normalizeRecord(proposal.record);
+   if(!payload)return json({error:CHANGE_FORBIDDEN},422);
+   changeToSave={plan,planId,payload};
+  }else if(proposal.kind!=='exerciseSuggestions'){
+   return json({error:CHANGE_FORBIDDEN},422);
+  }
  }
 
- const proposal=message.proposal;
+ // Status atomar auf das Ergebnis setzen: nur die offene Zeile wird geaendert.
+ // Ein paralleler Aufruf bekommt dadurch keine Zeile und endet in 409, bevor
+ // eine Einheit gespeichert wird.
+ const nextStatus=action==='apply'?'applied':'discarded';
+ const claimed=await cloudQuery(ctx,'coach_messages?id=eq.'+messageId+'&proposal_status=eq.open','PATCH',{proposal_status:nextStatus},'return=representation');
+ const claimedRow=Array.isArray(claimed)?claimed[0]:claimed;
+ if(!claimedRow)return json({error:PROPOSAL_CLOSED},409);
+ if(action==='discard')return json({ok:true});
+
  let record=null;
- if(proposal.kind==='plan'){
-  const payload=normalizeRecord(proposal.record);
-  if(!payload)return json({error:CHANGE_FORBIDDEN},422);
-  delete payload.id;delete payload.created_at;delete payload.updated_at;
-  const teamId=typeof proposal.teamId==='string'&&proposal.teamId?proposal.teamId:null;
-  if(teamId){
-   const teamRows=isCoachUuid(teamId)
-    ?await cloudQuery(ctx,'teams?id=eq.'+teamId+'&workspace_id=eq.'+ctx.workspaceId+'&select=id')
-    :[];
-   if(!teamRows?.length||!can(access,'plans.share',teamId))return json({error:SHARE_FORBIDDEN},403);
+ try{
+  if(planToSave){
+   const inserted=await cloudQuery(ctx,'training_plans','POST',{workspace_id:ctx.workspaceId,created_by:ctx.user.id,payload:planToSave.payload,team_id:planToSave.teamId});
+   const row=Array.isArray(inserted)?inserted[0]:inserted;
+   if(!row)throw Error('insert');
+   record={id:row.id,payload:row.payload,teamId:row.team_id??null,mine:true};
+  }else if(changeToSave){
+   const updatedRows=await cloudQuery(ctx,'training_plans?id=eq.'+changeToSave.planId,'PATCH',{payload:changeToSave.payload});
+   const updated=Array.isArray(updatedRows)?updatedRows[0]:updatedRows;
+   if(!updated)throw Error('update');
+   record={id:changeToSave.plan.id,payload:updated.payload,teamId:updated.team_id??null,mine:updated.created_by===ctx.user.id};
   }
-  const inserted=await cloudQuery(ctx,'training_plans','POST',{workspace_id:ctx.workspaceId,created_by:ctx.user.id,payload,team_id:teamId});
-  const row=Array.isArray(inserted)?inserted[0]:inserted;
-  if(!row)throw Error('insert');
-  record={id:row.id,payload:row.payload,teamId:row.team_id??null,mine:true};
- }else if(proposal.kind==='planChange'){
-  const planId=typeof proposal.planId==='string'?proposal.planId:'';
-  if(!isCoachUuid(planId))return json({error:CHANGE_FORBIDDEN},422);
-  const planRows=await cloudQuery(ctx,'training_plans?id=eq.'+planId+'&workspace_id=eq.'+ctx.workspaceId+'&select=id,payload,team_id,created_by,created_at,updated_at');
-  const plan=planRows?.length?planRows[0]:null;
-  if(!plan)return json({error:PLAN_MISSING},404);
-  if(!validPlanChange(plan.payload,proposal.record))return json({error:CHANGE_FORBIDDEN},422);
-  const payload=normalizeRecord(proposal.record);
-  if(!payload)return json({error:CHANGE_FORBIDDEN},422);
-  const updatedRows=await cloudQuery(ctx,'training_plans?id=eq.'+planId,'PATCH',{payload});
-  const updated=Array.isArray(updatedRows)?updatedRows[0]:updatedRows;
-  if(!updated)throw Error('update');
-  record={id:plan.id,payload:updated.payload,teamId:updated.team_id??null,mine:updated.created_by===ctx.user.id};
- }else if(proposal.kind!=='exerciseSuggestions'){
-  return json({error:CHANGE_FORBIDDEN},422);
+ }catch(error){
+  // Speichern gescheitert: den Vorschlag best effort wieder oeffnen.
+  try{await cloudQuery(ctx,'coach_messages?id=eq.'+messageId,'PATCH',{proposal_status:'open'})}catch{}
+  throw error;
  }
- await cloudQuery(ctx,'coach_messages?id=eq.'+messageId,'PATCH',{proposal_status:'applied'});
  return json({ok:true,kind:proposal.kind,...(record?{record}:{})});
 }
 

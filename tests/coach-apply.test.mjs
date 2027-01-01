@@ -86,6 +86,8 @@ function backend({
  exercises=[],
  teams=[{id:teamA,name:'C-Jugend',workspace_id:ws}],
  coachingTeams=[teamA],
+ claimLostFor=null,
+ failPlansInsert=false,
 }={}){
  let clock=0;
  const stamp=()=>new Date(Date.UTC(2027,0,1,10,0,clock++)).toISOString();
@@ -156,7 +158,7 @@ function backend({
    }
   }
   if(table==='coach_messages'){
-   const match=queryFilters(params,['id','conversation_id']);
+   const match=queryFilters(params,['id','conversation_id','proposal_status']);
    if(method==='GET'){
     let rows=state.messages.filter(match);
     if(params.get('order')==='created_at.desc')rows=[...rows].sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
@@ -166,6 +168,15 @@ function backend({
     return Response.json(rows.map(row=>pickFields(row,params.get('select'))));
    }
    if(method==='PATCH'){
+    // Simuliert eine zwischenzeitliche Aenderung durch einen parallelen Aufruf:
+    // die bedingte Statusanforderung trifft keine offene Zeile mehr.
+    if(params.get('proposal_status')==='eq.open'&&claimLostFor){
+     const conflict=state.messages.find(row=>row.id===claimLostFor);
+     if(conflict&&conflict.proposal_status==='open'){
+      conflict.proposal_status='discarded';
+      return Response.json([]);
+     }
+    }
     const rows=state.messages.filter(match);
     for(const row of rows)Object.assign(row,body);
     return Response.json(rows.map(row=>pickFields(row,params.get('select'))));
@@ -181,6 +192,7 @@ function backend({
     return Response.json(rows.map(row=>pickFields(row,params.get('select'))));
    }
    if(method==='POST'){
+    if(failPlansInsert)return Response.json([]);
     const now=stamp();
     const row={id:crypto.randomUUID(),created_at:now,updated_at:now,team_id:null,...body};
     state.plans.push(row);
@@ -232,6 +244,8 @@ test('discard setzt den Vorschlag auf discarded und schreibt keine Einheit',asyn
   assert.equal(b.state.messages[0].proposal_status,'discarded');
   const patch=b.calls.find(call=>call.method==='PATCH'&&call.path.startsWith('coach_messages?id=eq.'+msgDiscard));
   assert.ok(patch);
+  assert.match(patch.path,/proposal_status=eq\.open$/);
+  assert.equal(patch.prefer,'return=representation');
   assert.deepEqual(patch.body,{proposal_status:'discarded'});
   assert.equal(trainingPlansCalls(b).length,0);
  }finally{b.restore()}
@@ -263,6 +277,12 @@ test('apply auf einen neuen Plan legt eine eigene Einheit an und antwortet mit d
   assert.ok(insert);
   assert.deepEqual(insert.body,{workspace_id:ws,created_by:'user-a',payload:proposal.record,team_id:null});
   assert.equal(insert.prefer,'return=representation');
+  const claim=b.calls.find(call=>call.method==='PATCH'&&call.path.startsWith('coach_messages?id=eq.'+msgPlan));
+  assert.ok(claim);
+  assert.match(claim.path,/proposal_status=eq\.open$/);
+  assert.deepEqual(claim.body,{proposal_status:'applied'});
+  assert.equal(claim.prefer,'return=representation');
+  assert.ok(b.calls.indexOf(claim)<b.calls.indexOf(insert),'Statusanforderung muss vor dem Speichern laufen');
   assert.equal(b.state.messages[0].proposal_status,'applied');
  }finally{b.restore()}
 });
@@ -425,28 +445,71 @@ test('apply auf Übungsvorschläge speichert nichts und setzt nur den Status',as
 
 test('zweiter apply auf denselben Vorschlag ergibt 409 und keine zweite Einheit',async()=>{
  const proposal={kind:'plan',record:record(),teamId:null};
- const msg={...assistantMessage(msgSecond,proposal),proposal_status:'applied'};
  const b=backend({
   conversations:[ownConversation()],
-  messages:[msg],
-  plans:[{id:planId,workspace_id:ws,created_by:'user-a',payload:record(),team_id:null,created_at:'2027-01-01T08:00:00.000Z',updated_at:'2027-01-01T08:30:00.000Z'}],
+  messages:[assistantMessage(msgSecond,proposal)],
  });
  try{
-  const response=await coachApi(coachRequest({messageId:msgSecond,action:'apply'}),{});
-  assert.equal(response.status,409);
-  assert.equal((await response.json()).error,'Dieser Vorschlag ist nicht mehr offen.');
-  assert.equal(trainingPlansCalls(b,'POST').length,0);
-  assert.equal(b.state.plans.length,1);
-  // Auch ein zweiter Lauf nach echtem apply legt keine weitere Zeile an.
-  b.state.messages[0].proposal_status='open';
   const first=await coachApi(coachRequest({messageId:msgSecond,action:'apply'}),{});
   assert.equal(first.status,200);
-  assert.equal(b.state.plans.length,2);
+  assert.equal(b.state.plans.length,1);
+  assert.equal(b.state.messages[0].proposal_status,'applied');
+  const claim=b.calls.find(call=>call.method==='PATCH'&&call.path.startsWith('coach_messages?id=eq.'+msgSecond));
+  assert.ok(claim);
+  assert.match(claim.path,/proposal_status=eq\.open$/);
+  assert.deepEqual(claim.body,{proposal_status:'applied'});
+  assert.equal(claim.prefer,'return=representation');
   const second=await coachApi(coachRequest({messageId:msgSecond,action:'apply'}),{});
   assert.equal(second.status,409);
   assert.equal((await second.json()).error,'Dieser Vorschlag ist nicht mehr offen.');
   assert.equal(trainingPlansCalls(b,'POST').length,1);
-  assert.equal(b.state.plans.length,2);
+  assert.equal(b.state.plans.length,1);
+  const claims=b.calls.filter(call=>call.method==='PATCH'&&call.path.includes('proposal_status=eq.open'));
+  assert.equal(claims.length,1);
+ }finally{b.restore()}
+});
+
+test('bedingte Statusanforderung ohne Treffer ergibt 409 ohne Schreibzugriff auf Einheiten',async()=>{
+ const proposal={kind:'plan',record:record(),teamId:null};
+ const b=backend({
+  conversations:[ownConversation()],
+  messages:[assistantMessage(msgPlan,proposal)],
+  claimLostFor:msgPlan,
+ });
+ try{
+  const response=await coachApi(coachRequest({messageId:msgPlan,action:'apply'}),{});
+  assert.equal(response.status,409);
+  assert.equal((await response.json()).error,'Dieser Vorschlag ist nicht mehr offen.');
+  const claim=b.calls.find(call=>call.method==='PATCH'&&call.path.startsWith('coach_messages?id=eq.'+msgPlan));
+  assert.ok(claim);
+  assert.match(claim.path,/proposal_status=eq\.open$/);
+  assert.deepEqual(claim.body,{proposal_status:'applied'});
+  assert.equal(claim.prefer,'return=representation');
+  assert.equal(b.state.messages[0].proposal_status,'discarded');
+  assert.equal(b.state.plans.length,0);
+  assert.equal(trainingPlansCalls(b).length,0);
+ }finally{b.restore()}
+});
+
+test('scheitert das Speichern, wird der Status best effort wieder auf open gesetzt',async()=>{
+ const proposal={kind:'plan',record:record(),teamId:null};
+ const b=backend({
+  conversations:[ownConversation()],
+  messages:[assistantMessage(msgPlan,proposal)],
+  failPlansInsert:true,
+ });
+ try{
+  const response=await coachApi(coachRequest({messageId:msgPlan,action:'apply'}),{});
+  assert.equal(response.status,502);
+  assert.equal((await response.json()).error,'Der Co-Trainer antwortet gerade nicht. Bitte erneut versuchen.');
+  const patches=b.calls.filter(call=>call.method==='PATCH'&&call.path.startsWith('coach_messages?id=eq.'+msgPlan));
+  assert.equal(patches.length,2);
+  assert.match(patches[0].path,/proposal_status=eq\.open$/);
+  assert.deepEqual(patches[0].body,{proposal_status:'applied'});
+  assert.deepEqual(patches[1].body,{proposal_status:'open'});
+  assert.equal(b.state.messages[0].proposal_status,'open');
+  assert.equal(b.state.plans.length,0);
+  assert.equal(trainingPlansCalls(b,'POST').length,1);
  }finally{b.restore()}
 });
 

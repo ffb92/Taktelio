@@ -123,11 +123,11 @@ function stub({
    return Response.json(rows);
   }
   if(target.includes('/rest/v1/team_members')){
-   if(target.includes('role=eq.coach'))return Response.json(coachedTeams.map(id=>({team_id:id,user_id:'user-a',role:'coach'})));
+   if(target.includes('user_id=eq.'))return Response.json(coachedTeams.map(id=>({team_id:id,role:'coach'})));
    if(target.includes('role=eq.player'))return Response.json(players.map(id=>({user_id:id})));
    return Response.json([]);
   }
-  if(target.includes('/rest/v1/team_treasurers'))return Response.json(treasurerTeams.map(id=>({team_id:id})));
+  if(target.includes('/rest/v1/team_permissions'))return Response.json(treasurerTeams.map(id=>({team_id:id,permission:'cash.write'})));
   if(target.includes('/rest/v1/teams')){
    let rows=teamRows.slice();
    const idMatch=/[?&]id=eq\.([^&]+)/.exec(target);

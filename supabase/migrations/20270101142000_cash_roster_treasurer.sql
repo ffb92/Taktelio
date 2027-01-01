@@ -6,13 +6,13 @@
 -- Wrapper public.workspace_roster(uuid) aus
 -- supabase/migrations/20261218213000_email_notification_optout.sql (Zeilen
 -- 119-170), unveraendert uebernommen mit genau zwei Erweiterungen:
---   1. WHERE-Klausel: zusaetzlich or private.is_team_treasurer(tm.team_id)
---   2. E-Mail-CASE: zusaetzlich when private.is_team_treasurer(tm.team_id)
+--   1. WHERE-Klausel: zusaetzlich or private.has_team_permission(tm.team_id,'cash.write')
+--   2. E-Mail-CASE: zusaetzlich when private.has_team_permission(tm.team_id,'cash.write')
 --      then u.email::text vor else null.
 -- Telefon-Sichtbarkeit bleibt unveraendert.
 --
--- Voraussetzung: supabase/migrations/20270101120000_team_cash.sql
--- (private.is_team_treasurer existiert bereits).
+-- Voraussetzung: supabase/migrations/20270101130000_berechtigungen.sql
+-- (private.has_team_permission existiert bereits).
 --
 -- Rueckbau: beide Funktionen in der Fassung aus
 -- 20261218213000_email_notification_optout.sql neu anlegen.
@@ -40,7 +40,7 @@ begin
    case when u.raw_user_meta_data->>'taktelio_deleted_at' is not null then null
         when actor_role in('owner','admin','trainer') and private.is_team_coach(tm.team_id) then u.email::text
         when actor_role in('owner','admin') then u.email::text
-        when private.is_team_treasurer(tm.team_id) then u.email::text
+        when private.has_team_permission(tm.team_id,'cash.write') then u.email::text
         else null end,
    case when u.raw_user_meta_data->>'taktelio_deleted_at' is not null then null
         when tm.user_id=auth.uid()
@@ -57,7 +57,7 @@ begin
   join auth.users u on u.id=tm.user_id
   left join public.notification_preferences np on np.user_id=tm.user_id
   where t.workspace_id=wid
-   and (actor_role in('owner','admin') or private.is_team_member(tm.team_id) or private.is_team_treasurer(tm.team_id))
+   and (actor_role in('owner','admin') or private.is_team_member(tm.team_id) or private.has_team_permission(tm.team_id,'cash.write'))
   order by tm.role,u.email;
 end $$;
 

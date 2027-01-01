@@ -54,10 +54,11 @@ export async function freshDatabaseSql(){
   'supabase/migrations/20261227170000_event_match_fields.sql',
   'supabase/migrations/20261227180000_scouting_players.sql',
   'supabase/migrations/20261227181000_scouting_account.sql',
-  'supabase/migrations/20270101120000_team_cash.sql',
-  'supabase/migrations/20270101121000_team_cash_account.sql',
-  'supabase/migrations/20270101122000_cash_roster_treasurer.sql',
-  'supabase/migrations/20270101123000_cash_team_visibility.sql',
+  'supabase/migrations/20270101130000_berechtigungen.sql',
+  'supabase/migrations/20270101140000_team_cash.sql',
+  'supabase/migrations/20270101141000_team_cash_account.sql',
+  'supabase/migrations/20270101142000_cash_roster_treasurer.sql',
+  'supabase/migrations/20270101143000_cash_team_visibility.sql',
 ];
  const fragments=await Promise.all(files.map(async file=>'-- '+file+'\n'+await readFile(new URL(file,root),'utf8')));
  const exercises=JSON.parse(await readFile(new URL('data/exercises.json',root),'utf8'));

@@ -9,7 +9,7 @@ const base={teamId,kind:'training',title:'Abschlusstraining',startsAt:'2099-12-0
 const req=(path,body,{method='POST',origin='https://example.com',cookie='__Host-trainer-access=token'}={})=>new Request('https://example.com'+path,{method,headers:{origin,cookie,'x-workspace-id':ws,'Content-Type':'application/json'},...(method==='POST'?{body:JSON.stringify(body||{})}:{})});
 
 // Simuliert die Supabase-REST-Aufrufe des Workers. Kein Netzwerk, keine echte Datenbank.
-function stub({role='trainer',series=[],eventGet=[],eventPost=[{id:eventId}],eventPatch=[{id:eventId}],responsePost=[{event_id:eventId,user_id:'user-a',status:'accepted',note:'',updated_at:'2099-01-01T00:00:00Z'}],teamMembers=[],teamPost=[{id:'team-1',name:'U13'}],teamGet=[],plans=[],tacticBoards=[],lineups=[]}={}){
+function stub({role='trainer',series=[],eventGet=[],eventPost=[{id:eventId}],eventPatch=[{id:eventId}],responsePost=[{event_id:eventId,user_id:'user-a',status:'accepted',note:'',updated_at:'2099-01-01T00:00:00Z'}],teamMembers=[],teamPermissions=[],teamPost=[{id:'team-1',name:'U13'}],teamGet=[],plans=[],tacticBoards=[],lineups=[]}={}){
  const calls=[];
  globalThis.fetch=async(url,init={})=>{
   const target=String(url),method=init.method||'GET';
@@ -75,10 +75,11 @@ function stub({role='trainer',series=[],eventGet=[],eventPost=[{id:eventId}],eve
    if(method==='DELETE')return Response.json(null);
    return Response.json(eventGet);
   }
+  if(target.includes('/rest/v1/team_permissions'))return Response.json(teamPermissions);
   if(target.includes('/rest/v1/team_members')){
    if(method==='GET'){
-    // Die API fragt gezielt nach Coach-Zeilen; der Stub bildet das nach.
-    return Response.json(teamMembers.filter(m=>matches({...m,role:m.role??m.team_role})));
+    // Die API fragt die Rolle der Person je Mannschaft; der Stub bildet das nach.
+    return Response.json(teamMembers.filter(m=>matches({...m,role:m.role??m.team_role})).map(m=>({team_id:m.team_id,user_id:m.user_id,role:m.role??m.team_role})));
    }
    return Response.json(null);
   }
@@ -86,7 +87,7 @@ function stub({role='trainer',series=[],eventGet=[],eventPost=[{id:eventId}],eve
    if(method==='POST')return Response.json(teamPost);
    if(method==='PATCH')return Response.json(teamPost);
    if(method==='DELETE')return Response.json(null);
-   return Response.json(params.has('id')?teamGet.filter(matches):teamGet);
+   return Response.json(params.has('id')?teamGet.filter(matches):(teamGet.length?teamGet:[{id:teamId,name:'U13'}]));
   }
   throw Error('Unexpected request: '+target);
  };
@@ -127,7 +128,9 @@ test('a repeated create with the same request id returns the existing event inst
   const target=String(url),method=init.method||'GET';
   if(target.includes('/auth/v1/user'))return Response.json({id:'user-a',email:'a@example.com',email_confirmed_at:'2026-01-01'});
   if(target.includes('/rest/v1/memberships'))return Response.json([{role:'trainer'}]);
-  if(target.includes('/rest/v1/team_members'))return Response.json([{team_id:teamId,role:'coach'}]);
+  if(target.includes('/rest/v1/team_members'))return Response.json([{team_id:teamId,user_id:'user-a',role:'coach'}]);
+  if(target.includes('/rest/v1/teams'))return Response.json([{id:teamId}]);
+  if(target.includes('/rest/v1/team_permissions'))return Response.json([]);
   if(target.includes('/rest/v1/events')&&method==='POST'){
    const row=JSON.parse(init.body);inserts.push(row);
    // Die Datenbank ignoriert eine doppelte Kennung: leere Antwort beim zweiten Mal.
@@ -150,19 +153,19 @@ test('a repeated create with the same request id returns the existing event inst
  }finally{globalThis.fetch=original}
 });
 
-test('a malformed request id never reaches the database',async()=>withStub({role:'trainer'},async calls=>{
+test('a malformed request id never reaches the database',async()=>withStub({role:'trainer',teamMembers:[coach]},async calls=>{
  const response=await eventsApi(req('/api/events',{action:'create',...base,requestId:'nicht-gültig'}));
  assert.equal(response.status,400);
  assert.ok(!calls.some(c=>c.method==='POST'&&c.url.endsWith('/rest/v1/events')));
 }));
 
-test('a foreign origin is rejected before any event write',async()=>withStub({role:'trainer'},async calls=>{
+test('a foreign origin is rejected before any event write',async()=>withStub({role:'trainer',teamMembers:[coach]},async calls=>{
  const response=await eventsApi(req('/api/events',{action:'create',...base},{origin:'https://evil.example'}));
  assert.equal(response.status,403);
  assert.ok(!calls.some(c=>c.method==='POST'&&c.url.includes('/rest/v1/events')));
 }));
 
-test('coaches create events with tenant and creator derived from the session',async()=>withStub({role:'trainer'},async calls=>{
+test('coaches create events with tenant and creator derived from the session',async()=>withStub({role:'trainer',teamMembers:[coach]},async calls=>{
  const response=await eventsApi(req('/api/events',{action:'create',...base}));
  assert.equal(response.status,200);
  const write=calls.find(c=>c.method==='POST'&&c.url.endsWith('/rest/v1/events'));
@@ -210,7 +213,7 @@ test('team management is closed to players and scoped to the session workspace',
   assert.equal((await teamsApi(req('/api/teams',{action:'create',name:'U13'}))).status,403);
   assert.ok(!calls.some(c=>c.method==='POST'&&c.url.endsWith('/rest/v1/teams')));
  });
- await withStub({role:'trainer'},async calls=>{
+ await withStub({role:'trainer',teamMembers:[coach]},async calls=>{
   const response=await teamsApi(req('/api/teams',{action:'create',name:'U13'}));
   assert.equal(response.status,200);
   const write=calls.find(c=>c.method==='POST'&&c.url.endsWith('/rest/v1/teams'));
@@ -230,12 +233,12 @@ test('only a club administrator assigns a coach to a team',async()=>{
   const write=calls.find(c=>c.method==='POST'&&c.url.endsWith('/rest/v1/team_members'));
   assert.equal(write.body.role,'coach');
  });
- await withStub({role:'trainer'},async calls=>{
+ await withStub({role:'trainer',teamMembers:[coach]},async calls=>{
   const response=await teamsApi(req('/api/teams',{action:'addMember',teamId,userId:memberId,role:'coach'}));
   assert.equal(response.status,403);
   assert.ok(!calls.some(c=>c.method==='POST'&&c.url.endsWith('/rest/v1/team_members')));
  });
- await withStub({role:'trainer'},async calls=>{
+ await withStub({role:'trainer',teamMembers:[coach]},async calls=>{
   assert.equal((await teamsApi(req('/api/teams',{action:'addMember',teamId,userId:memberId,role:'player'}))).status,200);
   const write=calls.find(c=>c.method==='POST'&&c.url.endsWith('/rest/v1/team_members'));
   assert.equal(write.body.role,'player');
@@ -258,27 +261,27 @@ test('a trainer may manage only events of teams they coach',async()=>{
 
 test('a coach links an own plan to an event and only the owner sees it',async()=>{
  const planId='99999999-9999-4999-8999-999999999999';
- await withStub({role:'trainer',plans:[{id:planId}]},async calls=>{
+ await withStub({role:'trainer',plans:[{id:planId}],teamMembers:[coach]},async calls=>{
   const response=await eventsApi(req('/api/events',{action:'create',...base,trainingPlanId:planId}));
   assert.equal(response.status,200);
   const write=calls.find(c=>c.method==='POST'&&c.url.endsWith('/rest/v1/events'));
   assert.equal(write.body.training_plan_id,planId);
  });
  // Ein fremder Plan gehört nicht zum Aufrufer: Die Sichtbarkeitsabfrage liefert ihn nicht.
- await withStub({role:'trainer',plans:[]},async calls=>{
+ await withStub({role:'trainer',plans:[],teamMembers:[coach]},async calls=>{
   const response=await eventsApi(req('/api/events',{action:'create',...base,trainingPlanId:planId}));
   assert.equal(response.status,400);
   assert.ok(!calls.some(c=>c.method==='POST'&&c.url.endsWith('/rest/v1/events')));
  });
 });
 
-test('an update without the plan field keeps the existing link',async()=>withStub({role:'trainer'},async calls=>{
+test('an update without the plan field keeps the existing link',async()=>withStub({role:'trainer',teamMembers:[coach]},async calls=>{
  await eventsApi(req('/api/events',{action:'update',id:eventId,...base}));
  const write=calls.find(c=>c.method==='PATCH'&&c.url.includes('/rest/v1/events'));
  assert.equal(Object.hasOwn(write.body,'training_plan_id'),false);
 }));
 
-test('an update can remove the plan link explicitly',async()=>withStub({role:'trainer'},async calls=>{
+test('an update can remove the plan link explicitly',async()=>withStub({role:'trainer',teamMembers:[coach]},async calls=>{
  await eventsApi(req('/api/events',{action:'update',id:eventId,...base,trainingPlanId:null}));
  const write=calls.find(c=>c.method==='PATCH'&&c.url.includes('/rest/v1/events'));
  assert.equal(write.body.training_plan_id,null);
@@ -305,6 +308,8 @@ test('a rejected database write names its cause instead of hiding it',async()=>{
   const target=String(url);
   if(target.includes('/auth/v1/user'))return Response.json({id:'user-a',email:'a@example.com',email_confirmed_at:'2026-01-01'});
   if(target.includes('/rest/v1/memberships'))return Response.json([{role:'trainer'}]);
+  if(target.includes('/rest/v1/team_members'))return Response.json([{team_id:teamId,user_id:'user-a',role:'coach'}]);
+  if(target.includes('/rest/v1/teams'))return Response.json([{id:teamId}]);
   if(target.includes('/rest/v1/events')&&(init.method||'GET')==='POST')return Response.json({code:'42501',message:'permission denied for table events'},{status:403});
   return Response.json([]);
  };
@@ -386,7 +391,7 @@ test('series creation shifts the start, materializes offsets and mails only the 
  });
 });
 
-test('invalid repeat rules and offsets are rejected before writes',async()=>withStub({},async calls=>{
+test('invalid repeat rules and offsets are rejected before writes',async()=>withStub({teamMembers:[coach]},async calls=>{
  for(const change of [{repeat:{frequency:'weekly',weekdays:[]}},{repeat:{...seriesBody.repeat,endsOn:'2026-12-30'}},
   {endsAt:'2026-12-30T17:01:00Z'},{meetAt:'2026-12-28T16:59:00Z'},{responseDeadline:'2026-12-22T16:59:00Z'}]){
   assert.equal((await eventsApi(req('/api/events',{...seriesBody,...change}))).status,400);
@@ -474,7 +479,7 @@ test('ending a series keeps past occurrences even if their original slot is stil
 
 test('series endpoint rejects invalid dates, unknown series, oversized bodies and unauthorized writes',async()=>{
  const end={action:'end',id:seriesId,fromDate:rule.starts_on};
- await withStub({series:[{...rule}]},async calls=>{
+ await withStub({series:[{...rule}],teamMembers:[{...coach,team_id:eventId}],teamGet:[{id:teamId},{id:eventId}]},async calls=>{
   assert.equal((await seriesRequest({...end,fromDate:'2027-02-30'})).status,400);
   assert.equal((await seriesRequest({...end,id:'bad'})).status,400);
   assert.equal((await seriesRequest({...end,id:eventId})).status,404);
@@ -516,37 +521,37 @@ test('ein Termin verknuepft sichtbare Aufstellung und Taktikboard und zeigt sie 
  const board={id:boardId,name:'Ecke links'},lineup={id:lineupId,name:'Startelf'};
  const boardRow={...board,workspace_id:ws},lineupRow={...lineup,workspace_id:ws};
  const eventRow={id:eventId,workspace_id:ws,team_id:teamId,created_by:'user-a',kind:'training',title:'Training',starts_at:'2099-01-01T18:00:00Z',ends_at:null,meet_at:null,location:'',notes:'',response_deadline:null,cancelled_at:null,created_at:'2099-01-01T00:00:00Z',updated_at:'2099-01-01T00:00:00Z',training_plan_id:null,tactic_board_id:boardId,lineup_id:lineupId,series_id:null,series_date:null,series_status:'regular'};
- await withStub({tacticBoards:[boardRow],lineups:[lineupRow]},async calls=>{
+ await withStub({tacticBoards:[boardRow],lineups:[lineupRow],teamMembers:[coach]},async calls=>{
   const created=await eventsApi(req('/api/events',{action:'create',...base,tacticBoardId:boardId,lineupId}));
   assert.equal(created.status,200);
   const write=calls.find(call=>call.method==='POST'&&call.url.includes('/rest/v1/events'));
   assert.equal(write.body.tactic_board_id,boardId);
   assert.equal(write.body.lineup_id,lineupId);
  });
- await withStub({tacticBoards:[boardRow],lineups:[lineupRow]},async calls=>{
+ await withStub({tacticBoards:[boardRow],lineups:[lineupRow],teamMembers:[coach]},async calls=>{
   const rejected=await eventsApi(req('/api/events',{action:'create',...base,tacticBoardId:'77777777-7777-4777-8777-777777777777'}));
   assert.equal(rejected.status,400);
   assert.match((await rejected.json()).error,/Taktikboard nicht gefunden/);
   assert.ok(!calls.some(call=>call.method==='POST'&&call.url.includes('/rest/v1/events')));
  });
- await withStub({eventGet:[eventRow],tacticBoards:[boardRow],lineups:[lineupRow]},async()=>{
+ await withStub({eventGet:[eventRow],tacticBoards:[boardRow],lineups:[lineupRow],teamMembers:[coach]},async()=>{
   const list=await (await eventsApi(req('/api/events',null,{method:'GET'}))).json();
   assert.deepEqual(list.events[0].tacticBoard,board);
   assert.deepEqual(list.events[0].lineup,lineup);
  });
- await withStub({eventGet:[eventRow],tacticBoards:[],lineups:[lineupRow]},async()=>{
+ await withStub({eventGet:[eventRow],tacticBoards:[],lineups:[lineupRow],teamMembers:[coach]},async()=>{
   const list=await (await eventsApi(req('/api/events',null,{method:'GET'}))).json();
   assert.equal(list.events[0].tacticBoard,null);
   assert.deepEqual(list.events[0].lineup,lineup);
  });
- await withStub({eventGet:[eventRow],tacticBoards:[boardRow],lineups:[lineupRow]},async calls=>{
+ await withStub({eventGet:[eventRow],tacticBoards:[boardRow],lineups:[lineupRow],teamMembers:[coach]},async calls=>{
   const updated=await eventsApi(req('/api/events',{action:'update',id:eventId,...base,tacticBoardId:boardId,lineupId:null}));
   assert.equal(updated.status,200);
   const patch=calls.find(call=>call.method==='PATCH'&&call.url.includes('/rest/v1/events'));
   assert.equal(patch.body.tactic_board_id,boardId);
   assert.equal(patch.body.lineup_id,null);
  });
- await withStub({eventGet:[eventRow]},async calls=>{
+ await withStub({eventGet:[eventRow],teamMembers:[coach]},async calls=>{
   const updated=await eventsApi(req('/api/events',{action:'update',id:eventId,...base}));
   assert.equal(updated.status,200);
   const patch=calls.find(call=>call.method==='PATCH'&&call.url.includes('/rest/v1/events'));
@@ -611,7 +616,7 @@ test('Spielplan: ohne Nummer alle Spiele in Blöcken zu höchstens 50 anlegen',a
 }));
 
 test('Spielplan: Rolle, eigene Mannschaft, Verein und Origin prüfen',async()=>{
- for(const [options,status] of [[{role:'player',teamMembers:[coach]},403],[{teamMembers:[{...coach,team_id:eventId},{...coach,user_id:'user-b'}]},403],
+ for(const [options,status] of [[{role:'player',teamMembers:[coach]},403],[{teamMembers:[{...coach,team_id:eventId},{...coach,user_id:'user-b'}],teamGet:[{id:teamId},{id:eventId}]},403],
   [{role:'owner',teamGet:[{...teamGet[0],workspace_id:eventId}]},404]]){
   await withStub({teamGet,...options},async calls=>{
    const response=await importGames([game]);

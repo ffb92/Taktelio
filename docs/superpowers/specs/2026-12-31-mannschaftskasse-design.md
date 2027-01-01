@@ -46,7 +46,7 @@ Muster wie `training_plans`: RLS an, `revoke all on public.<tabelle> from public
 - `public.team_fees`: `id`, `workspace_id`, `team_id` (Fremdschlüssel `teams`), `title`, `amount_cents integer check (amount_cents > 0)`, `season text` (z. B. „2026/27“), `due_on date`, `created_by`, `created_at`, `updated_at`.
 - `public.team_fee_charges`: `fee_id` (`on delete cascade`), `user_id`, `status text check (status in ('open','paid','waived')) default 'open'`, `paid_on date`, `note text`, `unique (fee_id, user_id)`.
 - `public.team_cash_entries`: `id`, `workspace_id`, `team_id`, `kind text check (kind in ('income','expense'))`, `amount_cents integer check (amount_cents > 0)`, `entry_date date`, `description text`, `created_by`, `created_at`.
-- `public.team_treasurers`: `team_id` (Fremdschlüssel `teams`, `on delete cascade`), `user_id` (Fremdschlüssel `auth.users`, `on delete cascade`), `created_by`, `created_at`, `primary key (team_id, user_id)`. Die Kasse-Berechtigung hängt an der Mannschaft und ist unabhängig von `memberships.role` und `team_members.role`, weil der Kassenwart weder Trainer noch Kaderspieler sein muss. Wer sie bekommt, muss Mitglied des Vereins der Mannschaft sein; festlegen und entziehen darf sie der Vereinsadmin, wie bei der Trainerzuordnung.
+- Kassenrecht: `public.team_permissions` (Tabelle aus dem Bereich Berechtigungen, Migration `20270101130000_berechtigungen.sql`) mit `permission='cash.write'`, `primary key (team_id, user_id, permission)`. Die Kasse-Berechtigung hängt an der Mannschaft und ist unabhängig von `memberships.role` und `team_members.role`; festlegen und entziehen darf sie der Vereinsadmin, Mitglieder ohne Kaderspieler-Eintrag sind erlaubt.
 - Kassenstand je Mannschaft (Query, nicht gespeichert): Summe `amount_cents` aller `paid`-Charges der Mannschaft plus Summe `income` minus Summe `expense`.
 
 ## 5. Rechte
@@ -72,7 +72,7 @@ Muster wie `training_plans`: RLS an, `revoke all on public.<tabelle> from public
 ## 7. Oberfläche
 
 - Der Reiter „Kasse“ sitzt auf der Verein-Seite (`Club.jsx`) und ist für Vereinsadmin, Kassenwart und Trainer der Mannschaft sichtbar und bearbeitbar: oben Kassenstand, darunter Beiträge (nach Beitrag und nach Spieler umschaltbar, Standard „Nach Beitrag“), Ein-/Ausgaben, Knopf „Erinnerung an Offene“.
-- Kassenwart einstellen: in der Mannschaftsliste (`Teams.jsx`) wählt der Vereinsadmin aus den Vereinsmitgliedern genau einen Kassenwart je Mannschaft; ein Wechsel entfernt den bisherigen Eintrag.
+- Kassenwart einstellen: im Mitglieder-Reiter der Verein-Seite (`Club.jsx`, Bereich Berechtigungen) schaltet der Vereinsadmin je Mannschaft das Recht `cash.write` für ein Mitglied; die Zuordnung liegt in `public.team_permissions`.
 - Beitrag anlegen: Titel (z. B. „Jahresbeitrag 2026/27“), Betrag, Fälligkeit, Zuordnung an alle Kaderspieler; einzelne Spieler auf „befreit“.
 - Kassenbericht drucken über eine Druckansicht wie die Taktik-Exporte (Browserdruck, keine PDF-Datei über einen Dienst), CSV per Knopfdruck.
 - Die Gestaltung liefert das Designer-Profil mit zwei Entwürfen (Ablauf `webapp-projekt`).
@@ -99,3 +99,10 @@ Ohne Einwand gilt der Vorschlag (Benni kann anders entscheiden):
 - Spieler sehen den eigenen Zahlungsstand, keine Liste anderer.
 - Erinnerungsadresse bei Minderjährigen: die im Kader hinterlegte E-Mail-Adresse (Eltern haben kein eigenes Konto). Kein Extraverfahren in v1.
 - Exportformat: CSV plus Druckansicht; falls eine bestimmte Buchhaltungsdatei gebraucht wird, erst nach Rückfrage mit dem Verein.
+
+## Nachtrag 01.01.2027: Umstellung auf zentrale Rechte
+
+Der Bereich Berechtigungen (`20270101130000_berechtigungen.sql`, `private.has_team_permission`, `private.can_manage_team_cash`) ist zuerst gemergt und ersetzt `team_treasurers`. Der Kassen-Branch wurde darauf umgestellt:
+- Tabellen `team_fees`, `team_fee_charges`, `team_cash_entries`; Kassenrecht ist `cash.write` in `team_permissions`, `team_treasurers` und `private.is_team_treasurer` entfallen.
+- Migrationen neu nummeriert: `20270101140000_team_cash.sql` (Tabellen, Policies, Funktionen, Rechte), `20270101141000_team_cash_account.sql` (Purge und Export, drei Schlüssel `team_fees`, `team_cash_entries`, `team_fee_charges`, Zähler `team_fee_charges`, `team_fees_creator`, `team_cash_entries_creator`), `20270101142000_cash_roster_treasurer.sql` (Roster für `cash.write`), `20270101143000_cash_team_visibility.sql` (`team_read`/`team_member_read` für `cash.write`).
+- Worker prüft über `loadAccess` und `can(access,'cash.write',teamId)`; die Teams-Aktionen `addTreasurer`/`removeTreasurer` und die Kassenwart-Auswahl in `Teams.jsx` sind entfallen, weil der Mitglieder-Reiter in `Club.jsx` das Recht bereits setzt.

@@ -64,8 +64,8 @@ function stub({
    }
   }
   if(target.includes('/rest/v1/memberships'))return Response.json([{role}]);
-  if(target.includes('/rest/v1/team_members'))return Response.json(target.includes('role=eq.coach')?coached.map(id=>({team_id:id})):[]);
-  if(target.includes('/rest/v1/team_treasurers'))return Response.json(treasurerTeams.map(id=>({team_id:id})));
+  if(target.includes('/rest/v1/team_members'))return Response.json(coached.map(id=>({team_id:id,role:'coach'})));
+  if(target.includes('/rest/v1/team_permissions'))return Response.json(treasurerTeams.map(id=>({team_id:id,permission:'cash.write'})));
   if(target.includes('/rest/v1/teams'))return Response.json(teams);
   if(target.includes('/rest/v1/rpc/workspace_roster'))return Response.json(roster);
   if(target.includes('/rest/v1/rpc/create_team_fee'))return Response.json(rpcFeeResult);

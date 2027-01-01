@@ -1,8 +1,8 @@
 begin;
--- Mannschaftskasse: Beitraege mit Zahlungsstand je Kaderspieler, Ein-/Ausgaben
--- und Kassenwarte je Mannschaft. Vereinsadmin, Trainer der Mannschaft und
--- Kassenwart verwalten; Spieler lesen nur den eigenen Zahlungsstand; fremde
--- Vereine sehen nichts.
+-- Mannschaftskasse: Beitraege mit Zahlungsstand je Kaderspieler und
+-- Ein-/Ausgaben. Vereinsadmin, Trainer der Mannschaft und Kassenwart
+-- (team_permissions cash.write) verwalten; Spieler lesen nur den eigenen
+-- Zahlungsstand; fremde Vereine sehen nichts.
 
 -- 1. Struktur: genaue Spalten, RLS aktiv, Policies und Tabellenrechte.
 do $$ declare cols text; n int; t text; p text; begin
@@ -14,9 +14,6 @@ do $$ declare cols text; n int; t text; p text; begin
  end if;
  if to_regclass('public.team_cash_entries') is null then
   raise exception 'TEST: relation public.team_cash_entries does not exist';
- end if;
- if to_regclass('public.team_treasurers') is null then
-  raise exception 'TEST: relation public.team_treasurers does not exist';
  end if;
  select string_agg(column_name,',' order by column_name) into cols
   from information_schema.columns where table_schema='public' and table_name='team_fees';
@@ -33,23 +30,16 @@ do $$ declare cols text; n int; t text; p text; begin
  if cols<>'amount_cents,created_at,created_by,description,entry_date,id,kind,team_id,updated_at,workspace_id' then
   raise exception 'TEST: unerwartete Spalten team_cash_entries %',cols;
  end if;
- select string_agg(column_name,',' order by column_name) into cols
-  from information_schema.columns where table_schema='public' and table_name='team_treasurers';
- if cols<>'created_at,created_by,team_id,user_id' then
-  raise exception 'TEST: unerwartete Spalten team_treasurers %',cols;
- end if;
 
  select count(*) into n from pg_tables where schemaname='public'
-  and tablename in('team_fees','team_fee_charges','team_cash_entries','team_treasurers') and rowsecurity;
- if n<>4 then raise exception 'TEST: RLS nicht auf allen vier Tabellen aktiv (%)',n;end if;
+  and tablename in('team_fees','team_fee_charges','team_cash_entries') and rowsecurity;
+ if n<>3 then raise exception 'TEST: RLS nicht auf allen drei Tabellen aktiv (%)',n;end if;
  select count(*) into n from pg_policies where schemaname='public' and tablename='team_fees';
  if n<>4 then raise exception 'TEST: Policies team_fees %',n;end if;
  select count(*) into n from pg_policies where schemaname='public' and tablename='team_fee_charges';
  if n<>2 then raise exception 'TEST: Policies team_fee_charges %',n;end if;
  select count(*) into n from pg_policies where schemaname='public' and tablename='team_cash_entries';
  if n<>4 then raise exception 'TEST: Policies team_cash_entries %',n;end if;
- select count(*) into n from pg_policies where schemaname='public' and tablename='team_treasurers';
- if n<>3 then raise exception 'TEST: Policies team_treasurers %',n;end if;
 
  -- Tabellenrechte: Standardrechte entzogen, nur die vergebenen Rechte bleiben.
  if not has_table_privilege('authenticated','public.team_fees','SELECT')
@@ -58,18 +48,14 @@ do $$ declare cols text; n int; t text; p text; begin
   or not has_table_privilege('authenticated','public.team_fee_charges','SELECT')
   or not has_table_privilege('authenticated','public.team_cash_entries','SELECT')
   or not has_table_privilege('authenticated','public.team_cash_entries','INSERT')
-  or not has_table_privilege('authenticated','public.team_cash_entries','DELETE')
-  or not has_table_privilege('authenticated','public.team_treasurers','SELECT')
-  or not has_table_privilege('authenticated','public.team_treasurers','INSERT')
-  or not has_table_privilege('authenticated','public.team_treasurers','DELETE') then
+  or not has_table_privilege('authenticated','public.team_cash_entries','DELETE') then
   raise exception 'TEST: Tabellenrechte fehlen';
  end if;
  if has_table_privilege('authenticated','public.team_fee_charges','INSERT')
   or has_table_privilege('authenticated','public.team_fee_charges','DELETE')
   or has_table_privilege('authenticated','public.team_fees','UPDATE')
   or has_table_privilege('authenticated','public.team_fee_charges','UPDATE')
-  or has_table_privilege('authenticated','public.team_cash_entries','UPDATE')
-  or has_table_privilege('authenticated','public.team_treasurers','UPDATE') then
+  or has_table_privilege('authenticated','public.team_cash_entries','UPDATE') then
   raise exception 'TEST: zu weite Tabellenrechte';
  end if;
  -- Spalten-Grants sind additiv: erlaubte Felder ja, unveraenderliche nein.
@@ -95,7 +81,7 @@ do $$ declare cols text; n int; t text; p text; begin
   or has_column_privilege('authenticated','public.team_fee_charges','user_id','UPDATE') then
   raise exception 'TEST: unveraenderliche Spalten aenderbar';
  end if;
- foreach t in array array['team_fees','team_fee_charges','team_cash_entries','team_treasurers'] loop
+ foreach t in array array['team_fees','team_fee_charges','team_cash_entries'] loop
   if has_table_privilege('authenticated','public.'||t,'TRUNCATE')
    or has_table_privilege('authenticated','public.'||t,'TRIGGER')
    or has_table_privilege('authenticated','public.'||t,'REFERENCES') then
@@ -154,21 +140,21 @@ do $$ declare t uuid; begin
  perform set_config('test.team2',t::text,true);
 end $$;
 
--- 2. Kassenwarte: Einfuegen nur als Vereinsadmin, Mitglied muss im Verein sein.
+-- 2. Kassenwart-Rechte: Einfuegen nur als Vereinsadmin, Mitglied muss im Verein sein.
 select set_config('request.jwt.claims','{"sub":"92000000-0000-4000-8000-000000000001","role":"authenticated"}',true);
 do $$ declare n int; begin
- insert into public.team_treasurers(team_id,user_id,created_by)
-  values(current_setting('test.team_m1')::uuid,'92000000-0000-4000-8000-000000000003',auth.uid());
+ insert into public.team_permissions(team_id,user_id,permission,created_by)
+  values(current_setting('test.team_m1')::uuid,'92000000-0000-4000-8000-000000000003','cash.write',auth.uid());
  get diagnostics n=row_count;
  if n<>1 then raise exception 'TEST: Admin konnte Kassenwart nicht einfuegen (%)',n;end if;
  begin
-  insert into public.team_treasurers(team_id,user_id,created_by)
-   values(current_setting('test.team_m1')::uuid,'92000000-0000-4000-8000-000000000005',auth.uid());
+  insert into public.team_permissions(team_id,user_id,permission,created_by)
+   values(current_setting('test.team_m1')::uuid,'92000000-0000-4000-8000-000000000005','cash.write',auth.uid());
   raise exception 'TEST: Kassenwart aus fremdem Verein akzeptiert';
  exception when sqlstate '42501' then null;end;
- insert into public.team_treasurers(team_id,user_id,created_by)
-  values(current_setting('test.team_m1')::uuid,'92000000-0000-4000-8000-000000000004',auth.uid());
- delete from public.team_treasurers
+ insert into public.team_permissions(team_id,user_id,permission,created_by)
+  values(current_setting('test.team_m1')::uuid,'92000000-0000-4000-8000-000000000004','cash.write',auth.uid());
+ delete from public.team_permissions
   where team_id=current_setting('test.team_m1')::uuid and user_id='92000000-0000-4000-8000-000000000004';
  get diagnostics n=row_count;
  if n<>1 then raise exception 'TEST: Admin konnte Kassenwart nicht entfernen (%)',n;end if;
@@ -254,20 +240,20 @@ do $$ declare n int; fid uuid; begin
  update public.team_fees set season='2026/27',updated_at=now() where id=current_setting('test.fee_manual')::uuid;
  get diagnostics n=row_count;
  if n<>1 then raise exception 'TEST: Coach konnte Beitrag nicht aendern (%)',n;end if;
- select count(*) into n from public.team_treasurers
+ select count(*) into n from public.team_permissions
   where team_id=current_setting('test.team_m1')::uuid and user_id='92000000-0000-4000-8000-000000000003';
- if n<>1 then raise exception 'TEST: Coach sah Kassenwart nicht (%)',n;end if;
- begin insert into public.team_treasurers(team_id,user_id,created_by)
-  values(current_setting('test.team_m1')::uuid,'92000000-0000-4000-8000-000000000004',auth.uid());
+ if n<>0 then raise exception 'TEST: Coach sah fremde Rechte-Zeilen (%)',n;end if;
+ begin insert into public.team_permissions(team_id,user_id,permission,created_by)
+  values(current_setting('test.team_m1')::uuid,'92000000-0000-4000-8000-000000000004','cash.write',auth.uid());
   raise exception 'TEST: Coach konnte Kassenwart einfuegen';
  exception when sqlstate '42501' then null;end;
- delete from public.team_treasurers
+ delete from public.team_permissions
   where team_id=current_setting('test.team_m1')::uuid and user_id='92000000-0000-4000-8000-000000000003';
  get diagnostics n=row_count;
  if n<>0 then raise exception 'TEST: Coach konnte Kassenwart entfernen (%)',n;end if;
- select count(*) into n from public.team_treasurers
+ select count(*) into n from public.team_permissions
   where team_id=current_setting('test.team_m1')::uuid and user_id='92000000-0000-4000-8000-000000000003';
- if n<>1 then raise exception 'TEST: Kassenwart nach Coach-Loeschung weg';end if;
+ if n<>0 then raise exception 'TEST: Coach sah Rechte-Zeilen (%)',n;end if;
  fid:=public.create_team_fee(current_setting('test.team_m1')::uuid,'Trainerbeitrag',2000,null,null);
  perform set_config('test.fee_coach',fid::text,true);
  select count(*) into n from public.team_fee_charges where fee_id=fid;
@@ -303,11 +289,11 @@ do $$ declare n int; fid uuid; r record; begin
  update public.team_cash_entries set description='Spende neu',updated_at=now() where id=current_setting('test.entry1')::uuid;
  get diagnostics n=row_count;
  if n<>1 then raise exception 'TEST: Kassenwart konnte Eintrag nicht aendern (%)',n;end if;
- begin insert into public.team_treasurers(team_id,user_id,created_by)
-  values(current_setting('test.team_m1')::uuid,'92000000-0000-4000-8000-000000000004',auth.uid());
+ begin insert into public.team_permissions(team_id,user_id,permission,created_by)
+  values(current_setting('test.team_m1')::uuid,'92000000-0000-4000-8000-000000000004','cash.write',auth.uid());
   raise exception 'TEST: Kassenwart konnte Kassenwart einfuegen';
  exception when sqlstate '42501' then null;end;
- delete from public.team_treasurers
+ delete from public.team_permissions
   where team_id=current_setting('test.team_m1')::uuid and user_id='92000000-0000-4000-8000-000000000003';
  get diagnostics n=row_count;
  if n<>0 then raise exception 'TEST: Kassenwart konnte sich selbst entfernen (%)',n;end if;
@@ -341,8 +327,8 @@ do $$ declare n int; r record; begin
  begin insert into public.team_cash_entries(workspace_id,team_id,kind,amount_cents,entry_date,description,created_by)
   values(current_setting('test.club')::uuid,current_setting('test.team_m1')::uuid,'income',100,'2027-01-10','Fremd',auth.uid());
   raise exception 'TEST: Spieler konnte Eintrag anlegen';exception when sqlstate '42501' then null;end;
- select count(*) into n from public.team_treasurers;
- if n<>0 then raise exception 'TEST: Spieler sah Kassenwarte (%)',n;end if;
+ select count(*) into n from public.team_permissions;
+ if n<>0 then raise exception 'TEST: Spieler sah Kassenwart-Rechte (%)',n;end if;
  -- my_cash_charges: nur eigene Zeilen, sortiert nach Faelligkeit.
  select count(*) into n from public.my_cash_charges(current_setting('test.club')::uuid);
  if n<>3 then raise exception 'TEST: my_cash_charges Spieler % (erwartet 3)',n;end if;
@@ -385,8 +371,8 @@ do $$ declare n int; fid uuid; begin
  if n<>0 then raise exception 'TEST: fremder Verein sah Charges (%)',n;end if;
  select count(*) into n from public.team_cash_entries;
  if n<>0 then raise exception 'TEST: fremder Verein sah Eintraege (%)',n;end if;
- select count(*) into n from public.team_treasurers;
- if n<>0 then raise exception 'TEST: fremder Verein sah Kassenwarte (%)',n;end if;
+ select count(*) into n from public.team_permissions;
+ if n<>0 then raise exception 'TEST: fremder Verein sah Kassenwart-Rechte (%)',n;end if;
  select count(*) into n from public.my_cash_charges(current_setting('test.club')::uuid);
  if n<>0 then raise exception 'TEST: fremder Verein sah my_cash_charges (%)',n;end if;
  begin
@@ -446,7 +432,7 @@ do $$ declare n int; begin
  delete from auth.users where id='92000000-0000-4000-8000-000000000003';
  select count(*) into n from public.team_fee_charges where user_id='92000000-0000-4000-8000-000000000003';
  if n<>0 then raise exception 'TEST: Charges nach Kontoloeschung uebrig (%)',n;end if;
- select count(*) into n from public.team_treasurers where user_id='92000000-0000-4000-8000-000000000003';
+ select count(*) into n from public.team_permissions where user_id='92000000-0000-4000-8000-000000000003';
  if n<>0 then raise exception 'TEST: Kassenwart nach Kontoloeschung uebrig (%)',n;end if;
  select count(*) into n from public.team_fees where id=current_setting('test.fee_treasurer')::uuid and created_by is null;
  if n<>1 then raise exception 'TEST: created_by des Beitrags nicht entkoppelt';end if;
@@ -460,8 +446,8 @@ do $$ declare n int; begin
  select count(*) into n from public.team_fee_charges c
   join public.team_fees f on f.id=c.fee_id where f.id=current_setting('test.fee1')::uuid;
  if n<>0 then raise exception 'TEST: Charges nach Mannschaftsloeschung uebrig (%)',n;end if;
- select count(*) into n from public.team_treasurers where team_id=current_setting('test.team_m1')::uuid;
- if n<>0 then raise exception 'TEST: Kassenwarte nach Mannschaftsloeschung uebrig (%)',n;end if;
+ select count(*) into n from public.team_permissions where team_id=current_setting('test.team_m1')::uuid;
+ if n<>0 then raise exception 'TEST: Kassenwart-Rechte nach Mannschaftsloeschung uebrig (%)',n;end if;
 end $$;
 
 rollback;

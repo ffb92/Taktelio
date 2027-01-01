@@ -1,17 +1,98 @@
--- Kontoloeschung und Datenexport kennen zusaetzlich die Mannschaftskasse:
--- Zahlungsstaende und Kassenwart-Zuordnungen der Person verschwinden, Beitraege
--- und Ein-/Ausgaben des Vereins bleiben mit entkoppeltem Autor, der Export
--- liefert die eigenen Kassenzeilen.
--- Quelle der beiden Funktionskoerper (vollstaendig uebernommen und an den
--- markierten Stellen erweitert): 20261227181000_scouting_account.sql.
--- Die Funktionen liegen im privaten Schema; die oeffentlichen Funktionen sind
--- duenne Wrapper und werden hier mit denselben Rechten neu angelegt.
+-- Zentrale Zusatzrechte je Mannschaft: Kassenwart (cash.write) und die
+-- SQL-Helfer fuer RLS. Dazu raeumen Entfernen, Mannschaftsaustritt (Trigger)
+-- und Kontoloeschung die neuen Eintraege auf und der Datenexport nennt sie.
+--
+-- Purge und Export stehen woertlich auf der juengsten Fassung aus
+-- 20261227181000_scouting_account.sql (inklusive Terminfelder und
+-- Scouting-Spieler). remove_member stammt aus 20261206140000_club_member_admin.sql.
 
--- 1. Purge: nach dem Scouting-Block zusaetzlich die persoenlichen
---    Zahlungsstaende und Kassenwart-Zuordnungen loeschen; im Abschnitt
---    "Inhalte des Vereins bleiben" den Autor von Beitraegen und Ein-/Ausgaben
---    entkoppeln. Zaehler team_fee_charges, team_treasurers, team_fees_creator
---    und team_cash_entries_creator im Ergebnis.
+-- 1. Tabelle team_permissions
+create table public.team_permissions (
+ team_id uuid not null references public.teams(id) on delete cascade,
+ user_id uuid not null references auth.users(id) on delete cascade,
+ permission text not null check(permission in ('cash.write')),
+ created_by uuid references auth.users(id) on delete set null,
+ created_at timestamptz not null default now(),
+ primary key(team_id,user_id,permission)
+);
+create index team_permissions_user on public.team_permissions(user_id);
+
+alter table public.team_permissions enable row level security;
+revoke all on public.team_permissions from public,anon,authenticated;
+grant select,insert,delete on public.team_permissions to authenticated;
+
+create policy team_permissions_read on public.team_permissions for select to authenticated
+ using(private.is_workspace_admin(private.team_workspace(team_id)) or user_id=(select auth.uid()));
+create policy team_permissions_insert on public.team_permissions for insert to authenticated
+ with check(private.is_workspace_admin(private.team_workspace(team_id)) and private.is_workspace_member(private.team_workspace(team_id),user_id));
+create policy team_permissions_delete on public.team_permissions for delete to authenticated
+ using(private.is_workspace_admin(private.team_workspace(team_id)));
+
+-- 2. SQL-Helfer fuer die Zusatzrechte
+create or replace function private.has_team_permission(tid uuid, perm text) returns boolean
+language sql stable security definer set search_path='' as $$
+ select exists(select 1 from public.team_permissions where team_id=tid and user_id=auth.uid() and permission=perm)
+$$;
+create or replace function private.can_manage_team_cash(tid uuid) returns boolean
+language sql stable security definer set search_path='' as $$
+ select private.is_workspace_admin(private.team_workspace(tid))
+  or private.is_team_coach(tid)
+  or private.has_team_permission(tid,'cash.write')
+$$;
+revoke all on function private.has_team_permission(uuid,text),private.can_manage_team_cash(uuid) from public,anon;
+grant execute on function private.has_team_permission(uuid,text),private.can_manage_team_cash(uuid) to authenticated;
+
+-- 2b. Wer aus einer Mannschaft entfernt wird (worker/teams.mjs removeMember
+-- loescht nur die team_members-Zeile), verliert die Zusatzrechte dieser
+-- Mannschaft; sonst bliebe der Eintrag unsichtbar weiter wirksam.
+create or replace function private.clear_team_permissions()
+returns trigger language plpgsql security definer set search_path='' as $$
+begin
+ delete from public.team_permissions where team_id=old.team_id and user_id=old.user_id;
+ return old;
+end $$;
+
+revoke all on function private.clear_team_permissions() from public,anon;
+grant execute on function private.clear_team_permissions() to authenticated;
+
+drop trigger if exists team_members_clear_permissions on public.team_members;
+create trigger team_members_clear_permissions
+ after delete on public.team_members
+ for each row execute function private.clear_team_permissions();
+
+-- 3. Mitglied entfernen raeumt auch die team_permissions-Zeilen im Verein auf.
+create or replace function private.remove_member(wid uuid, member uuid)
+returns void language plpgsql security definer set search_path='' as $$
+declare actor_role text; target_role text;
+begin
+ if auth.uid() is null then raise exception 'Bitte anmelden'; end if;
+ select m.role into actor_role from public.memberships m
+  where m.workspace_id=wid and m.user_id=auth.uid();
+ if actor_role not in('owner','admin') then raise exception 'Nur Inhaber und Administratoren entfernen Mitglieder'; end if;
+ select m.role into target_role from public.memberships m
+  where m.workspace_id=wid and m.user_id=member;
+ if target_role is null then raise exception 'Person ist kein Mitglied dieses Vereins'; end if;
+ if member=auth.uid() then raise exception 'Man kann sich nicht selbst entfernen'; end if;
+ if target_role='owner' then raise exception 'Der Inhaber kann den Verein nur übergeben, nicht entfernt werden'; end if;
+ -- Mannschaftsrollen in diesem Verein zuerst; andere Vereine bleiben unberührt.
+ delete from public.team_members tm
+  using public.teams t
+  where tm.team_id=t.id and t.workspace_id=wid and tm.user_id=member;
+ delete from public.team_permissions tp
+  using public.teams t
+  where t.id=tp.team_id and t.workspace_id=wid and tp.user_id=member;
+ delete from public.memberships where workspace_id=wid and user_id=member;
+end $$;
+
+create or replace function public.remove_member(wid uuid, member uuid)
+returns void language sql security invoker set search_path='' as $$ select private.remove_member(wid,member) $$;
+
+revoke all on function private.remove_member(uuid,uuid) from public,anon;
+revoke all on function public.remove_member(uuid,uuid) from public,anon;
+grant execute on function private.remove_member(uuid,uuid) to authenticated;
+grant execute on function public.remove_member(uuid,uuid) to authenticated;
+
+-- 4. Kontoloeschung loescht team_permissions-Zeilen der Person und entkoppelt created_by.
 create or replace function private.purge_account_data(p_user uuid)
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare
@@ -34,6 +115,10 @@ begin
  -- 2. Zuordnungen und Rückmeldungen der Person
  delete from public.event_responses where user_id=p_user;
  get diagnostics n=row_count; v_counts:=v_counts||jsonb_build_object('event_responses',n);
+ -- Zuerst team_permissions, damit der Trigger beim Loeschen der
+ -- team_members-Zeilen die Zeilen nicht vorweg nimmt und der Zaehler stimmt.
+ delete from public.team_permissions where user_id=p_user;
+ get diagnostics n=row_count; v_counts:=v_counts||jsonb_build_object('team_permissions',n);
  delete from public.team_members where user_id=p_user;
  get diagnostics n=row_count; v_counts:=v_counts||jsonb_build_object('team_members',n);
  delete from public.memberships where user_id=p_user;
@@ -57,17 +142,13 @@ begin
  delete from public.scouting_players where created_by=p_user;
  get diagnostics n=row_count; v_counts:=v_counts||jsonb_build_object('scouting_players',n);
 
- -- 3d. Persoenliche Kassenzuordnung: Zahlungsstaende und Kassenwart-Zeilen
- delete from public.team_fee_charges where user_id=p_user;
- get diagnostics n=row_count; v_counts:=v_counts||jsonb_build_object('team_fee_charges',n);
- delete from public.team_treasurers where user_id=p_user;
- get diagnostics n=row_count; v_counts:=v_counts||jsonb_build_object('team_treasurers',n);
-
  -- 4. Inhalte des Vereins bleiben, Autor wird entkoppelt
  update public.exercises set created_by=null where created_by=p_user;
  get diagnostics n=row_count; v_counts:=v_counts||jsonb_build_object('exercises',n);
  update public.teams set created_by=null where created_by=p_user;
  get diagnostics n=row_count; v_counts:=v_counts||jsonb_build_object('teams',n);
+ update public.team_permissions set created_by=null where created_by=p_user;
+ get diagnostics n=row_count; v_counts:=v_counts||jsonb_build_object('team_permissions_creator',n);
  update public.events set created_by=null where created_by=p_user;
  get diagnostics n=row_count; v_counts:=v_counts||jsonb_build_object('events',n);
  update public.event_series set created_by=null where created_by=p_user;
@@ -78,10 +159,6 @@ begin
  get diagnostics n=row_count; v_counts:=v_counts||jsonb_build_object('club_invitations_creator',n);
  update public.club_invitations set accepted_by=null where accepted_by=p_user;
  get diagnostics n=row_count; v_counts:=v_counts||jsonb_build_object('club_invitations_accepted_by',n);
- update public.team_fees set created_by=null where created_by=p_user;
- get diagnostics n=row_count; v_counts:=v_counts||jsonb_build_object('team_fees_creator',n);
- update public.team_cash_entries set created_by=null where created_by=p_user;
- get diagnostics n=row_count; v_counts:=v_counts||jsonb_build_object('team_cash_entries_creator',n);
 
  -- 5. Einladungen und Versandzeilen an die gelöschte Adresse
  if v_email is not null then
@@ -113,8 +190,7 @@ grant usage on schema private to service_role;
 revoke all on function private.purge_account_data(uuid),public.purge_account_data(uuid) from public,anon,authenticated;
 grant execute on function private.purge_account_data(uuid),public.purge_account_data(uuid) to service_role;
 
--- 2. Datenexport: eigene Kassendaten als team_fees, team_cash_entries,
---    team_fee_charges und team_treasurers.
+-- 5. Datenexport nennt die team_permissions der Person als teamPermissions.
 create or replace function private.export_user_data()
 returns jsonb language plpgsql stable security definer set search_path='' as $$
 declare
@@ -143,6 +219,11 @@ begin
     order by t.name,tm.team_id)
    from public.team_members tm join public.teams t on t.id=tm.team_id
    where tm.user_id=uid
+  ),'[]'::jsonb),
+
+  'teamPermissions', coalesce((
+   select jsonb_agg(jsonb_build_object('teamId',t.id,'teamName',t.name,'permission',tp.permission) order by t.name)
+   from public.team_permissions tp join public.teams t on t.id=tp.team_id where tp.user_id=uid
   ),'[]'::jsonb),
 
   -- Nur Einladungen, die an die eigene Adresse gingen oder von der Person
@@ -203,59 +284,6 @@ begin
     order by p.created_at,p.id)
    from public.scouting_players p join public.workspaces w on w.id=p.workspace_id
    where p.created_by=uid
-  ),'[]'::jsonb),
-
-  -- Mannschaftskasse: selbst angelegte Beitraege und Ein-/Ausgaben.
-  'team_fees', coalesce((
-   select jsonb_agg(jsonb_build_object(
-     'id',f.id,'workspaceId',f.workspace_id,'workspaceName',w.name,'teamId',f.team_id,'teamName',t.name,
-     'title',f.title,'amountCents',f.amount_cents,'season',f.season,'dueOn',f.due_on,
-     'createdAt',f.created_at,'updatedAt',f.updated_at)
-    order by f.created_at,f.id)
-   from public.team_fees f
-   join public.workspaces w on w.id=f.workspace_id
-   left join public.teams t on t.id=f.team_id
-   where f.created_by=uid
-  ),'[]'::jsonb),
-
-  'team_cash_entries', coalesce((
-   select jsonb_agg(jsonb_build_object(
-     'id',e.id,'workspaceId',e.workspace_id,'workspaceName',w.name,'teamId',e.team_id,'teamName',t.name,
-     'kind',e.kind,'amountCents',e.amount_cents,'entryDate',e.entry_date,'description',e.description,
-     'createdAt',e.created_at,'updatedAt',e.updated_at)
-    order by e.entry_date,e.id)
-   from public.team_cash_entries e
-   join public.workspaces w on w.id=e.workspace_id
-   left join public.teams t on t.id=e.team_id
-   where e.created_by=uid
-  ),'[]'::jsonb),
-
-  -- Eigener Zahlungsstand je Beitrag; die Zuordnung anderer Spieler desselben
-  -- Beitrags erscheint nicht.
-  'team_fee_charges', coalesce((
-   select jsonb_agg(jsonb_build_object(
-     'feeId',c.fee_id,'feeTitle',f.title,'workspaceId',f.workspace_id,'workspaceName',w.name,
-     'teamId',f.team_id,'teamName',t.name,'amountCents',f.amount_cents,'dueOn',f.due_on,
-     'status',c.status,'paidOn',c.paid_on,'note',c.note,'updatedAt',c.updated_at)
-    order by f.due_on nulls last,c.fee_id)
-   from public.team_fee_charges c
-   join public.team_fees f on f.id=c.fee_id
-   join public.workspaces w on w.id=f.workspace_id
-   left join public.teams t on t.id=f.team_id
-   where c.user_id=uid
-  ),'[]'::jsonb),
-
-  -- Eigene Kassenwart-Zuordnungen; wer die Person zugewiesen hat, bleibt
-  -- draussen (fremde Person).
-  'team_treasurers', coalesce((
-   select jsonb_agg(jsonb_build_object(
-     'teamId',tr.team_id,'teamName',t.name,'workspaceId',t.workspace_id,'workspaceName',w.name,
-     'createdAt',tr.created_at)
-    order by tr.created_at,tr.team_id)
-   from public.team_treasurers tr
-   join public.teams t on t.id=tr.team_id
-   join public.workspaces w on w.id=t.workspace_id
-   where tr.user_id=uid
   ),'[]'::jsonb),
 
   'exercises', coalesce((
@@ -342,3 +370,31 @@ returns jsonb language sql security invoker set search_path='' as $$ select priv
 
 revoke all on function private.export_user_data(),public.export_user_data() from public,anon;
 grant execute on function private.export_user_data(),public.export_user_data() to authenticated;
+
+-- 6. Mitgliedschaften je Mannschaft inklusive Teamrolle und Zusatzrechten.
+-- Liefert fuer die Vereinsverwaltung alle Mannschaftsmitglieder des Vereins mit
+-- ihrer Teamrolle und einem etwaigen Eintrag aus team_permissions. Ohne
+-- Eintrag bleibt permission null. Nur Inhaber und Administratoren duerfen lesen.
+create or replace function private.club_member_teams(wid uuid)
+returns table(user_id uuid,team_id uuid,team_name text,team_role text,permission text)
+language plpgsql stable security definer set search_path='' as $$
+begin
+ if auth.uid() is null or not exists(
+  select 1 from public.memberships m
+   where m.workspace_id=wid and m.user_id=auth.uid() and m.role in('owner','admin')
+ ) then raise exception 'Keine Berechtigung'; end if;
+ return query
+  select tm.user_id,t.id,t.name::text,tm.role,tp.permission
+   from public.team_members tm
+   join public.teams t on t.id=tm.team_id
+   left join public.team_permissions tp on tp.team_id=t.id and tp.user_id=tm.user_id
+   where t.workspace_id=wid
+   order by t.name,tm.user_id,tp.permission;
+end $$;
+
+create or replace function public.club_member_teams(wid uuid)
+returns table(user_id uuid,team_id uuid,team_name text,team_role text,permission text)
+language sql security invoker set search_path='' as $$ select * from private.club_member_teams(wid) $$;
+
+revoke all on function private.club_member_teams(uuid),public.club_member_teams(uuid) from public,anon;
+grant execute on function private.club_member_teams(uuid),public.club_member_teams(uuid) to authenticated;

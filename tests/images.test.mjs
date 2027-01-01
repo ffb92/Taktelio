@@ -14,7 +14,9 @@ function environment({role='trainer',teams=[],userId=OWNER}={}){
   calls.push({path:u.pathname,method:options.method||'GET',body:options.body});
   if(u.pathname==='/auth/v1/user')return Response.json({id:userId,email:'a@example.com',email_confirmed_at:'2026-01-01'});
   if(u.pathname==='/rest/v1/memberships')return Response.json([{role}]);
+  if(u.pathname==='/rest/v1/teams')return Response.json(teams.map(t=>({id:t.id??t.team_id})));
   if(u.pathname==='/rest/v1/team_members')return Response.json(teams);
+  if(u.pathname==='/rest/v1/team_permissions')return Response.json([]);
   if(u.pathname==='/rest/v1/image_versions')return Response.json([{updated_at:'2026-12-06T10:00:00.000Z'}]);
   if(u.pathname.startsWith('/storage/v1/object/avatars/'))return Response.json({Key:'ok'});
   throw Error('Unexpected request: '+u.pathname);
@@ -65,7 +67,7 @@ test('club and team pictures need the right role',async()=>{
   assert.equal((await imagesApi(formRequest('workspace',OWNER))).status,200);
   assert.equal((await imagesApi(formRequest('team',TEAM))).status,200);
  }finally{env.restore()}
- env=environment({role:'trainer',teams:[{team_id:TEAM}]});
+ env=environment({role:'trainer',teams:[{team_id:TEAM,role:'coach'}]});
  try{
   assert.equal((await imagesApi(formRequest('team',TEAM))).status,200);
   assert.equal((await imagesApi(formRequest('workspace',OWNER))).status,403,'trainer may not change the club picture');

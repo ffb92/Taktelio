@@ -32,7 +32,7 @@ function mockBackend(clubs){
   if(path==='/api/events')return Response.json({role:'trainer',canManage:true,events:[]});
   if(path==='/api/tactics/lineups')return Response.json({lineups:[]});
   if(path==='/api/tactics/boards')return Response.json({boards:[]});
-  if(path==='/api/club')return Response.json({club:clubs.find(c=>c.id===options.headers['x-workspace-id']),role:'trainer',members:[],invitations:[]});
+  if(path==='/api/club')return Response.json({club:clubs.find(c=>c.id===options.headers['x-workspace-id']),role:'trainer',members:[],invitations:[],memberTeams:[]});
   throw Error('Unexpected request: '+path);
  };return calls;
 }
@@ -386,7 +386,7 @@ test('an admin can change a member role and remove a member, but not the owner',
    if(path==='/api/cash')return Response.json({teams:[]});
    if(path==='/api/events')return Response.json({role:'owner',canManage:true,events:[]});
    if(path==='/api/club/member')return Response.json({ok:true});
-   if(path==='/api/club')return Response.json({club:{...clubA},role:'owner',members,invitations:[]});
+   if(path==='/api/club')return Response.json({club:{...clubA},role:'owner',members,invitations:[],memberTeams:[]});
    if(path.startsWith('/api/images'))return Response.json({images:{}});
    throw Error('Unexpected request: '+path);
   };

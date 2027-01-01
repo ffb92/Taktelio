@@ -3,6 +3,8 @@
 // (RLS); der Worker prüft Mannschaften und Eingaben für verständliche Meldungen
 // und einheitliche Antwortformen.
 import {cloudContext,cloudQuery} from './storage.mjs';
+import {loadAccess} from './permissions.mjs';
+import {can} from '../shared/permissions.mjs';
 import {isUuid,cleanText} from '../shared/events.mjs';
 import {
  CASH_LIMITS,normalizeFeeInput,normalizeFeeEdit,normalizeEntryInput,normalizeEntryEdit,
@@ -127,17 +129,15 @@ function toEntry(row){
  };
 }
 
+// Kassenrecht je Mannschaft kommt aus der zentralen Rechtepruefung
+// (cash.write: Vereinsadmin, Team-Coach oder Zusatzrecht in team_permissions).
 async function teamAccess(ctx){
- const teams=await cloudQuery(ctx,'teams?workspace_id=eq.'+ctx.workspaceId+'&select=id,name');
- const rows=teams||[];
- const workspaceTeamIds=new Set(rows.map(team=>team.id));
- if(['owner','admin'].includes(ctx.role))return {ids:workspaceTeamIds,teams:rows};
- const [coached,treasured]=await Promise.all([
-  cloudQuery(ctx,'team_members?user_id=eq.'+ctx.user.id+'&role=eq.coach&select=team_id'),
-  cloudQuery(ctx,'team_treasurers?user_id=eq.'+ctx.user.id+'&select=team_id'),
+ const [teams,access]=await Promise.all([
+  cloudQuery(ctx,'teams?workspace_id=eq.'+ctx.workspaceId+'&select=id,name'),
+  loadAccess(ctx),
  ]);
- const ids=new Set();
- for(const row of [...(coached||[]),...(treasured||[])])if(workspaceTeamIds.has(row.team_id))ids.add(row.team_id);
+ const rows=teams||[];
+ const ids=new Set(rows.filter(team=>can(access,'cash.write',team.id)).map(team=>team.id));
  return {ids,teams:rows};
 }
 

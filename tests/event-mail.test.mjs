@@ -38,6 +38,7 @@ function stubMail({role='trainer',members=roster,event=eventRow(),invitation=nul
   if(target.includes('/rest/v1/training_plans'))return Response.json([]);
   if(target.includes('/rest/v1/teams'))return Response.json([{id:teamId,name:'U13'}]);
   if(target.includes('/rest/v1/workspaces'))return Response.json([{id:ws,name:'SC 27'}]);
+  if(target.includes('/rest/v1/team_permissions'))return Response.json([]);
   if(target.includes('/rest/v1/team_members'))return Response.json(method==='GET'?[{team_id:teamId,role:'coach'}]:null);
   if(target.includes('/rest/v1/rpc/create_club_invitation'))return Response.json(invitation);
   if(target.includes('/rest/v1/events')){

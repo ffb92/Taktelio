@@ -1,13 +1,13 @@
--- Mannschaftskasse: Beitraege mit Zahlungsstand je Kaderspieler, Ein-/Ausgaben
--- und Kassenwarte je Mannschaft.
+-- Mannschaftskasse: Beitraege mit Zahlungsstand je Kaderspieler und
+-- Ein-/Ausgaben je Mannschaft.
 --
--- Lesen und Schreiben duerfen Vereinsadmins, der Trainer der Mannschaft
--- (team_members.role='coach') und der Kassenwart der Mannschaft
--- (team_treasurers). Die Berechtigung haengt nur an der Mannschaft, nicht an
--- memberships.role. Spieler lesen ausschliesslich ihren eigenen Zahlungsstand.
--- Beitraege und Eintraege sind Vereinsdaten: created_by bleibt bei
--- Kontoloeschung als null erhalten, Chargen und Kassenwart-Zuordnungen
--- kaskadieren.
+-- Lesen und Schreiben duerfen laut zentraler Rechtepruefung alle mit
+-- cash.write je Mannschaft: Vereinsadmin, Trainer der Mannschaft
+-- (team_members.role='coach') und Kassenwarte ueber team_permissions
+-- (private.can_manage_team_cash aus 20270101130000_berechtigungen.sql).
+-- Spieler lesen ausschliesslich ihren eigenen Zahlungsstand. Beitraege und
+-- Eintraege sind Vereinsdaten: created_by bleibt bei Kontoloeschung als null
+-- erhalten, Chargen kaskadieren.
 
 create table public.team_fees (
  id uuid primary key default gen_random_uuid(),
@@ -50,40 +50,19 @@ create table public.team_cash_entries (
 );
 create index team_cash_entries_team on public.team_cash_entries(team_id,entry_date desc);
 
-create table public.team_treasurers (
- team_id uuid not null references public.teams(id) on delete cascade,
- user_id uuid not null references auth.users(id) on delete cascade,
- created_by uuid references auth.users(id) on delete set null,
- created_at timestamptz not null default now(),
- primary key(team_id,user_id)
-);
-create index team_treasurers_user on public.team_treasurers(user_id);
-
 alter table public.team_fees enable row level security;
 alter table public.team_fee_charges enable row level security;
 alter table public.team_cash_entries enable row level security;
-alter table public.team_treasurers enable row level security;
-revoke all on public.team_fees,public.team_fee_charges,public.team_cash_entries,public.team_treasurers from public,anon,authenticated;
-grant select,insert,delete on public.team_fees,public.team_cash_entries,public.team_treasurers to authenticated;
+revoke all on public.team_fees,public.team_fee_charges,public.team_cash_entries from public,anon,authenticated;
+grant select,insert,delete on public.team_fees,public.team_cash_entries to authenticated;
 grant select on public.team_fee_charges to authenticated;
 grant update(title,amount_cents,season,due_on,updated_at) on public.team_fees to authenticated;
 grant update(status,paid_on,note,updated_at) on public.team_fee_charges to authenticated;
 grant update(kind,amount_cents,entry_date,description,updated_at) on public.team_cash_entries to authenticated;
 
--- 1. Hilfsfunktionen. Security definer, damit Policies nicht rekursiv auf
--- team_fees oder team_treasurers zugreifen muessen.
-create or replace function private.is_team_treasurer(tid uuid) returns boolean
-language sql stable security definer set search_path='' as $$
- select exists(select 1 from public.team_treasurers where team_id=tid and user_id=auth.uid())
-$$;
-
-create or replace function private.can_manage_team_cash(tid uuid) returns boolean
-language sql stable security definer set search_path='' as $$
- select private.is_workspace_admin(private.team_workspace(tid))
-  or private.is_team_coach(tid)
-  or private.is_team_treasurer(tid)
-$$;
-
+-- 1. Hilfsfunktion. Security definer, damit Policies nicht rekursiv auf
+-- team_fees zugreifen muessen. private.can_manage_team_cash stammt aus
+-- 20270101130000_berechtigungen.sql (Admin, Team-Coach oder cash.write).
 create or replace function private.can_manage_fee(p_fee uuid) returns boolean
 language sql stable security definer set search_path='' as $$
  select coalesce((select private.can_manage_team_cash(team_id) from public.team_fees where id=p_fee),false)
@@ -122,8 +101,8 @@ language sql stable security definer set search_path='' as $$
  order by f.due_on nulls last,f.created_at desc
 $$;
 
-revoke all on function private.is_team_treasurer(uuid),private.can_manage_team_cash(uuid),private.can_manage_fee(uuid) from public,anon;
-grant execute on function private.is_team_treasurer(uuid),private.can_manage_team_cash(uuid),private.can_manage_fee(uuid) to authenticated;
+revoke all on function private.can_manage_fee(uuid) from public,anon;
+grant execute on function private.can_manage_fee(uuid) to authenticated;
 revoke all on function private.create_team_fee(uuid,text,integer,text,date),private.my_cash_charges(uuid) from public,anon;
 grant execute on function private.create_team_fee(uuid,text,integer,text,date),private.my_cash_charges(uuid) to authenticated;
 
@@ -175,14 +154,3 @@ create policy team_cash_entries_update on public.team_cash_entries for update to
 create policy team_cash_entries_delete on public.team_cash_entries for delete to authenticated
  using(private.can_manage_team_cash(team_id));
 
-create policy team_treasurers_read on public.team_treasurers for select to authenticated
- using(user_id=(select auth.uid()) or private.can_manage_team_cash(team_id));
-
-create policy team_treasurers_create on public.team_treasurers for insert to authenticated
- with check(
-  private.is_workspace_admin(private.team_workspace(team_id))
-  and private.is_workspace_member(private.team_workspace(team_id),team_treasurers.user_id)
- );
-
-create policy team_treasurers_delete on public.team_treasurers for delete to authenticated
- using(private.is_workspace_admin(private.team_workspace(team_id)));

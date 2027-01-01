@@ -1,9 +1,9 @@
 begin;
 -- Kontolöschung und Datenexport kennen zusätzlich die Mannschaftskasse.
--- * Export: Beiträge, Ein-/Ausgaben, eigene Zahlungsstände und eigene
---   Kassenwart-Zuordnungen der Person; fremde Zeilen und fremde Vereine fehlen.
--- * Purge: Zahlungsstände und Kassenwart-Zuordnungen der Person verschwinden,
---   Beiträge und Ein-/Ausgaben des Vereins bleiben mit entkoppeltem Autor.
+-- * Export: Beiträge, Ein-/Ausgaben und eigener Zahlungsstand der Person;
+--   fremde Zeilen und fremde Vereine fehlen.
+-- * Purge: Zahlungsstände der Person verschwinden, Beiträge und Ein-/Ausgaben
+--   des Vereins bleiben mit entkoppeltem Autor.
 -- * Rechte: Purge nur service_role, Export nur authenticated mit Sitzung.
 
 insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data) values
@@ -48,11 +48,6 @@ insert into public.team_cash_entries(id,workspace_id,team_id,kind,amount_cents,e
 ('93000003-0000-4000-8000-000000000001',current_setting('test.wid')::uuid,'93000001-0000-4000-8000-000000000001','expense',1200,'2027-01-10','Bälle kaufen','93000000-0000-4000-8000-000000000002','2027-01-10T10:00:00Z','2027-01-10T10:00:00Z'),
 ('93000003-0000-4000-8000-000000000002',current_setting('test.wid')::uuid,'93000001-0000-4000-8000-000000000001','income',3000,'2027-01-12','Spende','93000000-0000-4000-8000-000000000001','2027-01-12T10:00:00Z','2027-01-12T10:00:00Z');
 
--- Kassenwarte: die Zielperson und der Spieler.
-insert into public.team_treasurers(team_id,user_id,created_by,created_at) values
-('93000001-0000-4000-8000-000000000001','93000000-0000-4000-8000-000000000002','93000000-0000-4000-8000-000000000001','2027-01-02T09:00:00Z'),
-('93000001-0000-4000-8000-000000000001','93000000-0000-4000-8000-000000000003','93000000-0000-4000-8000-000000000001','2027-01-02T09:30:00Z');
-
 -- 1. Export der Zielperson vor der Löschung: vier Kassenbereiche mit den
 --    eigenen Zeilen, keine fremden Beiträge/Einträge.
 select set_config('request.jwt.claims','{"sub":"93000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
@@ -86,11 +81,6 @@ do $$ declare r jsonb; txt text; begin
   or r->'team_fee_charges'->1->>'note'<>'Erlassen' then
   raise exception 'TEST: team_fee_charges Zeile 2 %',r->'team_fee_charges'->1;
  end if;
- if jsonb_typeof(r->'team_treasurers') is distinct from 'array' or jsonb_array_length(r->'team_treasurers')<>1 then raise exception 'TEST: team_treasurers im Export %',r->'team_treasurers'; end if;
- if r->'team_treasurers'->0->>'teamId'<>'93000001-0000-4000-8000-000000000001' or r->'team_treasurers'->0->>'teamName'<>'Kasse Purge'
-  or r->'team_treasurers'->0->>'workspaceName'<>'Kassenverein' or r->'team_treasurers'->0->>'createdAt' is null then
-  raise exception 'TEST: team_treasurers Zeile %',r->'team_treasurers'->0;
- end if;
  if position('Fremdbeitrag' in txt)>0 then raise exception 'TEST: fremder Beitrag im Export der Zielperson'; end if;
  if position('Spende' in txt)>0 then raise exception 'TEST: fremde Ausgabe im Export der Zielperson'; end if;
 end $$;
@@ -110,7 +100,6 @@ do $$ declare r jsonb; txt text; begin
  if exists(select 1 from jsonb_array_elements(r->'team_fee_charges') e where e->>'note'<>'' or e->>'status'<>'open') then
   raise exception 'TEST: fremde Charge im Export des Spielers %',r->'team_fee_charges';
  end if;
- if jsonb_typeof(r->'team_treasurers') is distinct from 'array' or jsonb_array_length(r->'team_treasurers')<>1 then raise exception 'TEST: team_treasurers des Spielers %',r->'team_treasurers'; end if;
  if position('Bälle kaufen' in txt)>0 or position('Spende' in txt)>0 or position('BAR' in txt)>0 or position('Erlassen' in txt)>0 then
   raise exception 'TEST: fremde Kassendaten im Export des Spielers';
  end if;
@@ -158,22 +147,18 @@ reset role;
 do $$ declare r jsonb:=current_setting('test.purge')::jsonb; c jsonb; begin
  if (r->>'ok')::boolean is not true or (r->>'emailFound')::boolean is not true then raise exception 'TEST: Purge-Ergebnis %',r; end if;
  c:=r->'counts';
- if (c->>'team_fee_charges')::int<>2 or (c->>'team_treasurers')::int<>1
+ if (c->>'team_fee_charges')::int<>2
   or (c->>'team_fees_creator')::int<>1 or (c->>'team_cash_entries_creator')::int<>1 then
   raise exception 'TEST: Kassen-Zähler des Purge %',c;
  end if;
 end $$;
 
 do $$ declare n int; begin
- -- Zahlungsstände und Kassenwart-Zuordnungen der Zielperson sind entfernt.
+ -- Zahlungsstände der Zielperson sind entfernt, die des Spielers unversehrt.
  select count(*) into n from public.team_fee_charges where user_id='93000000-0000-4000-8000-000000000002';
  if n<>0 then raise exception 'TEST: Zahlungsstände der Zielperson übrig (%)',n; end if;
- select count(*) into n from public.team_treasurers where user_id='93000000-0000-4000-8000-000000000002';
- if n<>0 then raise exception 'TEST: Kassenwart-Zeilen der Zielperson übrig (%)',n; end if;
  select count(*) into n from public.team_fee_charges where user_id='93000000-0000-4000-8000-000000000003';
  if n<>3 then raise exception 'TEST: Zahlungsstände des Spielers verloren (%)',n; end if;
- select count(*) into n from public.team_treasurers where user_id='93000000-0000-4000-8000-000000000003';
- if n<>1 then raise exception 'TEST: Kassenwart-Zeile des Spielers verloren (%)',n; end if;
 
  -- Beiträge und Ein-/Ausgaben bleiben, Autor der Zielperson wird entkoppelt.
  select count(*) into n from public.team_fees
@@ -193,13 +178,13 @@ do $$ declare n int; begin
  if n<>0 then raise exception 'TEST: Einträge mit Autor der Zielperson übrig (%)',n; end if;
 end $$;
 
--- 6. Export der Zielperson nach dem Purge: die vier Schlüssel bleiben als
+-- 6. Export der Zielperson nach dem Purge: die drei Schlüssel bleiben als
 --    leere Arrays erhalten.
 select set_config('request.jwt.claims','{"sub":"93000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
 set local role authenticated;
 do $$ declare r jsonb; k text; begin
  r:=public.export_user_data();
- foreach k in array array['team_fees','team_cash_entries','team_fee_charges','team_treasurers'] loop
+ foreach k in array array['team_fees','team_cash_entries','team_fee_charges'] loop
   if jsonb_typeof(r->k) is distinct from 'array' or jsonb_array_length(r->k)<>0 then
    raise exception 'TEST: % nach Purge nicht leer %',k,r->k;
   end if;
@@ -227,9 +212,7 @@ do $$ declare n int; begin
  if n<>3 then raise exception 'TEST: Beiträge nach Kontolöschung verloren (%)',n; end if;
  select count(*) into n from public.team_fee_charges;
  if n<>3 then raise exception 'TEST: fremde Zahlungsstände nach Kontolöschung verloren (%)',n; end if;
- select count(*) into n from public.team_treasurers;
- if n<>1 then raise exception 'TEST: fremde Kassenwart-Zeile nach Kontolöschung verloren (%)',n; end if;
 end $$;
 
 rollback;
-select 'Mannschaftskasse in Kontoloeschung und Datenexport: vier Export-Schluessel, Purge-Zaehler, Entkopplung, Rechte und Idempotenz passed; transaction rolled back' as result;
+select 'Mannschaftskasse in Kontoloeschung und Datenexport: drei Export-Schluessel, Purge-Zaehler, Entkopplung, Rechte und Idempotenz passed; transaction rolled back' as result;

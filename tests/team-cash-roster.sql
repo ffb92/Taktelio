@@ -1,6 +1,7 @@
 begin;
 -- Mannschaftskasse: workspace_roster fuer Kassenwarte.
--- * Kassenwart (memberships.role='player', team_treasurers, ohne team_members)
+-- * Kassenwart (memberships.role='player', team_permissions cash.write,
+--   ohne team_members)
 --   sieht Spielerzeilen seiner Mannschaft inklusive Namen und E-Mail.
 -- * Fremde Mannschaften bleiben fuer den Kassenwart unsichtbar.
 -- * Kassenwart einer anderen Mannschaft sieht nur seine eigene Mannschaft.
@@ -74,9 +75,9 @@ insert into public.memberships(workspace_id,user_id,role) values
  (current_setting('test.club')::uuid,'93000000-0000-4000-8000-000000000004','player'),
  (current_setting('test.club')::uuid,'93000000-0000-4000-8000-000000000005','player');
 set local role authenticated;
-insert into public.team_treasurers(team_id,user_id,created_by) values
- (current_setting('test.team1')::uuid,'93000000-0000-4000-8000-000000000004','93000000-0000-4000-8000-000000000001'),
- (current_setting('test.team2')::uuid,'93000000-0000-4000-8000-000000000005','93000000-0000-4000-8000-000000000001');
+insert into public.team_permissions(team_id,user_id,permission,created_by) values
+ (current_setting('test.team1')::uuid,'93000000-0000-4000-8000-000000000004','cash.write','93000000-0000-4000-8000-000000000001'),
+ (current_setting('test.team2')::uuid,'93000000-0000-4000-8000-000000000005','cash.write','93000000-0000-4000-8000-000000000001');
 
 reset role;
 do $$ declare n int; begin
@@ -84,8 +85,8 @@ do $$ declare n int; begin
  if n<>0 then raise exception 'TEST: Kassenwart hat unerwartet team_members-Zeilen (%)',n;end if;
  select count(*) into n from public.team_members where user_id='93000000-0000-4000-8000-000000000005';
  if n<>0 then raise exception 'TEST: fremder Kassenwart hat unerwartet team_members-Zeilen (%)',n;end if;
- select count(*) into n from public.team_treasurers
-  where user_id in('93000000-0000-4000-8000-000000000004','93000000-0000-4000-8000-000000000005');
+ select count(*) into n from public.team_permissions
+  where permission='cash.write' and user_id in('93000000-0000-4000-8000-000000000004','93000000-0000-4000-8000-000000000005');
  if n<>2 then raise exception 'TEST: Kassenwarte nicht angelegt (%)',n;end if;
 end $$;
 set local role authenticated;

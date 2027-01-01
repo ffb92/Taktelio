@@ -45,7 +45,8 @@ function stub({role='trainer',coached=[teamA],teams=[{id:teamA,name:'C-Jugend'},
   calls.push({url:target,method,body,headers:init.headers||{}});
   if(target.includes('/auth/v1/user'))return Response.json({id:'user-a',email:'a@example.com',email_confirmed_at:'2026-01-01'});
   if(target.includes('/rest/v1/memberships'))return Response.json([{role}]);
-  if(target.includes('/rest/v1/team_members'))return Response.json(target.includes('role=eq.coach')?coached.map(id=>({team_id:id})):[]);
+  if(target.includes('/rest/v1/team_members'))return Response.json(coached.map(id=>({team_id:id,user_id:'user-a',role:'coach'})));
+  if(target.includes('/rest/v1/team_permissions'))return Response.json([]);
   if(target.includes('/rest/v1/teams'))return Response.json(teams);
   if(target.includes('/rest/v1/tactic_boards')||target.includes('/rest/v1/lineups')){
    const isBoard=target.includes('/rest/v1/tactic_boards');

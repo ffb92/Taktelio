@@ -46,6 +46,7 @@ function stub({role='trainer',eventRow=event,teamMembers=roster,eventResponses=r
   if(target.includes('/rest/v1/rpc/workspace_roster'))return Response.json(teamMembers);
   if(target.includes('/rest/v1/event_responses'))return Response.json(state.responses);
   if(target.includes('/rest/v1/events'))return Response.json(eventRow?[eventRow]:[]);
+  if(target.includes('/rest/v1/team_permissions'))return Response.json([]);
   if(target.includes('/rest/v1/team_members'))return Response.json(coached?[{team_id:teamId,user_id:'user-a',role:'coach'}]:[]);
   if(target.includes('/rest/v1/teams'))return Response.json([{id:teamId,name:'U13'}]);
   if(target.includes('/rest/v1/rpc/mail_claim')){
@@ -233,7 +234,7 @@ test('only coaches of the team and club admins may remind',async()=>{
  await withStub({role:'admin',coached:false},async ({state})=>{
   const result=await remindOpenPlayers(adminCtx,eventId,{now:'2026-12-18T10:00:00.000Z'});
   assert.equal(result.sent,2);
-  assert.ok(!state.calls.some(call=>call.target.includes('/rest/v1/team_members')));
+  assert.ok(!state.calls.some(call=>call.target.includes('team_members?team_id=')));
  });
 });
 

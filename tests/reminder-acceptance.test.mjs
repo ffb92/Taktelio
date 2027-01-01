@@ -43,6 +43,7 @@ function stubBackend({eventRow=event,eventResponses=responses}={}){
   if(target.includes('/rest/v1/rpc/workspace_roster'))return Response.json(roster);
   if(target.includes('/rest/v1/event_responses'))return Response.json(state.responses);
   if(target.includes('/rest/v1/events'))return Response.json(eventRow?[eventRow]:[]);
+  if(target.includes('/rest/v1/team_permissions'))return Response.json([]);
   if(target.includes('/rest/v1/team_members'))return Response.json([{team_id:teamId,user_id:'user-a',role:'coach'}]);
   if(target.includes('/rest/v1/teams'))return Response.json([{id:teamId,name:'U13'}]);
   if(target.includes('/rest/v1/rpc/mail_claim')){

@@ -1,4 +1,6 @@
 import {cloudQuery} from './storage.mjs';
+import {can} from '../shared/permissions.mjs';
+import {loadAccess} from './permissions.mjs';
 import {openPlayersForEvent} from './open-responses.mjs';
 import {validRecipient} from './mail.mjs';
 
@@ -44,9 +46,7 @@ async function deliver(to,template,vars,dedupKey,workspaceId){
 
 // Erinnern dürfen Vereinsadministratoren und Trainer der Mannschaft.
 async function assertCanRemind(ctx,teamId){
- if(['owner','admin'].includes(ctx.role))return;
- const coached=await cloudQuery(ctx,'team_members?team_id=eq.'+teamId+'&user_id=eq.'+ctx.user.id+'&role=eq.coach&select=team_id');
- if(!coached?.length)throw Object.assign(Error('Nur Trainer dieser Mannschaft können erinnern.'),{status:403});
+ if(!can(await loadAccess(ctx),'events.manage',teamId))throw Object.assign(Error('Nur Trainer dieser Mannschaft können erinnern.'),{status:403});
 }
 
 // Eine Person. Fehler werden hier abgefangen und als Ergebnis zurückgegeben,

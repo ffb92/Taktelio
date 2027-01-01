@@ -2,6 +2,8 @@ import {cloudContext,cloudQuery,upstreamDetail} from './storage.mjs';
 import {isUuid,isoInstant,validEventInput,validResponse,DEFAULT_TIME_ZONE,validTimeZone,weekRange,groupEventsByDay,addDays,cleanText,zonedParts} from '../shared/events.mjs';
 import {slotInstant} from '../shared/event-series.mjs';
 import {matchTitle,sameTeam} from '../shared/fussball-de.mjs';
+import {can,canAnywhere} from '../shared/permissions.mjs';
+import {loadAccess} from './permissions.mjs';
 import {userImageUrls} from './images.mjs';
 import {notifyEventCreated,notifyEventUpdated,notifyEventCancelled} from './event-mail.mjs';
 import {openPlayersForEvent} from './open-responses.mjs';
@@ -108,7 +110,7 @@ async function load(ctx,options){
   if(!byEvent.has(response.event_id))byEvent.set(response.event_id,[]);
   byEvent.get(response.event_id).push(response);
  }
- const isAdmin=['owner','admin'].includes(ctx.role);
+ const access=await loadAccess(ctx);
  return rows.map(row=>{
   const group=byTeam.get(row.team_id)||[], answered=byEvent.get(row.id)||[];
   const summary={accepted:0,declined:0,maybe:0};
@@ -118,8 +120,8 @@ async function load(ctx,options){
   summary.total=group.length;
   const mine=answered.find(r=>r.user_id===ctx.user.id)||null;
   const rosterRole=group.find(person=>person.user_id===ctx.user.id);
-  // Verwalten darf, wer Administrator ist oder diese Mannschaft betreut.
-  const canManage=isAdmin||rosterRole?.team_role==='coach';
+  // Verwalten darf, wer das Recht für diese Mannschaft hat.
+  const canManage=can(access,'events.manage',row.team_id);
   return {
    id:row.id,teamId:row.team_id,teamName:teamName.get(row.team_id)||'Mannschaft',
    kind:row.kind,title:row.title,startsAt:row.starts_at,endsAt:row.ends_at,meetAt:row.meet_at,
@@ -145,10 +147,7 @@ async function load(ctx,options){
 
 async function importMatches(ctx,{teamId,items,teamName}){
  if(!isUuid(teamId)||!Array.isArray(items)||!items.length||items.length>200)return json({error:'Bitte eine Mannschaft und 1 bis 200 Spiele wählen.'},400);
- if(!['owner','admin'].includes(ctx.role)){
-  const coached=await cloudQuery(ctx,`team_members?team_id=eq.${teamId}&user_id=eq.${ctx.user.id}&role=eq.coach&select=team_id`);
-  if(!coached.length)return json({error:'Nur Trainer dieser Mannschaft können den Spielplan übernehmen.'},403);
- }
+ if(!can(await loadAccess(ctx),'events.manage',teamId))return json({error:'Nur Trainer dieser Mannschaft können den Spielplan übernehmen.'},403);
  const [team]=await cloudQuery(ctx,`teams?id=eq.${teamId}&workspace_id=eq.${ctx.workspaceId}&select=id,name`);
  if(!team)return json({error:'Mannschaft nicht gefunden.'},404);
  // Auf fussball.de heißt die Mannschaft oft anders als in Taktelio (z. B.
@@ -207,9 +206,9 @@ export async function eventsApi(request){
     if(!from||!to||Date.parse(from)>=Date.parse(to))return json({error:'Ungültiger Zeitraum.'},400);
     if(Date.parse(to)-Date.parse(from)>2*366*DAY)return json({error:'Zeitraum höchstens zwei Jahre.'},400);
     // Anlegen dürfen Administratoren und Trainer mit mindestens einer eigenen Mannschaft.
-    const coached=ctx.role==='player'?[]:await cloudQuery(ctx,'team_members?user_id=eq.'+ctx.user.id+'&role=eq.coach&select=team_id');
-    const canManage=['owner','admin'].includes(ctx.role)||coached.length>0;
-    const [events,extend]=await Promise.all([load(ctx,{from,to}),canManage&&needsExtend(ctx,coached,now)]);
+    const access=await loadAccess(ctx);
+    const canManage=canAnywhere(access,'events.manage');
+    const [events,extend]=await Promise.all([load(ctx,{from,to}),canManage&&needsExtend(ctx,access,now)]);
     return json({role:ctx.role,canManage,events,needsExtend:extend});
    }
    if(path==='/api/events/attendance'){
@@ -239,8 +238,7 @@ export async function eventsApi(request){
     const week=weekRange(url.searchParams.get('week'),{timeZone});
     if(!week)return json({error:'Ungültige Woche. Bitte Startdatum (JJJJ-MM-TT) oder ISO-Woche (JJJJ-Www) angeben.'},400);
     // Anlegen dürfen Administratoren und Trainer mit mindestens einer eigenen Mannschaft.
-    const coached=ctx.role==='player'?[]:await cloudQuery(ctx,'team_members?user_id=eq.'+ctx.user.id+'&role=eq.coach&select=team_id');
-    const canManage=['owner','admin'].includes(ctx.role)||coached.length>0;
+    const canManage=canAnywhere(await loadAccess(ctx),'events.manage');
     // Trainer sind die Coaches der Mannschaft; die Termine selbst führen keine Trainerperson.
     const events=(await load(ctx,{from:week.from,to:week.to})).map(event=>({
      ...event,
@@ -272,7 +270,7 @@ export async function eventsApi(request){
    return json({ok:true,response:updated[0]||null});
   }
 
-  if(ctx.role==='player')return json({error:'Nur Trainer können Termine verwalten.'},403);
+  if(!canAnywhere(await loadAccess(ctx),'events.manage'))return json({error:'Nur Trainer können Termine verwalten.'},403);
   if(path==='/api/events/import')return await importMatches(ctx,await body(request,60000));
   if(path==='/api/events/series'){
    const b=await body(request,2000);
@@ -372,10 +370,10 @@ export async function eventsApi(request){
   }
   if(b.action==='delete'){
    if(!isUuid(b.id))return json({error:'Ungültiger Termin.'},400);
-   const rows=await cloudQuery(ctx,'events?id=eq.'+b.id+'&workspace_id=eq.'+ctx.workspaceId+'&select=id,created_by,series_id');
+   const rows=await cloudQuery(ctx,'events?id=eq.'+b.id+'&workspace_id=eq.'+ctx.workspaceId+'&select=id,created_by,series_id,team_id');
    if(!rows.length)return json({error:'Termin nicht gefunden.'},404);
    if(rows[0].series_id)return json({error:'Serientermine werden abgesagt oder über die Serie beendet.'},400);
-   if(rows[0].created_by!==ctx.user.id&&!['owner','admin'].includes(ctx.role))return json({error:'Nur Ersteller oder Vereinsadministratoren können diesen Termin löschen.'},403);
+   if(rows[0].created_by!==ctx.user.id&&!can(await loadAccess(ctx),'events.delete',rows[0].team_id))return json({error:'Nur Ersteller oder Vereinsadministratoren können diesen Termin löschen.'},403);
    await cloudQuery(ctx,'events?id=eq.'+b.id+'&workspace_id=eq.'+ctx.workspaceId,'DELETE');
    return json({ok:true});
   }

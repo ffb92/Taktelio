@@ -5,6 +5,8 @@ import {
  validCashDate,todayBerlinDate,parseEuroToCents,formatEuro,
  normalizeFeeInput,normalizeFeeEdit,normalizeEntryInput,normalizeEntryEdit,normalizeChargeInput,
  cashBalance,cashReportCsv,
+ cashStandDate,cashFeeSummary,groupEntriesByDate,filterCashEntries,
+ draftFromCharges,changedChargePatches,
 } from '../shared/cash.mjs';
 
 const teamA='22222222-2222-4222-8222-222222222222';
@@ -298,4 +300,155 @@ test('cashReportCsv laesst Prototyp-Schluessel als Status stehen und schreibt nu
  const lines=csv.split('\r\n');
  assert.match(lines[1],/;toString;;$/);
  assert.match(lines[2],/;Bezahlt;;x$/);
+});
+
+test('cashStandDate liefert das juengste Datum aus bezahlten Chargen und Eintraegen',()=>{
+ const overview={
+  fees:[
+   {id:feeA,amountCents:5000,charges:[
+    {userId:userA,status:'open',paidOn:'2027-02-01'},
+    {userId:userB,status:'paid',paidOn:'2026-09-01'},
+    {userId:userA,status:'waived',paidOn:'2027-03-01'},
+   ]},
+   {id:'77777777-7777-4777-8777-777777777777',amountCents:2500,charges:[
+    {userId:userA,status:'paid',paidOn:'2027-01-10'},
+    {userId:userB,status:'paid',paidOn:'ungueltig'},
+    {userId:userA,status:'paid',paidOn:null},
+   ]},
+  ],
+  entries:[
+   {id:'66666666-6666-4666-8666-666666666666',kind:'income',amountCents:1200,entryDate:'2027-01-05',description:'Spende'},
+   {id:'88888888-8888-4888-8888-888888888888',kind:'expense',amountCents:700,entryDate:'2027-01-12',description:'Baelle'},
+  ],
+ };
+ assert.equal(cashStandDate(overview),'2027-01-12');
+ // Liegt der Eintrag vor den Zahldaten, gewinnt das Zahldatum.
+ assert.equal(cashStandDate({...overview,entries:[{entryDate:'2026-08-01'}]}),'2027-01-10');
+ // Unbekannter Status und ungueltige Daten zaehlen nicht.
+ assert.equal(cashStandDate({
+  fees:[{charges:[{status:'foo',paidOn:'2027-05-01'},{status:'paid',paidOn:'2026-02-31'}]}],
+  entries:[{entryDate:'2026-13-01'},{entryDate:null},{entryDate:5}],
+ }),todayBerlinDate());
+ assert.equal(cashStandDate({fees:[],entries:[]}),todayBerlinDate());
+ assert.equal(cashStandDate({}),todayBerlinDate());
+ assert.equal(cashStandDate({fees:[{amountCents:5000}],entries:[{}]}),todayBerlinDate());
+ assert.equal(cashStandDate(null),todayBerlinDate());
+ assert.equal(cashStandDate(undefined),todayBerlinDate());
+});
+
+test('cashFeeSummary zaehlt offene Summe und erledigte Chargen',()=>{
+ const fees=[
+  {id:feeA,title:'Jahresbeitrag',amountCents:5000,charges:[
+   {userId:userA,status:'paid'},{userId:userB,status:'open'},{userId:userA,status:'waived'},
+  ]},
+  {id:'77777777-7777-4777-8777-777777777777',title:'Turnier',amountCents:2500,charges:[
+   {userId:userA,status:'open'},{userId:userB,status:'open'},{userId:userA,status:'foo'},
+  ]},
+ ];
+ assert.deepEqual(cashFeeSummary(fees),{openCents:10000,doneCount:2,totalCount:6});
+ assert.deepEqual(cashFeeSummary([]),{openCents:0,doneCount:0,totalCount:0});
+ assert.deepEqual(cashFeeSummary(null),{openCents:0,doneCount:0,totalCount:0});
+ assert.deepEqual(cashFeeSummary(undefined),{openCents:0,doneCount:0,totalCount:0});
+ assert.deepEqual(cashFeeSummary([{id:feeA,amountCents:5000}]),{openCents:0,doneCount:0,totalCount:0});
+ assert.deepEqual(cashFeeSummary([{amountCents:1000,charges:[{status:'open'},{status:'toString'}]}]),
+  {openCents:1000,doneCount:0,totalCount:2});
+ // Unbekannter oder fehlender Status zaehlt nur als Charge.
+ assert.deepEqual(cashFeeSummary([{amountCents:1000,charges:[{status:'foo'},{status:undefined}]}]),
+  {openCents:0,doneCount:0,totalCount:2});
+});
+
+test('groupEntriesByDate gruppiert absteigend und haengt ungueltige Daten hinten an',()=>{
+ const a={id:'a',entryDate:'2027-01-10',description:'A'};
+ const b={id:'b',entryDate:'2027-01-12',description:'B'};
+ const c={id:'c',entryDate:'2027-01-10',description:'C'};
+ const d={id:'d',entryDate:'',description:'D'};
+ const e={id:'e',description:'E'};
+ const f={id:'f',entryDate:'2027-02-31',description:'F'};
+ const groups=groupEntriesByDate([a,b,c,d,e,f]);
+ assert.deepEqual(groups.map(group=>group.date),['2027-01-12','2027-01-10','']);
+ assert.deepEqual(groups[0].entries,[b]);
+ assert.deepEqual(groups[1].entries,[a,c]);
+ assert.deepEqual(groups[2].entries,[d,e,f]);
+ assert.deepEqual(groupEntriesByDate([a,b]),[
+  {date:'2027-01-12',entries:[b]},
+  {date:'2027-01-10',entries:[a]},
+ ]);
+ assert.deepEqual(groupEntriesByDate([]),[]);
+ assert.deepEqual(groupEntriesByDate(null),[]);
+ assert.deepEqual(groupEntriesByDate(undefined),[]);
+});
+
+test('filterCashEntries filtert nach Art und Suchbegriff in Beschreibung und Spielername',()=>{
+ const entries=[
+  {id:'e1',kind:'income',amountCents:1200,entryDate:'2027-01-05',description:'Spende Kasse'},
+  {id:'e2',kind:'expense',amountCents:700,entryDate:'2027-01-06',description:'Baelle',userName:'Max Mustermann'},
+  {id:'e3',kind:'expense',amountCents:500,entryDate:'2027-01-07',description:'Getraenke',userName:'Erika Muster'},
+  {id:'e4',kind:'income',amountCents:300,entryDate:'2027-01-08',description:'Bierkasten Max'},
+ ];
+ assert.deepEqual(filterCashEntries(entries,{query:'',kind:'all'}),entries);
+ assert.deepEqual(filterCashEntries(entries,{query:'   ',kind:'all'}),entries);
+ assert.deepEqual(filterCashEntries(entries,{}),entries);
+ assert.deepEqual(filterCashEntries(entries,{kind:'income'}),[entries[0],entries[3]]);
+ assert.deepEqual(filterCashEntries(entries,{kind:'expense',query:''}),[entries[1],entries[2]]);
+ assert.deepEqual(filterCashEntries(entries,{kind:'all',query:' max '}),[entries[1],entries[3]]);
+ assert.deepEqual(filterCashEntries(entries,{kind:'all',query:'SPENDE'}),[entries[0]]);
+ assert.deepEqual(filterCashEntries(entries,{kind:'expense',query:'erika'}),[entries[2]]);
+ assert.deepEqual(filterCashEntries(entries,{kind:'expense',query:'spende'}),[]);
+ assert.deepEqual(filterCashEntries(entries,{kind:'foo',query:'bier'}),[entries[3]]);
+ assert.deepEqual(filterCashEntries(entries,{kind:'all',query:'mustermann'}),[entries[1]]);
+ assert.deepEqual(filterCashEntries([{id:'x',kind:'expense',description:'Neue Bälle'}],{query:'BÄLLE'}).length,1);
+ assert.deepEqual(filterCashEntries([],{query:'x',kind:'all'}),[]);
+ assert.deepEqual(filterCashEntries(null,{}),[]);
+});
+
+test('draftFromCharges setzt je Spieler Haken, Status und Zahldatum',()=>{
+ const charges=[
+  {userId:userA,name:'Max Mustermann',status:'paid',paidOn:'2026-09-01',note:'BAR'},
+  {userId:userB,name:'Erika Muster',status:'open',paidOn:null,note:''},
+  {userId:'77777777-7777-4777-8777-777777777777',name:'Lena Beispiel',status:'waived',paidOn:'2027-01-01',note:''},
+  {userId:'88888888-8888-4888-8888-888888888888',name:'Tom Unbekannt',status:'foo',paidOn:'2027-01-01',note:''},
+  {userId:'99999999-9999-4999-8999-999999999999',name:'Ohne Datum',status:'paid',paidOn:null,note:''},
+ ];
+ assert.deepEqual(draftFromCharges(charges,'2027-01-15'),{
+  [userA]:{paid:true,status:'paid',paidOn:'2026-09-01'},
+  [userB]:{paid:false,status:'open',paidOn:null},
+  '77777777-7777-4777-8777-777777777777':{paid:false,status:'waived',paidOn:null},
+  '88888888-8888-4888-8888-888888888888':{paid:false,status:'open',paidOn:null},
+  '99999999-9999-4999-8999-999999999999':{paid:true,status:'paid',paidOn:'2027-01-15'},
+ });
+ assert.deepEqual(draftFromCharges([],'2027-01-15'),{});
+ assert.deepEqual(draftFromCharges(null,'2027-01-15'),{});
+ assert.deepEqual(draftFromCharges(undefined,'2027-01-15'),{});
+});
+
+test('changedChargePatches liefert nur Patches fuer geaenderte, nicht befreite Spieler',()=>{
+ const waivedUser='77777777-7777-4777-8777-777777777777';
+ const charges=[
+  {userId:userA,status:'open',paidOn:null},
+  {userId:userB,status:'paid',paidOn:'2026-09-01'},
+  {userId:waivedUser,status:'waived',paidOn:null},
+ ];
+ const date='2027-01-15';
+ const original=draftFromCharges(charges,date);
+ assert.deepEqual(changedChargePatches(original,original,date),[]);
+ // Ein anderes Bezahldatum allein aendert nichts.
+ assert.deepEqual(changedChargePatches(original,draftFromCharges(charges,'2027-02-01'),date),[]);
+ const draft={
+  ...original,
+  [userA]:{...original[userA],paid:true},
+  [userB]:{...original[userB],paid:false},
+ };
+ assert.deepEqual(changedChargePatches(original,draft,date),[
+  {userId:userA,status:'paid',paidOn:date},
+  {userId:userB,status:'open',paidOn:null},
+ ]);
+ // Befreite Spieler bleiben unangetastet, auch wenn der Draft sie abhakt.
+ const waivedDraft={...original,[waivedUser]:{paid:true,status:'paid',paidOn:date}};
+ assert.deepEqual(changedChargePatches(original,waivedDraft,date),[]);
+ // Aenderung nur am Haken (Status im Draft noch alt) zaehlt als Aenderung.
+ assert.deepEqual(changedChargePatches(original,{...original,[userA]:{paid:true,status:'open',paidOn:null}},date),
+  [{userId:userA,status:'paid',paidOn:date}]);
+ assert.deepEqual(changedChargePatches({}, {}, date),[]);
+ assert.deepEqual(changedChargePatches(original,{},date),[]);
+ assert.deepEqual(changedChargePatches(original,null,date),[]);
 });

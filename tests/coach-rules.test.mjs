@@ -116,6 +116,12 @@ test('Antwortparser liefert Text und nur gültigen Vorschlag',()=>{
  assert.deepEqual(parsed.followUps,[]);
  assert.deepEqual(parseCoachAnswer('```json\n{"reply":"Text","proposal":null}\n```'),{reply:'Text',proposal:null,followUps:[]});
  assert.deepEqual(parseCoachAnswer(''),{reply:'',proposal:null,followUps:[]});
+ const truncated='{"reply":"Hier ist der Plan","proposal":{"kind":"plan","record":{"criteria":{"age":"U17"';
+ assert.deepEqual(parseCoachAnswer(truncated),{reply:'',proposal:null,followUps:[],broken:true});
+ assert.deepEqual(parseCoachAnswer('```json\n'+truncated),{reply:'',proposal:null,followUps:[],broken:true});
+ assert.deepEqual(parseCoachAnswer('{"reply":123}'),{reply:'',proposal:null,followUps:[],broken:true});
+ assert.deepEqual(parseCoachAnswer('[kaputt'),{reply:'',proposal:null,followUps:[],broken:true});
+ assert.deepEqual(parseCoachAnswer('Hallo {Welt'),{reply:'Hallo {Welt',proposal:null,followUps:[]});
 });
 
 test('Folge-Chips werden streng normalisiert',()=>{

@@ -88,8 +88,10 @@ export function normalizeCoachProposal(value){
 
 /**
  * Liest die Modellantwort: JSON mit reply/proposal/followUps oder reiner Text.
+ * Kaputtes oder abgeschnittenes JSON ergibt nie rohen Text als reply, sondern
+ * {reply:'',broken:true}, damit die Oberfläche keine JSON-Fragmente zeigt.
  * @param {any} text
- * @returns {{reply:string,proposal:object|null,followUps:string[]}}
+ * @returns {{reply:string,proposal:object|null,followUps:string[],broken?:boolean}}
  */
 export function parseCoachAnswer(text){
  const raw=typeof text==='string'?text.trim():'';
@@ -106,6 +108,10 @@ export function parseCoachAnswer(text){
     followUps:normalizeCoachFollowUps(parsed.followUps),
    };
   }
+ }
+ const head=(fence?fence[1]:raw).replace(/^```(?:json)?\s*/i,'').trim();
+ if(head.startsWith('{')||head.startsWith('[')){
+  return {reply:'',proposal:null,followUps:[],broken:true};
  }
  return {reply:raw,proposal:null,followUps:[]};
 }

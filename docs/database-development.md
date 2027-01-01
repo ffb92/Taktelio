@@ -88,6 +88,10 @@ Das KI-Gate erhält absichtlich kein Secret. Ohne eigenen Serverzugang, passend 
 
 Server und Client laufen dabei unter derselben lokalen Adresse. Die Umgebungsvariablen werden beim Serverstart gelesen; nach Änderungen neu starten. Keine Secret- oder Service-Role-Keys als Publishable Key verwenden. Die lokale API verändert keine Authentifizierungs- oder Autorisierungsregeln.
 
+## Testverein für die Rechteprüfung
+
+`npm run testclub:seed` legt in der Produktionsdatenbank den Verein „Rollen-Test“ mit neun Testkonten (`testclub-*@example.com`) und Grunddaten an: zwei Mannschaften, je ein kommender Termin mit Zusagen/Absagen, ein Kassenbeitrag mit bezahltem und offenem Posten, eine Ausgabe. Rollen: Inhaber, Admin, Team-Trainer A-Jugend, Team-Trainer B-Jugend, Vereins-Trainer ohne Mannschaft, Spieler A-Jugend, Spieler A-Jugend mit Kassenwart-Recht (`cash.write`), Spieler B-Jugend und ein Konto ohne Verein für Einladung/Onboarding. Alle Testkonten teilen ein Passwort, das beim Lauf verdeckt abgefragt oder über `TESTCLUB_PASSWORD` gesetzt wird; es wird nicht gespeichert und nie ausgegeben. Ein erneuter Lauf setzt den Verein neu auf (alte Zeilen werden gelöscht). `npm run testclub:delete` entfernt den Verein und die Testkonten wieder. Beides braucht `SUPABASE_ACCESS_TOKEN` für das Projekt „Taktelio“ (wie `apply-migrations.mjs`); der Service-Role-Key wird über die Management-API geholt. Die Testkonten liegen in `scripts/seed-testclub.mjs` (`TEST_ACCOUNTS`).
+
 ## KI-Limits
 
 Die Limits liegen in der Datenbank, nicht im Anwendungscode. Änderungen erfolgen ausschließlich per Migration.

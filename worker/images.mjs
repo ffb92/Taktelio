@@ -1,6 +1,8 @@
 import {supabaseConfig} from './config.mjs';
 import {cloudContext,cloudQuery,upstreamDetail} from './storage.mjs';
 import {authToken} from './auth.mjs';
+import {can,workspaceAccess} from '../shared/permissions.mjs';
+import {loadAccess} from './permissions.mjs';
 import {imageUrl,MAX_IMAGE_BYTES} from '../shared/images.mjs';
 
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
@@ -21,13 +23,8 @@ async function imageVersions(ctx,scope,id){
 // Mannschaft nur deren Trainer oder ein Administrator des Vereins.
 async function mayManage(ctx,scope,id){
  if(scope==='user')return id===ctx.user.id;
- const admin=['owner','admin'].includes(ctx.role);
- if(scope==='workspace')return admin;
- if(scope==='team'){
-  if(admin)return true;
-  const rows=await cloudQuery(ctx,'team_members?team_id=eq.'+id+'&user_id=eq.'+ctx.user.id+'&role=eq.coach&select=team_id');
-  return rows.length>0;
- }
+ if(scope==='workspace')return can(workspaceAccess(ctx.role),'club.manage');
+ if(scope==='team')return can(await loadAccess(ctx),'images.manage',id);
  return false;
 }
 

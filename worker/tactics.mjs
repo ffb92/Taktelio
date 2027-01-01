@@ -4,6 +4,8 @@
 import {cloudContext,cloudQuery} from './storage.mjs';
 import {isUuid} from '../shared/events.mjs';
 import {normalizeBoardInput,normalizeLineupInput} from '../shared/tactics.mjs';
+import {can,workspaceAccess} from '../shared/permissions.mjs';
+import {loadAccess} from './permissions.mjs';
 
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
 const sameOrigin=request=>request.headers.get('origin')===new URL(request.url).origin;
@@ -84,17 +86,12 @@ export async function tacticsApi(request){
    const message=error?.message||'Bitte anmelden.';
    return json({error:message},message==='Bitte anmelden.'?401:403);
   }
-  if(ctx.role==='player')return json({error:PLAYER_FORBIDDEN},403);
+  if(!can(workspaceAccess(ctx.role),'tactics.write'))return json({error:PLAYER_FORBIDDEN},403);
 
-  const [coached,workspaceTeams]=await Promise.all([
-   cloudQuery(ctx,'team_members?user_id=eq.'+ctx.user.id+'&role=eq.coach&select=team_id'),
-   cloudQuery(ctx,'teams?workspace_id=eq.'+ctx.workspaceId+'&select=id,name'),
-  ]);
+  const access=await loadAccess(ctx);
+  const workspaceTeams=await cloudQuery(ctx,'teams?workspace_id=eq.'+ctx.workspaceId+'&select=id,name');
   const teamNames=new Map((workspaceTeams||[]).map(team=>[team.id,team.name]));
-  const isAdmin=['owner','admin'].includes(ctx.role);
-  const writable=new Set(isAdmin
-   ?(workspaceTeams||[]).map(team=>team.id)
-   :(coached||[]).map(row=>row.team_id).filter(id=>teamNames.has(id)));
+  const writable=new Set((workspaceTeams||[]).filter(t=>can(access,'tactics.share',t.id)).map(t=>t.id));
 
   if(method==='GET'){
    const id=url.searchParams.get('id');

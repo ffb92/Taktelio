@@ -3,6 +3,7 @@ import {cloudContext,cloudQuery} from './storage.mjs';
 import {profileName} from './profile.mjs';
 import {sendMail,validRecipient,formatEventWhen} from './mail.mjs';
 import {REPORT_CATEGORIES,REPORT_MESSAGE_MIN,REPORT_MESSAGE_MAX,REPORT_CONTACT_MAX,validateReportInput} from '../shared/exercise-reports.mjs';
+import {can,workspaceAccess} from '../shared/permissions.mjs';
 
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
 
@@ -52,7 +53,7 @@ export async function exerciseReportsApi(request,env,deps={}){
   let ctx;
   try{
    ctx=await cloudContext(request);
-   if(ctx.role==='player')return json({error:'Dieser Bereich ist Trainern vorbehalten.'},403);
+   if(!can(workspaceAccess(ctx.role),'library.use'))return json({error:'Dieser Bereich ist Trainern vorbehalten.'},403);
   }catch(error){return json({error:error.message},403)}
   const raw=await request.text();
   if(raw.length>8000)return json({error:'Anfrage zu groß.'},413);

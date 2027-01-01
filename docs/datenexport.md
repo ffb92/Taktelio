@@ -52,6 +52,7 @@ Sitzung (Profil, Sichtbarkeit, Benachrichtigung); alles andere liefert
 | `ownedWorkspaces` | Vereine, deren Inhaber die Person ist | `public.workspaces.owner_id` |
 | `memberships` | Vereinszugehörigkeiten mit Rolle und Vereinsname | `public.memberships` |
 | `teams` | Mannschaftszugehörigkeiten mit Rolle und Beitritt | `public.team_members` |
+| `teamPermissions` | Zusatzrechte je Mannschaft (`teamId`, `teamName`, `permission`, z. B. `cash.write`) | `public.team_permissions.user_id` |
 | `clubInvitations` | Einladungen an die eigene Adresse oder von ihr angenommen | `public.club_invitations` |
 | `trainingPlans` | eigene Trainingspläne samt `payload`, Verein und Mannschaft | `public.training_plans.created_by` |
 | `exercises` | eigene Übungsentwürfe samt Prüfkennzeichnung | `public.exercises.created_by` |

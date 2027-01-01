@@ -80,7 +80,11 @@ export function stub({role='trainer',events=[],responses=[],rosterRows=roster,co
    rows=[...rows].sort((a,b)=>Date.parse(a.starts_at)-Date.parse(b.starts_at));
    return Response.json(rows);
   }
-  if(target.includes('/rest/v1/team_members'))return Response.json(target.includes('role=eq.coach')?coached:[]);
+  if(target.includes('/rest/v1/team_permissions'))return Response.json([]);
+  if(target.includes('/rest/v1/team_members')){
+   if(target.includes('user_id=eq.'))return Response.json(coached.map(row=>({team_id:row.team_id,role:row.role??'coach'})));
+   return Response.json(target.includes('role=eq.coach')?coached:[]);
+  }
   if(target.includes('/rest/v1/teams'))return Response.json([{id:teamId,name:'U13'}]);
   throw Error('Unexpected request: '+target);
  };

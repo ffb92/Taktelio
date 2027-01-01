@@ -1,15 +1,15 @@
 import {addDays,isUuid,localDate,zonedParts} from '../shared/events.mjs';
 import {resolveSeriesStart,seriesHorizon,seriesSlots,slotInstant,validRepeatInput} from '../shared/event-series.mjs';
 import {cloudQuery} from './storage.mjs';
+import {can} from '../shared/permissions.mjs';
+import {loadAccess} from './permissions.mjs';
 
 const SERIES_FIELDS='id,team_id,workspace_id,kind,title,location,notes,frequency,weekdays,day_of_month,starts_on,ends_on,starts_time,time_zone,duration_minutes,meet_offset_minutes,response_offset_minutes,materialized_until,ended_at,created_by';
 const IGNORE_DUPLICATES='resolution=ignore-duplicates,return=representation';
 const problem=(status,message)=>Object.assign(Error(message),{status});
-const isAdmin=ctx=>['owner','admin'].includes(ctx.role);
 const seriesPath=(ctx,id)=>`event_series?id=eq.${id}&workspace_id=eq.${ctx.workspaceId}`;
 const eventsPath=(ctx,id)=>`events?series_id=eq.${id}&workspace_id=eq.${ctx.workspaceId}`;
-const coachedTeams=ctx=>isAdmin(ctx)?[]:cloudQuery(ctx,'team_members?user_id=eq.'+ctx.user.id+'&role=eq.coach&select=team_id');
-const canManage=(ctx,coached,teamId)=>isAdmin(ctx)||coached.some(row=>row.team_id===teamId);
+const canManageTeam=(access,teamId)=>can(access,'events.manage',teamId);
 
 function minutes(start,value,min,max){
  if(!value)return null;
@@ -24,6 +24,8 @@ export async function createSeriesEvent(ctx,{input,repeat,requestId}){
  if(!rule)throw problem(400,'Bitte Wiederholung und Zeitzone prüfen.');
  const start=resolveSeriesStart(rule,localDate(input.startsAt,rule.timeZone));
  if(!start)throw problem(400,'Das Serienende muss ab dem ersten Termin und höchstens 730 Tage danach liegen.');
+ const access=await loadAccess(ctx);
+ if(!canManageTeam(access,input.teamId))throw problem(403,'Keine Berechtigung für diese Mannschaft.');
  const {hour,minute,second}=zonedParts(input.startsAt,rule.timeZone);
  const row={
   workspace_id:ctx.workspaceId,team_id:input.teamId,created_by:ctx.user.id,client_request_id:requestId??null,
@@ -92,19 +94,20 @@ export async function materializeSeries(ctx,series,horizon){
  return inserted.length;
 }
 
-async function dueSeries(ctx,coached,now,fields){
+async function dueSeries(ctx,access,now,fields){
  const rows=await cloudQuery(ctx,`event_series?workspace_id=eq.${ctx.workspaceId}&ended_at=is.null&select=${fields}`);
- return rows.filter(s=>!s.ended_at&&canManage(ctx,coached,s.team_id)
+ return rows.filter(s=>!s.ended_at&&canManageTeam(access,s.team_id)
   &&(!s.ends_on||s.ends_on>=localDate(now,s.time_zone))
   &&(!s.materialized_until||s.materialized_until<seriesHorizon(now,s.time_zone)));
 }
 
-export async function needsExtend(ctx,coached,now){
- return (await dueSeries(ctx,coached,now,'team_id,ends_on,time_zone,materialized_until,ended_at')).length>0;
+export async function needsExtend(ctx,access,now){
+ return (await dueSeries(ctx,access,now,'team_id,ends_on,time_zone,materialized_until,ended_at')).length>0;
 }
 
 export async function extendSeries(ctx,{now=Date.now()}={}){
- const series=await dueSeries(ctx,await coachedTeams(ctx),now,SERIES_FIELDS);
+ const access=await loadAccess(ctx);
+ const series=await dueSeries(ctx,access,now,SERIES_FIELDS);
  let extended=0;
  for(const row of series)extended+=await materializeSeries(ctx,row,seriesHorizon(now,row.time_zone));
  return {extended};
@@ -115,7 +118,8 @@ export async function endSeries(ctx,{id,fromDate}){
  const path=seriesPath(ctx,id);
  const [series]=await cloudQuery(ctx,path+'&select=id,team_id,starts_on,ends_on,time_zone');
  if(!series)throw problem(404,'Serie nicht gefunden.');
- if(!canManage(ctx,await coachedTeams(ctx),series.team_id))throw problem(403,'Keine Berechtigung für diese Mannschaft.');
+ const access=await loadAccess(ctx);
+ if(!canManageTeam(access,series.team_id))throw problem(403,'Keine Berechtigung für diese Mannschaft.');
  const timestamp=Date.now();
  if(fromDate<localDate(timestamp,series.time_zone))throw problem(400,'Eine Serie kann nur ab heute beendet werden.');
  const events=eventsPath(ctx,id);

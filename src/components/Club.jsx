@@ -10,8 +10,7 @@ import {Label} from '@/components/ui/label';
 import {Badge} from '@/components/ui/badge';
 import {NativeSelect} from '@/components/ui/native-select';
 import {Separator} from '@/components/ui/separator';
-
-const roles={owner:'Vereinsinhaber',admin:'Administrator',trainer:'Trainer',player:'Spieler'};
+import {ROLE_LABELS as roles,TEAM_ROLE_LABELS} from '../../shared/permissions.mjs';
 
 function Field({label,htmlFor,children,hint}){
  return <div className="space-y-1.5"><Label htmlFor={htmlFor}>{label}</Label>{children}{hint&&<p className="text-xs leading-relaxed text-muted-foreground">{hint}</p>}</div>;
@@ -24,7 +23,7 @@ export default function Club({workspaceId,onRename,user}){
  const owner=club?.role==='owner';
  const admin=club&&['owner','admin'].includes(club.role);
  const request=(path,body)=>apiFetch(path,{workspaceId,body});
- const applyClub=d=>{setClub({...d.club,role:d.role,members:d.members||[],invitations:d.invitations||[]});setName(d.club.name)};
+ const applyClub=d=>{setClub({...d.club,role:d.role,members:d.members||[],invitations:d.invitations||[],memberTeams:d.memberTeams||[]});setName(d.club.name)};
  async function reload(){const d=await request('/api/club');applyClub(d)}
  useEffect(()=>{const controller=new AbortController();apiFetch('/api/club',{workspaceId,signal:controller.signal}).then(applyClub).catch(e=>{if(e.name!=='AbortError')notify.error(e.message)});apiFetch('/api/teams',{workspaceId,signal:controller.signal}).then(d=>setTeams(d.teams||[])).catch(e=>{if(e.name!=='AbortError')notify.error(e.message)});return()=>controller.abort()},[workspaceId]);
  async function run(action){setBusy(true);try{await action()}catch(error){notify.error(error.message)}finally{setBusy(false)}}
@@ -36,6 +35,11 @@ export default function Club({workspaceId,onRename,user}){
  async function removeMember(member){
   setMemberBusy(member.user_id);
   try{await request('/api/club/member',{action:'remove',userId:member.user_id});await reload();notify.success('Person aus dem Verein entfernt.')}
+  catch(error){notify.error(error.message)}finally{setMemberBusy('')}
+ }
+ async function changePermission(member,teamId,enabled){
+  setMemberBusy(member.user_id);
+  try{await request('/api/club/member',{action:'permission',userId:member.user_id,teamId,permission:'cash.write',enabled});await reload();notify.success('Kassenwart gespeichert.')}
   catch(error){notify.error(error.message)}finally{setMemberBusy('')}
  }
 
@@ -70,6 +74,10 @@ export default function Club({workspaceId,onRename,user}){
       {club.members.map(m=>{
        const self=m.user_id===user?.id,ownerRow=m.role==='owner';
        const busyRow=memberBusy===m.user_id;
+       const adminRole=m.role==='owner'||m.role==='admin';
+       // Je Mannschaft eine Zeile; die RPC liefert pro Person und Mannschaft eine
+       // Zeile je Zusatzrecht, deshalb nach team_id gruppieren.
+       const memberTeams=[...new Map(club.memberTeams.filter(t=>t.user_id===m.user_id).map(t=>[t.team_id,t])).values()];
        return <div className="px-3 py-2.5" key={m.user_id}>
         <div className="flex flex-wrap items-center justify-between gap-2">
          <span className="min-w-0 flex-1">
@@ -85,6 +93,23 @@ export default function Club({workspaceId,onRename,user}){
           {!ownerRow&&!self&&<Button type="button" variant="ghost" size="xs" className="text-destructive hover:text-destructive" disabled={busyRow} onClick={()=>{if(confirm(`${m.email} aus dem Verein entfernen? Mannschaftszugehörigkeit wird gelöst; Termine und Pläne bleiben.`))removeMember(m)}} aria-label={`${m.email} entfernen`}>{busyRow?<LoaderCircle className="animate-spin"/>:<UserMinus/>}</Button>}
          </div>
         </div>
+        {/* Spec Abschnitt 8: Teamliste je Mitglied, ausser beim Inhaber. */}
+        {!ownerRow&&memberTeams.length>0&&<div className="mt-1.5 space-y-1 border-t border-border/60 pt-1.5">
+         {memberTeams.map(t=>{
+          // Admin und Team-Coach haben cash.write ohnehin; ein Vereins-Spieler
+          // bekommt keine Rechte aus einer Coach-Zeile (Rollenpräzedenz).
+          const coachEffective=t.team_role==='coach'&&m.role!=='player';
+          const hint=adminRole?'darf als Vereinsadmin':coachEffective?'darf als Trainer':'';
+          return <div className="flex flex-wrap items-center justify-between gap-2 text-xs" key={t.team_id}>
+           <span className="min-w-0 truncate text-muted-foreground">{t.team_name} · {TEAM_ROLE_LABELS[t.team_role]||t.team_role}</span>
+           <label className="flex min-h-11 cursor-pointer items-center gap-2">
+            <input type="checkbox" className="size-5 accent-primary" aria-label={`Kassenwart für ${t.team_name}`} checked={Boolean(hint)||t.permission==='cash.write'} disabled={Boolean(hint)||busyRow} onChange={e=>changePermission(m,t.team_id,e.target.checked)}/>
+            <span>Kassenwart</span>
+            {hint&&<span className="text-muted-foreground">{hint}</span>}
+           </label>
+          </div>;
+         })}
+        </div>}
        </div>;
       })}
      </div>

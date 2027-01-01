@@ -5,6 +5,8 @@ import {profileName} from './profile.mjs';
 import {verifiedUser,authToken} from './auth.mjs';
 import {notifyClubInvitation} from './event-mail.mjs';
 import {APP_BASE} from '../shared/app-paths.mjs';
+import {can,workspaceAccess,ASSIGNABLE_PERMISSIONS} from '../shared/permissions.mjs';
+import {loadAccess} from './permissions.mjs';
 const dbJson=(x,status=200)=>new Response(JSON.stringify(x),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
 export async function cloudContext(request,requireWorkspace=true){const user=await verifiedUser(request);if(!user)throw Error('Bitte anmelden.');const ctx={user,headers:{apikey:supabaseConfig().key,Authorization:'Bearer '+authToken(request),'Content-Type':'application/json'}};if(!requireWorkspace)return ctx;const wid=request.headers.get('x-workspace-id');if(!/^[a-f0-9-]{36}$/.test(wid||''))throw Error('Bitte zuerst deinen Verein einrichten.');const rows=await cloudQuery(ctx,'memberships?workspace_id=eq.'+wid+'&user_id=eq.'+user.id+'&select=role');if(!rows.length)throw Error('Kein Zugriff auf diesen Verein.');ctx.workspaceId=wid;ctx.role=rows[0].role;return ctx}
 export async function cloudQuery(ctx,path,method='GET',payload,prefer='return=representation'){const r=await fetch(supabaseConfig().url+'/rest/v1/'+path,{method,headers:{...ctx.headers,Prefer:prefer},body:payload===undefined?undefined:JSON.stringify(payload),signal:AbortSignal.timeout(15000)});if(!r.ok){let reason={};try{const body=await r.json();reason={code:typeof body?.code==='string'?body.code:undefined,reason:typeof body?.message==='string'?body.message.slice(0,120):undefined}}catch{}const error=Object.assign(Error('Daten konnten nicht geladen oder gespeichert werden.'),{upstream:{status:r.status,table:path.split('?')[0].replace(/^rpc\//,'rpc '),...reason}});throw error}return r.status===204?null:await r.json()}
@@ -97,10 +99,7 @@ export async function storageApi(request){try{const ctx=await cloudContext(reque
   if(!/^[a-f0-9-]{36}$/.test(b.teamId||''))return dbJson({error:'Ungültige Mannschaft.'},400);
   const team=await cloudQuery(ctx,'teams?id=eq.'+b.teamId+'&workspace_id=eq.'+ctx.workspaceId+'&select=id');
   if(!team.length)return dbJson({error:'Mannschaft nicht gefunden.'},400);
-  if(!['owner','admin'].includes(ctx.role)){
-   const coached=await cloudQuery(ctx,'team_members?team_id=eq.'+b.teamId+'&user_id=eq.'+ctx.user.id+'&role=eq.coach&select=team_id');
-   if(!coached.length)return dbJson({error:'Nur Trainer dieser Mannschaft können die Einheit für die Mannschaft freigeben.'},403);
-  }
+  if(!can(await loadAccess(ctx),'plans.share',b.teamId))return dbJson({error:'Nur Trainer dieser Mannschaft können die Einheit für die Mannschaft freigeben.'},403);
   teamId=b.teamId;
  }
  if(b.id!==undefined&&b.id!==null){if(!/^[a-f0-9-]{36}$/.test(b.id||''))return dbJson({error:'Ungültige ID'},400);const rows=await cloudQuery(ctx,'training_plans?id=eq.'+b.id+'&workspace_id=eq.'+ctx.workspaceId,'PATCH',{payload,team_id:teamId});if(!rows.length)return dbJson({error:'Diese Einheit ist nicht mehr vorhanden. Bitte erneut speichern.'},404);return dbJson({record:rows[0]})}const rows=await cloudQuery(ctx,'training_plans','POST',{workspace_id:ctx.workspaceId,created_by:ctx.user.id,payload,team_id:teamId});return dbJson({record:rows[0]})}if(b.action==='delete'){if(!/^[a-f0-9-]{36}$/.test(b.id||''))return dbJson({error:'Ungültige ID'},400);await cloudQuery(ctx,'training_plans?id=eq.'+b.id+'&workspace_id=eq.'+ctx.workspaceId,'DELETE');return dbJson({ok:true})}if(b.action==='duplicate')return await duplicateTrainingPlan(ctx,b);if(b.action==='saveExercise'){const e=b.exercise;const problem=exerciseProblem(e);if(problem)return dbJson({error:problem},400);
@@ -154,22 +153,23 @@ export async function clubApi(request){
    const ctx=await cloudContext(request,false);
    try{const id=await cloudQuery(ctx,'rpc/accept_club_invitation','POST',{invite_token:b.token});return dbJson({id})}catch{return dbJson({error:'Einladung abgelaufen, widerrufen oder für eine andere E-Mail-Adresse bestimmt. Bitte mit der eingeladenen Adresse anmelden.'},403)}
   }
-  const ctx=await cloudContext(request),admin=['owner','admin'].includes(ctx.role);
+  const ctx=await cloudContext(request),admin=can(workspaceAccess(ctx.role),'club.manage');
   if(request.method==='GET'&&path==='/api/club'){
    const clubs=await cloudQuery(ctx,'workspaces?id=eq.'+ctx.workspaceId+'&select=id,name,tier');
    const select='club_invitations?workspace_id=eq.'+ctx.workspaceId+'&select=id,email,role,team_id,created_at,expires_at,accepted_at,revoked_at&order=created_at.desc&limit=100';
-   const [members,invitations]=await Promise.all([
+   const [members,invitations,memberTeams]=await Promise.all([
     admin?cloudQuery(ctx,'rpc/club_members','POST',{wid:ctx.workspaceId}):[],
-    admin?cloudQuery(ctx,select):ctx.role==='trainer'?cloudQuery(ctx,select+'&created_by=eq.'+ctx.user.id):[],
+    admin?cloudQuery(ctx,select):can(workspaceAccess(ctx.role),'invite.own')?cloudQuery(ctx,select+'&created_by=eq.'+ctx.user.id):[],
+    admin?cloudQuery(ctx,'rpc/club_member_teams','POST',{wid:ctx.workspaceId}):[],
    ]);
-   return dbJson({club:clubs[0],role:ctx.role,members,invitations});
+   return dbJson({club:clubs[0],role:ctx.role,members,invitations,memberTeams});
   }
   // Trainer dürfen ausschließlich Spieler für eine ihrer Mannschaften einladen.
   // Einladungen mit Trainerrolle bleiben Vereinsadministratoren vorbehalten.
   if(path==='/api/club/invite'&&request.method==='POST'){
    const role=b.role==='player'?'player':'trainer';
-   if(role==='trainer'&&!admin)return dbJson({error:'Nur Vereinsadministratoren können Trainer einladen.'},403);
-   if(role==='player'&&ctx.role==='player')return dbJson({error:'Nur Trainer können Spieler einladen.'},403);
+   if(role==='trainer'&&!can(workspaceAccess(ctx.role),'invite.trainer'))return dbJson({error:'Nur Vereinsadministratoren können Trainer einladen.'},403);
+   if(role==='player'&&!can(workspaceAccess(ctx.role),'invite.player'))return dbJson({error:'Nur Trainer können Spieler einladen.'},403);
    if(typeof b.email!=='string'||b.email.length>254||!b.email.includes('@'))return dbJson({error:'Bitte gültige E-Mail eingeben.'},400);
    if(role==='player'&&!/^[a-f0-9-]{36}$/.test(b.teamId||''))return dbJson({error:'Bitte eine Mannschaft auswählen.'},400);
    if(!profileName(ctx.user))return dbJson({error:'Bitte zuerst deinen Namen im Profil speichern, damit eingeladene Personen wissen, von wem die Einladung stammt.'},400);
@@ -198,6 +198,19 @@ export async function clubApi(request){
   // Form der Anfrage geprüft, damit die Meldung verständlich bleibt.
   if(path==='/api/club/member'&&request.method==='POST'){
    if(!/^[a-f0-9-]{36}$/.test(b.userId||''))return dbJson({error:'Bitte eine Person wählen.'},400);
+   if(b.action==='permission'){
+    if(!can(workspaceAccess(ctx.role),'club.manage'))return dbJson({error:'Nur Vereinsadministratoren können Rechte vergeben.'},403);
+    if(!ASSIGNABLE_PERMISSIONS.includes(b.permission))return dbJson({error:'Unbekanntes Recht.'},400);
+    if(!/^[a-f0-9-]{36}$/.test(b.teamId||''))return dbJson({error:'Bitte eine Mannschaft wählen.'},400);
+    if(typeof b.enabled!=='boolean')return dbJson({error:'Ungültige Anfrage.'},400);
+    const team=await cloudQuery(ctx,'teams?id=eq.'+b.teamId+'&workspace_id=eq.'+ctx.workspaceId+'&select=id');
+    if(!team.length)return dbJson({error:'Mannschaft nicht gefunden.'},400);
+    const member=await cloudQuery(ctx,'team_members?team_id=eq.'+b.teamId+'&user_id=eq.'+b.userId+'&select=user_id');
+    if(!member.length)return dbJson({error:'Die Person ist kein Mitglied dieser Mannschaft.'},400);
+    if(b.enabled)await cloudQuery(ctx,'team_permissions','POST',{team_id:b.teamId,user_id:b.userId,permission:b.permission,created_by:ctx.user.id},'resolution=ignore-duplicates,return=representation');
+    else await cloudQuery(ctx,'team_permissions?team_id=eq.'+b.teamId+'&user_id=eq.'+b.userId+'&permission=eq.'+encodeURIComponent(b.permission),'DELETE');
+    return dbJson({ok:true});
+   }
    if(b.action==='role'){
     if(!['admin','trainer','player'].includes(b.role))return dbJson({error:'Bitte eine gültige Rolle wählen.'},400);
     await cloudQuery(ctx,'rpc/set_member_role','POST',{wid:ctx.workspaceId,member:b.userId,new_role:b.role});

@@ -4,6 +4,7 @@ import {limitGate,usageCost,requestFingerprint,LIMIT_MESSAGES,aiModelRule,maxCos
 import {validCriteria} from '../shared/training-plan.mjs';
 import {ageRule,ruleSummary} from '../shared/age-rules.mjs';
 import {exerciseSchema,exerciseProblems,exerciseIssueMessage} from '../shared/exercise-schema.mjs';
+import {can,workspaceAccess} from '../shared/permissions.mjs';
 
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
 const MAX_OUTPUT_TOKENS=4000;
@@ -16,7 +17,7 @@ export async function exerciseApi(request,env){
   if(request.method!=='POST')return json({error:'POST erforderlich.'},405);
   if(request.headers.get('origin')!==new URL(request.url).origin)return json({error:'Anfrage nicht erlaubt.'},403);
   if(!await verifiedUser(request))return json({error:'Bitte anmelden.'},401);
-  try{const ctx=await cloudContext(request);if(ctx.role==='player')return json({error:'Dieser Bereich ist Trainern vorbehalten.'},403)}catch(error){return json({error:error.message},403)}
+  try{const ctx=await cloudContext(request);if(!can(workspaceAccess(ctx.role),'library.use'))return json({error:'Dieser Bereich ist Trainern vorbehalten.'},403)}catch(error){return json({error:error.message},403)}
   const raw=await request.text();
   if(raw.length>20000)return json({error:'Anfrage zu groß.'},413);
   let body;

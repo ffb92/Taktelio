@@ -28,7 +28,7 @@ export default function Profile({user,workspaceId,workspaces,onSwitch,onUserUpda
  const [password,setPassword]=useState(''),[busy,setBusy]=useState(false);
  const [profile,setProfile]=useState(()=>({firstName:'',lastName:'',displayName:'',team:'',qualification:'',phone:'',...user.profile}));
  const [visibility,setVisibility]=useState(()=>({phone:'coaches',...user.visibility}));
- // Fehlt das Feld (ältere Antwort), gilt der Serverdefault: Termin-Mails sind an.
+ // Fehlt das Feld (ältere Antwort), gilt der Serverdefault: Termin- und Erinnerungsmails sind an.
  const [emailNotifications,setEmailNotifications]=useState(user.emailNotificationsEnabled!==false);
  const [savingNotifications,setSavingNotifications]=useState(false);
  const [ownedClubs,setOwnedClubs]=useState(null);
@@ -87,7 +87,7 @@ export default function Profile({user,workspaceId,workspaces,onSwitch,onUserUpda
    const d=await apiFetch('/api/auth/profile',{body:{profile:user.profile,visibility:user.visibility,emailNotificationsEnabled:next}});
    setEmailNotifications(d.user.emailNotificationsEnabled!==false);
    onUserUpdate(d.user);
-   notify.success(next?'Termin-Mails eingeschaltet.':'Termin-Mails ausgeschaltet.');
+   notify.success(next?'Benachrichtigungen eingeschaltet.':'Benachrichtigungen ausgeschaltet.');
   }catch(error){
    setEmailNotifications(previous);
    notify.error(error.message);
@@ -165,8 +165,8 @@ export default function Profile({user,workspaceId,workspaces,onSwitch,onUserUpda
      <div className="border-b border-border bg-background/35 px-5 py-3.5"><h3 className="flex items-center gap-2 text-sm font-semibold"><Bell className="size-4 text-primary"/>Benachrichtigungen</h3></div>
      <div className="flex items-start justify-between gap-4 px-5 py-5">
       <div className="min-w-0 space-y-1.5">
-       <Label htmlFor="profile-event-emails" className="items-start text-sm leading-snug font-medium">E-Mail-Benachrichtigungen zu Terminen</Label>
-       <p id="profile-event-emails-hint" className="text-xs leading-relaxed text-muted-foreground">Du bekommst eine Mail an {user.email}, wenn in deinen Mannschaften ein Termin neu angelegt, geändert oder abgesagt wird. Jede Mail enthält einen Link zum Zu- oder Absagen. Ist der Schalter aus, senden wir dir keine Termin-Mails mehr.</p>
+       <Label htmlFor="profile-event-emails" className="items-start text-sm leading-snug font-medium">E-Mail-Benachrichtigungen zu Terminen und Zahlungserinnerungen</Label>
+       <p id="profile-event-emails-hint" className="text-xs leading-relaxed text-muted-foreground">Du bekommst eine Mail an {user.email}, wenn in deinen Mannschaften ein Termin neu angelegt, geändert oder abgesagt wird, oder wenn ein Kassenwart dich an einen offenen Beitrag der Mannschaftskasse erinnert. Jede Termin-Mail enthält einen Link zum Zu- oder Absagen. Ist der Schalter aus, senden wir dir keine Termin- oder Zahlungserinnerungs-Mails mehr.</p>
       </div>
       <Switch id="profile-event-emails" className="mt-0.5 shrink-0" checked={emailNotifications} disabled={savingNotifications} onCheckedChange={toggleEmailNotifications} aria-describedby="profile-event-emails-hint"/>
      </div>

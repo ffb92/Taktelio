@@ -12,7 +12,7 @@ const {default:Profile}=await import('../src/components/Profile.jsx');
 const {clearToasts,subscribe}=await import('../src/lib/toast.js');
 const realFetch=globalThis.fetch;
 
-const label='E-Mail-Benachrichtigungen zu Terminen';
+const label='E-Mail-Benachrichtigungen zu Terminen und Zahlungserinnerungen';
 function user(enabled){return {id:'user-1',email:'benni@example.com',profile:{firstName:'Benni',lastName:'Westphal'},visibility:{phone:'coaches'},...(enabled===undefined?{}:{emailNotificationsEnabled:enabled})}}
 function mount({enabled=false,onSave,onUserUpdate=()=>{}}={}){
  const calls=[];
@@ -38,6 +38,8 @@ test('the switch is labelled, described and reflects the stored profile value',a
   assert.match(hint.textContent,/neuen Termin|neu angelegt/);
   assert.match(hint.textContent,/geändert/);
   assert.match(hint.textContent,/abgesagt/);
+  assert.match(hint.textContent,/Zahlungserinnerungs-Mails|Zahlungserinnerungen/);
+  assert.match(hint.textContent,/offenen Beitrag/);
  }finally{cleanup();globalThis.fetch=realFetch;clearToasts()}
 });
 

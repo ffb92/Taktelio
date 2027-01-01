@@ -4,6 +4,7 @@ import {
  CASH_STATUSES,CASH_STATUS_LABELS,CASH_KINDS,CASH_KIND_LABELS,CASH_LIMITS,CASH_TIME_ZONE,
  validCashDate,todayBerlinDate,parseEuroToCents,formatEuro,
  normalizeFeeInput,normalizeFeeEdit,normalizeEntryInput,normalizeEntryEdit,normalizeChargeInput,
+ normalizePenaltyInput,normalizePenaltyEdit,normalizeCatalogInput,penaltySummary,
  cashBalance,cashReportCsv,
  cashStandDate,cashFeeSummary,groupEntriesByDate,filterCashEntries,
  draftFromCharges,changedChargePatches,
@@ -13,6 +14,8 @@ const teamA='22222222-2222-4222-8222-222222222222';
 const feeA='33333333-3333-4333-8333-333333333333';
 const userA='44444444-4444-4444-8444-444444444444';
 const userB='55555555-5555-4555-8555-555555555555';
+const penA='99999999-9999-4999-8999-999999999999';
+const catA='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 
 const TEAM='Ungültige Mannschaft.';
 const TITLE='Titel: 1 bis 120 Zeichen.';
@@ -451,4 +454,244 @@ test('changedChargePatches liefert nur Patches fuer geaenderte, nicht befreite S
  assert.deepEqual(changedChargePatches({}, {}, date),[]);
  assert.deepEqual(changedChargePatches(original,{},date),[]);
  assert.deepEqual(changedChargePatches(original,null,date),[]);
+});
+
+test('normalizePenaltyInput normalisiert Strafe und ignoriert fremde Felder',()=>{
+ assert.deepEqual(normalizePenaltyInput({
+  teamId:teamA,userId:userA,title:'  Verspätung Training  ',amountCents:500,note:'  zweimal ',
+  id:'fremd',catalogId:'fremd',status:'paid',paidOn:'2027-01-01',
+ }),{ok:true,value:{teamId:teamA,userId:userA,title:'Verspätung Training',amountCents:500,note:'zweimal'}});
+ assert.deepEqual(normalizePenaltyInput({teamId:teamA,userId:userA,title:'Gelbe Karte',amountCents:1}),
+  {ok:true,value:{teamId:teamA,userId:userA,title:'Gelbe Karte',amountCents:1,note:''}});
+ for(const note of [undefined,null,'']){
+  assert.equal(normalizePenaltyInput({teamId:teamA,userId:userA,title:'Gelbe Karte',amountCents:1,note}).value.note,'',String(note));
+ }
+ assert.deepEqual(normalizePenaltyInput({
+  teamId:teamA,userId:userA,title:'x'.repeat(120),amountCents:100000000,note:'n'.repeat(200),
+ }),{ok:true,value:{
+  teamId:teamA,userId:userA,title:'x'.repeat(120),amountCents:100000000,note:'n'.repeat(200),
+ }});
+});
+
+test('normalizePenaltyInput prueft Mannschaft, Spieler, Titel, Betrag und Notiz',()=>{
+ for(const input of [null,[],'x',5])assert.deepEqual(normalizePenaltyInput(input),{ok:false,error:REQUEST});
+ for(const teamId of ['x',5,'22222222-2222-4222-8222-22222222222',undefined]){
+  assert.deepEqual(normalizePenaltyInput({teamId,userId:userA,title:'Gelbe Karte',amountCents:500}),
+   {ok:false,error:TEAM},String(teamId));
+ }
+ for(const userId of ['x',5,'44444444-4444-4444-8444-44444444444',undefined]){
+  assert.deepEqual(normalizePenaltyInput({teamId:teamA,userId,title:'Gelbe Karte',amountCents:500}),
+   {ok:false,error:REQUEST},String(userId));
+ }
+ for(const title of ['','   ',5,'x'.repeat(121),undefined]){
+  assert.deepEqual(normalizePenaltyInput({teamId:teamA,userId:userA,title,amountCents:500}),
+   {ok:false,error:TITLE},String(title));
+ }
+ for(const amountCents of [0,-5,100000001,1.5,'5000',null,undefined]){
+  assert.deepEqual(normalizePenaltyInput({teamId:teamA,userId:userA,title:'Gelbe Karte',amountCents}),
+   {ok:false,error:AMOUNT},String(amountCents));
+ }
+ for(const note of [5,'n'.repeat(201)]){
+  assert.deepEqual(normalizePenaltyInput({teamId:teamA,userId:userA,title:'Gelbe Karte',amountCents:500,note}),
+   {ok:false,error:NOTE},String(note));
+ }
+ // Reihenfolge teamId -> userId -> title -> amountCents -> note.
+ assert.deepEqual(normalizePenaltyInput({teamId:'x',userId:'x',title:'',amountCents:0,note:5}),{ok:false,error:TEAM});
+ assert.deepEqual(normalizePenaltyInput({teamId:teamA,userId:'x',title:'',amountCents:0}),{ok:false,error:REQUEST});
+ assert.deepEqual(normalizePenaltyInput({teamId:teamA,userId:userA,title:'',amountCents:0}),{ok:false,error:TITLE});
+ assert.deepEqual(normalizePenaltyInput({teamId:teamA,userId:userA,title:'Gelbe Karte',amountCents:0,note:5}),
+  {ok:false,error:AMOUNT});
+});
+
+test('normalizePenaltyEdit setzt Status, Zahldatum und Notiz',()=>{
+ assert.deepEqual(normalizePenaltyEdit({
+  id:penA,status:'paid',paidOn:'2027-01-15',note:'  BAR ',extra:true,teamId:'ignoriert',
+ }),{ok:true,value:{id:penA,status:'paid',paidOn:'2027-01-15',note:'BAR'}});
+ for(const paidOn of [undefined,null,'']){
+  assert.deepEqual(normalizePenaltyEdit({id:penA,status:'paid',paidOn}),
+   {ok:true,value:{id:penA,status:'paid',paidOn:todayBerlinDate(),note:''}},String(paidOn));
+ }
+ assert.deepEqual(normalizePenaltyEdit({id:penA,status:'open',paidOn:'2027-01-15',note:'x'}),
+  {ok:true,value:{id:penA,status:'open',paidOn:null,note:'x'}});
+ assert.deepEqual(normalizePenaltyEdit({id:penA,status:'waived',paidOn:'ungueltig'}),
+  {ok:true,value:{id:penA,status:'waived',paidOn:null,note:''}});
+ assert.equal(normalizePenaltyEdit({id:penA,status:'paid',paidOn:'2027-01-15',note:'n'.repeat(200)}).ok,true);
+});
+
+test('normalizePenaltyEdit prueft Kennung, Status, Zahldatum und Notiz',()=>{
+ for(const input of [null,[],'x',5])assert.deepEqual(normalizePenaltyEdit(input),{ok:false,error:REQUEST});
+ for(const id of ['x',5,undefined]){
+  assert.deepEqual(normalizePenaltyEdit({id,status:'open'}),{ok:false,error:REQUEST},String(id));
+ }
+ for(const status of ['','foo',5,undefined]){
+  assert.deepEqual(normalizePenaltyEdit({id:penA,status}),{ok:false,error:STATUS},String(status));
+ }
+ for(const paidOn of ['2026-02-31','14.01.2027','1999-12-31',20270115]){
+  assert.deepEqual(normalizePenaltyEdit({id:penA,status:'paid',paidOn}),{ok:false,error:PAID_ON},String(paidOn));
+ }
+ for(const note of [5,'n'.repeat(201)]){
+  assert.deepEqual(normalizePenaltyEdit({id:penA,status:'open',note}),{ok:false,error:NOTE},String(note));
+ }
+ // Reihenfolge id -> status -> paidOn -> note.
+ assert.deepEqual(normalizePenaltyEdit({id:'x',status:'foo',paidOn:'x',note:5}),{ok:false,error:REQUEST});
+ assert.deepEqual(normalizePenaltyEdit({id:penA,status:'foo',paidOn:'x',note:5}),{ok:false,error:STATUS});
+ assert.deepEqual(normalizePenaltyEdit({id:penA,status:'paid',paidOn:'x',note:5}),{ok:false,error:PAID_ON});
+});
+
+test('normalizeCatalogInput normalisiert neue und bearbeitete Katalogeintraege',()=>{
+ assert.deepEqual(normalizeCatalogInput({
+  teamId:teamA,title:'  Verspätung Training  ',amountCents:500,id:'fremd',extra:true,
+ }),{ok:true,value:{teamId:teamA,title:'Verspätung Training',amountCents:500}});
+ assert.deepEqual(normalizeCatalogInput({id:catA,title:'  Gelbe Karte ',amountCents:250,teamId:'ignoriert'},{edit:true}),
+  {ok:true,value:{id:catA,title:'Gelbe Karte',amountCents:250}});
+ // Flag edit auch als einfacher Wahrheitswert.
+ assert.deepEqual(normalizeCatalogInput({id:catA,title:'Gelbe Karte',amountCents:250},true),
+  {ok:true,value:{id:catA,title:'Gelbe Karte',amountCents:250}});
+ assert.deepEqual(normalizeCatalogInput({teamId:teamA,title:'Gelbe Karte',amountCents:250},{edit:false}),
+  {ok:true,value:{teamId:teamA,title:'Gelbe Karte',amountCents:250}});
+ assert.deepEqual(normalizeCatalogInput({teamId:teamA,title:'x'.repeat(120),amountCents:100000000}),
+  {ok:true,value:{teamId:teamA,title:'x'.repeat(120),amountCents:100000000}});
+});
+
+test('normalizeCatalogInput prueft Kennung, Titel und Betrag',()=>{
+ for(const input of [null,[],'x',5])assert.deepEqual(normalizeCatalogInput(input),{ok:false,error:REQUEST});
+ for(const teamId of ['x',5,undefined]){
+  assert.deepEqual(normalizeCatalogInput({teamId,title:'Gelbe Karte',amountCents:250}),{ok:false,error:TEAM},String(teamId));
+ }
+ for(const id of ['x',5,undefined]){
+  assert.deepEqual(normalizeCatalogInput({id,title:'Gelbe Karte',amountCents:250},{edit:true}),{ok:false,error:REQUEST},String(id));
+ }
+ for(const title of ['','   ',5,'x'.repeat(121),undefined]){
+  assert.deepEqual(normalizeCatalogInput({teamId:teamA,title,amountCents:250}),{ok:false,error:TITLE},String(title));
+ }
+ for(const amountCents of [0,-5,100000001,1.5,'250',null,undefined]){
+  assert.deepEqual(normalizeCatalogInput({teamId:teamA,title:'Gelbe Karte',amountCents}),{ok:false,error:AMOUNT},String(amountCents));
+ }
+ // Reihenfolge teamId -> title -> amountCents bzw. id -> title -> amountCents.
+ assert.deepEqual(normalizeCatalogInput({teamId:'x',title:'',amountCents:0}),{ok:false,error:TEAM});
+ assert.deepEqual(normalizeCatalogInput({teamId:teamA,title:'',amountCents:0}),{ok:false,error:TITLE});
+ assert.deepEqual(normalizeCatalogInput({id:'x',title:'',amountCents:0},{edit:true}),{ok:false,error:REQUEST});
+ assert.deepEqual(normalizeCatalogInput({id:catA,title:'',amountCents:0},{edit:true}),{ok:false,error:TITLE});
+ assert.deepEqual(normalizeCatalogInput({id:catA,title:'Gelbe Karte',amountCents:0},{edit:true}),{ok:false,error:AMOUNT});
+});
+
+test('penaltySummary zaehlt offene Summe und erledigte Strafen',()=>{
+ const penalties=[
+  {id:penA,title:'Verspätung',amountCents:500,status:'open'},
+  {id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',title:'Gelbe Karte',amountCents:1000,status:'paid'},
+  {id:'cccccccc-cccc-4ccc-8ccc-cccccccccccc',title:'Handy',amountCents:250,status:'waived'},
+  {id:'dddddddd-dddd-4ddd-8ddd-dddddddddddd',title:'Bälle',amountCents:300,status:'open'},
+  {id:'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',title:'Unbekannt',amountCents:100,status:'foo'},
+  {id:'ffffffff-ffff-4fff-8fff-ffffffffffff',title:'Ohne Betrag',status:'open'},
+ ];
+ assert.deepEqual(penaltySummary(penalties),{openCents:800,doneCount:2,totalCount:6});
+ assert.deepEqual(penaltySummary([]),{openCents:0,doneCount:0,totalCount:0});
+ assert.deepEqual(penaltySummary(null),{openCents:0,doneCount:0,totalCount:0});
+ assert.deepEqual(penaltySummary(undefined),{openCents:0,doneCount:0,totalCount:0});
+ assert.deepEqual(penaltySummary([{amountCents:'500',status:'open'},{amountCents:1.5,status:'open'}]),
+  {openCents:0,doneCount:0,totalCount:2});
+ // Unbekannter oder fehlender Status zaehlt nur als Strafe.
+ assert.deepEqual(penaltySummary([{amountCents:500,status:'toString'},{amountCents:500}]),{openCents:0,doneCount:0,totalCount:2});
+});
+
+test('cashBalance rechnet bezahlte Strafen mit ein',()=>{
+ assert.equal(cashBalance({paidCents:5000,penaltyPaidCents:1500,incomeCents:1200,expenseCents:700}),7000);
+ assert.equal(cashBalance({paidCents:0,penaltyPaidCents:500,incomeCents:0,expenseCents:0}),500);
+ assert.equal(cashBalance({paidCents:5000,penaltyPaidCents:0,incomeCents:1200,expenseCents:700}),5500);
+ assert.equal(cashBalance({paidCents:100,incomeCents:0,expenseCents:0}),100);
+ assert.equal(cashBalance({penaltyPaidCents:null,incomeCents:'500',expenseCents:NaN}),0);
+ assert.equal(cashBalance({paidCents:100,penaltyPaidCents:undefined}),100);
+ assert.equal(cashBalance(null),0);
+});
+
+test('cashReportCsv schreibt nach den Beitraegen einen Abschnitt Strafen und Strafen bezahlt',()=>{
+ const report={
+  teamId:teamA,teamName:'SC Muster',season:'2026/27',
+  stand:{paidCents:5000,penaltyPaidCents:500,incomeCents:1200,expenseCents:700,balanceCents:6000},
+  fees:[{
+   id:feeA,title:'Jahresbeitrag 2026/27',season:'2026/27',amountCents:5000,
+   charges:[
+    {userId:userA,name:'Max Mustermann',status:'paid',paidOn:'2026-09-01',note:''},
+    {userId:userB,name:'Erika Muster',status:'open',paidOn:null,note:''},
+   ],
+  }],
+  penalties:[
+   {id:penA,title:'Verspätung Training',name:'Max Mustermann',status:'paid',paidOn:'2027-01-15',amountCents:500},
+   {id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',title:'Gelbe; Karte',name:'Erika "Muster"',status:'open',paidOn:null,amountCents:250},
+  ],
+ };
+ const lines=cashReportCsv(report).split('\r\n');
+ assert.equal(lines[0],'\uFEFFMannschaft;Saison;Beitrag;Spieler;Betrag (EUR);Status;Bezahlt am;Notiz');
+ assert.equal(lines[1],'SC Muster;2026/27;Jahresbeitrag 2026/27;Max Mustermann;50,00;Bezahlt;2026-09-01;');
+ assert.equal(lines[2],'SC Muster;2026/27;Jahresbeitrag 2026/27;Erika Muster;50,00;Offen;;');
+ assert.equal(lines[3],'Strafen;;;;;;;');
+ assert.equal(lines[4],'SC Muster;2026/27;Verspätung Training;Max Mustermann;5,00;Bezahlt;2027-01-15;');
+ assert.equal(lines[5],'SC Muster;2026/27;"Gelbe; Karte";"Erika ""Muster""";2,50;Offen;;');
+ assert.equal(lines[6],'Kassenstand;;;Einnahmen;12,00');
+ assert.equal(lines[7],'Kassenstand;;;Ausgaben;7,00');
+ assert.equal(lines[8],'Kassenstand;;;Beiträge bezahlt;50,00');
+ assert.equal(lines[9],'Kassenstand;;;Strafen bezahlt;5,00');
+ assert.equal(lines[10],'Kassenstand;;;Stand;60,00');
+ assert.equal(lines[11],'');
+ assert.equal(lines.length,12);
+});
+
+test('cashReportCsv ermittelt Strafen bezahlt und Stand aus den Strafen, wenn der Stand sie nicht nennt',()=>{
+ const csv=cashReportCsv({
+  teamName:'SC Muster',season:'2026/27',stand:{paidCents:5000,incomeCents:1200,expenseCents:700},
+  penalties:[
+   {title:'Verspätung',name:'Max',status:'paid',paidOn:'2027-01-15',amountCents:500},
+   {title:'Gelbe Karte',name:'Erika',status:'paid',paidOn:'2027-01-16',amountCents:250},
+   {title:'Handy',name:'Lena',status:'open',paidOn:null,amountCents:1000},
+   {title:'Bälle',name:'Tom',status:'waived',paidOn:null,amountCents:300},
+  ],
+ });
+ const lines=csv.split('\r\n');
+ assert.equal(lines[0],'\uFEFFMannschaft;Saison;Beitrag;Spieler;Betrag (EUR);Status;Bezahlt am;Notiz');
+ assert.equal(lines[1],'Strafen;;;;;;;');
+ assert.equal(lines[2],'SC Muster;2026/27;Verspätung;Max;5,00;Bezahlt;2027-01-15;');
+ assert.equal(lines[3],'SC Muster;2026/27;Gelbe Karte;Erika;2,50;Bezahlt;2027-01-16;');
+ assert.equal(lines[4],'SC Muster;2026/27;Handy;Lena;10,00;Offen;;');
+ assert.equal(lines[5],'SC Muster;2026/27;Bälle;Tom;3,00;Befreit;;');
+ assert.deepEqual(lines.slice(6),[
+  'Kassenstand;;;Einnahmen;12,00',
+  'Kassenstand;;;Ausgaben;7,00',
+  'Kassenstand;;;Beiträge bezahlt;50,00',
+  'Kassenstand;;;Strafen bezahlt;7,50',
+  'Kassenstand;;;Stand;62,50',
+  '',
+ ]);
+});
+
+test('cashReportCsv schreibt ohne Strafen keine Strafenzeile und laesst Prototyp-Schluessel stehen',()=>{
+ const withEmpty=cashReportCsv({
+  teamName:'SC Muster',season:'',stand:{paidCents:0,incomeCents:0,expenseCents:0},fees:[],penalties:[],
+ }).split('\r\n');
+ assert.deepEqual(withEmpty,[
+  '\uFEFFMannschaft;Saison;Beitrag;Spieler;Betrag (EUR);Status;Bezahlt am;Notiz',
+  'Kassenstand;;;Einnahmen;0,00',
+  'Kassenstand;;;Ausgaben;0,00',
+  'Kassenstand;;;Beiträge bezahlt;0,00',
+  'Kassenstand;;;Strafen bezahlt;0,00',
+  'Kassenstand;;;Stand;0,00',
+  '',
+ ]);
+ // Ohne penalties-Feld bleibt die Ausgabe wie bisher.
+ const withoutPenalties=cashReportCsv({
+  teamName:'SC Muster',season:'',stand:{paidCents:0,incomeCents:0,expenseCents:0},fees:[],
+ }).split('\r\n');
+ assert.deepEqual(withoutPenalties,[
+  '\uFEFFMannschaft;Saison;Beitrag;Spieler;Betrag (EUR);Status;Bezahlt am;Notiz',
+  'Kassenstand;;;Einnahmen;0,00',
+  'Kassenstand;;;Ausgaben;0,00',
+  'Kassenstand;;;Beiträge bezahlt;0,00',
+  'Kassenstand;;;Stand;0,00',
+  '',
+ ]);
+ const prototype=cashReportCsv({
+  teamName:'A',season:'2026/27',stand:{paidCents:0,incomeCents:0,expenseCents:0},
+  penalties:[{title:'B',name:'Max',status:'toString',paidOn:null,amountCents:100,note:null}],
+ }).split('\r\n');
+ assert.equal(prototype[1],'Strafen;;;;;;;');
+ assert.equal(prototype[2],'A;2026/27;B;Max;1,00;toString;;');
 });

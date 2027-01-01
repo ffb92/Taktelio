@@ -92,8 +92,13 @@ const euroOpen=cents=>new RegExp(formatEuro(cents).replace(/\u00a0/g,' ').replac
 
 // Simuliert die Kassen-API mit echtem Zustand: Anlegen, Statuswechsel,
 // Loeschen und Erinnerung wirken auf denselben Bestand, den ein erneutes Laden sieht.
-function backend({teams=[{id:teamA,name:'C-Jugend'},{id:teamB,name:'D-Jugend'}],overview=seedOverview(),overviewB=null,mine=null,remind=null,fail=null,deferPatch=false}={}){
- const state={teams,overview:JSON.parse(JSON.stringify(overview)),overviewB:overviewB?JSON.parse(JSON.stringify(overviewB)):null,mine:JSON.parse(JSON.stringify(mine??seedMine())),remind:remind||{teamId:teamA,day:today,sent:2,skipped:[],failed:[],unreachable:[]},fail,deferPatch,releasePatch:null,requests:[],writes:[],feeSeq:1,entrySeq:1,penaltySeq:1,catalogSeq:1};
+function backend({teams=[{id:teamA,name:'C-Jugend'},{id:teamB,name:'D-Jugend'}],overview=seedOverview(),overviewB=null,mine=null,remind=null,fail=null,deferPatch=false}={}) {
+ const mineData=mine===null||mine===undefined
+  ?{charges:seedMine(),penalties:[]}
+  :Array.isArray(mine)
+   ?{charges:mine,penalties:[]}
+   :{charges:Array.isArray(mine.charges)?mine.charges:[],penalties:Array.isArray(mine.penalties)?mine.penalties:[]};
+ const state={teams,overview:JSON.parse(JSON.stringify(overview)),overviewB:overviewB?JSON.parse(JSON.stringify(overviewB)):null,mine:JSON.parse(JSON.stringify(mineData.charges)),minePenalties:JSON.parse(JSON.stringify(mineData.penalties)),remind:remind||{teamId:teamA,day:today,sent:2,skipped:[],failed:[],unreachable:[]},fail,deferPatch,releasePatch:null,requests:[],writes:[],feeSeq:1,entrySeq:1,penaltySeq:1,catalogSeq:1};
  const recompute=()=>{
   const fees=state.overview.fees;
   for(const fee of fees){
@@ -224,7 +229,7 @@ function backend({teams=[{id:teamA,name:'C-Jugend'},{id:teamB,name:'D-Jugend'}],
    return Response.json({ok:true});
   }
   if(url.pathname==='/api/cash/mine'&&method==='GET'){
-   return Response.json({charges:state.mine});
+   return Response.json({charges:state.mine,penalties:state.minePenalties});
   }
   throw Error('Unexpected request: '+method+' '+path);
  };
@@ -1204,36 +1209,109 @@ test('der Schalter Nur offene anzeigen blendet bezahlte und befreite Posten ein 
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
 
-test('ohne offene Posten zeigt Meine Kasse Keine offenen Beitraege und der Schalter blendet bezahlte ein',async()=>{
+test('ohne offene Posten zeigt Meine Kasse Keine offenen Posten und der Schalter blendet bezahlte ein',async()=>{
  backend({mine:[{feeId:'44444444-4444-4444-8444-444444444453',title:'Trainingslager',teamName:'C-Jugend',season:'2026/27',amountCents:1000,dueOn:'2026-11-01',status:'paid',paidOn:'2026-12-20',updatedAt:'2026-12-20T10:00:00.000Z'}]});
  try{
   mount({user:{name:'Max Muster'}});
   await openOverview();
   const panel=await openMine();
-  await within(panel).findByText('Keine offenen Beiträge.');
+  await within(panel).findByText('Keine offenen Posten.');
   assert.ok(within(panel).getByText(euroOpen(0)));
   assert.equal(within(panel).queryByText('Trainingslager'),null);
 
   fireEvent.click(within(panel).getByRole('switch',{name:'Nur offene anzeigen'}));
   await within(panel).findByText('Trainingslager');
-  assert.equal(within(panel).queryByText('Keine offenen Beiträge.'),null);
-  assert.equal(within(panel).queryByText('Keine Beiträge.'),null);
+  assert.equal(within(panel).queryByText('Keine offenen Posten.'),null);
+  assert.equal(within(panel).queryByText('Keine Beiträge oder Strafen.'),null);
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
 
-test('ohne Namen und ohne eigene Posten zeigt Meine Kasse den Namen Meine Kasse und Keine Beitraege',async()=>{
+test('ohne Namen und ohne eigene Posten zeigt Meine Kasse den Namen Meine Kasse und Keine Beitraege oder Strafen',async()=>{
  backend({mine:[]});
  try{
   mount();
   await openOverview();
   const panel=await openMine();
-  await within(panel).findByText('Keine offenen Beiträge.');
+  await within(panel).findByText('Keine offenen Posten.');
   assert.ok(within(panel).getByRole('heading',{name:'Meine Kasse'}));
   assert.ok(within(panel).getByText(euroOpen(0)));
 
   fireEvent.click(within(panel).getByRole('switch',{name:'Nur offene anzeigen'}));
-  await within(panel).findByText('Keine Beiträge.');
-  assert.equal(within(panel).queryByText('Keine offenen Beiträge.'),null);
+  await within(panel).findByText('Keine Beiträge oder Strafen.');
+  assert.equal(within(panel).queryByText('Keine offenen Posten.'),null);
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('Meine Kasse zeigt eigene Strafen mit Kennzeichnung Strafe und rechnet offene Strafen in den offenen Betrag ein',async()=>{
+ const penalties=[
+  {id:penaltyId1,title:'Falscher Ball',teamName:'C-Jugend',amountCents:300,status:'open',paidOn:null,createdAt:'2027-01-02T10:00:00.000Z'},
+  {id:penaltyId2,title:'Zu spät',teamName:'C-Jugend',amountCents:500,status:'paid',paidOn:'2027-01-03',createdAt:'2027-01-01T10:00:00.000Z'},
+  {id:penaltyId3,title:'Handy',teamName:'C-Jugend',amountCents:1000,status:'waived',paidOn:null,createdAt:'2026-12-30T10:00:00.000Z'},
+ ];
+ backend({mine:{charges:seedMine(),penalties}});
+ try{
+  mount({user:{name:'Max Muster'}});
+  await openOverview();
+  const panel=await openMine();
+  // Offen: 25,00 + 15,00 Beitraege plus 3,00 Strafe = 43,00.
+  await within(panel).findByText(euroOpen(4300));
+  const list=await within(panel).findByRole('list',{name:'Meine Beiträge'});
+  const openRows=within(list).getAllByRole('listitem');
+  assert.equal(openRows.length,3);
+  const penaltyRow=within(list).getByText('Falscher Ball').closest('li');
+  assert.ok(within(penaltyRow).getByText('Strafe'));
+  assert.ok(penaltyRow.textContent.indexOf('Strafe')<penaltyRow.textContent.indexOf('Falscher Ball'),'Kennzeichnung steht vor dem Titel');
+  assert.ok(within(penaltyRow).getByText('Offen'));
+  assert.ok(within(penaltyRow).getByText(euro(300)));
+  assert.ok(within(penaltyRow).getByText('02.01.2027'));
+  assert.equal(within(list).queryByText('Zu spät'),null,'bezahlte Strafe ist ausgeblendet');
+  assert.equal(within(list).queryByText('Handy'),null,'befreite Strafe ist ausgeblendet');
+
+  fireEvent.click(within(panel).getByRole('switch',{name:'Nur offene anzeigen'}));
+  await waitFor(()=>assert.equal(within(panel).getByRole('switch',{name:'Nur offene anzeigen'}).getAttribute('aria-checked'),'false'));
+  const paidRow=within(list).getByText('Zu spät').closest('li');
+  assert.ok(within(paidRow).getByText('Strafe'));
+  assert.ok(within(paidRow).getByText('Bezahlt'));
+  assert.ok(within(paidRow).getByText('03.01.2027'));
+  assert.ok(within(paidRow).getByText(euro(500)));
+  const waivedRow=within(list).getByText('Handy').closest('li');
+  assert.ok(within(waivedRow).getByText('Strafe'));
+  assert.ok(within(waivedRow).getByText('Befreit'));
+  assert.ok(within(waivedRow).getByText(euro(1000)));
+  assert.ok(within(list).getByText('Saisonbeitrag'));
+  assert.ok(within(list).getByText('Trainingslager'));
+  assert.ok(within(list).getByText('Hallenturnier'));
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('Meine Kasse zeigt den Leerzustand auch mit Strafen und blendet offene Strafen beim Schalter aus',async()=>{
+ const penalties=[
+  {id:penaltyId2,title:'Zu spät',teamName:'C-Jugend',amountCents:500,status:'paid',paidOn:'2027-01-03',createdAt:'2027-01-01T10:00:00.000Z'},
+ ];
+ backend({mine:{charges:[],penalties}});
+ try{
+  mount({user:{name:'Max Muster'}});
+  await openOverview();
+  const panel=await openMine();
+  await within(panel).findByText('Keine offenen Posten.');
+  assert.ok(within(panel).getByText(euroOpen(0)));
+  assert.equal(within(panel).queryByText('Zu spät'),null);
+  fireEvent.click(within(panel).getByRole('switch',{name:'Nur offene anzeigen'}));
+  await within(panel).findByText('Zu spät');
+  assert.equal(within(panel).queryByText('Keine offenen Posten.'),null);
+  assert.equal(within(panel).queryByText('Keine Beiträge oder Strafen.'),null);
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('das Stand-Datum beruecksichtigt bezahlte Strafen',async()=>{
+ const overview=seedPenaltyOverview();
+ overview.penalties[1]={...overview.penalties[1],paidOn:'2027-01-05'};
+ backend({overview});
+ try{
+  mount();
+  await screen.findByText('Kassenstand');
+  await screen.findByText(euro(3600));
+  assert.ok(screen.getByText('Stand: 05.01.2027'));
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
 

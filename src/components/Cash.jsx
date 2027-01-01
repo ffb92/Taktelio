@@ -730,8 +730,8 @@ export default function Cash({workspaceId,user}){
  const [overview,setOverview]=useState({status:'idle',data:null,error:''});
  const [view,setView]=useState('fee');
  const [section,setSection]=useState('fees');
- // Eigene Beitraege: erst beim ersten Oeffnen des Reiters geladen.
- const [mine,setMine]=useState({status:'idle',items:[],error:''});
+ // Eigene Beitraege und Strafen: erst beim ersten Oeffnen des Reiters geladen.
+ const [mine,setMine]=useState({status:'idle',charges:[],penalties:[],error:''});
  const mineStarted=useRef(false);
  const [onlyOpen,setOnlyOpen]=useState(true);
  const [feeOpen,setFeeOpen]=useState(false);
@@ -805,9 +805,14 @@ export default function Cash({workspaceId,user}){
   setMine(old=>({...old,status:'loading',error:''}));
   try{
    const data=await apiFetch('/api/cash/mine',{workspaceId});
-   setMine({status:'ready',items:Array.isArray(data?.charges)?data.charges:[],error:''});
+   setMine({
+    status:'ready',
+    charges:Array.isArray(data?.charges)?data.charges:[],
+    penalties:Array.isArray(data?.penalties)?data.penalties:[],
+    error:'',
+   });
   }catch(error){
-   setMine({status:'error',items:[],error:error?.message||'Die eigenen Beiträge konnten nicht geladen werden.'});
+   setMine({status:'error',charges:[],penalties:[],error:error?.message||'Die eigenen Beiträge konnten nicht geladen werden.'});
   }
  }
 
@@ -964,9 +969,13 @@ export default function Cash({workspaceId,user}){
  const penaltyStats=penaltySummary(penalties);
  const detailFee=fees.find(fee=>fee.id===detailFeeId)||null;
  const entryGroups=groupEntriesByDate(filterCashEntries(entries,{query:entryQuery,kind:entryKindFilter}));
- const mineItems=mine.items;
- const mineOpenCents=mineItems.reduce((sum,item)=>sum+(item.status==='open'?(item.amountCents||0):0),0);
- const mineList=onlyOpen?mineItems.filter(item=>item.status==='open'):mineItems;
+ const mineRows=[
+  ...mine.charges.map((charge,index)=>({kind:'charge',key:`charge-${charge.feeId||index}-${index}`,charge})),
+  ...mine.penalties.map((penalty,index)=>({kind:'penalty',key:`penalty-${penalty.id||index}`,penalty})),
+ ];
+ const mineOpenCents=mine.charges.reduce((sum,item)=>sum+(item.status==='open'?(item.amountCents||0):0),0)
+  +mine.penalties.reduce((sum,item)=>sum+(item.status==='open'?(item.amountCents||0):0),0);
+ const mineList=onlyOpen?mineRows.filter(row=>(row.kind==='charge'?row.charge.status:row.penalty.status)==='open'):mineRows;
 
  return <section className="space-y-5">
   <Card className="gap-0 overflow-hidden py-0">
@@ -1181,12 +1190,29 @@ export default function Cash({workspaceId,user}){
       <Button type="button" variant="outline" className="mt-3 min-h-11 w-fit" onClick={loadMine}>Erneut versuchen</Button>
      </Card>}
      {mine.status==='ready'&&(mineList.length===0
-      ?<Card className="border-dashed px-5 py-6 text-center"><p className="text-sm text-muted-foreground">{onlyOpen?'Keine offenen Beiträge.':'Keine Beiträge.'}</p></Card>
+      ?<Card className="border-dashed px-5 py-6 text-center"><p className="text-sm text-muted-foreground">{onlyOpen?'Keine offenen Posten.':'Keine Beiträge oder Strafen.'}</p></Card>
       :<ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card" aria-label="Meine Beiträge">
-        {mineList.map((charge,index)=>{
+        {mineList.map(row=>{
+         if(row.kind==='penalty'){
+          const penalty=row.penalty;
+          const paid=penalty.status==='paid';
+          const date=paid?(penalty.paidOn||''):(penalty.createdAt||'');
+          return <li key={row.key} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
+           <div className="min-w-0 flex-1">
+            <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm font-medium">
+             <Badge variant="outline" className="shrink-0">Strafe</Badge>
+             <span className="min-w-0 truncate">{penalty.title}</span>
+            </p>
+            {date&&<p className="mt-0.5 text-xs text-muted-foreground">{formatDate(date)}</p>}
+           </div>
+           <Badge variant="secondary" className="shrink-0">{CASH_STATUS_LABELS[penalty.status]||penalty.status}</Badge>
+           <span className="shrink-0 text-sm font-semibold tabular-nums">{formatEuro(penalty.amountCents||0)}</span>
+          </li>;
+         }
+         const charge=row.charge;
          const paid=charge.status==='paid';
          const date=paid?(charge.paidOn||''):(charge.dueOn||'');
-         return <li key={`${charge.feeId||'charge'}-${index}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
+         return <li key={row.key} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
           <div className="min-w-0 flex-1">
            <p className="truncate text-sm font-medium">{charge.title}</p>
            {date&&<p className="mt-0.5 text-xs text-muted-foreground">{formatDate(date)}</p>}

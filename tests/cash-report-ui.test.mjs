@@ -40,7 +40,7 @@ function germanDate(iso){
 function seedReport(){
  return {
   teamId:teamA,teamName:'SC Muster',season:'2026/27',
-  stand:{paidCents:2500,incomeCents:1000,expenseCents:400,balanceCents:3100},
+  stand:{paidCents:2500,penaltyPaidCents:500,incomeCents:1000,expenseCents:400,balanceCents:3600},
   fees:[{
    id:feeId,title:'Jahresbeitrag',season:'2026/27',amountCents:2500,dueOn:'2027-03-01',createdAt:'2027-01-01T10:00:00.000Z',
    counts:{open:1,paid:1,waived:0},paidCents:2500,openCents:2500,
@@ -52,6 +52,10 @@ function seedReport(){
   entries:[
    {id:entryIncomeId,kind:'income',amountCents:1000,entryDate:'2026-12-15',description:'Spendenlauf',createdAt:'2026-12-15T10:00:00.000Z'},
    {id:entryExpenseId,kind:'expense',amountCents:400,entryDate:'2026-12-18',description:'Neue Bälle',createdAt:'2026-12-18T10:00:00.000Z'},
+  ],
+  penalties:[
+   {id:'66666666-6666-4666-8666-666666666666',title:'Verspätung Training',name:'Max Muster',status:'paid',paidOn:'2027-01-15',amountCents:500},
+   {id:'77777777-7777-4777-8777-777777777777',title:'Falscher Ball',name:'Lena Beispiel',status:'open',paidOn:null,amountCents:300},
   ],
  };
 }
@@ -82,6 +86,19 @@ test('der Kassenbericht zeigt Kopf, Beitragstabelle mit Status, Ein-/Ausgaben un
  assert.ok(text.includes('Offen'));
  assert.ok(text.includes('20.12.2026'));
  assert.ok(text.includes(euroText(2500)),'Betrag des Beitrags fehlt');
+ // Abschnitt Strafen zwischen Beitraegen und Ein-/Ausgaben.
+ assert.match(text,/<h2[^>]*>Strafen<\/h2>/);
+ assert.match(text,/<th[^>]*>Titel<\/th>/);
+ assert.ok(text.includes('Verspätung Training'));
+ assert.ok(text.includes('Falscher Ball'));
+ assert.ok(text.includes('15.01.2027'));
+ assert.ok(text.includes(euroText(500)),'Betrag der Strafe fehlt');
+ assert.ok(text.includes(euroText(300)),'Betrag der offenen Strafe fehlt');
+ assert.equal(text.includes('Keine Strafen.'),false);
+ const feesAt=text.indexOf('<h2 class="cash-print-subtitle">Beiträge</h2>');
+ const penaltiesAt=text.indexOf('<h2 class="cash-print-subtitle">Strafen</h2>');
+ const entriesAt=text.indexOf('<h2 class="cash-print-subtitle">Ein-/Ausgaben</h2>');
+ assert.ok(feesAt>=0&&penaltiesAt>feesAt&&entriesAt>penaltiesAt,'Reihenfolge Beitraege, Strafen, Ein-/Ausgaben');
  // Tabelle der Ein-/Ausgaben.
  assert.match(text,/<th[^>]*>Datum<\/th>/);
  assert.match(text,/<th[^>]*>Art<\/th>/);
@@ -94,13 +111,34 @@ test('der Kassenbericht zeigt Kopf, Beitragstabelle mit Status, Ein-/Ausgaben un
  assert.ok(text.includes('18.12.2026'));
  assert.ok(text.includes(euroText(1000)));
  assert.ok(text.includes(euroText(400)));
- // Abschluss mit allen vier Zeilen und Betraegen.
- for(const label of ['Beiträge bezahlt','Einnahmen','Ausgaben','Kassenstand'])assert.ok(text.includes(label),label);
- assert.match(text,new RegExp(`Kassenstand</th>\\s*<td[^>]*>${escapeRegex(euroText(3100))}</td>`));
+ // Abschluss mit allen fuenf Zeilen und Betraegen.
+ for(const label of ['Beiträge bezahlt','Strafen bezahlt','Einnahmen','Ausgaben','Kassenstand'])assert.ok(text.includes(label),label);
+ assert.match(text,new RegExp(`Strafen bezahlt</th>\\s*<td[^>]*>${escapeRegex(euroText(500))}</td>`));
+ assert.match(text,new RegExp(`Kassenstand</th>\\s*<td[^>]*>${escapeRegex(euroText(3600))}</td>`));
  assert.ok(text.includes(euroText(2500)));
  assert.ok(text.includes(euroText(1000)));
  assert.ok(text.includes(euroText(400)));
- assert.ok(text.includes(euroText(3100)));
+ assert.ok(text.includes(euroText(3600)));
+});
+
+test('ein Report ohne Strafen zeigt den Leerzustand Keine Strafen und Strafen bezahlt mit 0,00',()=>{
+ const report={...seedReport(),penalties:[],stand:{...seedReport().stand,penaltyPaidCents:0,balanceCents:3100}};
+ const text=renderMarkup(report);
+ assert.ok(text.includes('Keine Strafen.'));
+ assert.equal(text.includes('Verspätung Training'),false);
+ assert.match(text,new RegExp(`Strafen bezahlt</th>\\s*<td[^>]*>${escapeRegex(euroText(0))}</td>`));
+ assert.match(text,new RegExp(`Kassenstand</th>\\s*<td[^>]*>${escapeRegex(euroText(3100))}</td>`));
+});
+
+test('ein Report ohne Stand-Werte fuer Strafen leitet Strafen bezahlt und Kassenstand aus den Strafen ab',()=>{
+ const report={...seedReport(),stand:{paidCents:2500,incomeCents:1000,expenseCents:400},penalties:[
+  {id:'1',title:'Verspätung',name:'Max',status:'paid',paidOn:'2027-01-15',amountCents:500},
+  {id:'2',title:'Handy',name:'Lena',status:'open',paidOn:null,amountCents:1000},
+  {id:'3',title:'Bälle',name:'Tom',status:'waived',paidOn:null,amountCents:300},
+ ]};
+ const text=renderMarkup(report);
+ assert.match(text,new RegExp(`Strafen bezahlt</th>\\s*<td[^>]*>${escapeRegex(euroText(500))}</td>`));
+ assert.match(text,new RegExp(`Kassenstand</th>\\s*<td[^>]*>${escapeRegex(euroText(3600))}</td>`));
 });
 
 test('ein Report ohne Eintraege rendert den Hinweis auf fehlende Ein-/Ausgaben',()=>{
@@ -176,10 +214,12 @@ test('Kassenbericht drucken laedt den Report und druckt, CSV herunterladen laedt
   assert.ok(print.textContent.includes('Kassenbericht'));
   assert.ok(print.textContent.includes('SC Muster'));
   assert.ok(print.textContent.includes('Max Muster'));
+  assert.ok(print.textContent.includes('Verspätung Training'),'Druck enthaelt den Abschnitt Strafen');
+  assert.ok(print.textContent.includes('Strafen bezahlt'));
   await act(async()=>{dom.window.dispatchEvent(new dom.window.Event('afterprint'))});
   assert.equal(document.querySelector('.cash-print'),null);
 
-  // CSV: derselbe Report, Download als kasse-<teamname>-<datum>.csv.
+  // CSV: derselbe Report mit Strafen, Download als kasse-<teamname>-<datum>.csv.
   fireEvent.click(csvButton);
   await waitFor(()=>assert.equal(downloads.length,1));
   assert.equal(state.reportRequests.length,2);
@@ -193,7 +233,11 @@ test('Kassenbericht drucken laedt den Report und druckt, CSV herunterladen laedt
   const csv=await blobs[0].text();
   assert.ok(csv.startsWith('Mannschaft;Saison;Beitrag;Spieler;Betrag (EUR);Status;Bezahlt am;Notiz'));
   assert.ok(csv.includes('SC Muster;2026/27;Jahresbeitrag;Max Muster;25,00;Bezahlt;2026-12-20;'));
-  assert.ok(csv.includes('Kassenstand;;;Stand;31,00'));
+  assert.ok(csv.includes('Strafen;;;;;;;'));
+  assert.ok(csv.includes('SC Muster;;Verspätung Training;Max Muster;5,00;Bezahlt;2027-01-15;'));
+  assert.ok(csv.includes('SC Muster;;Falscher Ball;Lena Beispiel;3,00;Offen;;'));
+  assert.ok(csv.includes('Kassenstand;;;Strafen bezahlt;5,00'));
+  assert.ok(csv.includes('Kassenstand;;;Stand;36,00'));
   await waitFor(()=>assert.deepEqual(revoked,['blob:kasse-test']),{timeout:2500});
   assert.equal(document.querySelector('.cash-print'),null);
   assert.ok(view.container);

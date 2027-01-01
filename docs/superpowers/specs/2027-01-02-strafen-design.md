@@ -22,7 +22,7 @@ Bennis Festlegungen (02.01.2027): Katalog pflegbar plus freie Vergabe; Strafe is
 ## Kassenstand, Bericht und Export
 
 - Kassenstand: `stand` bekommt `penaltyPaidCents` (Summe `amount_cents` aller Strafen mit Status `paid`); `balanceCents = paidCents + penaltyPaidCents + incomeCents - expenseCents`. Kassenstand-Zeile in der UI zeigt zusätzlich „Strafen bezahlt“.
-- Kassenbericht (Druck und CSV) bekommt einen Abschnitt „Strafen“ (Titel, Spieler, Status, bezahlt am, Betrag) und in der Stand-Zeile den Posten Strafen bezahlt; CSV-Reihenfolge: Stand, Beiträge, Strafen, Ein-/Ausgaben.
+- Kassenbericht (Druck und CSV) bekommt einen Abschnitt „Strafen“ (Titel, Spieler, Status, bezahlt am, Betrag) und in der Stand-Zeile den Posten Strafen bezahlt; Druck: Stand im Kopf, Beiträge, Strafen, Ein-/Ausgaben, Abschluss; CSV-Reihenfolge: Kopfzeile, Beiträge, Strafen, Einnahmen, Ausgaben, Beiträge bezahlt, Strafen bezahlt, Stand.
 - Kontolöschung: Purge löscht Strafen der Person (`user_id = p_user`, Zähler `team_penalties`) und entkoppelt `created_by` von `team_penalties` und `team_penalty_catalog` (Zähler `team_penalties_creator`, `team_penalty_catalog_creator`); Export bekommt die Schlüssel `team_penalties` (eigene Strafen) und `team_penalty_catalog` (selbst angelegte Katalogeinträge). `docs/datenexport.md` nachziehen.
 
 ## API (Worker, alle Routen mit vorhandener Rechteprüfung `teamAccess`)

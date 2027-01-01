@@ -319,12 +319,13 @@ export function penaltySummary(penalties){
  * @typedef {{userId?:string,name?:string,status?:string,paidOn?:string|null,note?:string|null}} CashCharge
  * @typedef {{id?:string,title?:string,amountCents?:number,charges?:CashCharge[]}} CashFee
  * @typedef {{id?:string,kind?:string,amountCents?:number,entryDate?:string,description?:string,userName?:string}} CashEntry
- * @typedef {{fees?:CashFee[],entries?:CashEntry[]}} CashOverview
+ * @typedef {{id?:string,title?:string,amountCents?:number,status?:string,paidOn?:string|null}} CashPenalty
+ * @typedef {{fees?:CashFee[],entries?:CashEntry[],penalties?:CashPenalty[]}} CashOverview
  * @typedef {{paid:boolean,status:string,paidOn:string|null}} CashChargeDraft
  */
 
-// Jüngstes Datum der Kasse: paidOn bezahlter Chargen und entryDate aller
-// Einträge; ohne gültige Daten der heutige Tag (Berlin).
+// Jüngstes Datum der Kasse: paidOn bezahlter Chargen und bezahlter Strafen
+// sowie entryDate aller Einträge; ohne gültige Daten der heutige Tag (Berlin).
 /**
  * @param {CashOverview|null|undefined} overview
  * @returns {string}
@@ -332,6 +333,7 @@ export function penaltySummary(penalties){
 export function cashStandDate(overview){
  const fees=Array.isArray(overview?.fees)?overview.fees:[];
  const entries=Array.isArray(overview?.entries)?overview.entries:[];
+ const penalties=Array.isArray(overview?.penalties)?overview.penalties:[];
  let latest='';
  const consider=value=>{
   if(validCashDate(value)&&value>latest)latest=value;
@@ -340,6 +342,7 @@ export function cashStandDate(overview){
   const charges=Array.isArray(fee?.charges)?fee.charges:[];
   for(const charge of charges)if(charge?.status==='paid')consider(charge.paidOn);
  }
+ for(const penalty of penalties)if(penalty?.status==='paid')consider(penalty.paidOn);
  for(const entry of entries)consider(entry?.entryDate);
  return latest||todayBerlinDate();
 }

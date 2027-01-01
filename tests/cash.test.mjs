@@ -339,6 +339,25 @@ test('cashStandDate liefert das juengste Datum aus bezahlten Chargen und Eintrae
  assert.equal(cashStandDate(undefined),todayBerlinDate());
 });
 
+test('cashStandDate bezieht bezahlte Strafen ein und ignoriert andere oder ungueltige',()=>{
+ const base={
+  fees:[{charges:[{status:'paid',paidOn:'2027-01-10'}]}],
+  entries:[{entryDate:'2027-01-12'}],
+ };
+ assert.equal(cashStandDate({...base,penalties:[{status:'paid',paidOn:'2027-02-01'}]}),'2027-02-01');
+ assert.equal(cashStandDate({...base,penalties:[{status:'paid',paidOn:'2027-01-11'}]}),'2027-01-12');
+ assert.equal(cashStandDate({...base,penalties:[
+  {status:'open',paidOn:'2027-03-01'},
+  {status:'waived',paidOn:'2027-03-01'},
+  {status:'paid',paidOn:'2026-02-31'},
+  {status:'paid',paidOn:null},
+ ]}),'2027-01-12');
+ assert.equal(cashStandDate({fees:[],entries:[],penalties:[{status:'paid',paidOn:'2027-03-15'}]}),'2027-03-15');
+ assert.equal(cashStandDate({penalties:[null,5,'x',{status:'paid'}]}),todayBerlinDate());
+ assert.equal(cashStandDate({penalties:'kaputt'}),todayBerlinDate());
+ assert.equal(cashStandDate({penalties:null}),todayBerlinDate());
+});
+
 test('cashFeeSummary zaehlt offene Summe und erledigte Chargen',()=>{
  const fees=[
   {id:feeA,title:'Jahresbeitrag',amountCents:5000,charges:[

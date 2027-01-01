@@ -106,6 +106,15 @@ export function parseCoachAnswer(text){
  return {reply:raw,proposal:null};
 }
 
+// Kanonische Schreibweise für inhaltliche Vergleiche: Objektschlüssel sortiert,
+// Listen in ihrer Reihenfolge. jsonb aus Postgres kann Schlüssel umsortieren.
+/** @param {any} value */
+function canonicalJson(value){
+ if(Array.isArray(value))return '['+value.map(canonicalJson).join(',')+']';
+ if(isPlainObject(value))return '{'+Object.keys(value).sort().map(key=>JSON.stringify(key)+':'+canonicalJson(value[key])).join(',')+'}';
+ return JSON.stringify(value)??'null';
+}
+
 /**
  * Eine Planänderung darf nur Blockinhalte und Planüberschriften ändern.
  * @param {any} existingPayload
@@ -117,7 +126,7 @@ export function validPlanChange(existingPayload,nextRecord){
  const next=normalizeRecord(nextRecord);
  if(!existing||!next)return false;
  if(existing.mode!==next.mode)return false;
- if(JSON.stringify(existing.criteria)!==JSON.stringify(next.criteria))return false;
+ if(canonicalJson(existing.criteria)!==canonicalJson(next.criteria))return false;
  if(existing.plan.blocks.length!==next.plan.blocks.length)return false;
  return existing.plan.blocks.every((block,index)=>{
   const other=next.plan.blocks[index];

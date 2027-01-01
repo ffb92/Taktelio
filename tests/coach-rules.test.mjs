@@ -132,6 +132,14 @@ test('Planänderung darf nur Inhalte ändern, nicht Vorgaben, Zeiten, Phasen ode
  goal.criteria.goal='Torschuss';
  assert.equal(validPlanChange(base,goal),false);
 
+ const reordered=structuredClone(base);
+ reordered.criteria={
+  notes:criteria.notes,space:criteria.space,material:criteria.material,
+  goal:criteria.goal,minutes:criteria.minutes,players:criteria.players,age:criteria.age,
+ };
+ assert.deepEqual(Object.keys(reordered.criteria),['notes','space','material','goal','minutes','players','age']);
+ assert.equal(validPlanChange(base,reordered),true,'gleiche Vorgaben in anderer Schlüsselreihenfolge bleiben gültig');
+
  const minutes=structuredClone(base);
  minutes.plan.blocks[0].minutes=25;
  minutes.plan.blocks[1].minutes=35;

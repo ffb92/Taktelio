@@ -22,6 +22,7 @@ const entryIncomeId='55555555-5555-4555-8555-555555555551';
 const entryExpenseId='55555555-5555-4555-8555-555555555552';
 const userMax='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const userLena='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+const userTom='dddddddd-dddd-4ddd-8ddd-dddddddddddd';
 const today=todayBerlinDate();
 const TOUCH=/\b(min-h-11|h-12)\b/;
 // Intl setzt vor das Eurozeichen ein geschuetztes Leerzeichen; die Testbibliothek
@@ -670,6 +671,150 @@ test('Notiz wird getrimmt gesendet und ein erneutes Verlassen sendet kein zweite
   fireEvent.blur(screen.getByLabelText('Notiz für Lena Beispiel'));
   await new Promise(resolve=>setTimeout(resolve,30));
   assert.equal(state.writes.length,1);
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('die Beitragsansicht zeigt Offene Beitraege und Bezahlt als Kennzahlen ueber der Liste',async()=>{
+ backend();
+ try{
+  mount();
+  await openOverview();
+  const metrics=screen.getByRole('group',{name:'Kennzahlen Beiträge'});
+  assert.ok(within(metrics).getByText('Offene Beiträge'));
+  assert.equal(within(metrics).getByText(euro(2500)).textContent,formatEuro(2500));
+  assert.ok(within(metrics).getByText('Bezahlt'));
+  assert.equal(within(metrics).getByText('1/2').textContent,'1/2');
+  const title=screen.getByText('Jahresbeitrag');
+  assert.ok(metrics.compareDocumentPosition(title)&Node.DOCUMENT_POSITION_FOLLOWING,'Kennzahlen stehen vor der Liste');
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('ein Klick auf den Beitrag oeffnet den Detail-Dialog mit Bezahldatum und Spieler-Checkboxen',async()=>{
+ const state=backend();
+ try{
+  mount();
+  await openOverview();
+  fireEvent.click(screen.getByRole('button',{name:/Jahresbeitrag/}));
+  const dialog=await screen.findByRole('dialog',{name:'Jahresbeitrag'});
+  const date=within(dialog).getByLabelText('Bezahldatum');
+  assert.equal(date.getAttribute('type'),'date');
+  // Juengstes vorhandenes paidOn des Beitrags: Max am 20.12.2026.
+  assert.equal(date.value,'2026-12-20');
+  assert.ok(within(dialog).getByText('Änderungen werden mit diesem Bezahldatum übernommen.'));
+  const max=within(dialog).getByRole('checkbox',{name:'Max Muster bezahlt'});
+  const lena=within(dialog).getByRole('checkbox',{name:'Lena Beispiel bezahlt'});
+  assert.equal(max.checked,true);
+  assert.equal(lena.checked,false);
+  assert.ok(within(within(dialog).getByText('Max Muster').closest('li')).getByText('Bezahlt'));
+  assert.ok(within(within(dialog).getByText('Lena Beispiel').closest('li')).getByText('Offen'));
+  const save=within(dialog).getByRole('button',{name:'Speichern'});
+  assert.equal(save.disabled,true,'ohne Aenderung ist Speichern gesperrt');
+
+  // Abbrechen verwirft die Aenderung.
+  fireEvent.click(lena);
+  assert.equal(save.disabled,false);
+  fireEvent.click(within(dialog).getByRole('button',{name:'Abbrechen'}));
+  await waitFor(()=>assert.equal(screen.queryByRole('dialog',{name:'Jahresbeitrag'}),null));
+  assert.equal(state.writes.length,0);
+
+  fireEvent.click(screen.getByRole('button',{name:/Jahresbeitrag/}));
+  const reopened=await screen.findByRole('dialog',{name:'Jahresbeitrag'});
+  assert.equal(within(reopened).getByRole('checkbox',{name:'Lena Beispiel bezahlt'}).checked,false);
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('Speichern sendet PATCH nur fuer geaenderte Spieler mit dem Bezahldatum',async()=>{
+ const state=backend({deferPatch:true});
+ try{
+  mount();
+  await openOverview();
+  fireEvent.click(screen.getByRole('button',{name:/Jahresbeitrag/}));
+  const dialog=await screen.findByRole('dialog',{name:'Jahresbeitrag'});
+  fireEvent.change(within(dialog).getByLabelText('Bezahldatum'),{target:{value:'2027-01-10'}});
+  fireEvent.click(within(dialog).getByRole('checkbox',{name:'Lena Beispiel bezahlt'}));
+  fireEvent.click(within(dialog).getByRole('button',{name:'Speichern'}));
+  await waitFor(()=>assert.equal(typeof state.releasePatch,'function'));
+  assert.equal(within(dialog).getByRole('button',{name:'Speichern'}).disabled,true,'waehrend des Speicherns gesperrt');
+  await act(async()=>{state.releasePatch()});
+  await waitFor(()=>assert.equal(state.writes.length,1));
+  assert.equal(state.writes[0].method,'PATCH');
+  assert.equal(state.writes[0].path,'/api/cash/charges');
+  assert.deepEqual(state.writes[0].body,{feeId,userId:userLena,status:'paid',paidOn:'2027-01-10',note:''});
+  assert.equal(state.writes.filter(write=>write.body?.userId===userMax).length,0,'kein PATCH fuer unveraenderten Spieler');
+  await waitFor(()=>assert.equal(screen.queryByRole('dialog',{name:'Jahresbeitrag'}),null));
+  await waitFor(()=>assert.ok(screen.getByText('2/2')));
+  assert.ok(state.requests.filter(request=>request.path==='/api/cash'&&request.params.teamId===teamA).length>=2);
+  await waitFor(()=>assert.equal(within(chargeRow('Lena Beispiel')).getByLabelText('Bezahlt am').value,'2027-01-10'));
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('Abwaehlen eines bezahlten Spielers sendet open ohne Zahldatum',async()=>{
+ const state=backend();
+ try{
+  mount();
+  await openOverview();
+  fireEvent.click(screen.getByRole('button',{name:/Jahresbeitrag/}));
+  const dialog=await screen.findByRole('dialog',{name:'Jahresbeitrag'});
+  const max=within(dialog).getByRole('checkbox',{name:'Max Muster bezahlt'});
+  assert.equal(max.checked,true);
+  fireEvent.click(max);
+  fireEvent.click(within(dialog).getByRole('button',{name:'Speichern'}));
+  await waitFor(()=>assert.equal(state.writes.length,1));
+  assert.equal(state.writes[0].method,'PATCH');
+  assert.equal(state.writes[0].path,'/api/cash/charges');
+  assert.deepEqual(state.writes[0].body,{feeId,userId:userMax,status:'open',paidOn:null,note:''});
+  await waitFor(()=>assert.equal(screen.queryByRole('dialog',{name:'Jahresbeitrag'}),null));
+  await waitFor(()=>assert.equal(screen.queryByText('2/2'),null));
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('Befreite Spieler erscheinen ohne Checkbox und erhalten keinen PATCH',async()=>{
+ const overview=seedOverview();
+ overview.fees[0].charges.push({userId:userTom,name:'Tom Frei',status:'waived',paidOn:null,note:''});
+ const state=backend({overview});
+ try{
+  mount();
+  await openOverview();
+  const metrics=screen.getByRole('group',{name:'Kennzahlen Beiträge'});
+  assert.equal(within(metrics).getByText('2/3').textContent,'2/3');
+  fireEvent.click(screen.getByRole('button',{name:/Jahresbeitrag/}));
+  const dialog=await screen.findByRole('dialog',{name:'Jahresbeitrag'});
+  assert.equal(within(dialog).queryByRole('checkbox',{name:'Tom Frei bezahlt'}),null);
+  const tomRow=within(dialog).getByText('Tom Frei').closest('li');
+  assert.ok(within(tomRow).getByText('Befreit'));
+  fireEvent.click(within(dialog).getByRole('checkbox',{name:'Lena Beispiel bezahlt'}));
+  fireEvent.click(within(dialog).getByRole('button',{name:'Speichern'}));
+  await waitFor(()=>assert.equal(state.writes.length,1));
+  assert.equal(state.writes[0].body.userId,userLena);
+  assert.equal(state.writes.some(write=>write.body?.userId===userTom),false);
+  await waitFor(()=>assert.equal(screen.queryByRole('dialog',{name:'Jahresbeitrag'}),null));
+  await waitFor(()=>assert.ok(screen.getByText('3/3')));
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('ein Fehler beim Speichern bricht ab, zeigt die Meldung und haelt den Dialog offen',async()=>{
+ let attempts=0;
+ const state=backend({fail:{status:500,error:'Zahlung konnte nicht gespeichert werden.',match:(method,path)=>{
+  if(method!=='PATCH'||path!=='/api/cash/charges')return false;
+  attempts+=1;
+  return attempts===1;
+ }}});
+ try{
+  mount();
+  await openOverview();
+  fireEvent.click(screen.getByRole('button',{name:/Jahresbeitrag/}));
+  const dialog=await screen.findByRole('dialog',{name:'Jahresbeitrag'});
+  fireEvent.click(within(dialog).getByRole('checkbox',{name:'Max Muster bezahlt'}));
+  fireEvent.click(within(dialog).getByRole('checkbox',{name:'Lena Beispiel bezahlt'}));
+  fireEvent.click(within(dialog).getByRole('button',{name:'Speichern'}));
+  await screen.findByText('Zahlung konnte nicht gespeichert werden.');
+  assert.equal(state.requests.filter(request=>request.method==='PATCH'&&request.path==='/api/cash/charges').length,1,'zweiter PATCH wird nicht gesendet');
+  assert.equal(state.writes.length,0);
+  assert.ok(screen.getByRole('dialog',{name:'Jahresbeitrag'}));
+  assert.equal(within(dialog).getByRole('checkbox',{name:'Max Muster bezahlt'}).checked,false);
+  assert.equal(within(dialog).getByRole('checkbox',{name:'Lena Beispiel bezahlt'}).checked,true);
+  await waitFor(()=>assert.equal(within(dialog).getByRole('button',{name:'Speichern'}).disabled,false));
+  assert.equal(state.requests.filter(request=>request.path==='/api/cash'&&request.params.teamId===teamA).length,1,'kein Neuladen nach Fehler');
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
 });
 

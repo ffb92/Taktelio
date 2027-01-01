@@ -14,6 +14,7 @@ import {
  parseEuroToCents,formatEuro,todayBerlinDate,cashReportCsv,cashStandDate,
  cashFeeSummary,draftFromCharges,changedChargePatches,validCashDate,
  normalizeFeeInput,normalizeEntryInput,normalizeChargeInput,
+ groupEntriesByDate,filterCashEntries,
 } from '../../shared/cash.mjs';
 import CashReportPrint from './CashReportPrint.jsx';
 import {formatDateGerman as formatDate} from '../../shared/format-date.mjs';
@@ -170,8 +171,8 @@ function FeeForm({workspaceId,teamId,onSaved,onClose}){
  </Dialog>;
 }
 
-function EntryForm({workspaceId,teamId,onSaved,onClose}){
- const [values,setValues]=useState({kind:'expense',amount:'',entryDate:todayBerlinDate(),description:''});
+function EntryForm({workspaceId,teamId,initialKind='expense',onSaved,onClose}){
+ const [values,setValues]=useState({kind:CASH_KINDS.includes(initialKind)?initialKind:'expense',amount:'',entryDate:todayBerlinDate(),description:''});
  const [errors,setErrors]=useState({});
  const [formError,setFormError]=useState('');
  const [busy,setBusy]=useState(false);
@@ -482,6 +483,9 @@ export default function Cash({workspaceId,user}){
  const [onlyOpen,setOnlyOpen]=useState(true);
  const [feeOpen,setFeeOpen]=useState(false);
  const [entryOpen,setEntryOpen]=useState(false);
+ const [entryKind,setEntryKind]=useState('expense');
+ const [entryQuery,setEntryQuery]=useState('');
+ const [entryKindFilter,setEntryKindFilter]=useState('all');
  const [detailFeeId,setDetailFeeId]=useState('');
  // Laufende Schreibvorgaenge je Schluessel (Beitrag:Spieler, Eintrag).
  const [busyKeys,setBusyKeys]=useState(()=>new Set());
@@ -558,6 +562,11 @@ export default function Cash({workspaceId,user}){
    mineStarted.current=true;
    loadMine();
   }
+ }
+
+ function openEntryForm(kind){
+  setEntryKind(kind);
+  setEntryOpen(true);
  }
 
  async function changeCharge(fee,charge,patch){
@@ -665,6 +674,7 @@ export default function Cash({workspaceId,user}){
  const openCount=fees.reduce((sum,fee)=>sum+(fee.counts?.open||0),0);
  const feeSummary=cashFeeSummary(fees);
  const detailFee=fees.find(fee=>fee.id===detailFeeId)||null;
+ const entryGroups=groupEntriesByDate(filterCashEntries(entries,{query:entryQuery,kind:entryKindFilter}));
  const mineItems=mine.items;
  const mineOpenCents=mineItems.reduce((sum,item)=>sum+(item.status==='open'?(item.amountCents||0):0),0);
  const mineList=onlyOpen?mineItems.filter(item=>item.status==='open'):mineItems;
@@ -752,28 +762,60 @@ export default function Cash({workspaceId,user}){
 
    {section==='entries'&&<div id="cash-panel-entries" aria-labelledby="cash-tab-entries">
     <section className="space-y-3">
-     <div className="flex flex-wrap items-center justify-between gap-2">
-      <h3 className="font-display text-[1.5rem] font-semibold leading-tight">Ein-/Ausgaben</h3>
-      <Button type="button" variant="outline" className="min-h-11" onClick={()=>setEntryOpen(true)}><Plus aria-hidden="true"/>Einnahme/Ausgabe erfassen</Button>
+     <h3 className="font-display text-[1.5rem] font-semibold leading-tight">Ein-/Ausgaben</h3>
+     <div className="grid grid-cols-2 gap-3">
+      <Button type="button" className="min-h-11 w-full bg-emerald-600 text-white hover:bg-emerald-700"
+       onClick={()=>openEntryForm('income')}>+ Einnahme</Button>
+      <Button type="button" variant="destructive" className="min-h-11 w-full"
+       onClick={()=>openEntryForm('expense')}>− Ausgabe</Button>
+     </div>
+     <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+      <div className="min-w-0 flex-1">
+       <Label htmlFor="cash-entry-search" className="mb-1.5">Suche</Label>
+       <Input id="cash-entry-search" type="search" aria-label="Suche in Beschreibung oder Spieler"
+        placeholder="Suche in Beschreibung oder Spieler" autoComplete="off" className="min-h-11"
+        value={entryQuery} onChange={event=>setEntryQuery(event.target.value)}/>
+      </div>
+      <div className="sm:w-44">
+       <Label htmlFor="cash-entry-kind-filter" className="mb-1.5">Art</Label>
+       <NativeSelect id="cash-entry-kind-filter" aria-label="Art filtern" className="min-h-11 bg-card"
+        value={entryKindFilter} onChange={event=>setEntryKindFilter(event.target.value)}>
+        <option value="all">Alle</option>
+        <option value="income">Einnahmen</option>
+        <option value="expense">Ausgaben</option>
+       </NativeSelect>
+      </div>
      </div>
      {entries.length===0
       ?<Card className="border-dashed px-5 py-6 text-center"><p className="text-sm text-muted-foreground">Noch keine Ein-/Ausgaben.</p></Card>
-      :<div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
-        {entries.map(entry=>{
-         const busy=busyKeys.has('entry:'+entry.id);
-         return <div key={entry.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-3">
-          <div className="min-w-0 flex-1">
-           <p className="truncate text-sm font-medium">{entry.description}</p>
-           <p className="mt-0.5 text-xs text-muted-foreground">{formatDate(entry.entryDate)} · {CASH_KIND_LABELS[entry.kind]||entry.kind}</p>
-          </div>
-          <span className="shrink-0 text-sm font-semibold tabular-nums">{formatEuro(entry.amountCents)}</span>
-          <Button type="button" variant="ghost" className="min-h-11 shrink-0 text-destructive hover:text-destructive" disabled={busy}
-           aria-label={`${entry.description} löschen`} onClick={()=>deleteEntry(entry)}>
-           {busy?<LoaderCircle className="animate-spin" aria-hidden="true"/>:<Trash2 aria-hidden="true"/>}Löschen
-          </Button>
-         </div>;
-        })}
-       </div>}
+      :entryGroups.length===0
+       ?<Card className="border-dashed px-5 py-6 text-center"><p className="text-sm text-muted-foreground">Keine Umsätze für diesen Filter.</p></Card>
+       :<div className="space-y-4">
+         {entryGroups.map(group=>{
+          const label=group.date?formatDate(group.date):'Ohne Datum';
+          return <div key={group.date||'ohne-datum'} className="space-y-1.5">
+           <h4 className="text-sm font-semibold text-muted-foreground">{label}</h4>
+           <ul aria-label={`Umsätze ${label}`} className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+            {group.entries.map(entry=>{
+             const busy=busyKeys.has('entry:'+entry.id);
+             const income=entry.kind==='income';
+             return <li key={entry.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-3">
+              <div className="min-w-0 flex-1">
+               <p className="truncate text-sm font-medium">{entry.description}</p>
+              </div>
+              <span className={`shrink-0 text-sm font-semibold tabular-nums ${income?'text-emerald-700':'text-destructive'}`}>
+               {`${income?'+':'−'}${formatEuro(entry.amountCents)}`}
+              </span>
+              <Button type="button" variant="ghost" className="min-h-11 shrink-0 text-destructive hover:text-destructive" disabled={busy}
+               aria-label={`${entry.description} löschen`} onClick={()=>deleteEntry(entry)}>
+               {busy?<LoaderCircle className="animate-spin" aria-hidden="true"/>:<Trash2 aria-hidden="true"/>}Löschen
+              </Button>
+             </li>;
+            })}
+           </ul>
+          </div>;
+         })}
+        </div>}
     </section>
    </div>}
 
@@ -834,7 +876,7 @@ export default function Cash({workspaceId,user}){
    </>}
 
   {feeOpen&&<FeeForm workspaceId={workspaceId} teamId={teamId} onSaved={()=>{setFeeOpen(false);reload()}} onClose={()=>setFeeOpen(false)}/>}
-  {entryOpen&&<EntryForm workspaceId={workspaceId} teamId={teamId} onSaved={()=>{setEntryOpen(false);reload()}} onClose={()=>setEntryOpen(false)}/>}
+  {entryOpen&&<EntryForm workspaceId={workspaceId} teamId={teamId} initialKind={entryKind} onSaved={()=>{setEntryOpen(false);reload()}} onClose={()=>setEntryOpen(false)}/>}
   {detailFee&&<FeeDetailDialog key={detailFee.id} workspaceId={workspaceId} fee={detailFee}
    onSaved={()=>{setDetailFeeId('');reload(true)}} onClose={()=>setDetailFeeId('')}/>}
   {printingReport&&report&&<CashReportPrint report={report} onDone={()=>{setPrintingReport(false);setReport(null)}}/>}

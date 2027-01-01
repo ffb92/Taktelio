@@ -23,6 +23,8 @@ function mockBackend(state){
  globalThis.fetch=async(path,options={})=>{
   if(path==='/api/status'){state.statusCalls++;return Response.json({ready:true,message:'8 von 10 KI-Generierungen verwendet'})}
   if(path==='/api/exercises')return Response.json({exercises:[]});
+  if(path==='/api/coach/conversations')return Response.json({conversations:[]});
+  if(path==='/api/coach/suggestions')return Response.json({hints:[]});
   if(path==='/api/plan'){const body=JSON.parse(options.body);state.planCalls.push(body);if(state.failNext){state.failNext=false;return Response.json({error:'Vorübergehend nicht erreichbar'},{status:503})}if(state.failNetwork){state.failNetwork=false;throw new TypeError('Failed to fetch')}return Response.json({plan,mode:body.mode,source:'ai'})}
   if(path.startsWith('/api/storage?id='))return Response.json({records:state.listing.filter(r=>r.id===path.slice('/api/storage?id='.length)),nextOffset:null});
   if(path==='/api/storage')return Response.json({records:state.listing,nextOffset:null});
@@ -32,7 +34,7 @@ function mockBackend(state){
 }
 const fresh=()=>({statusCalls:0,planCalls:[],failNext:false});
 const mount=(props={})=>React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(Training,{workspaceId,userId,onBusy:()=>{},...props}));
-async function ready(){const choice=screen.queryByRole('button',{name:/Mit KI planen/});if(choice)fireEvent.click(choice);await waitFor(()=>assert.equal(screen.getByRole('button',{name:'KI-Training erstellen'}).disabled,false))}
+async function ready(){const choice=screen.queryByRole('button',{name:/Genauer planen/});if(choice)fireEvent.click(choice);await waitFor(()=>assert.equal(screen.getByRole('button',{name:'KI-Training erstellen'}).disabled,false))}
 
 test('a reloaded page resumes the same pending request instead of starting a second generation',async()=>{
  const state=mockBackend(fresh());

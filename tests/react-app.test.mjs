@@ -26,6 +26,8 @@ function mockBackend(clubs){
   if(path==='/api/workspaces')return Response.json({workspaces:clubs});
   if(path==='/api/status')return Response.json({ready:false,message:'KI-Zugang noch nicht eingerichtet.'});
   if(path==='/api/exercises')return Response.json({exercises:[]});
+  if(path==='/api/coach/conversations')return Response.json({conversations:[]});
+  if(path==='/api/coach/suggestions')return Response.json({hints:[]});
   if(path==='/api/teams')return Response.json({role:'trainer',canManage:true,teams:clubs.length?[teamA]:[]});
   if(path==='/api/cash')return Response.json({teams:[]});
   if(path==='/api/cash/mine')return Response.json({charges:[]});
@@ -36,10 +38,10 @@ function mockBackend(clubs){
   throw Error('Unexpected request: '+path);
  };return calls;
 }
-async function login(){await screen.findByRole('button',{name:'Anmelden',exact:true});fireEvent.change(screen.getByLabelText('E-Mail'),{target:{value:'trainer@example.com'}});fireEvent.change(screen.getByLabelText('Passwort'),{target:{value:'test-password'}});fireEvent.submit(screen.getByLabelText('Passwort').closest('form'));await waitFor(()=>assert.equal(screen.queryByRole('button',{name:'Anmelden',exact:true}),null));const choice=screen.queryByRole('button',{name:/Mit KI planen/});if(choice)fireEvent.click(choice)}
+async function login(){await screen.findByRole('button',{name:'Anmelden',exact:true});fireEvent.change(screen.getByLabelText('E-Mail'),{target:{value:'trainer@example.com'}});fireEvent.change(screen.getByLabelText('Passwort'),{target:{value:'test-password'}});fireEvent.submit(screen.getByLabelText('Passwort').closest('form'));await waitFor(()=>assert.equal(screen.queryByRole('button',{name:'Anmelden',exact:true}),null));const choice=screen.queryByRole('button',{name:/Genauer planen/});if(choice)fireEvent.click(choice)}
 // Die App lädt nach der Anmeldung zuerst den Verein. Tests warten, bis dieser
 // Zwischenzustand vorbei ist, damit Elemente nicht an einer Ladeansicht scheitern.
-async function settled(){await waitFor(()=>assert.equal(Boolean(screen.queryByText('Verein wird geladen …')),false));await waitFor(()=>assert.ok(screen.queryByRole('button',{name:/Mit KI planen/})||screen.queryByRole('button',{name:'KI-Training erstellen'})||screen.queryByRole('heading',{name:'Termine und Anwesenheit'})||screen.queryByRole('heading',{name:'Wie heißt du?'})||screen.queryByRole('heading',{name:/Du wurdest eingeladen/})||screen.queryByRole('heading',{name:'Dein Verein'})));const choice=screen.queryByRole('button',{name:/Mit KI planen/});if(choice){fireEvent.click(choice);await waitFor(()=>assert.ok(screen.queryByRole('button',{name:'KI-Training erstellen'})))}}
+async function settled(){await waitFor(()=>assert.equal(Boolean(screen.queryByText('Verein wird geladen …')),false));await waitFor(()=>assert.ok(screen.queryByRole('button',{name:/Genauer planen/})||screen.queryByRole('button',{name:'KI-Training erstellen'})||screen.queryByRole('heading',{name:'Termine und Anwesenheit'})||screen.queryByRole('heading',{name:'Wie heißt du?'})||screen.queryByRole('heading',{name:/Du wurdest eingeladen/})||screen.queryByRole('heading',{name:'Dein Verein'})));const choice=screen.queryByRole('button',{name:/Genauer planen/});if(choice){fireEvent.click(choice);await waitFor(()=>assert.ok(screen.queryByRole('button',{name:'KI-Training erstellen'})))}}
 test('React login reports server errors without entering the app',async()=>{
  try{globalThis.fetch=async()=>Response.json({error:'Anmeldung fehlgeschlagen.'},{status:400});let entered=false;render(React.createElement(Auth,{onLogin:()=>{entered=true}}));fireEvent.change(screen.getByLabelText('E-Mail'),{target:{value:'trainer@example.com'}});fireEvent.change(screen.getByLabelText('Passwort'),{target:{value:'test-password'}});fireEvent.submit(screen.getByLabelText('Passwort').closest('form'));await screen.findByText('Anmeldung fehlgeschlagen.');assert.equal(entered,false)}finally{cleanup();globalThis.fetch=realFetch}
 });
@@ -90,6 +92,8 @@ test('logout clears the local session even when the server cannot be reached',as
    if(path==='/api/workspaces')return Response.json({workspaces:[clubA]});
    if(path==='/api/status')return Response.json({ready:false,message:'KI-Zugang noch nicht eingerichtet.'});
    if(path==='/api/exercises')return Response.json({exercises:[]});
+  if(path==='/api/coach/conversations')return Response.json({conversations:[]});
+  if(path==='/api/coach/suggestions')return Response.json({hints:[]});
    if(path==='/api/teams')return Response.json({role:'trainer',canManage:true,teams:[teamA]});
    if(path==='/api/events')return Response.json({role:'trainer',canManage:true,events:[]});
    throw Error('Unexpected request: '+path);
@@ -165,6 +169,8 @@ test('a club owner cannot delete the account before transferring the club',async
    if(path==='/api/workspaces')return Response.json({workspaces:[{...clubA,role:'owner'}]});
    if(path==='/api/status')return Response.json({ready:false,message:'KI-Zugang noch nicht eingerichtet.'});
    if(path==='/api/exercises')return Response.json({exercises:[]});
+  if(path==='/api/coach/conversations')return Response.json({conversations:[]});
+  if(path==='/api/coach/suggestions')return Response.json({hints:[]});
    if(path==='/api/teams')return Response.json({role:'owner',canManage:true,teams:[teamA]});
    if(path==='/api/cash/mine')return Response.json({charges:[]});
    if(path==='/api/events')return Response.json({role:'owner',canManage:true,events:[]});
@@ -217,13 +223,15 @@ test('players see their team events and respond without the trainer planner',asy
 
 test('React planner retries uncertain requests with the same ID and saves the result',async()=>{
  const {default:Training}=await import('../src/components/Training.jsx');
- const renderTraining=()=>{const result=render(React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(Training,{workspaceId:clubA.id,onBusy:()=>{}})));const choice=screen.queryByRole('button',{name:/Mit KI planen/});if(choice)fireEvent.click(choice);return result};
+ const renderTraining=()=>{const result=render(React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(Training,{workspaceId:clubA.id,onBusy:()=>{}})));const choice=screen.queryByRole('button',{name:/Genauer planen/});if(choice)fireEvent.click(choice);return result};
  const ids=[];let saved;
  const plan={title:'Passspiel am Dienstag',summary:'Gemeinsam trainieren',blocks:[{title:'Passdreieck',phase:'Hauptteil',minutes:40,groups:[6,6],sourceExerciseId:'',fieldSize:'20 x 20 m',materials:'Bälle',organization:'Zwei Felder',steps:['Passen'],coaching:['Freilaufen'],easier:'Mehr Platz',harder:'Weniger Kontakte',diagram:{caption:'Eine Gruppe',objects:[],arrows:[]}},{title:'Abschluss',phase:'Abschluss',minutes:35,groups:[6,6],sourceExerciseId:'',fieldSize:'20 x 20 m',materials:'Bälle',organization:'Zwei Felder',steps:['Spielen'],coaching:['Freilaufen'],easier:'Mehr Platz',harder:'Weniger Kontakte',diagram:{caption:'Eine Gruppe',objects:[],arrows:[]}}]};
  try{
   globalThis.fetch=async(path,options={})=>{
    if(path==='/api/status')return Response.json({ready:true,message:'0 von 10 KI-Generierungen verwendet'});
    if(path==='/api/exercises')return Response.json({exercises:[]});
+  if(path==='/api/coach/conversations')return Response.json({conversations:[]});
+  if(path==='/api/coach/suggestions')return Response.json({hints:[]});
    if(path==='/api/plan'){ids.push(JSON.parse(options.body).requestId);if(ids.length===1)return Response.json({error:'Vorübergehend nicht erreichbar'},{status:503});return Response.json({plan,mode:'hybrid'})}
    if(path==='/api/storage'){saved=JSON.parse(options.body);return Response.json({record:{id:'saved'}})}
    throw Error(path);
@@ -264,6 +272,8 @@ test('a complete legacy saved plan opens in the planner with its criteria intact
   globalThis.fetch=async path=>{
    if(path==='/api/status')return Response.json({ready:false,message:'KI deaktiviert'});
    if(path==='/api/exercises')return Response.json({exercises:[]});
+  if(path==='/api/coach/conversations')return Response.json({conversations:[]});
+  if(path==='/api/coach/suggestions')return Response.json({hints:[]});
    if(path==='/api/storage')return Response.json({records:[{id:'legacy',payload:record}],nextOffset:null});
    throw Error(path);
   };
@@ -295,6 +305,8 @@ test('accepting an invitation opens the invited club instead of the previously a
   if(path==='/api/club/accept')return Response.json({id:clubB.id});
   if(path==='/api/status')return Response.json({ready:false,message:'KI-Zugang noch nicht eingerichtet.'});
   if(path==='/api/exercises')return Response.json({exercises:[]});
+  if(path==='/api/coach/conversations')return Response.json({conversations:[]});
+  if(path==='/api/coach/suggestions')return Response.json({hints:[]});
   throw Error('Unexpected request: '+path);
  };
  try{
@@ -348,6 +360,8 @@ test('a profile picture is uploaded through the image API and shown in the accou
    if(path==='/api/workspaces')return Response.json({workspaces:[clubA]});
    if(path==='/api/status')return Response.json({ready:false,message:'KI-Zugang noch nicht eingerichtet.'});
    if(path==='/api/exercises')return Response.json({exercises:[]});
+  if(path==='/api/coach/conversations')return Response.json({conversations:[]});
+  if(path==='/api/coach/suggestions')return Response.json({hints:[]});
    if(path==='/api/teams')return Response.json({role:'trainer',canManage:true,teams:[teamA]});
    if(path==='/api/cash/mine')return Response.json({charges:[]});
    if(path==='/api/events')return Response.json({role:'trainer',canManage:true,events:[]});
@@ -382,6 +396,8 @@ test('an admin can change a member role and remove a member, but not the owner',
    if(path==='/api/workspaces')return Response.json({workspaces:[{...clubA,role:'owner'}]});
    if(path==='/api/status')return Response.json({ready:false,message:'x'});
    if(path==='/api/exercises')return Response.json({exercises:[]});
+  if(path==='/api/coach/conversations')return Response.json({conversations:[]});
+  if(path==='/api/coach/suggestions')return Response.json({hints:[]});
    if(path==='/api/teams')return Response.json({role:'owner',canManage:true,teams:[teamA]});
    if(path==='/api/cash')return Response.json({teams:[]});
    if(path==='/api/events')return Response.json({role:'owner',canManage:true,events:[]});
@@ -421,6 +437,8 @@ test('onboarding collects the name before the club and creates the first team',a
    if(path==='/api/teams')return Response.json({role:'trainer',canManage:true,teams:[teamA]});
    if(path==='/api/status')return Response.json({ready:false,message:'x'});
    if(path==='/api/exercises')return Response.json({exercises:[]});
+  if(path==='/api/coach/conversations')return Response.json({conversations:[]});
+  if(path==='/api/coach/suggestions')return Response.json({hints:[]});
    if(path==='/api/events')return Response.json({role:'trainer',canManage:true,events:[]});
    if(path.startsWith('/api/images'))return Response.json({images:{}});
    throw Error('Unexpected request: '+path);
@@ -473,8 +491,7 @@ test('a coach can start a blank plan without the AI and edit the first block',as
   mockBackend([clubA]);render(React.createElement(App));await login();await settled();
   await screen.findByRole('button',{name:'KI-Training erstellen'});
   fireEvent.click(screen.getByRole('button',{name:'Zurück zur Auswahl'}));
-  await screen.findByRole('heading',{name:'Wie möchtest du planen?'});
-  fireEvent.click(screen.getByRole('button',{name:/Selbst erstellen/}));
+  fireEvent.click(await screen.findByRole('button',{name:'Manuell'}));
   await screen.findByRole('button',{name:'Einheit anlegen'});
   fireEvent.click(screen.getByRole('button',{name:'Einheit anlegen'}));
   await screen.findByRole('heading',{name:/Block 1/});
@@ -496,13 +513,15 @@ test('saving a plan passes the coached team so the squad can see it',async()=>{
   globalThis.fetch=async(path,options={})=>{
    if(path==='/api/status')return Response.json({ready:true,message:'0 von 10'});
    if(path==='/api/exercises')return Response.json({exercises:[]});
+  if(path==='/api/coach/conversations')return Response.json({conversations:[]});
+  if(path==='/api/coach/suggestions')return Response.json({hints:[]});
    if(path==='/api/teams')return Response.json({role:'trainer',canManage:true,teams:[{...teamA,myRole:'coach'}]});
    if(path==='/api/plan')return Response.json({plan,mode:'hybrid'});
    if(path==='/api/storage'){saved=JSON.parse(options.body);return Response.json({record:{id:'saved'}})};
    throw Error(path);
   };
   render(React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(Training,{workspaceId:clubA.id,onBusy:()=>{}})));
-  fireEvent.click(screen.getByRole('button',{name:/Mit KI planen/}));
+  fireEvent.click(screen.getByRole('button',{name:/Genauer planen/}));
   await waitFor(()=>assert.equal(screen.getByRole('button',{name:'KI-Training erstellen'}).disabled,false));
   fireEvent.change(screen.getByLabelText('Minuten'),{target:{value:'60'}});
   fireEvent.click(screen.getByRole('button',{name:'KI-Training erstellen'}));
@@ -520,6 +539,8 @@ test('a coach can create an own exercise in the library',async()=>{
   globalThis.fetch=async(path,options={})=>{
    if(path==='/api/status')return Response.json({ready:true,message:'0 von 10 KI-Generierungen verwendet'});
    if(path==='/api/exercises')return Response.json({exercises:[]});
+  if(path==='/api/coach/conversations')return Response.json({conversations:[]});
+  if(path==='/api/coach/suggestions')return Response.json({hints:[]});
    if(path==='/api/teams')return Response.json({role:'trainer',canManage:true,teams:[]});
    if(path==='/api/storage'){
     if((options.method||'GET')==='GET')return Response.json({records:[],nextOffset:null});
@@ -553,6 +574,8 @@ test('the exercise form blocks impossible ranges before sending',async()=>{
   globalThis.fetch=async(path,options={})=>{
    if(path==='/api/status')return Response.json({ready:true,message:'0 von 10 KI-Generierungen verwendet'});
    if(path==='/api/exercises')return Response.json({exercises:[]});
+  if(path==='/api/coach/conversations')return Response.json({conversations:[]});
+  if(path==='/api/coach/suggestions')return Response.json({hints:[]});
    if(path==='/api/teams')return Response.json({role:'trainer',canManage:true,teams:[]});
    if(path==='/api/storage'){writes++;return Response.json({records:[],nextOffset:null})}
    throw Error(path);
@@ -600,6 +623,8 @@ function libraryBackend(catalog,onWrite){
  return async(path,options={})=>{
   if(path==='/api/status')return Response.json({ready:true,message:'0 von 10'});
   if(path==='/api/exercises')return Response.json({exercises:catalog});
+  if(path==='/api/coach/conversations')return Response.json({conversations:[]});
+  if(path==='/api/coach/suggestions')return Response.json({hints:[]});
   if(path==='/api/teams')return Response.json({role:'trainer',canManage:true,teams:[]});
   if(path==='/api/storage'){
    if((options.method||'GET')==='GET')return Response.json({records:[],nextOffset:null});
@@ -650,6 +675,8 @@ test('the AI can draft a single exercise that is reviewed and saved from the lib
   globalThis.fetch=async(path,options={})=>{
    if(path==='/api/status')return Response.json({ready:true,message:'0 von 10'});
    if(path==='/api/exercises')return Response.json({exercises:[]});
+  if(path==='/api/coach/conversations')return Response.json({conversations:[]});
+  if(path==='/api/coach/suggestions')return Response.json({hints:[]});
    if(path==='/api/teams')return Response.json({role:'trainer',canManage:true,teams:[]});
    if(path==='/api/exercise'){requests++;return Response.json({exercise:aiExercise})}
    if(path==='/api/storage'){
@@ -685,6 +712,8 @@ function recordBackend(records){
   if(path==='/api/storage'&&(options.method||'GET')==='POST'){saved=JSON.parse(options.body);return Response.json({record:{id:records[0]?.id||'saved'}})}
   if(path==='/api/status')return Response.json({ready:false,message:'KI deaktiviert'});
   if(path==='/api/exercises')return Response.json({exercises:[]});
+  if(path==='/api/coach/conversations')return Response.json({conversations:[]});
+  if(path==='/api/coach/suggestions')return Response.json({hints:[]});
   if(path==='/api/teams')return Response.json({role:'trainer',canManage:true,teams:[]});
   throw Error('Unexpected request: '+path);
  };
@@ -800,6 +829,8 @@ test('an empty manual plan shows no warning list and becomes savable with title,
  globalThis.fetch=async(path,options={})=>{
   if(path==='/api/status')return Response.json({ready:true,message:'0 von 10'});
   if(path==='/api/exercises')return Response.json({exercises:[]});
+  if(path==='/api/coach/conversations')return Response.json({conversations:[]});
+  if(path==='/api/coach/suggestions')return Response.json({hints:[]});
   if(path==='/api/teams')return Response.json({role:'trainer',canManage:true,teams:[]});
   if(path==='/api/storage'){saved=JSON.parse(options.body);return Response.json({record:{id:'saved'}})};
   throw Error('Unexpected request: '+path);
@@ -807,7 +838,7 @@ test('an empty manual plan shows no warning list and becomes savable with title,
  try{
   sessionStorage.clear();localStorage.clear();
   render(React.createElement(React.Fragment,null,React.createElement(Toaster),React.createElement(Training,{workspaceId:clubA.id,userId:'test-user',onBusy:()=>{}})));
-  fireEvent.click(screen.getByRole('button',{name:/Selbst erstellen/}));
+  fireEvent.click(await screen.findByRole('button',{name:'Manuell'}));
   await screen.findByRole('button',{name:'Einheit anlegen'});
   fireEvent.click(screen.getByRole('button',{name:'Einheit anlegen'}));
   await screen.findByRole('heading',{name:/Block 1/});
@@ -915,6 +946,8 @@ test('using a unit as template opens an editable copy without an AI call',async(
   calls.push({path,method:options.method||'GET',body});
   if(path==='/api/status')return Response.json({ready:false,message:'KI deaktiviert'});
   if(path==='/api/exercises')return Response.json({exercises:[]});
+  if(path==='/api/coach/conversations')return Response.json({conversations:[]});
+  if(path==='/api/coach/suggestions')return Response.json({hints:[]});
   if(path==='/api/teams')return Response.json({role:'trainer',canManage:true,teams:[]});
   if(path==='/api/storage'&&(options.method||'GET')==='GET')return Response.json({records:[{id:originalId,payload:original,team_id:null,mine:true}],nextOffset:null,total:1});
   if(path==='/api/storage'&&body?.action==='duplicate')return Response.json({record:{id:copyId,payload:copy,created_by:'test-user',team_id:null,mine:true}});
@@ -1001,6 +1034,8 @@ test('opening another unit asks before an unsaved draft is discarded',async()=>{
   globalThis.fetch=async path=>{
    if(path==='/api/status')return Response.json({ready:false,message:'KI deaktiviert'});
    if(path==='/api/exercises')return Response.json({exercises:[]});
+  if(path==='/api/coach/conversations')return Response.json({conversations:[]});
+  if(path==='/api/coach/suggestions')return Response.json({hints:[]});
    if(path==='/api/teams')return Response.json({role:'trainer',canManage:true,teams:[]});
    if(path==='/api/storage')return Response.json({records:[{id:'plan-a',payload:record,mine:true},{id:'plan-b',payload:second,mine:true}],nextOffset:null,total:2});
    throw Error(path);
@@ -1037,6 +1072,8 @@ test('a legacy saved plan shows one bundled notice instead of dozens of individu
   globalThis.fetch=async path=>{
    if(path==='/api/status')return Response.json({ready:false,message:'KI deaktiviert'});
    if(path==='/api/exercises')return Response.json({exercises:[]});
+  if(path==='/api/coach/conversations')return Response.json({conversations:[]});
+  if(path==='/api/coach/suggestions')return Response.json({hints:[]});
    if(path==='/api/teams')return Response.json({role:'trainer',canManage:true,teams:[]});
    if(path==='/api/storage')return Response.json({records:[{id:'legacy-plan',payload:legacy,mine:true}],nextOffset:null,total:1});
    throw Error(path);

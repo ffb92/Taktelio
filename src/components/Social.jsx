@@ -19,6 +19,10 @@ import {DEFAULT_TIME_ZONE,zonedParts} from '../../shared/events.mjs';
 
 const DEFAULT_MOOD='flutlicht';
 const DEFAULT_TEMPLATE='poster';
+// fal 60 s + Download 30 s + Upload 20 s: der Client muss laenger warten als
+// der Standard-Timeout von 25 s, sonst bricht ein laufender Lauf ab und ein
+// erneuter Versuch kann einen zweiten bezahlten fal-Aufruf ausloesen.
+export const SOCIAL_BACKGROUND_TIMEOUT_MS=110000;
 const BACKGROUND_FAILED='Der Hintergrund konnte nicht erzeugt werden. Bitte später erneut versuchen.';
 const EMPTY_TEXT='Keine kommenden Spiele gefunden. Termine unter Termine anlegen oder importieren.';
 const FALLBACK_MOODS=SOCIAL_MOODS.map(({id,label})=>({id,label}));
@@ -86,6 +90,7 @@ export default function Social({workspaceId,user,initialEventId=null,onEventHand
  const [mood,setMood]=useState(DEFAULT_MOOD);
  const [bgState,setBgState]=useState({status:'idle',error:'',fresh:false,teamId:'',mood:''});
  const [previews,setPreviews]=useState({status:'idle',feed:null,story:null,error:''});
+ const [opponentLogos,setOpponentLogos]=useState(()=>new Map());
  const [exporting,setExporting]=useState('');
  const [logoBusy,setLogoBusy]=useState(false);
  const [logoError,setLogoError]=useState('');
@@ -144,6 +149,12 @@ export default function Social({workspaceId,user,initialEventId=null,onEventHand
     finishInitial();
    }
    setOverview({status:'ready',club,moods,matches,error:''});
+   const logos=new Map();
+   for(const match of matches){
+    const key=opponentKey(match.opponent||'');
+    if(key&&match.opponentLogo)logos.set(key,match.opponentLogo);
+   }
+   setOpponentLogos(logos);
    setSelectedId(pick?.id||null);
    setForm(pick?formFromMatch(pick):emptyForm);
    setBgState({status:'idle',error:'',fresh:false,teamId:'',mood:''});
@@ -157,6 +168,8 @@ export default function Social({workspaceId,user,initialEventId=null,onEventHand
  const club=overview.club;
  const selectedMatch=useMemo(()=>matches.find(match=>match.id===selectedId)||null,[matches,selectedId]);
  const backgroundUrl=selectedMatch?.backgrounds?.[mood]||null;
+ const currentOpponentKey=opponentKey(form.opponent||'');
+ const opponentLogo=currentOpponentKey?opponentLogos.get(currentOpponentKey)||null:null;
 
  const requestBackground=useCallback(async({teamId,mood:moodId,fresh=false})=>{
   const ticket=++requestTicket.current;
@@ -165,6 +178,7 @@ export default function Social({workspaceId,user,initialEventId=null,onEventHand
    const data=await apiFetch('/api/social?action=background',{
     workspaceId,
     body:{teamId,mood:moodId,...(fresh?{fresh:true}:{})},
+    timeoutMs:SOCIAL_BACKGROUND_TIMEOUT_MS,
    });
    const background=data?.background;
    if(!background?.url)throw Error(BACKGROUND_FAILED);
@@ -221,7 +235,7 @@ export default function Social({workspaceId,user,initialEventId=null,onEventHand
   const urls={
    background:backgroundUrl,
    clubLogo:club?.logo||null,
-   opponentLogo:selectedMatch.opponentLogo||null,
+   opponentLogo,
   };
   Promise.all([
    renderDay({template,format:'feed',data:previewData,urls,createCanvas:()=>feedCanvasRef.current}),
@@ -234,7 +248,7 @@ export default function Social({workspaceId,user,initialEventId=null,onEventHand
    setPreviews({status:'error',feed:null,story:null,error:error?.message||'Das Bild konnte nicht gezeichnet werden.'});
   });
   return()=>{cancelled=true};
- },[renderDay,selectedMatch?.id,selectedMatch?.opponentLogo,backgroundUrl,bgState.status,template,previewData,club?.logo]);
+ },[renderDay,selectedMatch?.id,opponentLogo,backgroundUrl,bgState.status,template,previewData,club?.logo]);
 
  const canShare=typeof navigator!=='undefined'&&typeof navigator.share==='function';
  const teamOptions=useMemo(()=>{
@@ -269,12 +283,12 @@ export default function Social({workspaceId,user,initialEventId=null,onEventHand
  }
 
  function applyOpponentLogo(key,logo){
-  setOverview(old=>{
-   if(old.status!=='ready')return old;
-   return {
-    ...old,
-    matches:old.matches.map(match=>opponentKey(match.opponent)===key?{...match,opponentLogo:logo}:match),
-   };
+  if(!key)return;
+  setOpponentLogos(old=>{
+   const next=new Map(old);
+   if(logo)next.set(key,logo);
+   else next.delete(key);
+   return next;
   });
  }
 
@@ -504,11 +518,11 @@ export default function Social({workspaceId,user,initialEventId=null,onEventHand
       </div>
       <div className="flex min-w-0 flex-wrap items-center gap-3">
        <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl border border-border bg-background">
-        {selectedMatch?.opponentLogo?<img src={selectedMatch.opponentLogo} alt="Gegnerlogo" className="size-16 object-contain"/>:<ImageIcon className="size-6 text-muted-foreground" aria-hidden="true"/>}
+        {opponentLogo?<img src={opponentLogo} alt="Gegnerlogo" className="size-16 object-contain"/>:<ImageIcon className="size-6 text-muted-foreground" aria-hidden="true"/>}
        </span>
        <div className="min-w-0">
         <p className="truncate text-sm font-semibold">{form.opponent||'Gegner'}</p>
-        <p className="text-xs text-muted-foreground">{selectedMatch?.opponentLogo?'Für diesen Gegner gemerkt':'Noch kein Logo'}</p>
+        <p className="text-xs text-muted-foreground">{opponentLogo?'Für diesen Gegner gemerkt':'Noch kein Logo'}</p>
        </div>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -518,7 +532,7 @@ export default function Social({workspaceId,user,initialEventId=null,onEventHand
        <Button type="button" variant="outline" className="min-h-11" disabled={logoBusy} onClick={()=>cutoutInput.current?.click()}>
         {logoBusy?<LoaderCircle className="animate-spin" aria-hidden="true"/>:<Scissors aria-hidden="true"/>}Freistellen
        </Button>
-       {selectedMatch?.opponentLogo&&<Button type="button" variant="ghost" className="min-h-11 text-destructive hover:text-destructive" disabled={logoBusy} onClick={removeOpponentLogo}>
+       {opponentLogo&&<Button type="button" variant="ghost" className="min-h-11 text-destructive hover:text-destructive" disabled={logoBusy} onClick={removeOpponentLogo}>
         <Trash2 aria-hidden="true"/>Entfernen
        </Button>}
       </div>

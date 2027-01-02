@@ -694,6 +694,19 @@ test('POST /api/social?action=opponent-logo lehnt Typ, Groesse, Eingaben und feh
   assert.equal(upload.headers['Content-Type'],'image/webp');
   assert.equal(upload.body.byteLength,WEBP_BYTES.length);
  });
+ await withStub({role:'admin',coached:[]},async ({calls,state})=>{
+  const response=await api(multipartReq('/api/social?action=opponent-logo',logoForm(PNG_BYTES,{opponent:'SV Gegner'})),env);
+  assert.equal(response.status,200);
+  const data=await response.json();
+  assert.equal(data.opponent,'SV Gegner');
+  assert.equal(data.opponentKey,'sv gegner');
+  assert.equal(state.logos.length,1);
+  assert.equal(state.logos[0].kind,'opponent');
+  assert.equal(state.logos[0].workspace_id,ws);
+  assert.equal(state.logos[0].opponent_key,'sv gegner');
+  assert.equal(data.logo,socialImageUrl(supabaseConfig().url,state.logos[0].storage_path,Date.parse(state.logos[0].updated_at)));
+  assert.equal(storageCalls(calls).filter(call=>call.method==='POST').length,1);
+ });
 });
 
 test('DELETE /api/social?action=opponent-logo verlangt images.manage und loescht Datei und Zeile',async()=>{
@@ -842,6 +855,11 @@ test('POST und DELETE /api/social?action=club-logo verlangen club.manage',async(
   assert.equal(response.status,403);
   assert.equal((await response.json()).error,IMAGE_FORBIDDEN);
   assert.equal(falCount(),0);
+  assert.equal(storageCalls(calls).length,0);
+  assert.equal(writes(calls,'social_logos').length,0);
+  const deletion=await api(req('/api/social?action=club-logo',undefined,{method:'DELETE'}),env);
+  assert.equal(deletion.status,403);
+  assert.equal((await deletion.json()).error,IMAGE_FORBIDDEN);
   assert.equal(storageCalls(calls).length,0);
   assert.equal(writes(calls,'social_logos').length,0);
  });

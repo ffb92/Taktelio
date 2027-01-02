@@ -8,7 +8,7 @@ Object.defineProperty(globalThis,'getComputedStyle',{value:dom.window.getCompute
 globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 const React=(await import('react')).default;
 const {render,screen,fireEvent,waitFor,cleanup,within}=await import('@testing-library/react');
-const {default:Social}=await import('../src/components/Social.jsx');
+const {default:Social,SOCIAL_BACKGROUND_TIMEOUT_MS}=await import('../src/components/Social.jsx');
 const {default:Events}=await import('../src/components/Events.jsx');
 const {default:Toaster}=await import('../src/components/Toaster.jsx');
 const {clearToasts}=await import('../src/lib/toast.js');
@@ -295,6 +295,64 @@ test('Gegnerlogo hochladen, freistellen und entfernen laeuft ueber multipart /ap
   await waitFor(()=>assert.equal(screen.queryByAltText('Gegnerlogo'),null));
   assert.equal(screen.queryByRole('button',{name:'Entfernen'}),null);
  }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('Gegnerlogo folgt dem editierbaren Gegnernamen: kein altes Wappen, Upload sofort sichtbar, Entfernen am Feldnamen',async()=>{
+ const stub=renderStub();
+ const oldLogo='https://example.supabase.co/storage/v1/object/public/social/ws/opponent/1.png?v=1';
+ const state=socialBackend({matches:[makeMatch({opponentLogo:oldLogo})]});
+ try{
+  mountSocial({renderMatchday:stub.renderMatchday});
+  await screen.findByLabelText('Gegner');
+  await waitFor(()=>assert.ok(stub.calls.some(call=>call.urls?.opponentLogo===oldLogo)));
+  assert.equal(screen.getByAltText('Gegnerlogo').getAttribute('src'),oldLogo);
+  fireEvent.change(screen.getByLabelText('Gegner'),{target:{value:'TuS Moitzfeld'}});
+  await waitFor(()=>{
+   const renamed=stub.calls.filter(call=>call.data?.opponent==='TuS Moitzfeld');
+   assert.ok(renamed.length>=2);
+   assert.ok(renamed.every(call=>call.urls?.opponentLogo===null));
+  });
+  assert.equal(screen.queryByAltText('Gegnerlogo'),null);
+  assert.equal(screen.queryByRole('button',{name:'Entfernen'}),null);
+  chooseFile('Gegnerlogo auswählen',new File([new Uint8Array([137,80,78,71,13,10,26,10])],'neu.png',{type:'image/png'}));
+  await waitFor(()=>assert.equal(state.requests.filter(request=>request.path==='/api/social'&&request.params.action==='opponent-logo'&&request.method==='POST').length,1));
+  const upload=state.requests.find(request=>request.path==='/api/social'&&request.params.action==='opponent-logo'&&request.method==='POST');
+  assert.equal(upload.body.get('opponent'),'TuS Moitzfeld');
+  await waitFor(()=>assert.equal(screen.getByAltText('Gegnerlogo').getAttribute('src'),uploadedOpponentLogo));
+  await waitFor(()=>assert.ok(stub.calls.some(call=>call.data?.opponent==='TuS Moitzfeld'&&call.urls?.opponentLogo===uploadedOpponentLogo)));
+  assert.ok(screen.getByRole('button',{name:'Entfernen'}));
+  fireEvent.click(screen.getByRole('button',{name:'Entfernen'}));
+  await waitFor(()=>assert.equal(state.requests.filter(request=>request.path==='/api/social'&&request.params.action==='opponent-logo'&&request.method==='DELETE').length,1));
+  const removal=state.requests.find(request=>request.path==='/api/social'&&request.params.action==='opponent-logo'&&request.method==='DELETE');
+  assert.equal(removal.params.name,'TuS Moitzfeld');
+  await waitFor(()=>assert.equal(screen.queryByAltText('Gegnerlogo'),null));
+  await waitFor(()=>{
+   const renamed=stub.calls.filter(call=>call.data?.opponent==='TuS Moitzfeld');
+   assert.equal(renamed.at(-1)?.urls?.opponentLogo,null);
+  });
+ }finally{cleanup();globalThis.fetch=originalFetch;clearToasts()}
+});
+
+test('der Hintergrund-POST wartet mit eigenem Timeout laenger als 60 s',async()=>{
+ const stub=renderStub();
+ const state=socialBackend({matches:[makeMatch({backgrounds:{flutlicht:null,spieltag:null,grafik:null}})]});
+ const descriptor=Object.getOwnPropertyDescriptor(AbortSignal,'timeout');
+ const recorded=[];
+ try{
+  assert.ok(SOCIAL_BACKGROUND_TIMEOUT_MS>60000);
+  Object.defineProperty(AbortSignal,'timeout',{
+   value:function(ms){recorded.push(ms);return descriptor.value.call(AbortSignal,ms)},
+   configurable:true,writable:true,
+  });
+  mountSocial({renderMatchday:stub.renderMatchday});
+  await waitFor(()=>assert.equal(state.backgroundCalls.length,1));
+  await waitFor(()=>assert.ok(stub.calls.length>=2));
+  assert.ok(recorded.includes(SOCIAL_BACKGROUND_TIMEOUT_MS));
+  assert.ok(recorded.some(ms=>ms>60000));
+ }finally{
+  if(descriptor)Object.defineProperty(AbortSignal,'timeout',descriptor);
+  cleanup();globalThis.fetch=originalFetch;clearToasts();
+ }
 });
 
 test('Gegnerlogo-Fehler erscheint als Meldung und laesst die Vorschau unveraendert',async()=>{

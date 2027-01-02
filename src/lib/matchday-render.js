@@ -342,7 +342,7 @@ function layoutPoster(b,format,d){
  const ownNameSize=story?124:96;
  const oppNameSize=story?58:46;
  const homeLogo={x:story?206:229,y:duelY,width:story?196:150,height:story?216:165};
- const awayLogo={x:story?683:696,y:duelY+(story?12:12),width:story?186:140,height:story?186:140};
+ const awayLogo={x:story?683:706,y:duelY+(story?12:12),width:story?186:140,height:story?186:140};
  const homeBadgeSize=story?186:140;
  const awayBadgeSize=story?186:140;
  const homeBadgeFont=story?68:52;
@@ -413,7 +413,7 @@ function layoutZeit(b,format,d){
  const compY=story?170:64;
  b.addSquareLabel({
   role:'competition',text:d.competition,x:84,y:compY,fontSize:story?30:28,squareSize:12,gap:16,
-  color:LIME,squareColor:LIME,letterSpacing:0.3,weight:600,
+  color:LIME,squareColor:LIME,letterSpacing:0.3,weight:600,maxWidth:story?750:776,
  });
  b.addText({
   role:'club',text:d.clubName,x:84,y:story?216:106,fontSize:story?26:24,minSize:16,maxLines:1,
@@ -521,7 +521,7 @@ function layoutGrafik(b,format,d){
  const story=format==='story';
  b.addSquareLabel({
   role:'competition',text:d.competition,x:84,y:story?156:60,fontSize:story?30:28,squareSize:14,gap:14,
-  color:WHITE,squareColor:LIME,letterSpacing:0.28,weight:600,
+  color:WHITE,squareColor:LIME,letterSpacing:0.28,weight:600,maxWidth:story?748:780,
  });
  b.addText({
   role:'club',text:d.clubName,x:84,y:story?204:104,fontSize:story?26:24,minSize:16,maxLines:1,
@@ -559,7 +559,7 @@ function layoutGrafik(b,format,d){
  const cardCenterAway=awayCardX+cardWidth/2;
  const cardPadTop=story?30:26;
  const logoWidth=story?150:120;
- const homeLogoHeight=story?165:132;
+ const homeLogoHeight=d.hasClubLogo?(story?165:132):logoWidth;
  const awayLogoHeight=story?150:120;
  const homeLogoX=cardCenterOwn-logoWidth/2;
  const awayLogoX=cardCenterAway-logoWidth/2;

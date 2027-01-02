@@ -97,11 +97,12 @@ test('matchdayLayoutItems: 80-Zeichen-Gegner und langer Ort bleiben in x 84-996'
   ...overlay,
   team:'SV Blau-Weiß Musterstadt 1899 e.V.',
   opponent:'DJK SSV Ommerborn Sand und UmgebungSportvereinigung 1899 e.V. Musterstadt Norden',
-  competition:'Kreispokal A-Klasse Bezirk Bergisch Gladbach Rhein-Berg',
+  competition:'Kreispokal A-Klasse Bezirk Bergisch Gladbach Rhein-Berg '.repeat(3).slice(0,120),
   location:'Sportplatz Bergisch Gladbach Kunstrasenplatz am Waldheimer Weg 11, 51515 Kürten. '.repeat(2).slice(0,120),
   clubLogo:true,opponentLogo:true,
  };
  assert.equal(longData.opponent.length,80);
+ assert.equal(longData.competition.length,120);
  assert.equal(longData.location.length,120);
  for(const template of TEMPLATES)for(const format of FORMATS){
   const items=matchdayLayoutItems({template,format,data:longData,measure});
@@ -112,6 +113,39 @@ test('matchdayLayoutItems: 80-Zeichen-Gegner und langer Ort bleiben in x 84-996'
    assert.ok(item.x+width<=996+0.001,`${template}/${format}: ${item.role} rechts ${item.x+width} > 996 (${item.text})`);
    assert.ok(width<=912+0.001,`${template}/${format}: ${item.role} breiter als 912 (${width})`);
   }
+  const competition=items.find(item=>item.kind==='text'&&item.role==='competition');
+  const header=items.find(item=>(item.kind==='logo'||item.kind==='badge')&&item.role==='header');
+  assert.ok(competition,`${template}/${format}: Wettbewerb fehlt`);
+  assert.ok(header,`${template}/${format}: Header-Logo fehlt`);
+  const compRight=competition.x+measure(competition.text,competition.fontSize);
+  const compBottom=competition.y+competition.fontSize*1.2;
+  const headerBottom=header.y+header.height;
+  const overlaps=competition.x<header.x+header.width&&compRight>header.x&&competition.y<headerBottom&&compBottom>header.y;
+  assert.equal(overlaps,false,`${template}/${format}: Wettbewerb ueberlappt Header-Logo (${competition.x}-${compRight} vs ${header.x}-${header.x+header.width})`);
+  if(template!=='poster'){
+   assert.ok(compRight<=header.x-20+0.001,`${template}/${format}: Wettbewerb endet bei ${compRight}, Logo beginnt bei ${header.x}`);
+  }
+ }
+});
+
+test('matchdayLayoutItems: Poster-Feed-Gastlogo mittig und Grafik-Badge-Heimname in Mock-Hoehe',()=>{
+ const posterFeedLogo=matchdayLayoutItems({template:'poster',format:'feed',data:{...overlay,clubLogo:true,opponentLogo:true},measure})
+  .find(item=>item.kind==='logo'&&item.role==='away');
+ assert.equal(posterFeedLogo.x,706);
+ assert.equal(posterFeedLogo.width,140);
+ assert.equal(posterFeedLogo.x+posterFeedLogo.width/2,776);
+ const posterFeedBadge=matchdayLayoutItems({template:'poster',format:'feed',data:{...overlay,clubLogo:true,opponentLogo:false},measure})
+  .find(item=>item.kind==='badge'&&item.role==='away');
+ assert.equal(posterFeedBadge.x,706);
+ assert.equal(posterFeedBadge.x+posterFeedBadge.width/2,776);
+ for(const format of FORMATS){
+  const story=format==='story';
+  const badgeItems=matchdayLayoutItems({template:'grafik',format,data:{...overlay,clubLogo:false,opponentLogo:false},measure});
+  const homeBadge=badgeItems.find(item=>item.kind==='badge'&&item.role==='home');
+  const homeName=badgeItems.find(item=>item.kind==='text'&&item.role==='team');
+  assert.equal(homeBadge.width,story?150:120);
+  assert.equal(homeBadge.height,story?150:120);
+  assert.equal(homeName.y,story?970+150+14:592+120+12);
  }
 });
 

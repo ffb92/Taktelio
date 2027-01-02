@@ -6,6 +6,7 @@ import {verifiedUser,authToken} from './auth.mjs';
 import {notifyClubInvitation} from './event-mail.mjs';
 import {APP_BASE} from '../shared/app-paths.mjs';
 import {can,workspaceAccess,ASSIGNABLE_PERMISSIONS} from '../shared/permissions.mjs';
+import {socialImageUrl} from '../shared/social.mjs';
 import {loadAccess} from './permissions.mjs';
 const dbJson=(x,status=200)=>new Response(JSON.stringify(x),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
 export async function cloudContext(request,requireWorkspace=true){const user=await verifiedUser(request);if(!user)throw Error('Bitte anmelden.');const ctx={user,headers:{apikey:supabaseConfig().key,Authorization:'Bearer '+authToken(request),'Content-Type':'application/json'}};if(!requireWorkspace)return ctx;const wid=request.headers.get('x-workspace-id');if(!/^[a-f0-9-]{36}$/.test(wid||''))throw Error('Bitte zuerst deinen Verein einrichten.');const rows=await cloudQuery(ctx,'memberships?workspace_id=eq.'+wid+'&user_id=eq.'+user.id+'&select=role');if(!rows.length)throw Error('Kein Zugriff auf diesen Verein.');ctx.workspaceId=wid;ctx.role=rows[0].role;return ctx}
@@ -158,12 +159,15 @@ export async function clubApi(request){
   if(request.method==='GET'&&path==='/api/club'){
    const clubs=await cloudQuery(ctx,'workspaces?id=eq.'+ctx.workspaceId+'&select=id,name,tier');
    const select='club_invitations?workspace_id=eq.'+ctx.workspaceId+'&select=id,email,role,team_id,created_at,expires_at,accepted_at,revoked_at&order=created_at.desc&limit=100';
-   const [members,invitations,memberTeams]=await Promise.all([
+   const [members,invitations,memberTeams,logoRows]=await Promise.all([
     admin?cloudQuery(ctx,'rpc/club_members','POST',{wid:ctx.workspaceId}):[],
     admin?cloudQuery(ctx,select):can(workspaceAccess(ctx.role),'invite.own')?cloudQuery(ctx,select+'&created_by=eq.'+ctx.user.id):[],
     admin?cloudQuery(ctx,'rpc/club_member_teams','POST',{wid:ctx.workspaceId}):[],
+    cloudQuery(ctx,'social_logos?workspace_id=eq.'+ctx.workspaceId+'&kind=eq.club&select=storage_path,updated_at&limit=1').catch(()=>[]),
    ]);
-   return dbJson({club:clubs[0],role:ctx.role,members,invitations,memberTeams});
+   const logoRow=logoRows?.[0]||null;
+   const logo=logoRow?socialImageUrl(supabaseConfig().url,logoRow.storage_path,Date.parse(logoRow.updated_at)):null;
+   return dbJson({club:clubs[0],role:ctx.role,members,invitations,memberTeams,logo});
   }
   // Trainer dürfen ausschließlich Spieler für eine ihrer Mannschaften einladen.
   // Einladungen mit Trainerrolle bleiben Vereinsadministratoren vorbehalten.

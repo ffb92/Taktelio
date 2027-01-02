@@ -2,8 +2,9 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {api} from '../worker/api.mjs';
 import {supabaseConfig} from '../worker/config.mjs';
-import {SOCIAL_MOODS,opponentKey,socialImageUrl} from '../shared/social.mjs';
+import {SOCIAL_MOODS,SOCIAL_LOGO_MAX_BYTES,SOCIAL_CUTOUT_MAX_BYTES,opponentKey,socialImageUrl} from '../shared/social.mjs';
 import {DEFAULT_TIME_ZONE,zonedParts,zonedTimeToUtc} from '../shared/events.mjs';
+import {downloadBytes} from '../worker/fal.mjs';
 
 const ws='11111111-1111-4111-8111-111111111111';
 const teamA='22222222-2222-4222-8222-222222222222';
@@ -21,12 +22,20 @@ const ORIGIN='https://example.com';
 const env={FAL_KEY:'test-key',SUPABASE_SERVICE_ROLE_KEY:'service-key'};
 const IMAGE_URL='https://fal.example/background.jpg';
 const IMAGE_BYTES=new Uint8Array([0xff,0xd8,0xff,0xd9]);
+const CUTOUT_URL='https://fal.example/cutout.png';
+const PNG_BYTES=new Uint8Array([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a,0,0,0,0]);
+const WEBP_BYTES=new Uint8Array([0x52,0x49,0x46,0x46,0x08,0,0,0,0x57,0x45,0x42,0x50,0,0,0,0]);
+const JPG_BYTES=new Uint8Array([0xff,0xd8,0xff,0xe0,0,0,0,0]);
 
 const GATE='Dieser Bereich ist Trainern vorbehalten.';
 const INVALID='Ungültige Anfrage.';
 const TEAM_FORBIDDEN='Keine Berechtigung für diese Mannschaft.';
+const IMAGE_FORBIDDEN='Keine Berechtigung für dieses Bild.';
 const IMAGE_ACCESS_MISSING='Der Bildzugang ist noch nicht eingerichtet.';
 const BACKGROUND_FAILED='Der Hintergrund konnte nicht erzeugt werden. Bitte später erneut versuchen.';
+const CUTOUT_FAILED='Das Bild konnte nicht freigestellt werden.';
+const IMAGE_TYPE='Bitte ein PNG- oder WebP-Bild senden.';
+const TOO_LARGE='Anfrage zu groß.';
 const SAVE_IMAGES_MISSING='Das Speichern von Bildern ist nicht eingerichtet.';
 const EVENT_NOT_FOUND='Termin nicht gefunden.';
 
@@ -48,6 +57,19 @@ const req=(path,body,{method='GET',from=ORIGIN,cookie='__Host-trainer-access=tok
   headers,
   ...(method!=='GET'&&body!==undefined?{body:typeof body==='string'?body:JSON.stringify(body)}:{}),
  });
+};
+const logoForm=(bytes,{type='image/png',filename='logo.png',opponent,cutout}={})=>{
+ const form=new FormData();
+ form.append('image',new Blob([bytes],{type}),filename);
+ if(opponent!==undefined)form.append('opponent',opponent);
+ if(cutout!==undefined)form.append('cutout',String(cutout));
+ return form;
+};
+const multipartReq=(path,form,{method='POST',from=ORIGIN,cookie='__Host-trainer-access=token'}={})=>{
+ const headers={'x-workspace-id':ws};
+ if(from)headers.origin=from;
+ if(cookie)headers.cookie=cookie;
+ return new Request(ORIGIN+path,{method,headers,body:form});
 };
 
 function stub({
@@ -74,11 +96,18 @@ function stub({
   if(target.includes('fal.run/')){
    falCount++;
    if(falStatus!==200)return Response.json({detail:'kaputt'},{status:falStatus});
+   if(target.includes('/fal-ai/birefnet/v2'))return Response.json({image:{url:CUTOUT_URL}});
    return Response.json({images:[{url:IMAGE_URL}]});
+  }
+  if(target===CUTOUT_URL){
+   return new Response(PNG_BYTES,{status:200,headers:{'Content-Type':'image/png'}});
   }
   if(target===IMAGE_URL||target.startsWith('https://fal.example/')){
    if(imageStatus!==200)return new Response('kaputt',{status:imageStatus});
    return new Response(IMAGE_BYTES,{status:200,headers:{'Content-Type':'image/jpeg'}});
+  }
+  if(target.includes('/storage/v1/object/list/social')){
+   return Response.json([]);
   }
   if(target.includes('/storage/v1/object/social/')){
    return Response.json({Key:target.split('/storage/v1/object/')[1]});
@@ -92,6 +121,8 @@ function stub({
     return value&&value.startsWith('eq.')?value.slice(3):null;
    };
    if(path==='memberships')return Response.json([{role}]);
+   if(path==='rpc/club_members'||path==='rpc/club_member_teams')return Response.json([]);
+   if(path==='club_invitations')return Response.json([]);
    if(path==='team_members')return Response.json(role==='trainer'?coached.map(id=>({team_id:id,role:'coach'})):[]);
    if(path==='team_permissions')return Response.json([]);
    if(path==='teams'){
@@ -100,8 +131,35 @@ function stub({
    }
    if(path==='workspaces')return Response.json(workspaces);
    if(path==='social_logos'){
-    const kind=eq('kind');
-    return Response.json(state.logos.filter(row=>!kind||row.kind===kind));
+    if(method==='GET'){
+     let rows=[...state.logos];
+     for(const key of ['workspace_id','kind']){
+      const value=eq(key);
+      if(value)rows=rows.filter(row=>row[key]===value);
+     }
+     if(params.has('opponent_key')){
+      const raw=params.get('opponent_key')||'';
+      const value=raw.startsWith('eq.')?raw.slice(3):null;
+      if(value!==null)rows=rows.filter(row=>row.opponent_key===value);
+     }
+     return Response.json(rows);
+    }
+    if(method==='POST'){
+     const row={created_at:'2027-01-02T10:00:00.000Z',...body};
+     state.logos.push(row);
+     return Response.json([row]);
+    }
+    if(method==='PATCH'){
+     const index=state.logos.findIndex(row=>row.id===eq('id'));
+     if(index<0)return Response.json([]);
+     state.logos[index]={...state.logos[index],...body};
+     return Response.json([state.logos[index]]);
+    }
+    if(method==='DELETE'){
+     const id=eq('id');
+     state.logos=state.logos.filter(row=>row.id!==id);
+     return new Response(null,{status:204});
+    }
    }
    if(path==='social_backgrounds'){
     if(method==='GET'){
@@ -380,6 +438,7 @@ test('POST /api/social?action=background erzeugt, speichert und liefert Hintergr
   assert.equal(storageCalls(calls)[1].url,storageCalls(calls)[0].url);
   assert.equal(writes(calls,'social_backgrounds').length,2);
   assert.equal(writes(calls,'social_backgrounds')[1].body.storage_path,path);
+  assert.equal('created_by' in writes(calls,'social_backgrounds')[1].body,false);
   assert.ok(Date.parse(thirdData.background.updatedAt)>Date.parse(firstData.background.updatedAt));
   assert.equal(thirdData.background.url,socialImageUrl(supabaseConfig().url,path,Date.parse(thirdData.background.updatedAt)));
   assert.notEqual(thirdData.background.url,firstData.background.url);
@@ -457,5 +516,360 @@ test('POST /api/social?action=background meldet fehlende Schluessel und fal-Fehl
   assert.equal(falCount(),1);
   assert.equal(storageCalls(calls).length,0);
   assert.equal(writes(calls,'social_backgrounds').length,0);
+ });
+});
+
+test('GET /api/social ist Spielern verwehrt',async()=>{
+ await withStub({role:'player',coached:[]},async ({calls})=>{
+  const response=await api(req('/api/social'),env);
+  assert.equal(response.status,403);
+  assert.equal((await response.json()).error,GATE);
+  assert.equal(tableCalls(calls,'events').length,0);
+  assert.equal(tableCalls(calls,'social_logos').length,0);
+ });
+});
+
+test('downloadBytes weist Dateien ueber 3 MB ab',async()=>{
+ const original=globalThis.fetch;
+ const limit=3145728;
+ let size=0;
+ try{
+  globalThis.fetch=async()=>new Response(new Uint8Array(size),{status:200,headers:{'Content-Type':'image/png'}});
+  size=limit+1;
+  await assert.rejects(()=>downloadBytes('https://fal.example/gross.png'),/download too large/);
+  size=limit;
+  const ok=await downloadBytes('https://fal.example/genau.png');
+  assert.equal(ok.bytes.byteLength,limit);
+  assert.equal(ok.contentType,'image/png');
+ }finally{globalThis.fetch=original}
+});
+
+test('POST /api/social?action=opponent-logo speichert PNG und ersetzt per PATCH mit neuer Version',async()=>{
+ await withStub({role:'trainer',coached:[teamA]},async ({calls,state})=>{
+  const before=Date.now();
+  const first=await api(multipartReq('/api/social?action=opponent-logo',logoForm(PNG_BYTES,{opponent:'  SV  Gegner  '})),env);
+  assert.equal(first.status,200);
+  assert.equal(first.headers.get('cache-control'),'no-store');
+  const data=await first.json();
+  assert.equal(data.opponent,'SV  Gegner');
+  assert.equal(data.opponentKey,'sv gegner');
+  assert.equal(data.opponentKey,opponentKey('SV Gegner'));
+  assert.equal(state.logos.length,1);
+  const row=state.logos[0];
+  assert.match(row.id,/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+  assert.equal(row.workspace_id,ws);
+  assert.equal(row.kind,'opponent');
+  assert.equal(row.opponent_key,'sv gegner');
+  assert.equal(row.opponent_name,'SV  Gegner');
+  assert.equal(row.storage_path,ws+'/logo/'+row.id+'.png');
+  assert.equal(row.created_by,uA);
+  assert.ok(Date.parse(row.updated_at)>=before-1000);
+  assert.equal(data.logo,socialImageUrl(supabaseConfig().url,row.storage_path,Date.parse(row.updated_at)));
+  assert.ok(data.logo.includes('?v='));
+  const select=tableCalls(calls,'social_logos').find(call=>call.method==='GET');
+  assert.ok(select.url.includes('workspace_id=eq.'+ws));
+  assert.ok(select.url.includes('kind=eq.opponent'));
+  assert.ok(select.url.includes('opponent_key=eq.sv%20gegner'));
+  const created=writes(calls,'social_logos');
+  assert.equal(created.length,1);
+  assert.equal(created[0].method,'POST');
+  assert.ok(!created[0].url.includes('on_conflict'));
+  assert.equal(created[0].headers.apikey,'service-key');
+  assert.equal(created[0].headers.Authorization,'Bearer service-key');
+  assert.equal(created[0].body.id,row.id);
+  assert.equal(created[0].body.workspace_id,ws);
+  assert.equal(created[0].body.kind,'opponent');
+  assert.equal(created[0].body.opponent_key,'sv gegner');
+  assert.equal(created[0].body.opponent_name,'SV  Gegner');
+  assert.equal(created[0].body.storage_path,row.storage_path);
+  assert.equal(created[0].body.created_by,uA);
+  const upload=storageCalls(calls).find(call=>call.method==='POST');
+  assert.equal(upload.url,supabaseConfig().url+'/storage/v1/object/social/'+row.storage_path);
+  assert.equal(upload.headers['Content-Type'],'image/png');
+  assert.equal(upload.headers['x-upsert'],'true');
+  assert.equal(upload.headers.apikey,'service-key');
+  assert.equal(upload.headers.Authorization,'Bearer service-key');
+  assert.equal(upload.body.byteLength,PNG_BYTES.length);
+
+  await new Promise(resolve=>setTimeout(resolve,5));
+  const second=await api(multipartReq('/api/social?action=opponent-logo',logoForm(PNG_BYTES,{opponent:'SV Gegner'})),env);
+  assert.equal(second.status,200);
+  const secondData=await second.json();
+  assert.equal(state.logos.length,1);
+  const updated=state.logos[0];
+  assert.equal(updated.id,row.id);
+  assert.equal(updated.storage_path,row.storage_path);
+  assert.ok(Date.parse(updated.updated_at)>Date.parse(row.updated_at));
+  assert.equal(secondData.logo,socialImageUrl(supabaseConfig().url,updated.storage_path,Date.parse(updated.updated_at)));
+  assert.notEqual(secondData.logo,data.logo);
+  const patch=writes(calls,'social_logos').find(call=>call.method==='PATCH');
+  assert.ok(patch.url.includes('social_logos?id=eq.'+row.id));
+  assert.equal(patch.headers.apikey,'service-key');
+  assert.equal(patch.headers.Authorization,'Bearer service-key');
+  assert.equal(patch.body.storage_path,row.storage_path);
+  assert.equal(patch.body.updated_at,updated.updated_at);
+  assert.equal('created_by' in patch.body,false);
+  assert.equal(storageCalls(calls).filter(call=>call.method==='DELETE').length,0);
+ });
+});
+
+test('POST /api/social?action=opponent-logo lehnt Typ, Groesse, Eingaben und fehlende Rechte ab',async()=>{
+ await withStub({role:'trainer',coached:[teamA]},async ({calls,falCount})=>{
+  const jpg=await api(multipartReq('/api/social?action=opponent-logo',logoForm(JPG_BYTES,{type:'image/jpeg',filename:'logo.jpg',opponent:'SV Gegner'})),env);
+  assert.equal(jpg.status,415);
+  assert.equal((await jpg.json()).error,IMAGE_TYPE);
+  const big=new Uint8Array(SOCIAL_LOGO_MAX_BYTES+1);
+  big.set(PNG_BYTES);
+  const tooBig=await api(multipartReq('/api/social?action=opponent-logo',logoForm(big,{opponent:'SV Gegner'})),env);
+  assert.equal(tooBig.status,413);
+  assert.equal((await tooBig.json()).error,TOO_LARGE);
+  const cutoutBig=new Uint8Array(SOCIAL_CUTOUT_MAX_BYTES+1);
+  cutoutBig.set(JPG_BYTES);
+  const tooBigCutout=await api(multipartReq('/api/social?action=opponent-logo',logoForm(cutoutBig,{type:'image/jpeg',filename:'logo.jpg',opponent:'SV Gegner',cutout:'1'})),env);
+  assert.equal(tooBigCutout.status,413);
+  assert.equal((await tooBigCutout.json()).error,TOO_LARGE);
+  const missing=await api(multipartReq('/api/social?action=opponent-logo',logoForm(PNG_BYTES)),env);
+  assert.equal(missing.status,400);
+  assert.equal((await missing.json()).error,INVALID);
+  const short=await api(multipartReq('/api/social?action=opponent-logo',logoForm(PNG_BYTES,{opponent:'A'})),env);
+  assert.equal(short.status,400);
+  assert.equal((await short.json()).error,INVALID);
+  const noImage=await api(multipartReq('/api/social?action=opponent-logo',new FormData()),env);
+  assert.equal(noImage.status,400);
+  assert.equal((await noImage.json()).error,INVALID);
+  assert.equal(falCount(),0);
+  assert.equal(storageCalls(calls).length,0);
+  assert.equal(writes(calls,'social_logos').length,0);
+ });
+ await withStub({role:'trainer',coached:[foreignTeam]},async ({calls,falCount})=>{
+  const response=await api(multipartReq('/api/social?action=opponent-logo',logoForm(PNG_BYTES,{opponent:'SV Gegner'})),env);
+  assert.equal(response.status,403);
+  assert.equal((await response.json()).error,IMAGE_FORBIDDEN);
+  assert.equal(falCount(),0);
+  assert.equal(storageCalls(calls).length,0);
+  assert.equal(writes(calls,'social_logos').length,0);
+ });
+ await withStub({role:'trainer',coached:[]},async ({calls})=>{
+  const response=await api(multipartReq('/api/social?action=opponent-logo',logoForm(PNG_BYTES,{opponent:'SV Gegner'})),env);
+  assert.equal(response.status,403);
+  assert.equal((await response.json()).error,IMAGE_FORBIDDEN);
+  assert.equal(storageCalls(calls).length,0);
+ });
+ await withStub({role:'player',coached:[teamA]},async ({calls,falCount})=>{
+  const response=await api(multipartReq('/api/social?action=opponent-logo',logoForm(PNG_BYTES,{opponent:'SV Gegner'})),env);
+  assert.equal(response.status,403);
+  assert.equal((await response.json()).error,GATE);
+  assert.equal(falCount(),0);
+  assert.equal(storageCalls(calls).length,0);
+  assert.equal(writes(calls,'social_logos').length,0);
+ });
+ await withStub({role:'trainer',coached:[teamB]},async ({calls,state})=>{
+  const response=await api(multipartReq('/api/social?action=opponent-logo',logoForm(WEBP_BYTES,{type:'image/webp',filename:'logo.webp',opponent:'SV Gegner'})),env);
+  assert.equal(response.status,200);
+  assert.ok(state.logos[0].storage_path.endsWith('.webp'));
+  assert.match(state.logos[0].storage_path,new RegExp('^'+ws+'/logo/[0-9a-f-]{36}\\.webp$'));
+  const upload=storageCalls(calls).find(call=>call.method==='POST');
+  assert.equal(upload.headers['Content-Type'],'image/webp');
+  assert.equal(upload.body.byteLength,WEBP_BYTES.length);
+ });
+});
+
+test('DELETE /api/social?action=opponent-logo verlangt images.manage und loescht Datei und Zeile',async()=>{
+ const path=ws+'/logo/cccccccc-cccc-4ccc-8ccc-cccccccccccc.webp';
+ const logoRow={id:'cccccccc-cccc-4ccc-8ccc-cccccccccccc',workspace_id:ws,kind:'opponent',opponent_key:'sv gegner',opponent_name:'SV Gegner',storage_path:path,created_by:uA,created_at:'2027-01-01T10:00:00.000Z',updated_at:'2027-01-01T10:00:00.000Z'};
+ await withStub({role:'trainer',coached:[teamA],logos:[logoRow]},async ({calls,state})=>{
+  const response=await api(req('/api/social?action=opponent-logo&name='+encodeURIComponent('SV Gegner'),undefined,{method:'DELETE'}),env);
+  assert.equal(response.status,200);
+  const fileDelete=storageCalls(calls).find(call=>call.method==='DELETE');
+  assert.ok(fileDelete);
+  assert.equal(fileDelete.url,supabaseConfig().url+'/storage/v1/object/social/'+path);
+  assert.equal(fileDelete.headers.apikey,'service-key');
+  assert.equal(fileDelete.headers.Authorization,'Bearer service-key');
+  const rowDelete=writes(calls,'social_logos').find(call=>call.method==='DELETE');
+  assert.ok(rowDelete);
+  assert.ok(rowDelete.url.includes('id=eq.'+logoRow.id));
+  assert.equal(rowDelete.headers.Authorization,'Bearer service-key');
+  assert.equal(state.logos.length,0);
+ });
+ await withStub({role:'trainer',coached:[]},async ({calls})=>{
+  const response=await api(req('/api/social?action=opponent-logo&name=SV%20Gegner',undefined,{method:'DELETE'}),env);
+  assert.equal(response.status,403);
+  assert.equal((await response.json()).error,IMAGE_FORBIDDEN);
+  assert.equal(storageCalls(calls).length,0);
+  assert.equal(writes(calls,'social_logos').length,0);
+ });
+ await withStub({role:'trainer',coached:[teamA]},async ({calls})=>{
+  const response=await api(req('/api/social?action=opponent-logo&name=A',undefined,{method:'DELETE'}),env);
+  assert.equal(response.status,400);
+  assert.equal((await response.json()).error,INVALID);
+  assert.equal(storageCalls(calls).length,0);
+  assert.equal(writes(calls,'social_logos').length,0);
+ });
+});
+
+test('POST /api/social?action=opponent-logo stellt mit cutout ueber fal frei und raeumt Temp auf',async()=>{
+ await withStub({role:'trainer',coached:[teamA]},async ({calls,state,falCount})=>{
+  const response=await api(multipartReq('/api/social?action=opponent-logo',logoForm(JPG_BYTES,{type:'image/jpeg',filename:'wappen.jpg',opponent:'DJK Sand',cutout:'1'})),env);
+  assert.equal(response.status,200);
+  const data=await response.json();
+  assert.equal(data.opponent,'DJK Sand');
+  assert.equal(data.opponentKey,'djk sand');
+  const row=state.logos[0];
+  assert.equal(state.logos.length,1);
+  assert.equal(falCount(),1);
+  const fal=falCalls(calls)[0];
+  assert.equal(fal.method,'POST');
+  assert.equal(fal.url,'https://fal.run/fal-ai/birefnet/v2');
+  assert.equal(fal.headers.Authorization,'Key test-key');
+  const storage=storageCalls(calls);
+  const tempUpload=storage.find(call=>call.method==='POST'&&call.url.includes('/temp/'));
+  assert.ok(tempUpload);
+  const tempPath=tempUpload.url.split('/storage/v1/object/social/')[1];
+  assert.match(tempPath,new RegExp('^'+ws+'/temp/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.jpg$'));
+  assert.equal(tempUpload.headers['Content-Type'],'image/jpeg');
+  assert.equal(tempUpload.headers['x-upsert'],'true');
+  assert.equal(tempUpload.headers.apikey,'service-key');
+  assert.equal(tempUpload.body.byteLength,JPG_BYTES.length);
+  assert.deepEqual(fal.body,{image_url:socialImageUrl(supabaseConfig().url,tempPath),model:'General Use (Light)',output_format:'png',sync_mode:false});
+  const tempDelete=storage.find(call=>call.method==='DELETE'&&call.url.endsWith(tempPath));
+  assert.ok(tempDelete);
+  assert.equal(tempDelete.headers.apikey,'service-key');
+  assert.ok(calls.indexOf(tempUpload)<calls.indexOf(fal));
+  assert.ok(calls.indexOf(fal)<calls.indexOf(tempDelete));
+  const logoUpload=storage.find(call=>call.method==='POST'&&call.url.includes('/logo/'));
+  assert.ok(logoUpload);
+  assert.ok(calls.indexOf(tempDelete)<calls.indexOf(logoUpload));
+  assert.match(row.storage_path,new RegExp('^'+ws+'/logo/'+row.id+'\\.png$'));
+  assert.equal(logoUpload.url,supabaseConfig().url+'/storage/v1/object/social/'+row.storage_path);
+  assert.equal(logoUpload.headers['Content-Type'],'image/png');
+  assert.equal(logoUpload.headers['x-upsert'],'true');
+  assert.equal(logoUpload.body.byteLength,PNG_BYTES.length);
+  assert.equal(row.kind,'opponent');
+  assert.equal(row.opponent_key,'djk sand');
+  assert.equal(row.created_by,uA);
+  assert.equal(data.logo,socialImageUrl(supabaseConfig().url,row.storage_path,Date.parse(row.updated_at)));
+  const logoWrites=writes(calls,'social_logos');
+  assert.equal(logoWrites.length,1);
+  assert.equal(logoWrites[0].method,'POST');
+ });
+});
+
+test('POST /api/social?action=opponent-logo meldet Freistell-Fehler und fehlende Schluessel',async()=>{
+ await withStub({role:'trainer',coached:[teamA],falStatus:500},async ({calls,state,falCount})=>{
+  const response=await api(multipartReq('/api/social?action=opponent-logo',logoForm(JPG_BYTES,{type:'image/jpeg',filename:'wappen.jpg',opponent:'DJK Sand',cutout:'1'})),env);
+  assert.equal(response.status,502);
+  assert.equal((await response.json()).error,CUTOUT_FAILED);
+  assert.equal(falCount(),1);
+  const storage=storageCalls(calls);
+  const tempUpload=storage.find(call=>call.method==='POST'&&call.url.includes('/temp/'));
+  assert.ok(tempUpload);
+  const tempPath=tempUpload.url.split('/storage/v1/object/social/')[1];
+  assert.ok(storage.some(call=>call.method==='DELETE'&&call.url.endsWith(tempPath)));
+  assert.equal(storage.filter(call=>call.method==='POST'&&call.url.includes('/logo/')).length,0);
+  assert.equal(state.logos.length,0);
+  assert.equal(writes(calls,'social_logos').length,0);
+ });
+ await withStub({role:'trainer',coached:[teamA]},async ({calls,falCount})=>{
+  const response=await api(multipartReq('/api/social?action=opponent-logo',logoForm(JPG_BYTES,{type:'image/jpeg',filename:'wappen.jpg',opponent:'DJK Sand',cutout:'1'})),{SUPABASE_SERVICE_ROLE_KEY:'service-key'});
+  assert.equal(response.status,503);
+  assert.equal((await response.json()).error,IMAGE_ACCESS_MISSING);
+  assert.equal(falCount(),0);
+  assert.equal(storageCalls(calls).length,0);
+  assert.equal(writes(calls,'social_logos').length,0);
+ });
+ await withStub({role:'trainer',coached:[teamA]},async ({calls})=>{
+  const response=await api(multipartReq('/api/social?action=opponent-logo',logoForm(PNG_BYTES,{opponent:'SV Gegner'})),{FAL_KEY:'test-key'});
+  assert.equal(response.status,503);
+  assert.equal((await response.json()).error,SAVE_IMAGES_MISSING);
+  assert.equal(storageCalls(calls).length,0);
+  assert.equal(writes(calls,'social_logos').length,0);
+ });
+});
+
+test('POST /api/social?action=opponent-logo loescht die alte Datei bei Endungswechsel',async()=>{
+ const oldId='dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+ const oldPath=ws+'/logo/'+oldId+'.webp';
+ const oldRow={id:oldId,workspace_id:ws,kind:'opponent',opponent_key:'djk sand',opponent_name:'DJK Sand',storage_path:oldPath,created_by:'other-user',created_at:'2027-01-01T10:00:00.000Z',updated_at:'2027-01-01T10:00:00.000Z'};
+ await withStub({role:'trainer',coached:[teamA],logos:[oldRow]},async ({calls,state})=>{
+  const response=await api(multipartReq('/api/social?action=opponent-logo',logoForm(JPG_BYTES,{type:'image/jpeg',filename:'wappen.jpg',opponent:'DJK Sand',cutout:'1'})),env);
+  assert.equal(response.status,200);
+  const data=await response.json();
+  assert.equal(state.logos.length,1);
+  const row=state.logos[0];
+  assert.equal(row.id,oldId);
+  assert.equal(row.storage_path,ws+'/logo/'+oldId+'.png');
+  assert.equal(row.created_by,'other-user');
+  const storage=storageCalls(calls);
+  const oldDelete=storage.find(call=>call.method==='DELETE'&&call.url.endsWith(oldPath));
+  assert.ok(oldDelete);
+  const logoUpload=storage.find(call=>call.method==='POST'&&call.url.includes('/logo/'));
+  assert.ok(logoUpload);
+  assert.ok(calls.indexOf(oldDelete)<calls.indexOf(logoUpload));
+  const patch=writes(calls,'social_logos').find(call=>call.method==='PATCH');
+  assert.ok(patch);
+  assert.ok(patch.url.includes('id=eq.'+oldId));
+  assert.equal(patch.body.storage_path,row.storage_path);
+  assert.equal('created_by' in patch.body,false);
+  assert.equal(data.logo,socialImageUrl(supabaseConfig().url,row.storage_path,Date.parse(row.updated_at)));
+ });
+});
+
+test('POST und DELETE /api/social?action=club-logo verlangen club.manage',async()=>{
+ await withStub({role:'trainer',coached:[teamA]},async ({calls,falCount})=>{
+  const response=await api(multipartReq('/api/social?action=club-logo',logoForm(PNG_BYTES)),env);
+  assert.equal(response.status,403);
+  assert.equal((await response.json()).error,IMAGE_FORBIDDEN);
+  assert.equal(falCount(),0);
+  assert.equal(storageCalls(calls).length,0);
+  assert.equal(writes(calls,'social_logos').length,0);
+ });
+ await withStub({role:'admin',coached:[]},async ({calls,state})=>{
+  const response=await api(multipartReq('/api/social?action=club-logo',logoForm(PNG_BYTES)),env);
+  assert.equal(response.status,200);
+  const data=await response.json();
+  assert.deepEqual(Object.keys(data),['logo']);
+  assert.equal(state.logos.length,1);
+  const row=state.logos[0];
+  assert.equal(row.kind,'club');
+  assert.equal(row.opponent_key,'');
+  assert.equal(row.opponent_name,'');
+  assert.equal(row.workspace_id,ws);
+  assert.equal(row.storage_path,ws+'/logo/'+row.id+'.png');
+  assert.equal(row.created_by,uA);
+  assert.equal(data.logo,socialImageUrl(supabaseConfig().url,row.storage_path,Date.parse(row.updated_at)));
+  const created=writes(calls,'social_logos');
+  assert.equal(created.length,1);
+  assert.equal(created[0].method,'POST');
+  assert.ok(!created[0].url.includes('on_conflict'));
+  assert.equal(created[0].body.kind,'club');
+  assert.equal(created[0].body.storage_path,row.storage_path);
+  const deleted=await api(req('/api/social?action=club-logo',undefined,{method:'DELETE'}),env);
+  assert.equal(deleted.status,200);
+  assert.equal(state.logos.length,0);
+  const fileDelete=storageCalls(calls).find(call=>call.method==='DELETE');
+  assert.ok(fileDelete);
+  assert.equal(fileDelete.url,supabaseConfig().url+'/storage/v1/object/social/'+row.storage_path);
+  const rowDelete=writes(calls,'social_logos').find(call=>call.method==='DELETE');
+  assert.ok(rowDelete);
+  assert.ok(rowDelete.url.includes('id=eq.'+row.id));
+ });
+});
+
+test('GET /api/club liefert das Vereinslogo mit Cache-Buster oder null',async()=>{
+ const path=ws+'/logo/club.webp';
+ await withStub({role:'admin',coached:[],logos:[{
+  id:'ffffffff-ffff-4fff-8fff-ffffffffffff',workspace_id:ws,kind:'club',opponent_key:'',opponent_name:'',storage_path:path,
+  updated_at:'2027-01-01T10:00:00.000Z',
+ }]},async ()=>{
+  const response=await api(req('/api/club'),env);
+  assert.equal(response.status,200);
+  const data=await response.json();
+  assert.equal(data.logo,socialImageUrl(supabaseConfig().url,path,Date.parse('2027-01-01T10:00:00.000Z')));
+  assert.ok(data.logo.includes('?v='));
+ });
+ await withStub({role:'admin',coached:[]},async ()=>{
+  const response=await api(req('/api/club'),env);
+  assert.equal(response.status,200);
+  assert.equal((await response.json()).logo,null);
  });
 });

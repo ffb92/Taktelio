@@ -5,10 +5,10 @@
 import {cloudContext,cloudQuery} from './storage.mjs';
 import {supabaseConfig} from './config.mjs';
 import {loadAccess} from './permissions.mjs';
-import {can,workspaceAccess} from '../shared/permissions.mjs';
+import {can,canAnywhere,workspaceAccess} from '../shared/permissions.mjs';
 import {isUuid,DEFAULT_TIME_ZONE,zonedParts,zonedTimeToUtc} from '../shared/events.mjs';
-import {SOCIAL_MOODS,opponentKey,socialImageUrl} from '../shared/social.mjs';
-import {generateBackground,downloadBytes} from './fal.mjs';
+import {SOCIAL_MOODS,SOCIAL_LOGO_MAX_BYTES,SOCIAL_CUTOUT_MAX_BYTES,opponentKey,socialImageUrl} from '../shared/social.mjs';
+import {generateBackground,cutoutImage,downloadBytes} from './fal.mjs';
 
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
 const sameOrigin=request=>request.headers.get('origin')===new URL(request.url).origin;
@@ -18,6 +18,10 @@ const INVALID='Ungültige Anfrage.';
 const TEAM_FORBIDDEN='Keine Berechtigung für diese Mannschaft.';
 const IMAGE_ACCESS_MISSING='Der Bildzugang ist noch nicht eingerichtet.';
 const BACKGROUND_FAILED='Der Hintergrund konnte nicht erzeugt werden. Bitte später erneut versuchen.';
+const CUTOUT_FAILED='Das Bild konnte nicht freigestellt werden.';
+const IMAGE_FORBIDDEN='Keine Berechtigung für dieses Bild.';
+const IMAGE_TYPE='Bitte ein PNG- oder WebP-Bild senden.';
+const TOO_LARGE='Anfrage zu groß.';
 const SAVE_IMAGES_MISSING='Das Speichern von Bildern ist nicht eingerichtet.';
 const EVENT_NOT_FOUND='Termin nicht gefunden.';
 const METHOD_NOT_ALLOWED='Methode nicht erlaubt.';
@@ -29,6 +33,8 @@ const EVENT_FIELDS='id,workspace_id,team_id,kind,title,starts_at,location,cancel
 const BODY_LIMIT=4000;
 const DAY=86400000;
 const MATCH_WINDOW_DAYS=365;
+const TEMP_MAX_AGE=DAY;
+const MULTIPART_HEADER_LIMIT=3200000;
 
 const serviceKeyOf=env=>typeof env?.SUPABASE_SERVICE_ROLE_KEY==='string'?env.SUPABASE_SERVICE_ROLE_KEY.trim():'';
 const falKeyOf=env=>typeof env?.FAL_KEY==='string'?env.FAL_KEY.trim():'';
@@ -100,6 +106,66 @@ export async function putSocialObject({env,path,bytes,contentType}){
   signal:AbortSignal.timeout(20000),
  });
  if(!response.ok)throw Error('storage upload failed ('+response.status+')');
+}
+
+/**
+ * Löscht ein Objekt aus dem Bucket social (Service-Role).
+ * @param {{env: Record<string, string|undefined>, path: string}} input
+ * @returns {Promise<void>}
+ */
+async function deleteSocialObject({env,path}){
+ const key=serviceKeyOf(env);
+ if(!key)throw Object.assign(Error(SAVE_IMAGES_MISSING),{status:503});
+ const response=await fetch(supabaseConfig().url+'/storage/v1/object/social/'+path,{
+  method:'DELETE',
+  headers:{apikey:key,Authorization:'Bearer '+key},
+  signal:AbortSignal.timeout(20000),
+ });
+ if(!response.ok&&response.status!==404)throw Error('storage delete failed ('+response.status+')');
+}
+
+/**
+ * Entfernt Temp-Uploads eines Vereins, die älter als 24 Stunden sind. Das
+ * Aufräumen läuft mit Timeout und ist beste Aufwand; Fehler blockieren das
+ * Freistellen nicht.
+ * @param {{env: Record<string, string|undefined>, workspaceId: string}} input
+ * @returns {Promise<void>}
+ */
+async function cleanupTempObjects({env,workspaceId}){
+ const key=serviceKeyOf(env);
+ if(!key)return;
+ try{
+  const response=await fetch(supabaseConfig().url+'/storage/v1/object/list/social',{
+   method:'POST',
+   headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'},
+   body:JSON.stringify({prefix:workspaceId+'/temp/',limit:100,offset:0,sortBy:{column:'created_at',order:'asc'}}),
+   signal:AbortSignal.timeout(5000),
+  });
+  if(!response.ok)return;
+  const entries=await response.json();
+  if(!Array.isArray(entries))return;
+  const cutoff=Date.now()-TEMP_MAX_AGE;
+  const stale=entries.filter(entry=>typeof entry?.name==='string'&&entry.name&&!/\//.test(entry.name)&&Date.parse(entry.created_at)<cutoff);
+  for(const entry of stale.slice(0,50)){
+   try{await deleteSocialObject({env,path:workspaceId+'/temp/'+entry.name})}catch{}
+  }
+ }catch{
+  // Aufraeumen ist beste Aufwand und darf das Freistellen nicht verhindern.
+ }
+}
+
+function hasControl(value){
+ return [...value].some(char=>{
+  const code=char.codePointAt(0);
+  return code<32||code===127;
+ });
+}
+
+function imageType(bytes){
+ if(bytes.length>=8&&bytes[0]===0x89&&bytes[1]===0x50&&bytes[2]===0x4e&&bytes[3]===0x47)return {ext:'png',mime:'image/png'};
+ if(bytes.length>=12&&bytes[0]===0x52&&bytes[1]===0x49&&bytes[2]===0x46&&bytes[3]===0x46&&bytes[8]===0x57&&bytes[9]===0x45&&bytes[10]===0x42&&bytes[11]===0x50)return {ext:'webp',mime:'image/webp'};
+ if(bytes.length>=2&&bytes[0]===0xff&&bytes[1]===0xd8)return {ext:'jpg',mime:'image/jpeg'};
+ return null;
 }
 
 async function overview(request,url,ctx){
@@ -236,7 +302,7 @@ async function background(request,ctx,env){
    mood:mood.id,
    prompt:mood.prompt,
    storage_path:path,
-   created_by:ctx.user.id,
+   ...(existing?{}:{created_by:ctx.user.id}),
    updated_at:updatedAt,
   },'resolution=merge-duplicates,return=representation');
  }catch(error){
@@ -248,10 +314,144 @@ async function background(request,ctx,env){
  return json({background:{mood:mood.id,url:publicObjectUrl(path,versionOf(updatedAt)),updatedAt}});
 }
 
+function logoFieldsOf(kind,opponent){
+ return {key:kind==='opponent'?opponentKey(opponent):''};
+}
+
+async function saveLogo({request,ctx,env,kind}){
+ if(kind==='club'){
+  if(!can(workspaceAccess(ctx.role),'club.manage'))return json({error:IMAGE_FORBIDDEN},403);
+ }else if(!canAnywhere(await loadAccess(ctx),'images.manage')){
+  return json({error:IMAGE_FORBIDDEN},403);
+ }
+
+ const rawLength=Number(request.headers.get('content-length')||0);
+ if(Number.isFinite(rawLength)&&rawLength>MULTIPART_HEADER_LIMIT)return json({error:TOO_LARGE},413);
+ let form;
+ try{form=await request.formData()}catch{return json({error:INVALID},400)}
+
+ const cutoutValue=form.get('cutout');
+ const cutout=cutoutValue==='1'||cutoutValue==='true';
+
+ let opponent='';
+ if(kind==='opponent'){
+  const rawOpponent=form.get('opponent');
+  opponent=typeof rawOpponent==='string'?rawOpponent.trim():'';
+  if(opponent.length<2||opponent.length>80||hasControl(opponent))return json({error:INVALID},400);
+ }
+ const field=logoFieldsOf(kind,opponent);
+ if(kind==='opponent'&&(!field.key||field.key.length>80))return json({error:INVALID},400);
+
+ const image=form.get('image');
+ if(!image||typeof image==='string'||typeof image.arrayBuffer!=='function')return json({error:INVALID},400);
+ let bytes;
+ try{bytes=new Uint8Array(await image.arrayBuffer())}catch{return json({error:INVALID},400)}
+ if(!bytes.length)return json({error:INVALID},400);
+
+ const limit=cutout?SOCIAL_CUTOUT_MAX_BYTES:SOCIAL_LOGO_MAX_BYTES;
+ if(bytes.length>limit)return json({error:TOO_LARGE},413);
+ const type=imageType(bytes);
+ if(!type||(!cutout&&type.ext==='jpg'))return json({error:IMAGE_TYPE},415);
+
+ if(cutout&&!falKeyOf(env))return json({error:IMAGE_ACCESS_MISSING},503);
+ const serviceKey=serviceKeyOf(env);
+ if(!serviceKey)return json({error:SAVE_IMAGES_MISSING},503);
+
+ let resultBytes=bytes;
+ let resultType=type;
+ if(cutout){
+  await cleanupTempObjects({env,workspaceId:ctx.workspaceId});
+  const tempPath=ctx.workspaceId+'/temp/'+crypto.randomUUID()+'.'+type.ext;
+  try{
+   await putSocialObject({env,path:tempPath,bytes,contentType:type.mime});
+   const cut=await cutoutImage({imageUrl:publicObjectUrl(tempPath),env});
+   const downloaded=await downloadBytes(cut.url);
+   if(imageType(downloaded.bytes)?.ext!=='png')throw Error('cutout result is not png');
+   resultBytes=downloaded.bytes;
+   resultType={ext:'png',mime:'image/png'};
+  }catch(error){
+   console.error('social_logo_cutout_failed',JSON.stringify({status:error?.upstream?.status||null}));
+   return json({error:CUTOUT_FAILED},502);
+  }finally{
+   try{await deleteSocialObject({env,path:tempPath})}
+   catch(error){console.error('social_logo_temp_delete_failed',JSON.stringify({status:error?.status||null}))}
+  }
+ }
+
+ const rows=await cloudQuery(ctx,
+  'social_logos?workspace_id=eq.'+ctx.workspaceId
+  +'&kind=eq.'+kind
+  +'&opponent_key=eq.'+(kind==='opponent'?encodeURIComponent(field.key):'')
+  +'&select=id,storage_path');
+ const existing=rows?.[0]||null;
+ const id=existing?.id||crypto.randomUUID();
+ const path=ctx.workspaceId+'/logo/'+id+'.'+resultType.ext;
+ if(existing&&existing.storage_path&&existing.storage_path!==path){
+  await deleteSocialObject({env,path:existing.storage_path});
+ }
+ await putSocialObject({env,path,bytes:resultBytes,contentType:resultType.mime});
+
+ const updatedAt=new Date().toISOString();
+ const serviceCtx={headers:{apikey:serviceKey,Authorization:'Bearer '+serviceKey,'Content-Type':'application/json'}};
+ if(existing){
+  await cloudQuery(serviceCtx,'social_logos?id=eq.'+id,'PATCH',{
+   storage_path:path,
+   ...(kind==='opponent'?{opponent_name:opponent}:{}),
+   updated_at:updatedAt,
+  });
+ }else{
+  await cloudQuery(serviceCtx,'social_logos','POST',{
+   id,
+   workspace_id:ctx.workspaceId,
+   kind,
+   opponent_key:kind==='opponent'?field.key:'',
+   opponent_name:kind==='opponent'?opponent:'',
+   storage_path:path,
+   created_by:ctx.user.id,
+   updated_at:updatedAt,
+  });
+ }
+
+ const logo=publicObjectUrl(path,versionOf(updatedAt));
+ if(kind==='club')return json({logo});
+ return json({opponent,opponentKey:field.key,logo});
+}
+
+async function removeLogo({url,ctx,env,kind}){
+ if(kind==='club'){
+  if(!can(workspaceAccess(ctx.role),'club.manage'))return json({error:IMAGE_FORBIDDEN},403);
+ }else if(!canAnywhere(await loadAccess(ctx),'images.manage')){
+  return json({error:IMAGE_FORBIDDEN},403);
+ }
+
+ let key='';
+ if(kind==='opponent'){
+  const rawName=url.searchParams.get('name');
+  const name=typeof rawName==='string'?rawName.trim():'';
+  if(name.length<2||name.length>80||hasControl(name))return json({error:INVALID},400);
+  key=opponentKey(name);
+  if(!key||key.length>80)return json({error:INVALID},400);
+ }
+
+ const serviceKey=serviceKeyOf(env);
+ if(!serviceKey)return json({error:SAVE_IMAGES_MISSING},503);
+ const rows=await cloudQuery(ctx,
+  'social_logos?workspace_id=eq.'+ctx.workspaceId
+  +'&kind=eq.'+kind
+  +'&opponent_key=eq.'+(kind==='opponent'?encodeURIComponent(key):'')
+  +'&select=id,storage_path');
+ const existing=rows?.[0]||null;
+ if(!existing)return json({ok:true});
+ await deleteSocialObject({env,path:existing.storage_path});
+ const serviceCtx={headers:{apikey:serviceKey,Authorization:'Bearer '+serviceKey,'Content-Type':'application/json'}};
+ await cloudQuery(serviceCtx,'social_logos?id=eq.'+existing.id,'DELETE');
+ return json({ok:true});
+}
+
 export async function socialApi(request,env={}){
  const url=new URL(request.url),method=request.method,path=url.pathname;
  try{
-  if(!['GET','POST'].includes(method))return json({error:METHOD_NOT_ALLOWED},405);
+  if(!['GET','POST','DELETE'].includes(method))return json({error:METHOD_NOT_ALLOWED},405);
   if(path!=='/api/social')return json({error:ROUTE_NOT_FOUND},404);
   if(method!=='GET'&&!sameOrigin(request))return json({error:ORIGIN_FORBIDDEN},403);
 
@@ -264,8 +464,16 @@ export async function socialApi(request,env={}){
   if(!can(workspaceAccess(ctx.role),'library.use'))return json({error:GATE},403);
 
   if(method==='GET')return await overview(request,url,ctx);
-  if(url.searchParams.get('action')!=='background')return json({error:INVALID},400);
-  return await background(request,ctx,env);
+  const action=url.searchParams.get('action');
+  if(method==='DELETE'){
+   if(action==='club-logo')return await removeLogo({url,ctx,env,kind:'club'});
+   if(action==='opponent-logo')return await removeLogo({url,ctx,env,kind:'opponent'});
+   return json({error:INVALID},400);
+  }
+  if(action==='background')return await background(request,ctx,env);
+  if(action==='club-logo')return await saveLogo({request,ctx,env,kind:'club'});
+  if(action==='opponent-logo')return await saveLogo({request,ctx,env,kind:'opponent'});
+  return json({error:INVALID},400);
  }catch(error){
   console.error('social_api_failed',JSON.stringify({message:typeof error?.message==='string'?error.message.slice(0,200):'unbekannt'}));
   return json({error:'Die Anfrage konnte nicht verarbeitet werden. Bitte später erneut versuchen.'},500);

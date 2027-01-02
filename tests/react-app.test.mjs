@@ -15,7 +15,7 @@ const realFetch=globalThis.fetch;
 
 const clubA={id:'11111111-1111-4111-8111-111111111111',name:'Verein A',role:'trainer'},clubB={id:'22222222-2222-4222-8222-222222222222',name:'Verein B',role:'trainer'};
 const teamA={id:'33333333-3333-4333-8333-333333333333',name:'U13',memberCount:2,myRole:null};
-function mockBackend(clubs){
+function mockBackend(clubs,{events=[]}={}){
  let authenticated=false;const calls=[];
  globalThis.fetch=async(path,options={})=>{
   calls.push({path,options});
@@ -31,10 +31,26 @@ function mockBackend(clubs){
   if(path==='/api/teams')return Response.json({role:'trainer',canManage:true,teams:clubs.length?[teamA]:[]});
   if(path==='/api/cash')return Response.json({teams:[]});
   if(path==='/api/cash/mine')return Response.json({charges:[]});
-  if(path==='/api/events')return Response.json({role:'trainer',canManage:true,events:[]});
+  if(path==='/api/events')return Response.json({role:'trainer',canManage:true,events});
   if(path==='/api/tactics/lineups')return Response.json({lineups:[]});
   if(path==='/api/tactics/boards')return Response.json({boards:[]});
   if(path==='/api/club')return Response.json({club:clubs.find(c=>c.id===options.headers['x-workspace-id']),role:'trainer',members:[],invitations:[],memberTeams:[]});
+  if(path==='/api/social'||String(path).startsWith('/api/social?')){
+   const url=new URL(path,'https://example.com');
+   if((options.method||'GET')==='GET'){
+    const matches=events.filter(event=>event.kind==='match'&&!event.cancelledAt).map(event=>({
+     id:event.id,teamId:event.teamId,teamName:event.teamName,opponent:event.opponent||'',isHome:event.isHome??null,
+     competition:event.competition||'',startsAt:event.startsAt,location:event.location||'',opponentLogo:null,
+     backgrounds:{flutlicht:'https://example.supabase.co/bg-flutlicht.jpg',spieltag:null,grafik:null},
+    }));
+    const workspace=clubs.find(item=>item.id===options.headers?.['x-workspace-id'])||clubs[0];
+    return Response.json({club:{id:workspace?.id||null,name:workspace?.name||'',logo:null},moods:[{id:'flutlicht',label:'Flutlicht'},{id:'spieltag',label:'Spieltag'},{id:'grafik',label:'Grafisch'}],matches});
+   }
+   if(url.searchParams.get('action')==='background'){
+    const body=JSON.parse(options.body);
+    return Response.json({background:{mood:body.mood,url:'https://example.supabase.co/bg-'+body.mood+'.jpg',updatedAt:'2027-01-02T00:00:00.000Z'}});
+   }
+  }
   throw Error('Unexpected request: '+path);
  };return calls;
 }
@@ -1141,5 +1157,41 @@ test('the unit search waits for a typing pause and the local drafts section has 
   assert.equal(screen.queryByText('Keine passende Einheit gefunden.'),null);
   fireEvent.click(screen.getByText('Frühere lokale Entwürfe auf diesem Gerät'));
   await screen.findByText('Keine lokalen Entwürfe auf diesem Gerät.');
+ }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
+});
+
+test('Matchday-Bild am Spiel-Termin oeffnet die Social-Seite mit vorbelegtem Termin',async()=>{
+ const match={id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',teamId:teamA.id,teamName:'U13',kind:'match',title:'Spiel gegen DJK SSV',opponent:'DJK SSV Ommerborn Sand',isHome:true,competition:'Kreispokal A-Klasse',matchNumber:'',startsAt:'2027-01-24T14:15:00.000Z',endsAt:null,meetAt:null,location:'Sportplatz Bergisch Gladbach',notes:'',responseDeadline:null,cancelledAt:null,canManage:true,canSocial:true,myUserId:'test-user',myTeamRole:'coach',myResponse:null,summary:{accepted:0,declined:0,maybe:0,open:1,total:1},roster:[{userId:'p1',name:'Pia',teamRole:'player'}],responses:[]};
+ const calls=mockBackend([clubA],{events:[match]});
+ const routed=globalThis.fetch;
+ globalThis.fetch=async(path,options={})=>{
+  const text=String(path);
+  if(text.startsWith('http'))return Response.json({error:'not found'},{status:404});
+  if(text.startsWith('/api/events/open'))return Response.json({eventId:match.id,openPlayers:[]});
+  if(text==='/api/storage')return Response.json({records:[],nextOffset:null});
+  if(text.startsWith('/api/images'))return Response.json({images:{}});
+  return routed(path,options);
+ };
+ try{
+  render(React.createElement(App));
+  await login();
+  await waitFor(()=>assert.ok(screen.queryByRole('button',{name:'Termine'})));
+  fireEvent.click(screen.getByRole('button',{name:'Termine'}));
+  await screen.findByRole('heading',{name:'Termine und Anwesenheit'});
+  fireEvent.click(await screen.findByText('Spiel gegen DJK SSV'));
+  const dialog=await screen.findByRole('dialog');
+  const button=await screen.findByRole('button',{name:'Matchday-Bild'});
+  assert.ok(dialog.contains(button));
+  fireEvent.click(button);
+  await screen.findByRole('heading',{name:'Matchday-Bilder'});
+  await waitFor(()=>assert.equal(screen.queryByRole('dialog'),null));
+  assert.ok(calls.some(call=>String(call.path).startsWith('/api/social?eventId='+match.id)));
+  await waitFor(()=>assert.equal(screen.getByLabelText('Gegner').value,'DJK SSV Ommerborn Sand'));
+  assert.equal(screen.getByLabelText('Datum').value,'2027-01-24');
+  assert.equal(screen.getByLabelText('Uhrzeit').value,'15:15');
+  const list=screen.getByRole('group',{name:'Kommende Spiele'});
+  const selected=list.querySelector('button[aria-pressed="true"]');
+  assert.ok(selected);
+  assert.match(selected.textContent,/U13 – DJK SSV Ommerborn Sand/);
  }finally{cleanup();globalThis.fetch=realFetch;localStorage.clear()}
 });

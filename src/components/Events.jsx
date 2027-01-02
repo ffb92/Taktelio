@@ -19,7 +19,7 @@ import {cn} from '@/lib/utils';
 import {useSlidingPill} from '../lib/sliding-pill.js';
 import {EVENT_KIND_LABELS,RESPONSE_LABELS} from '../../shared/events.mjs';
 import {WEEKDAY_LABELS,resolveSeriesStart,seriesHorizon,seriesLabel,seriesSlots,validRepeatInput} from '../../shared/event-series.mjs';
-import {Bell,CalendarDays,CalendarPlus,Check,Clock3,HelpCircle,LoaderCircle,MapPin,Pencil,Repeat,Trash2,Users,X,Ban,ClipboardList,ClipboardPaste} from 'lucide-react';
+import {Bell,CalendarDays,CalendarPlus,Check,Clock3,HelpCircle,LoaderCircle,MapPin,Megaphone,Pencil,Repeat,Trash2,Users,X,Ban,ClipboardList,ClipboardPaste} from 'lucide-react';
 
 const dateFmt=new Intl.DateTimeFormat('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'});
 const dayFmt=new Intl.DateTimeFormat('de-DE',{day:'2-digit'});
@@ -367,7 +367,7 @@ function TacticPreview({workspaceId,tactic,onClose,onEdit}){
  </Dialog>;
 }
 
-function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onOpenTactic,onClose}){
+function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onOpenTactic,onOpenSocial,onClose}){
  const [note,setNote]=useState(event.myResponse?.note||''),[busy,setBusy]=useState('');
  const [seriesStep,setSeriesStep]=useState(null);
  const rule=event.series&&seriesLabel(event.series);
@@ -453,6 +453,14 @@ function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onOpenTactic
     </div>}
    </div>}
 
+   {!event.cancelledAt&&event.kind==='match'&&event.canSocial&&<div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-background/45 px-4 py-3">
+    <span className="min-w-0 text-sm">
+     <span className="block text-xs font-medium text-muted-foreground">Social Media</span>
+     <span className="block font-semibold">Story und Feed erzeugen</span>
+    </span>
+    <Button type="button" variant="outline" className="min-h-11 shrink-0" onClick={()=>onOpenSocial?.(event.id)}><Megaphone aria-hidden="true"/>Matchday-Bild</Button>
+   </div>}
+
    {!event.cancelledAt&&(event.myTeamRole==='player'?<div className="space-y-2.5 rounded-lg border border-border bg-background/35 px-4 py-4">
     <p className="text-sm font-medium">Deine Rückmeldung</p>
     <ResponseButtons event={event} busy={!!busy} note={note} onRespond={(_,status,text)=>respond(status,text)}/>
@@ -517,7 +525,7 @@ function EventDetail({workspaceId,event,onChanged,onEdit,onOpenPlan,onOpenTactic
  </Dialog>;
 }
 
-export default function Events({workspaceId,onOpenPlan,onOpenTactic,initialEventId=null,onInitialEventHandled}){
+export default function Events({workspaceId,onOpenPlan,onOpenTactic,onOpenSocial,initialEventId=null,onInitialEventHandled}){
  // Der Antwortlink aus der Terminmail führt auf /app?event=<id>. Die ID kommt
  // aus der App und öffnet den Termin, sobald die Liste geladen ist.
  const linkedEvent=useRef(initialEventId||null);
@@ -731,7 +739,7 @@ export default function Events({workspaceId,onOpenPlan,onOpenTactic,initialEvent
   </details>}
   </>}
 
-  {selected&&<EventDetail key={selected.id} workspaceId={workspaceId} event={selected} onChanged={refresh} onEdit={()=>openEdit(selected)} onOpenPlan={id=>{setSelectedId(null);onOpenPlan?.(id)}} onOpenTactic={(kind,id)=>{setSelectedId(null);setPreview({kind,id})}} onClose={()=>setSelectedId(null)}/>}
+  {selected&&<EventDetail key={selected.id} workspaceId={workspaceId} event={selected} onChanged={refresh} onEdit={()=>openEdit(selected)} onOpenPlan={id=>{setSelectedId(null);onOpenPlan?.(id)}} onOpenTactic={(kind,id)=>{setSelectedId(null);setPreview({kind,id})}} onOpenSocial={id=>{setSelectedId(null);onOpenSocial?.(id)}} onClose={()=>setSelectedId(null)}/>}
   {preview&&<TacticPreview workspaceId={workspaceId} tactic={preview} onClose={()=>setPreview(null)} onEdit={(kind,id)=>{setPreview(null);onOpenTactic?.(kind,id)}}/>}
   {formOpen&&<EventForm workspaceId={workspaceId} teams={teams} event={editing} plans={plans} boards={tactics.boards} lineups={tactics.lineups} onSaved={async()=>{setFormOpen(false);setEditing(null);await load();setWeekReload(value=>value+1)}} onClose={()=>{setFormOpen(false);setEditing(null)}}/>}
   {importOpen&&<MatchImportDialog workspaceId={workspaceId} teams={teams} events={events} onDone={async()=>{setImportOpen(false);await load();setWeekReload(value=>value+1)}} onClose={()=>setImportOpen(false)}/>}

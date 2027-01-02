@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useState} from 'react';
-import {LoaderCircle,Info,Megaphone,Search} from 'lucide-react';
+import {LoaderCircle,Info} from 'lucide-react';
 import {apiFetch,startSession,storage} from './lib/api.js';
 import ResetPassword from './components/ResetPassword.jsx';
 import Auth from './components/Auth.jsx';
@@ -12,11 +12,11 @@ import Training from './components/Training.jsx';
 import Start from './components/Start.jsx';
 import Events from './components/Events.jsx';
 import Scouting from './components/Scouting.jsx';
+import Social from './components/Social.jsx';
 import AppShell from './components/AppShell.jsx';
 import Tactics from './components/Tactics.jsx';
 import InfoPage from './components/InfoPage.jsx';
 import {publicPage,APP_BASE} from './lib/support.js';
-import {Badge} from '@/components/ui/badge';
 import {Card} from '@/components/ui/card';
 
 const PLAYER_PAGES=['events','profil','verein'];
@@ -54,27 +54,10 @@ function Notice({children}){
   </div>;
 }
 
-function ComingSoon({module}){
-  const social=module==='social';
-  const Icon=social?Megaphone:Search;
-  return <Card className="overflow-hidden">
-    <div className="flex flex-col items-center px-6 py-14 text-center">
-      <div className="pitch-lines relative grid h-36 w-full max-w-xs place-items-center overflow-hidden rounded-xl bg-sidebar text-brand-lime ring-1 ring-inset ring-white/10">
-        <span className="absolute size-28 rounded-full border border-brand-lime/25" aria-hidden="true"/>
-        <span className="absolute h-px w-full bg-brand-lime/15" aria-hidden="true"/>
-        <Icon className="relative size-10"/>
-      </div>
-      <h2 className="mt-6 font-display text-[2.2rem] font-semibold leading-[0.95]">{social?'Dein Verein. Mehr Sichtbarkeit.':'Talente im Blick.'}</h2>
-      <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">Hier entsteht dein Bereich für {social?'Social Media':'Scouting'}.</p>
-      <Badge variant="outline" className="mt-5">Demnächst verfügbar</Badge>
-    </div>
-  </Card>;
-}
-
 function TaktelioApp(){
-  const [user,setUser]=useState(null),[starting,setStarting]=useState(true),[loadingClubs,setLoadingClubs]=useState(false),[clubsLoaded,setClubsLoaded]=useState(false),[workspaces,setWorkspaces]=useState([]),[workspaceId,setWorkspaceId]=useState(null),[invite,setInvite]=useState(null),[page,setPage]=useState('start'),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[recovery,setRecovery]=useState(false),[openPlanId,setOpenPlanId]=useState(null),[openTactic,setOpenTactic]=useState(null),[linkedEvent,setLinkedEvent]=useState(takeLinkedEvent),[trainingIntent,setTrainingIntent]=useState(null);
+  const [user,setUser]=useState(null),[starting,setStarting]=useState(true),[loadingClubs,setLoadingClubs]=useState(false),[clubsLoaded,setClubsLoaded]=useState(false),[workspaces,setWorkspaces]=useState([]),[workspaceId,setWorkspaceId]=useState(null),[invite,setInvite]=useState(null),[page,setPage]=useState('start'),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[recovery,setRecovery]=useState(false),[openPlanId,setOpenPlanId]=useState(null),[openTactic,setOpenTactic]=useState(null),[openSocialEvent,setOpenSocialEvent]=useState(null),[linkedEvent,setLinkedEvent]=useState(takeLinkedEvent),[trainingIntent,setTrainingIntent]=useState(null);
   const clearLinkedEvent=useCallback(()=>{storage.remove(LINKED_EVENT_KEY,true);setLinkedEvent(null)},[]);
-  const reset=useCallback(()=>{setUser(null);setWorkspaces([]);setWorkspaceId(null);setClubsLoaded(false);setBusy(false);setPage('start');setTrainingIntent(null);storage.remove(LINKED_EVENT_KEY,true);setLinkedEvent(null);setMessage('Deine Sitzung ist abgelaufen. Bitte erneut anmelden.')},[]);
+  const reset=useCallback(()=>{setUser(null);setWorkspaces([]);setWorkspaceId(null);setClubsLoaded(false);setBusy(false);setPage('start');setTrainingIntent(null);setOpenSocialEvent(null);storage.remove(LINKED_EVENT_KEY,true);setLinkedEvent(null);setMessage('Deine Sitzung ist abgelaufen. Bitte erneut anmelden.')},[]);
   useEffect(()=>{let active=true;startSession().then(d=>{if(!active)return;setUser(d.user);setRecovery(d.recovery);setMessage(d.error||'');/* startSession läuft nur einmal je Modul; den gespeicherten Einladungstoken hier zusätzlich frisch lesen. */setInvite(d.invite||storage.get('trainer-club-invite',true)||null);setStarting(false)});window.addEventListener('taktelio:session-expired',reset);return()=>{active=false;window.removeEventListener('taktelio:session-expired',reset)}},[reset]);
   const choose=useCallback((list,preferred)=>{const remembered=storage.get('trainer-workspace-'+user.id);const selected=list.find(w=>w.id===(preferred||remembered))||list[0];setWorkspaces(list);setWorkspaceId(selected?.id||null);setPage(current=>selected?.role==='player'?(PLAYER_PAGES.includes(current)?current:'events'):'start');setTrainingIntent(null);if(selected)storage.set('trainer-workspace-'+user.id,selected.id)},[user?.id]);
   // Die Vereinsliste wird nur beim ersten Anmelden geladen. Später lädt
@@ -135,10 +118,10 @@ function TaktelioApp(){
             : currentPage==='mannschaft'
               ? <TeamsPage key={workspaceId} workspaceId={workspaceId}/>
               : null}
-    {navigation&&currentPage==='social'&&<ComingSoon module="social"/>}
+    {navigation&&currentPage==='social'&&role!=='player'&&<Social key={workspaceId} workspaceId={workspaceId} user={user} initialEventId={openSocialEvent} onEventHandled={()=>setOpenSocialEvent(null)}/>}
     {navigation&&currentPage==='taktik'&&role!=='player'&&<Tactics key={workspaceId} workspaceId={workspaceId} userId={user.id} initialOpen={openTactic} onOpened={()=>setOpenTactic(null)}/>}
     {navigation&&currentPage==='scouting'&&<Scouting key={workspaceId} workspaceId={workspaceId}/>}
-    {navigation&&currentPage==='events'&&<Events key={user.id+':'+workspaceId} workspaceId={workspaceId} initialEventId={linkedEvent} onInitialEventHandled={clearLinkedEvent} onOpenPlan={id=>{setOpenPlanId(id);setPage('training')}} onOpenTactic={(kind,id)=>{setOpenTactic({kind,id});setPage('taktik')}}/>}
+    {navigation&&currentPage==='events'&&<Events key={user.id+':'+workspaceId} workspaceId={workspaceId} initialEventId={linkedEvent} onInitialEventHandled={clearLinkedEvent} onOpenPlan={id=>{setOpenPlanId(id);setPage('training')}} onOpenTactic={(kind,id)=>{setOpenTactic({kind,id});setPage('taktik')}} onOpenSocial={id=>{setOpenSocialEvent(id);setPage('social')}}/>}
     {navigation&&currentPage==='start'&&role!=='player'&&<Start key={user.id+':'+workspaceId} workspaceId={workspaceId} userName={user.profile?.firstName||'Trainer'} onOpenPlan={record=>{if(record?.id){setOpenPlanId(record.id);setPage('training')}}} onOpenLibrary={focus=>{setTrainingIntent({kind:'library',focus});setPage('training')}} onExplainPlan={()=>{setTrainingIntent({kind:'form',mode:'ai'});setPage('training')}}/>}
     {navigation&&role!=='player'&&<div hidden={currentPage!=='training'}><Training key={user.id+':'+workspaceId} userId={user.id} workspaceId={workspaceId} openPlanId={openPlanId} onPlanOpened={()=>setOpenPlanId(null)} onBusy={setBusy} intent={trainingIntent} onIntentHandled={()=>setTrainingIntent(null)}/></div>}
   </AppShell>;

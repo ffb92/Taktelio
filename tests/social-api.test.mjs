@@ -75,6 +75,7 @@ const multipartReq=(path,form,{method='POST',from=ORIGIN,cookie='__Host-trainer-
 function stub({
  role='trainer',
  coached=[teamA],
+ teamRole='coach',
  teams=[{id:teamA,name:'C-Jugend'},{id:teamB,name:'D-Jugend'}],
  workspaces=[{id:ws,name:'TV Test'}],
  logos=[],
@@ -123,7 +124,7 @@ function stub({
    if(path==='memberships')return Response.json([{role}]);
    if(path==='rpc/club_members'||path==='rpc/club_member_teams')return Response.json([]);
    if(path==='club_invitations')return Response.json([]);
-   if(path==='team_members')return Response.json(role==='trainer'?coached.map(id=>({team_id:id,role:'coach'})):[]);
+   if(path==='team_members')return Response.json(coached.map(id=>({team_id:id,role:teamRole})));
    if(path==='team_permissions')return Response.json([]);
    if(path==='teams'){
     const visible=role==='owner'||role==='admin'?teams:teams.filter(team=>coached.includes(team.id));
@@ -526,6 +527,27 @@ test('GET /api/social ist Spielern verwehrt',async()=>{
   assert.equal((await response.json()).error,GATE);
   assert.equal(tableCalls(calls,'events').length,0);
   assert.equal(tableCalls(calls,'social_logos').length,0);
+ });
+});
+
+test('GET /api/social verwehrt Vereins-Spieler mit Teamrolle coach',async()=>{
+ await withStub({role:'player',coached:[teamA],teamRole:'coach'},async ({calls})=>{
+  const response=await api(req('/api/social'),env);
+  assert.equal(response.status,403);
+  assert.equal((await response.json()).error,GATE);
+  assert.equal(tableCalls(calls,'events').length,0);
+  assert.equal(tableCalls(calls,'social_logos').length,0);
+ });
+});
+
+test('POST /api/social?action=opponent-logo verwehrt Vereins-Spieler mit Teamrolle coach',async()=>{
+ await withStub({role:'player',coached:[teamA],teamRole:'coach'},async ({calls,falCount})=>{
+  const response=await api(multipartReq('/api/social?action=opponent-logo',logoForm(PNG_BYTES,{opponent:'SV Gegner'})),env);
+  assert.equal(response.status,403);
+  assert.equal((await response.json()).error,GATE);
+  assert.equal(falCount(),0);
+  assert.equal(storageCalls(calls).length,0);
+  assert.equal(writes(calls,'social_logos').length,0);
  });
 });
 

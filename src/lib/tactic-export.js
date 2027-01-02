@@ -231,7 +231,7 @@ async function svgToPngBlob(svg){
  });
 }
 
-function downloadBlob(blob,filename,svg){
+export async function downloadBlob(blob,filename,svg){
  const objectUrl=objectUrlFor(blob);
  const link=document.createElement('a');
  link.href=objectUrl.url||svgDataUrl(svg);
@@ -248,13 +248,13 @@ function downloadBlob(blob,filename,svg){
  }
 }
 
-// PNG teilen: über die Dateifreigabe des Geräts, sonst als Download.
-// Abgebrochene Freigabe meldet 'cancelled' ohne Fehler.
-export async function sharePng(svg,filename){
- const blob=await svgToPngBlob(svg);
+// Datei teilen: über die Dateifreigabe des Geräts, sonst als Download.
+// Abgebrochene Freigabe meldet 'cancelled' ohne Fehler. svg dient nur als
+// Rückfall für downloadBlob, wenn keine Objekt-URL verfügbar ist.
+export async function shareBlob(blob,filename,svg){
  const nav=typeof navigator!=='undefined'?navigator:null;
  if(nav&&typeof nav.share==='function'){
-  const file=new File([blob],filename,{type:'image/png'});
+  const file=new File([blob],filename,{type:blob?.type||'image/png'});
   const canShare=typeof nav.canShare==='function'?nav.canShare({files:[file]}):true;
   if(canShare){
    try{
@@ -267,6 +267,13 @@ export async function sharePng(svg,filename){
  }
  downloadBlob(blob,filename,svg);
  return 'downloaded';
+}
+
+// PNG teilen: über die Dateifreigabe des Geräts, sonst als Download.
+// Abgebrochene Freigabe meldet 'cancelled' ohne Fehler.
+export async function sharePng(svg,filename){
+ const blob=await svgToPngBlob(svg);
+ return shareBlob(blob,filename,svg);
 }
 
 // Druckbereich anhängen, Druck starten und nach dem Druck wieder entfernen.

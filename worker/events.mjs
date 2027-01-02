@@ -122,12 +122,14 @@ async function load(ctx,options,access){
   const rosterRole=group.find(person=>person.user_id===ctx.user.id);
   // Verwalten darf, wer das Recht für diese Mannschaft hat.
   const canManage=can(resolved,'events.manage',row.team_id);
+  // Matchday-Bilder darf erstellen, wer die Bilder der Mannschaft verwalten darf.
+  const canSocial=can(resolved,'images.manage',row.team_id);
   return {
    id:row.id,teamId:row.team_id,teamName:teamName.get(row.team_id)||'Mannschaft',
    kind:row.kind,title:row.title,startsAt:row.starts_at,endsAt:row.ends_at,meetAt:row.meet_at,
    opponent:row.opponent||'',isHome:row.is_home??null,competition:row.competition||'',matchNumber:row.match_number||'',
    location:row.location,notes:row.notes,responseDeadline:row.response_deadline,cancelledAt:row.cancelled_at,
-   createdAt:row.created_at,updatedAt:row.updated_at,canManage,
+   createdAt:row.created_at,updatedAt:row.updated_at,canManage,canSocial,
    seriesId:row.series_id??null,seriesDate:row.series_date??null,seriesStatus:row.series_status??'regular',series:series.get(row.series_id)??null,
    // Nur sichtbar, wenn der Plan dem Aufrufer gehört; für andere bleibt das Feld leer.
    myTrainingPlan:row.training_plan_id&&plans.has(row.training_plan_id)?{id:row.training_plan_id,title:plans.get(row.training_plan_id)}:null,

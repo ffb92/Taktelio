@@ -259,6 +259,36 @@ test('a trainer may manage only events of teams they coach',async()=>{
  });
 });
 
+test('canSocial folgt images.manage der Mannschaft, canManage bleibt events.manage',async()=>{
+ const event={id:eventId,workspace_id:ws,team_id:teamId,created_by:'coach',kind:'match',title:'Spiel',starts_at:'2099-01-01T18:00:00Z',ends_at:null,meet_at:null,location:'',notes:'',response_deadline:null,cancelled_at:null,created_at:'2099-01-01T00:00:00Z',updated_at:'2099-01-01T00:00:00Z',opponent:'Gast',is_home:true,competition:'Kreisliga',match_number:''};
+ const otherTeam='33333333-3333-4333-8333-333333333333';
+ const member=(team,userId,teamRole)=>({team_id:team,user_id:userId,name:'Person',email:null,team_role:teamRole});
+ // Trainer der Mannschaft: darf Termine und Bilder der eigenen Mannschaft.
+ await withStub({role:'trainer',eventGet:[event],teamMembers:[member(teamId,'user-a','coach')]},async()=>{
+  const data=await (await eventsApi(req('/api/events',undefined,{method:'GET'}))).json();
+  assert.equal(data.events[0].canManage,true);
+  assert.equal(data.events[0].canSocial,true);
+ });
+ // Trainer einer fremden Mannschaft: weder Termine noch Bilder der Mannschaft.
+ await withStub({role:'trainer',eventGet:[event],teamGet:[{id:teamId,name:'U13'},{id:otherTeam,name:'U14'}],teamMembers:[member(otherTeam,'user-a','coach')]},async()=>{
+  const data=await (await eventsApi(req('/api/events',undefined,{method:'GET'}))).json();
+  assert.equal(data.events[0].canManage,false);
+  assert.equal(data.events[0].canSocial,false);
+ });
+ // Admin: über die Vereinsrolle immer wahr.
+ await withStub({role:'admin',eventGet:[event],teamMembers:[]},async()=>{
+  const data=await (await eventsApi(req('/api/events',undefined,{method:'GET'}))).json();
+  assert.equal(data.events[0].canManage,true);
+  assert.equal(data.events[0].canSocial,true);
+ });
+ // Spieler mit Teamrolle Trainer: die Teamrolle gibt keine Verwaltungsrechte.
+ await withStub({role:'player',eventGet:[event],teamMembers:[member(teamId,'user-a','coach')]},async()=>{
+  const data=await (await eventsApi(req('/api/events',undefined,{method:'GET'}))).json();
+  assert.equal(data.events[0].canManage,false);
+  assert.equal(data.events[0].canSocial,false);
+ });
+});
+
 test('a coach links an own plan to an event and only the owner sees it',async()=>{
  const planId='99999999-9999-4999-8999-999999999999';
  await withStub({role:'trainer',plans:[{id:planId}],teamMembers:[coach]},async calls=>{
